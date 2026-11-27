@@ -23,6 +23,7 @@ jobs:
           target: fmt
           load: true
           tags: kaalang-fmt
+          secrets: github_token=${{ secrets.GITHUB_TOKEN }}
           cache-from: type=gha,scope=fmt
           cache-to: type=gha,scope=fmt,mode=max
       - uses: extractions/setup-just@v3

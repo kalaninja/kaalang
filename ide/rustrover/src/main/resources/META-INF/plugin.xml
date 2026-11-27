@@ -1,0 +1,26 @@
+<idea-plugin>
+  <id>kaalang</id>
+  <name>kaalang</name>
+  <vendor>kaalang</vendor>
+  <description>Flow and type diagrams of kaalang code, drawn as you type.</description>
+  <dependencies>
+    <plugin id="com.intellij.modules.platform"/>
+    <plugin id="com.jetbrains.rust"/>
+    <plugin id="com.intellij.modules.jcef"/>
+    <!-- The Rust plugin's own classes give the cfg set, the Cargo targets, and the macro expansion. -->
+    <module name="intellij.rustrover.common"/>
+    <module name="intellij.rustrover.core"/>
+    <module name="intellij.platform.ui.jcef"/>
+    <module name="intellij.libraries.jcef"/>
+    <module name="intellij.libraries.jackson.databind"/>
+  </dependencies>
+  <extensions defaultExtensionNs="com.intellij">
+    <toolWindow id="kaalang" anchor="right" icon="/icons/kaalang.svg" factoryClass="kaalang.rustrover.DiagramWindow"/>
+  </extensions>
+  <actions>
+    <action id="kaalang.showDiagram" class="kaalang.rustrover.ShowDiagram" text="Show Diagram"
+            description="Show the kaalang diagram of the flow or type at the cursor">
+      <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+    </action>
+  </actions>
+</idea-plugin>

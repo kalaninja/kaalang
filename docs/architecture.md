@@ -28,7 +28,7 @@
   tests depend on it.
 - `crates/kaalang-cli/` is the `cargo kaalang` subcommand, shipped as the
   `cargo-kaalang` binary. It resolves Rust paths through `kaalang-workspace`,
-  where an editor asks rust-analyzer.
+  where an editor asks its engine.
 - `crates/kaalang-js/` exposes the compiler, the renderers, and the module tree
   walk of `kaalang-workspace` to JavaScript, as WebAssembly an editor's page and
   host load.
@@ -43,14 +43,17 @@
   building.
 - `ide/vscode/` is the VS Code extension, in TypeScript: it shows the page in a
   webview, in place of a Rust editor or beside it.
+- `ide/rustrover/` is the RustRover plugin, in Kotlin: it shows the page in a
+  tool window. Gradle builds it against RustRover, which it downloads.
 
 Recipes live in `justfile` and `just/` and run from the repository root with
 [just](https://just.systems); `just` and `just <module>` list them. Every recipe
 runs in a Docker image built from `Dockerfile`, so the host needs only just and
-Docker, but for two: the release recipes run cargo on the host for its crates.io
-credentials, and `just ide vscode-open` opens the host's VS Code. The images
-install the tools pinned in `mise/` with [mise](https://mise.jdx.dev). A recipe
-rebuilds its image when those files change. Downloaded crates and npm packages
+Docker, but for three: the release recipes run cargo on the host for its
+crates.io credentials, `just ide vscode-open` opens the host's VS Code, and
+`just ide rustrover-open` the host's RustRover. The images install the tools
+pinned in `mise/` with [mise](https://mise.jdx.dev). A recipe rebuilds its image
+when those files change. Downloaded crates, npm packages, and Gradle's downloads
 stay in the ignored `.cache/`, and the VS Code extension's dependencies in
 `ide/vscode/node_modules/`.
 
@@ -223,13 +226,13 @@ and [§4.3](rfcs/0009-types.md#43-arrangement), and
 
 ## IDEs
 
-kaalang supports VS Code. The [page](../ide/page/page.js) runs `kaalang-js` in a
-worker, draws the flow or the type at the editor's cursor, lists the ribbon of a
-clicked connection or merge, and asks its host to reveal a range, to run the
-editor's own go-to action at a position, for the types of values, and for the
-files that refer to a type, each with its references and its place in the module
-tree; a host gives the text, the cursor, the target's cfg set, and what the
-editor knows.
+kaalang supports VS Code and RustRover. The [page](../ide/page/page.js) runs
+`kaalang-js` in a worker, draws the flow or the type at the editor's cursor,
+lists the ribbon of a clicked connection or merge, and asks its host to reveal a
+range, to run the editor's own go-to action at a position, for the types of
+values, and for the files that refer to a type, each with its references and its
+place in the module tree; a host gives the text, the cursor, the target's cfg
+set, and what the editor knows.
 
 In VS Code, [`ide/vscode/`](../ide/vscode/src/target.ts) takes that set from
 rust-analyzer, whose status report gives the set of each crate a file belongs
@@ -258,6 +261,27 @@ reaches the target, and Go Back returns to the cursor. In Restricted Mode it
 runs no cargo, whose binary the workspace's configuration may name, and
 rust-analyzer does not run: what rust-analyzer gives, the set, the types,
 incoming cards, module paths, and go-to actions, waits for trust.
+
+In RustRover,
+[`ide/rustrover/`](../ide/rustrover/src/main/kotlin/kaalang/rustrover/DiagramView.kt)
+shows the page in a JCEF browser, which loads it from the plugin's resources, in
+a tool window that follows the last active Rust editor of the project. The
+platform has no API for the cfg set or the Cargo targets, so the host takes them
+from the Rust plugin's own classes: the crate RustRover reads a file in, with
+its set, `test` included unless RustRover reads `cfg(test)` as false, and the
+workspace's targets. The platform also reads a `#[kaa]` item as written: a
+block's binding is the closure it is written as, and a relationship target is no
+path. The Rust plugin maps a token the macro's expansion copies from the source
+into the expansion, where it resolves. The expansion renames a producer's
+binding but copies each capture, so a wire's type is read at its first capture,
+which the bindings list beside the binding, or at a parameter's own binding. The
+reference search finds no relationship target, so the host resolves every target
+in the files the module trees list as referring; a worker of the host's, in the
+same browser, walks the trees, reading the file system through the host
+synchronously. A click opens what it finds through the IDE's navigation, which
+Back returns from. The Rust plugin's classes carry no compatibility promise: the
+plugin loads only in the RustRover release it is built against, which
+`just ide rustrover-test` checks, and CI does not build it.
 
 ## Performance budgets
 

@@ -373,31 +373,28 @@ fn transfer_value(body: &Expr) -> Option<TokenStream2> {
 
 /// Binds explicit captures at their own spans for Rust's move/borrow diagnostics.
 pub(crate) fn input_bindings(inputs: &[Input], bindings: &Bindings) -> TokenStream2 {
-    let bindings = inputs
-        .iter()
-        .filter(|input| input.ident != "self" && !input.derived)
-        .map(|input| {
-            // The alias keeps the authored spelling, so a wire named `r#type` binds.
-            let alias = &input.alias;
-            let wire = bindings.wire_at(&input.ident);
-            let borrow = input.borrowed.then(|| quote_spanned!(alias.span()=> &));
-            let mutable = input.mutable.then(|| quote_spanned!(alias.span()=> mut));
-            let (binding_mut, borrow_mut) = if input.borrowed {
-                (None, mutable)
-            } else {
-                (mutable, None)
-            };
-            // The read keeps an alias used that only places its block, where an
-            // `allow` would fail under `forbid`; rustc reports no unread `_name`,
-            // and clippy would report this read of one.
-            let read = (!alias.to_string().starts_with('_')).then(|| quote!(let _ = #alias;));
-            // The binding takes the expansion's hygiene, where clippy reports no
-            // binding of a unit control wire.
-            quote_spanned!(Span::mixed_site().located_at(alias.span())=>
-                let #binding_mut #alias = #borrow #borrow_mut #wire;
-                #read
-            )
-        });
+    let bindings = inputs.iter().filter(|input| input.binds()).map(|input| {
+        // The alias keeps the authored spelling, so a wire named `r#type` binds.
+        let alias = &input.alias;
+        let wire = bindings.wire_at(&input.ident);
+        let borrow = input.borrowed.then(|| quote_spanned!(alias.span()=> &));
+        let mutable = input.mutable.then(|| quote_spanned!(alias.span()=> mut));
+        let (binding_mut, borrow_mut) = if input.borrowed {
+            (None, mutable)
+        } else {
+            (mutable, None)
+        };
+        // The read keeps an alias used that only places its block, where an
+        // `allow` would fail under `forbid`; rustc reports no unread `_name`,
+        // and clippy would report this read of one.
+        let read = (!alias.to_string().starts_with('_')).then(|| quote!(let _ = #alias;));
+        // The binding takes the expansion's hygiene, where clippy reports no
+        // binding of a unit control wire.
+        quote_spanned!(Span::mixed_site().located_at(alias.span())=>
+            let #binding_mut #alias = #borrow #borrow_mut #wire;
+            #read
+        )
+    });
 
     quote!(#(#bindings)*)
 }

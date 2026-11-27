@@ -133,7 +133,12 @@ export function request(hotspot, uris, texts, focus) {
     case "call":
       return { type: "definition", ...file, offset: hotspot.calleeStart };
     case "wire":
-      return { type: "typeDefinition", ...file, offset: hotspot.start };
+      return {
+        type: "typeDefinition",
+        ...file,
+        offset: hotspot.start,
+        captures: hotspot.captures,
+      };
     case "path":
     case "target":
       return { type: "definition", ...file, offset: hotspot.start };

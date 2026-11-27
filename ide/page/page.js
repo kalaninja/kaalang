@@ -54,9 +54,11 @@ let cells = 0;
  * - `{type: "definition", uri, offset}` and `{type: "typeDefinition", uri, offset}`
  *   to run the editor's own go-to action in the document drawn. The editor's
  *   cursor moves to the target, and the diagram follows it. A go-to or reveal
- *   from a card in another file includes its drawn `text`;
- * - `{type: "types", id, uri, offsets}` for the types of the values bound at these
- *   offsets, as the editor's hover gives them; each answer repeats `id`;
+ *   from a card in another file includes its drawn `text`. A wire's type
+ *   definition includes `captures`, the offsets where blocks capture it;
+ * - `{type: "types", id, uri, offsets, captures}` for the types of the values
+ *   bound at these offsets, as the editor's hover gives them, with each
+ *   value's captures at the same position; each answer repeats `id`;
  * - `{type: "referrers", id, uri, offset}` for the references to the type
  *   named at this offset of that document, as the editor's engine finds them;
  * - `{type: "back"}` and `{type: "forward"}` for a mouse's back and forward
@@ -351,7 +353,12 @@ export function start(root, host) {
       name.textContent = wire.name;
       name.addEventListener("click", () => {
         close();
-        host.send({ type: "typeDefinition", uri, offset: wire.start });
+        host.send({
+          type: "typeDefinition",
+          uri,
+          offset: wire.start,
+          captures: wire.captures,
+        });
       });
       const type = document.createElement("span");
       type.id = `kaalang-type-${++cells}`;
@@ -380,6 +387,7 @@ export function start(root, host) {
         id,
         uri,
         offsets: listed.map((wire) => wire.start),
+        captures: listed.map((wire) => wire.captures),
       });
     }
   }

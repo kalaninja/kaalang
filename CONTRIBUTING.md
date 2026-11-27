@@ -78,9 +78,13 @@ Before committing:
   baseline; no other check reaches the nested cycle shapes in bulk.
 - After a change to the IDE page, try it with `just ide page-open`; every check
   on its `checks.html` must pass.
-- After a change under `ide/`, check the cases of `ide/sample/README.md` in
-  every supported IDE: `just ide vscode-open`, then **Show Diagram to the Side**
-  in the editor title.
+- After a change under `ide/`, `crates/kaalang-js/`, or
+  `crates/kaalang-compiler/src/source/`, check the cases of
+  `ide/sample/README.md` in every supported IDE: `just ide vscode-open`, then
+  **Show Diagram to the Side** in the editor title; `just ide rustrover-open`,
+  then the **kaalang** tool window.
+- After a change under `ide/rustrover/`, run `just ide rustrover-test`, which
+  the baseline leaves out.
 
 Flow fixtures live in `crates/kaalang/tests/flow/`, one directory per language
 feature and one flow per file, named for its flow, with its diagram beside it. A

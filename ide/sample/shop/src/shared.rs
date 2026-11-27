@@ -1,5 +1,5 @@
 //! Included as `shared` and, through `#[path]`, as `twin`. The CLI draws a
-//! card for each; the editor draws the copy rust-analyzer reads.
+//! card for each; the editor draws the copy its engine reads.
 
 use kaalang::kaa;
 

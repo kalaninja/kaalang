@@ -7,6 +7,14 @@ mod tooling
 list:
     @just --list wasm
 
+# Format the bindings' JavaScript tests in place.
+fmt: (tooling::build "fmt")
+    ./scripts/docker/run-tooling.sh kaalang-fmt prettier --write 'crates/kaalang-js/tests/*.mjs'
+
+# Check the formatting of the bindings' JavaScript tests.
+fmt-check: (tooling::build "fmt")
+    ./scripts/docker/run-tooling.sh kaalang-fmt prettier --check 'crates/kaalang-js/tests/*.mjs'
+
 # Type-check the compiler, the renderers, and the bindings for WebAssembly.
 check: (tooling::build "rust")
     ./scripts/docker/run-tooling.sh kaalang-rust cargo check --target wasm32-unknown-unknown -p kaalang-compiler -p kaalang-render -p kaalang-svg -p kaalang-js

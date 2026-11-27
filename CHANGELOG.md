@@ -12,6 +12,7 @@
 - The VS Code extension shows the flow or type at the cursor. Click a connection
   or merge to inspect the wires it carries. Ctrl-click (Cmd-click on macOS) a
   node, wire name, or type path to open its source or definition.
+- The RustRover plugin shows the same diagrams in a tool window.
 
 ## 0.3.0 - 2026-11-12
 

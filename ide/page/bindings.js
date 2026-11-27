@@ -17,6 +17,7 @@ export class Crash extends Error {}
  * @property {number} [calleeEnd]
  * @property {number[]} [ribbon] A connection's or a merge's ribbon, as
  *   positions in the answer's `wires`.
+ * @property {number[]} [captures] A wire name's captures, as a `Wire`'s.
  * @property {number} [source] In a type diagram, the text `start` and `end`
  *   count in: 0 for the one drawn, then the files of its context.
  * @property {number[]} [fieldText] Field-type line, start and end in its UTF-16 text.
@@ -36,6 +37,9 @@ export class Crash extends Error {}
  * @property {string} name
  * @property {number} start Where its producer binds it.
  * @property {number} end
+ * @property {number[]} captures Where blocks capture it, in source order, a
+ *   borrow binding a reference to its value: an engine that reads the macro's
+ *   expansion knows its type there.
  */
 
 /**

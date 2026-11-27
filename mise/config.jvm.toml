@@ -1,0 +1,5 @@
+# What the jvm image adds to the rust image for the RustRover plugin, selected
+# with MISE_ENV=wasm,jvm: a JDK and Gradle, which downloads RustRover itself.
+[tools]
+java = "temurin-25.0.5.1+2.0.LTS"
+gradle = "9.9.2"

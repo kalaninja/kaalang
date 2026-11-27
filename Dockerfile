@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-# The images the `just` recipes run in: `rust` builds and tests, `fmt` formats
-# and type-checks the VS Code extension.
+# The images the `just` recipes run in: `rust` builds and tests, `jvm` adds the
+# RustRover plugin's build, `fmt` formats and type-checks the VS Code extension.
 # Versions live in mise/; the base image tag pins mise itself.
 FROM ghcr.io/jdx/mise:2026.10.0-debian AS base
 
@@ -40,16 +40,30 @@ RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN mise install \
     && mise exec -- wasm-bindgen --version \
     && mise exec -- node --version
 
+FROM rust AS jvm
+
+ENV MISE_ENV=wasm,jvm
+
+COPY mise/config.jvm.toml mise/
+
+RUN mise install \
+    && chmod -R a+rwX /mise \
+    && mise exec -- java -version \
+    && mise exec -- gradle --version
+
 FROM base AS fmt
 
 ENV MISE_ENV=fmt
 
 COPY mise/config.toml mise/config.fmt.toml mise/
 
-RUN mise install \
+# A token lifts GitHub's anonymous rate limit for the ktfmt download.
+RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN mise install \
     && chmod -R a+rwX /opt/cargo /opt/rustup /mise \
     && mise exec -- cargo fmt --version \
-    && mise exec -- node --version
+    && mise exec -- node --version \
+    && mise exec -- prettier --version \
+    && mise exec -- sh -c 'java -jar "$(mise where aqua:facebook/ktfmt)/ktfmt" --version'
 
 # Runtime settings, after the installs so changing them reinstalls nothing.
 ENV NPM_CONFIG_CACHE=/workspace/.cache/npm

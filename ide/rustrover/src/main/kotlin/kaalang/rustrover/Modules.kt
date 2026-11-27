@@ -1,0 +1,55 @@
+package kaalang.rustrover
+
+import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.node.NullNode
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+
+/**
+ * The bindings' module trees and relationship targets, which the page's module worker computes for
+ * the host: only the browser runs the bindings. A call blocks its thread until the answer, so it
+ * never runs on the UI thread or under a read action, which the worker's file reads take.
+ */
+class Modules(private val post: (JsonNode) -> Unit) {
+    private val pending = ConcurrentHashMap<Int, CompletableFuture<JsonNode>>()
+    private val next = AtomicInteger()
+    /** Once the page has gone, nothing answers. */
+    @Volatile private var closed = false
+
+    /**
+     * The bindings' answer to `name` as text, or `null` when the worker failed or the page went.
+     */
+    fun call(name: String, vararg args: String): String? {
+        val id = next.incrementAndGet()
+        val answer = CompletableFuture<JsonNode>()
+        pending[id] = answer
+        if (closed) return null.also { pending.remove(id) }
+        post(job(id, name).apply { args.forEach { withArray("args").add(it) } })
+        return try {
+            answer.get(1, TimeUnit.MINUTES).takeIf { it.isTextual }?.asText()
+        } catch (_: Exception) {
+            null
+        } finally {
+            pending.remove(id)
+        }
+    }
+
+    /** Takes the worker's answer. */
+    fun answer(id: Int, answer: JsonNode) {
+        pending[id]?.complete(answer)
+    }
+
+    /** Ends every pending call and every later one: the page has gone. */
+    fun cancel() {
+        closed = true
+        for (answer in pending.values) answer.complete(NullNode.instance)
+    }
+
+    /** Forgets what the trees read of `path`, or of every file. */
+    fun forget(path: String?) = post(job(0, "forget").apply { withArray("args").add(path) })
+
+    private fun job(id: Int, name: String) =
+        message("modules").put("id", id).put("name", name).also { it.putArray("args") }
+}

@@ -24,8 +24,8 @@ mod wasm 'just/wasm.just'
 list:
     @just --list
 
-# Format Markdown, web, and Rust sources in place.
-fmt: docs::fmt rust::fmt
+# Format Markdown, web, Rust, and Kotlin sources in place.
+fmt: docs::fmt rust::fmt wasm::fmt ide::fmt
 
-# Check Markdown, web, and Rust formatting.
-fmt-check: docs::fmt-check rust::fmt-check
+# Check Markdown, web, Rust, and Kotlin formatting.
+fmt-check: docs::fmt-check rust::fmt-check wasm::fmt-check ide::fmt-check

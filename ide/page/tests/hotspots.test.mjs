@@ -32,6 +32,7 @@ const wire = {
   bottom: 134,
   start: 50,
   end: 55,
+  captures: [70],
 };
 /**
  * Two connections sharing a rail inside the cycle, below the node, along
@@ -169,11 +170,12 @@ test("a call asks for its callee's definition", () => {
   });
 });
 
-test("a wire name asks for its value's type", () => {
+test("a wire name asks for its value's type, with where blocks capture it", () => {
   assert.deepEqual(request(wire, ["a.rs"]), {
     type: "typeDefinition",
     uri: "a.rs",
     offset: 50,
+    captures: [70],
   });
 });
 

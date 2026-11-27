@@ -68,7 +68,7 @@ test("the editor and CLI draw the same cards, paths, and rows", (t) => {
   );
   // Both packages compile this file, each keeping another Exclusive. A
   // declaration both kept would give the CLI a card per copy and the editor,
-  // whose rust-analyzer reads the file in one module, a single one.
+  // whose engine reads the file in one module, a single one.
   const shared = write(
     "shared.rs",
     '#[cfg(not(feature="invoices"))]\n' +
