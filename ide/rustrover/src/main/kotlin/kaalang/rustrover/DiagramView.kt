@@ -136,6 +136,9 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                                     send()
                                     sendCfg()
                                 }
+                                // Under a fractional display scale, JCEF copies less than
+                                // changed to the screen, which keeps a larger diagram's edges.
+                                "drawn" -> browser.cefBrowser.invalidate()
                                 "back" -> run(IdeActions.ACTION_GOTO_BACK)
                                 "forward" -> run(IdeActions.ACTION_GOTO_FORWARD)
                                 else -> navigate(message)

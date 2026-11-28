@@ -62,7 +62,9 @@ let cells = 0;
  * - `{type: "referrers", id, uri, offset}` for the references to the type
  *   named at this offset of that document, as the editor's engine finds them;
  * - `{type: "back"}` and `{type: "forward"}` for a mouse's back and forward
- *   buttons, which go through the editor's own history.
+ *   buttons, which go through the editor's own history;
+ * - `{type: "drawn"}` once the diagram's place holds other content, for a host
+ *   that composites the page itself and must repaint all of it.
  *
  * A host colors the page with the `--vscode-*` variables `page.css` reads, as a
  * VS Code webview sets them.
@@ -240,6 +242,7 @@ export function start(root, host) {
     close();
     highlight([]);
     diagram.innerHTML = html;
+    host.send({ type: "drawn" });
   }
 
   /** Shows `message` over the last diagram, dimmed, or clears it. */
