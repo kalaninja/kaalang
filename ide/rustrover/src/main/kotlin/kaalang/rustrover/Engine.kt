@@ -13,6 +13,7 @@ import com.intellij.psi.PsiPolyVariantReference
 import com.intellij.psi.util.PsiTreeUtil
 import org.rust.lang.core.macros.findExpansionElements
 import org.rust.lang.core.macros.findNavigationTargetIfMacroExpansion
+import org.rust.lang.core.psi.RsImplItem
 import org.rust.lang.core.psi.RsLetDecl
 import org.rust.lang.core.psi.RsSelfParameter
 import org.rust.lang.core.psi.RsValueParameter
@@ -65,12 +66,40 @@ private fun captured(file: PsiFile, offset: Int): PsiNameIdentifierOwner? =
     }
 
 /**
- * The type of the wire bound at `offset`, as the editor's type info writes it: at a capture in
- * `captures`, or at the binding itself when it is a parameter, which the platform reads as written.
+ * The type of the wire bound at `offset`, as the editor's type info writes it: a parameter's as its
+ * signature declares it, any other wire's at a capture in `captures`.
  */
 fun wireType(file: PsiFile, offset: Int, captures: List<Int>): String? =
-    captures.firstNotNullOfOrNull { captured(file, it)?.let(::capturedType) }
-        ?: file.findElementAt(offset)?.takeIf(::isParameter)?.let(::typeAt)
+    file.findElementAt(offset)?.let(::parameterType)?.first
+        ?: captures.firstNotNullOfOrNull { captured(file, it)?.let(::capturedType) }
+
+/**
+ * The type a parameter at `element` declares, as text and as the reference that names it; a
+ * receiver's is its impl's type behind the receiver's reference. The platform reads a `#[kaa]`
+ * item's parameter as written, so a parameter's type comes from its signature.
+ */
+private fun parameterType(element: PsiElement): Pair<String, PsiElement>? {
+    PsiTreeUtil.getParentOfType(element, RsValueParameter::class.java)?.typeReference?.let {
+        return it.text to it
+    }
+    val receiver = PsiTreeUtil.getParentOfType(element, RsSelfParameter::class.java) ?: return null
+    receiver.typeReference?.let {
+        return it.text to it
+    }
+    val type = PsiTreeUtil.getParentOfType(receiver, RsImplItem::class.java)?.typeReference
+    // The receiver's text starts with its attributes; its reference runs from `&` or `mut`.
+    val origin = receiver.textRange.startOffset
+    val start = (receiver.and ?: receiver.mut ?: receiver.self).textRange.startOffset
+    val reference =
+        receiver.text.substring(start - origin, receiver.self.textRange.startOffset - origin)
+    return type?.let { receiverType(reference, it.text) to it }
+}
+
+/** A receiver's type: `&mut Order` for `&mut self` in `impl Order`. */
+fun receiverType(reference: String, type: String): String {
+    val borrow = reference.trim().takeIf { it.startsWith("&") } ?: return type
+    return if (borrow == "&") "&$type" else "$borrow $type"
+}
 
 /** The type of the wire a capture's binding holds: a borrow binds a reference to it. */
 private fun capturedType(binding: PsiNameIdentifierOwner): String? {
@@ -82,17 +111,6 @@ private fun capturedType(binding: PsiNameIdentifierOwner): String? {
 /** The type a reference type refers to: `i32` for `&mut i32`. */
 fun referent(type: String): String =
     type.removePrefix("&").trimStart().removePrefix("mut ").trimStart()
-
-/**
- * Whether `element` lies in a parameter, not in a block's binding, which the platform reads as a
- * closure.
- */
-private fun isParameter(element: PsiElement): Boolean =
-    PsiTreeUtil.getParentOfType(
-        element,
-        RsValueParameter::class.java,
-        RsSelfParameter::class.java,
-    ) != null
 
 private fun typeAt(name: PsiElement): String? =
     LanguageExpressionTypes.INSTANCE.allForLanguage(name.language).firstNotNullOfOrNull { any ->
@@ -108,15 +126,21 @@ fun typeText(hint: String): String? =
         it.isEmpty() || "<unknown>" in it
     }
 
-/** The declarations of the type of the wire bound at `offset`, through its `captures`. */
+/**
+ * The declarations of the type of the wire bound at `offset`: a parameter's are those its declared
+ * type names, any other wire's those of the type of its binding at a capture in `captures`.
+ */
 fun typeDeclarations(file: PsiFile, offset: Int, captures: List<Int>): List<PsiElement> {
-    // A parameter needs no expansion, and a binding the expansion renames has
-    // the closure's type, which declares nothing.
-    val symbols =
-        captures.mapNotNull { captured(file, it) } +
-            listOfNotNull(file.findElementAt(offset)?.parent)
-    return symbols
+    file.findElementAt(offset)?.let(::parameterType)?.let { (_, type) ->
+        val names =
+            PsiTreeUtil.collectElements(type) {
+                it.firstChild == null && it.text.firstOrNull()?.isLetter() == true
+            }
+        return names.flatMap { definitions(it.containingFile, it.textRange.startOffset) }.distinct()
+    }
+    return captures
         .asSequence()
+        .mapNotNull { captured(file, it) }
         .map { symbol ->
             TypeDeclarationProvider.EP_NAME.extensionList
                 .firstNotNullOfOrNull { provider ->

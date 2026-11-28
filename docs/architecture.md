@@ -274,14 +274,14 @@ block's binding is the closure it is written as, and a relationship target is no
 path. The Rust plugin maps a token the macro's expansion copies from the source
 into the expansion, where it resolves. The expansion renames a producer's
 binding but copies each capture, so a wire's type is read at its first capture,
-which the bindings list beside the binding, or at a parameter's own binding. The
-reference search finds no relationship target, so the host resolves every target
-in the files the module trees list as referring; a worker of the host's, in the
-same browser, walks the trees, reading the file system through the host
-synchronously. A click opens what it finds through the IDE's navigation, which
-Back returns from. The Rust plugin's classes carry no compatibility promise: the
-plugin loads only in the RustRover release it is built against, which
-`just ide rustrover-test` checks, and CI does not build it.
+which the bindings list beside the binding; a parameter's comes from its
+signature. The reference search finds no relationship target, so the host
+resolves every target in the files the module trees list as referring; a worker
+of the host's, in the same browser, walks the trees, reading the file system
+through the host synchronously. A click opens what it finds through the IDE's
+navigation, which Back returns from. The Rust plugin's classes carry no
+compatibility promise: the plugin loads only in the RustRover release it is
+built against, which `just ide rustrover-test` checks, and CI does not build it.
 
 ## Performance budgets
 
