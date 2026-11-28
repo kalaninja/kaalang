@@ -50,14 +50,22 @@ private fun resolve(file: PsiFile, offset: Int): List<PsiElement> =
         else -> listOfNotNull(reference.resolve())
     }
 
-/** Where the name at `offset` of `file` leads, in the source. */
+/**
+ * Where the name at `offset` of `file` leads, in the source. A declaration's own name, where a
+ * `Self` target points, leads to the declaration, as rust-analyzer's does.
+ */
 fun definitions(file: PsiFile, offset: Int): List<PsiElement> =
     resolve(file, offset)
         .ifEmpty {
             copies(file, offset).flatMap { resolve(it.containingFile, it.textRange.startOffset) }
         }
+        .ifEmpty { listOfNotNull(file.findElementAt(offset)?.let(::declaration)) }
         .map(::source)
         .distinct()
+
+/** The declaration `name` is the name of. */
+private fun declaration(name: PsiElement): PsiElement? =
+    (name.parent as? PsiNameIdentifierOwner)?.takeIf { it.nameIdentifier == name }
 
 /** The binding a wire's capture at `offset` makes in the expansion. */
 private fun captured(file: PsiFile, offset: Int): PsiNameIdentifierOwner? =
