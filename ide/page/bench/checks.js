@@ -329,6 +329,13 @@ const checks = {
     await settled();
     return asked?.type === "referrers" && alone === 1 && page.cards() === 2;
   },
+  async "a file without flows shows its first type before the cursor enters one"() {
+    const page = open();
+    page.show(`// Types only.\n${types}`, 0);
+    await settled();
+    // The diagram's title ends with the name of what it draws.
+    return page.cards() === 1 && page.flow() === "Member";
+  },
   async "a card from another file draws and navigates from its own file"() {
     const page = open();
     page.show(member, member.indexOf("Member"));

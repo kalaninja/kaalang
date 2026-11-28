@@ -100,7 +100,7 @@ export function start(root, host) {
     waitingForTarget: false,
     /**
      * What the cursor was last in, by its path in the file. Until then the
-     * first flow is drawn.
+     * first flow is drawn, or the first type in a file without flows.
      */
     declared: null,
     collapseCycles: false,
@@ -139,7 +139,11 @@ export function start(root, host) {
       if (declared !== null) {
         state.declared = declared;
       }
-      const shown = state.declared ?? { flow: 0 };
+      const shown = state.declared ??
+        (await bindings.first(text, cfg)) ?? { flow: 0 };
+      if (current !== generation) {
+        return;
+      }
       if (shown.type !== type?.path) {
         type = shown.type === undefined ? null : new TypeContext(shown.type);
       }
@@ -184,7 +188,7 @@ export function start(root, host) {
         return;
       }
       if (result === null && state.declared !== null) {
-        // What the cursor was last in is gone: the first flow stands in.
+        // What the cursor was last in is gone: the first declaration stands in.
         state.declared = null;
         schedule(0);
         return;
@@ -197,7 +201,7 @@ export function start(root, host) {
       let outlines = new Map();
       let measured = true;
       if (result === null) {
-        redraw('<p class="kaalang-empty">No flow to draw.</p>');
+        redraw('<p class="kaalang-empty">Nothing to draw.</p>');
       } else {
         redraw(result.svg);
         const svg = diagram.querySelector("svg");

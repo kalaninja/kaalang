@@ -30,4 +30,5 @@ Put the cursor in `Order` (`shop/src/lib.rs`).
 | `shop/src/generated/ids.rs`       | A flow in a `#[path]` module.                                                                                                                                                                                           |
 | `shop/src/main.rs`, `billing`     | Flows that call a flow of the library and of another package.                                                                                                                                                           |
 
-Before the cursor enters a flow, a file's diagram shows its first flow.
+Before the cursor enters a flow or a type, a file's diagram shows its first
+flow, or its first type in a file without flows, as `shop/src/lib.rs`.
