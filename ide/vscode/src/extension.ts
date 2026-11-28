@@ -203,6 +203,10 @@ export function activate(context: vscode.ExtensionContext): void {
       retainContextWhenHidden: true,
       localResourceRoots: [out],
     });
+    panel.iconPath = {
+      light: vscode.Uri.joinPath(out, "icon-light.svg"),
+      dark: vscode.Uri.joinPath(out, "icon-dark.svg"),
+    };
     panel.webview.html = html(panel.webview, out);
     if (editor && editor !== source) follow(editor);
     panel.webview.onDidReceiveMessage(receive);

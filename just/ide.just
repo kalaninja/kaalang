@@ -47,6 +47,9 @@ vscode-build: wasm::build (tooling::build "fmt")
     cp ide/vscode/src/webview.js ide/vscode/out/
     cp target/wasm/web/kaalang_js.js ide/vscode/out/wasm/kaalang_js.mjs
     cp target/wasm/web/kaalang_js_bg.wasm ide/vscode/out/wasm/
+    # VS Code draws an icon as it is drawn: one in each theme's icon grey.
+    sed 's/#6C707E/#424242/' ide/icon.svg > ide/vscode/out/icon-light.svg
+    sed 's/#6C707E/#C5C5C5/' ide/icon.svg > ide/vscode/out/icon-dark.svg
 
 # Open the sample workspace in VS Code with the extension from ide/vscode.
 vscode-open: vscode-build

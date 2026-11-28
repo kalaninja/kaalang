@@ -38,6 +38,7 @@
 - `ide/page/` is the page every supported IDE shows, in plain JavaScript.
   `ide/page/bench/` tries it in a browser with a stub host, and `checks.html`
   there plays its races.
+- `ide/icon.svg` is the icon every supported IDE shows for the diagram.
 - `ide/sample/` is the Cargo workspace every supported IDE opens for manual
   checks; its README lists the cases, and `just ide sample-check` keeps it
   building.

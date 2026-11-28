@@ -30,7 +30,10 @@
         "command": "kaalang.showDiagramToSide",
         "title": "Show Diagram to the Side",
         "category": "kaalang",
-        "icon": "$(open-preview)"
+        "icon": {
+          "light": "out/icon-light.svg",
+          "dark": "out/icon-dark.svg"
+        }
       },
       {
         "command": "kaalang.showSource",
