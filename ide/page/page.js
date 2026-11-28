@@ -7,14 +7,17 @@
 // bindings.
 
 import { Crash, createBindings } from "./bindings.js";
-import { carryingAt, innermost, request, wires } from "./hotspots.js";
+import {
+  carryingAt,
+  innermost,
+  request,
+  typeParts,
+  wires,
+} from "./hotspots.js";
 import { TypeContext } from "./type-context.js";
 
 /** How long typing pauses before the page draws again, in milliseconds. */
 const PAUSE = 100;
-
-/** Counts the type cells of every page, so that each has its own id. */
-let cells = 0;
 
 /**
  * @typedef {object} Host
@@ -55,7 +58,9 @@ let cells = 0;
  *   to run the editor's own go-to action in the document drawn. The editor's
  *   cursor moves to the target, and the diagram follows it. A go-to or reveal
  *   from a card in another file includes its drawn `text`. A wire's type
- *   definition includes `captures`, the offsets where blocks capture it;
+ *   definition includes `captures`, the offsets where blocks capture it, and,
+ *   from the list of a ribbon's wires, the `name` of the one type wanted
+ *   among those the wire's type names, as `Order` in `Vec<Order>`;
  * - `{type: "types", id, uri, offsets, captures}` for the types of the values
  *   bound at these offsets, as the editor's hover gives them, with each
  *   value's captures at the same position; each answer repeats `id`;
@@ -329,7 +334,7 @@ export function start(root, host) {
   let popup = null;
   /** Numbers the lists, so that types asked for one never fill a later one. */
   let listing = 0;
-  /** The type cell of each wire listed, by its binding's offset. */
+  /** The type cell of each wire listed, with the wire, by its binding's offset. */
   const typeCells = new Map();
 
   function close() {
@@ -351,24 +356,15 @@ export function start(root, host) {
       popup.textContent = "No wires.";
     }
     for (const wire of listed) {
-      const name = document.createElement("button");
-      name.type = "button";
+      const name = document.createElement("div");
       name.textContent = wire.name;
-      name.addEventListener("click", () => {
-        close();
-        host.send({
-          type: "typeDefinition",
-          uri,
-          offset: wire.start,
-          captures: wire.captures,
-        });
-      });
       const type = document.createElement("span");
-      type.id = `kaalang-type-${++cells}`;
-      name.setAttribute("aria-describedby", type.id);
-      typeCells.set(wire.start, type);
+      typeCells.set(wire.start, { cell: type, wire, uri });
       popup.append(name, type);
     }
+    popup.addEventListener("pointermove", (event) =>
+      popup.classList.toggle("kaalang-linking", navigating(event)),
+    );
     // It grows away from the nearer edges, so that it stays in view.
     const { clientX: x, clientY: y } = event;
     if (x > innerWidth / 2) {
@@ -383,7 +379,7 @@ export function start(root, host) {
     }
     root.append(popup);
     popup.tabIndex = -1;
-    (popup.querySelector("button") ?? popup).focus();
+    popup.focus();
     if (listed.length > 0) {
       host.send({
         type: "types",
@@ -393,6 +389,33 @@ export function start(root, host) {
         captures: listed.map((wire) => wire.captures),
       });
     }
+  }
+
+  /**
+   * Writes a wire's type into its cell, each type it names a link to that type,
+   * which a pointer follows with Ctrl, as in the diagram, and a key without.
+   */
+  function fill({ cell, wire, uri }, text) {
+    cell.replaceChildren(
+      ...typeParts(text).map(({ text, name }) => {
+        if (name === undefined) return text;
+        const link = document.createElement("button");
+        link.type = "button";
+        link.textContent = text;
+        link.addEventListener("click", (event) => {
+          if (event.detail > 0 && !navigating(event)) return;
+          close();
+          host.send({
+            type: "typeDefinition",
+            uri,
+            offset: wire.start,
+            captures: wire.captures,
+            name,
+          });
+        });
+        return link;
+      }),
+    );
   }
 
   /** Ctrl, or Cmd on macOS, as an editor goes to a definition. */
@@ -412,6 +435,7 @@ export function start(root, host) {
       if (event.key === "Escape") {
         close();
       }
+      popup?.classList.toggle("kaalang-linking", navigating(event));
       if (pointer !== null) {
         highlight(targets(pointer, navigating(event)));
       }
@@ -503,9 +527,9 @@ export function start(root, host) {
           break;
         }
         for (const [offset, type] of Object.entries(message.types)) {
-          const cell = typeCells.get(Number(offset));
-          if (cell !== undefined) {
-            cell.textContent = type ?? "";
+          const listed = typeCells.get(Number(offset));
+          if (listed !== undefined) {
+            fill(listed, type ?? "");
           }
         }
         break;

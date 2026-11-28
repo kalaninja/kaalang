@@ -151,3 +151,24 @@ export function request(hotspot, uris, texts, focus) {
       };
   }
 }
+
+/** A type a type's text names, capitalized, as Rust writes types. */
+const TYPE_NAME =
+  /(?<![\p{ID_Continue}'])(?:\p{ID_Start}\p{ID_Continue}*::)*(\p{Lu}\p{ID_Continue}*)/gu;
+
+/**
+ * A type's text in parts: the text between, and each type it names, with the
+ * last segment of its path as the `name` a host finds it by. Primitives and
+ * lifetimes name none.
+ */
+export function typeParts(text) {
+  const parts = [];
+  let at = 0;
+  for (const found of text.matchAll(TYPE_NAME)) {
+    if (found.index > at) parts.push({ text: text.slice(at, found.index) });
+    parts.push({ text: found[0], name: found[1] });
+    at = found.index + found[0].length;
+  }
+  if (at < text.length) parts.push({ text: text.slice(at) });
+  return parts;
+}

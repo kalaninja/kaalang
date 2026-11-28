@@ -1,6 +1,5 @@
 package kaalang.rustrover
 
-import com.intellij.codeInsight.navigation.actions.TypeDeclarationProvider
 import com.intellij.lang.ExpressionTypeProvider
 import com.intellij.lang.LanguageExpressionTypes
 import com.intellij.openapi.application.ReadAction
@@ -9,14 +8,25 @@ import com.intellij.openapi.util.text.StringUtil
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiNameIdentifierOwner
+import com.intellij.psi.PsiNamedElement
 import com.intellij.psi.PsiPolyVariantReference
 import com.intellij.psi.util.PsiTreeUtil
 import org.rust.lang.core.macros.findExpansionElements
 import org.rust.lang.core.macros.findNavigationTargetIfMacroExpansion
 import org.rust.lang.core.psi.RsImplItem
 import org.rust.lang.core.psi.RsLetDecl
+import org.rust.lang.core.psi.RsPatBinding
 import org.rust.lang.core.psi.RsSelfParameter
+import org.rust.lang.core.psi.RsTypeReference
 import org.rust.lang.core.psi.RsValueParameter
+import org.rust.lang.core.types.normType
+import org.rust.lang.core.types.ty.Ty
+import org.rust.lang.core.types.ty.TyAdt
+import org.rust.lang.core.types.ty.TyArray
+import org.rust.lang.core.types.ty.TyRef
+import org.rust.lang.core.types.ty.TySlice
+import org.rust.lang.core.types.ty.TyTuple
+import org.rust.lang.core.types.type
 
 // What RustRover's engine knows at a place of a `#[kaa]` item. The platform
 // reads such an item as written: a block's binding is the closure it is
@@ -135,32 +145,36 @@ fun typeText(hint: String): String? =
     }
 
 /**
- * The declarations of the type of the wire bound at `offset`: a parameter's are those its declared
- * type names, any other wire's those of the type of its binding at a capture in `captures`.
+ * The declarations of the types the type of the wire bound at `offset` names, outermost first:
+ * `Vec` and `Order` for `Vec<Order>`, or only those called `name` when any is. A parameter's type
+ * is as its signature declares it, any other wire's that of its binding at a capture in `captures`;
+ * the platform's own type declaration gives only the outermost.
  */
-fun typeDeclarations(file: PsiFile, offset: Int, captures: List<Int>): List<PsiElement> {
-    file.findElementAt(offset)?.let(::parameterType)?.let { (_, type) ->
-        val names =
-            PsiTreeUtil.collectElements(type) {
-                it.firstChild == null && it.text.firstOrNull()?.isLetter() == true
-            }
-        return names.flatMap { definitions(it.containingFile, it.textRange.startOffset) }.distinct()
-    }
-    return captures
-        .asSequence()
-        .mapNotNull { captured(file, it) }
-        .map { symbol ->
-            TypeDeclarationProvider.EP_NAME.extensionList
-                .firstNotNullOfOrNull { provider ->
-                    provider.getSymbolTypeDeclarations(symbol)?.takeIf { it.isNotEmpty() }
-                }
-                .orEmpty()
-        }
-        .firstOrNull { it.isNotEmpty() }
-        .orEmpty()
-        .map(::source)
-        .distinct()
+fun typeDeclarations(
+    file: PsiFile,
+    offset: Int,
+    captures: List<Int>,
+    name: String? = null,
+): List<PsiElement> {
+    val type =
+        (file.findElementAt(offset)?.let(::parameterType)?.second as? RsTypeReference)?.normType
+            ?: captures.firstNotNullOfOrNull { (captured(file, it) as? RsPatBinding)?.type }
+            ?: return emptyList()
+    val all = declarations(type)
+    val named = all.filter { name != null && (it as? PsiNamedElement)?.name == name }
+    return named.ifEmpty { all }.map(::source).distinct()
 }
+
+/** The declarations of the types `type` names, outermost first. */
+private fun declarations(type: Ty): List<PsiElement> =
+    when (type) {
+        is TyAdt -> listOf(type.item) + type.typeArguments.flatMap(::declarations)
+        is TyRef -> declarations(type.referenced)
+        is TyTuple -> type.types.flatMap(::declarations)
+        is TyArray -> declarations(type.base)
+        is TySlice -> declarations(type.elementType)
+        else -> emptyList()
+    }
 
 /** Where a declaration stands: its file and its name. */
 fun identity(element: PsiElement): Pair<String?, Int> =

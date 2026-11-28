@@ -22,12 +22,12 @@ Put the cursor in `Order` (`shop/src/lib.rs`).
 
 ## Flows
 
-| Where                             | Case                                                                                                                                                            |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shop/src/flows.rs`, `review`     | Question, choice, three `hold` producers merging, and a call: Ctrl-click `total` opens it, `due` opens `Money`. Click a connection or merge to list its ribbon. |
-| `count_items`, `boxes`, `restock` | A `for` cycle, a `loop` cycle leaving through a question, and stages.                                                                                           |
-| `Order::ship`                     | A method with its receiver as a wire, and a parameter the off `gift` feature removes.                                                                           |
-| `shop/src/generated/ids.rs`       | A flow in a `#[path]` module.                                                                                                                                   |
-| `shop/src/main.rs`, `billing`     | Flows that call a flow of the library and of another package.                                                                                                   |
+| Where                             | Case                                                                                                                                                                                                                    |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shop/src/flows.rs`, `review`     | Question, choice, three `hold` producers merging, and a call: Ctrl-click `total` opens it, `due` opens `Money`. Click a connection or merge to list its ribbon; Ctrl-click `Hold` in `Option<Hold>` there opens `Hold`. |
+| `count_items`, `boxes`, `restock` | A `for` cycle, a `loop` cycle leaving through a question, and stages.                                                                                                                                                   |
+| `Order::ship`                     | A method with its receiver as a wire, and a parameter the off `gift` feature removes.                                                                                                                                   |
+| `shop/src/generated/ids.rs`       | A flow in a `#[path]` module.                                                                                                                                                                                           |
+| `shop/src/main.rs`, `billing`     | Flows that call a flow of the library and of another package.                                                                                                                                                           |
 
 Before the cursor enters a flow, a file's diagram shows its first flow.

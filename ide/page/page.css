@@ -103,19 +103,28 @@
   border-radius: 3px;
 }
 
-.kaalang-popup > button {
-  padding: 0;
-  font: inherit;
-  text-align: start;
-  color: var(--vscode-textLink-foreground, #2563eb);
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-
 .kaalang-popup > span {
   color: var(--kaalang-muted);
   overflow-wrap: anywhere;
+}
+
+/* A type a wire's type names, a link while Ctrl is down, as in the diagram. */
+.kaalang-popup button {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+}
+
+.kaalang-popup.kaalang-linking {
+  cursor: auto;
+}
+
+.kaalang-popup.kaalang-linking button:hover {
+  color: var(--vscode-textLink-foreground, #2563eb);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 /*

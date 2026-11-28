@@ -375,7 +375,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
         ReadAction.nonBlocking<List<PsiElement>> {
                 val psi = psiFile(file) ?: return@nonBlocking emptyList()
                 if (definition) definitions(psi, offset)
-                else typeDeclarations(psi, offset, captures)
+                else typeDeclarations(psi, offset, captures, message["name"]?.asText())
             }
             .inSmartMode(project)
             .withDocumentsCommitted(project)
