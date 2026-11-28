@@ -82,7 +82,7 @@ Before committing:
   `crates/kaalang-compiler/src/source/`, check the cases of
   `ide/sample/README.md` in every supported IDE: `just ide vscode-open`, then
   **Show Diagram to the Side** in the editor title; `just ide rustrover-open`,
-  then the **kaalang** tool window.
+  then **Show Diagram** in the editor's tab bar.
 - After a change under `ide/rustrover/`, run `just ide rustrover-test`, which
   the baseline leaves out.
 

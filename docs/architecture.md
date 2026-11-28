@@ -43,8 +43,9 @@
   building.
 - `ide/vscode/` is the VS Code extension, in TypeScript: it shows the page in a
   webview, in place of a Rust editor or beside it.
-- `ide/rustrover/` is the RustRover plugin, in Kotlin: it shows the page in a
-  tool window. Gradle builds it against RustRover, which it downloads.
+- `ide/rustrover/` is the RustRover plugin, in Kotlin: it shows the page in an
+  editor tab of its own, which the IDE places beside the code, alone, or in
+  another window. Gradle builds it against RustRover, which it downloads.
 
 Recipes live in `justfile` and `just/` and run from the repository root with
 [just](https://just.systems); `just` and `just <module>` list them. Every recipe
@@ -267,7 +268,7 @@ incoming cards, module paths, and go-to actions, waits for trust.
 In RustRover,
 [`ide/rustrover/`](../ide/rustrover/src/main/kotlin/kaalang/rustrover/DiagramView.kt)
 shows the page in a JCEF browser, which loads it from the plugin's resources, in
-a tool window that follows the last active Rust editor of the project. The
+an editor tab that follows the last active Rust editor of the project. The
 platform has no API for the cfg set or the Cargo targets, so the host takes them
 from the Rust plugin's own classes: the crate RustRover reads a file in, with
 its set, `test` included unless RustRover reads `cfg(test)` as false, and the
