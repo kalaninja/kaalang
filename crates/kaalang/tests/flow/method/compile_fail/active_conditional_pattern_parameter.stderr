@@ -1,0 +1,5 @@
+error: kaalang flow parameters must use simple identifiers
+ --> tests/flow/method/compile_fail/active_conditional_pattern_parameter.rs:4:23
+  |
+4 | fn read(#[cfg(all())] (_first, _second): (u8, u8), value: u8) -> u8 {
+  |                       ^^^^^^^^^^^^^^^^^

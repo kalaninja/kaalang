@@ -404,31 +404,31 @@ pub(crate) fn input_bindings(inputs: &[Input], bindings: &Bindings) -> TokenStre
 /// # Errors
 ///
 /// Returns the same errors as [`crate::build`].
-pub fn expand(function: ItemFn) -> Result<ItemFn> {
-    expand_in_scope(function, Span::mixed_site())
-}
+pub fn expand(mut function: ItemFn) -> Result<ItemFn> {
+    // The span the signature gives the parameters' identifiers.
+    let scope = Span::mixed_site();
+    let (analysis, errors) = crate::conditional::analyze(&function)?;
+    if analysis.stages.is_empty() {
+        // Diagram realizability is required even when compilation discards the arrangement.
+        let topology = crate::project(&analysis, false);
+        crate::construct(&analysis, &topology)?;
 
-/// Expands as [`expand`] does, binding the parameters at `scope`, the span the
-/// shell's signature gives their identifiers.
-pub(crate) fn expand_in_scope(mut function: ItemFn, scope: Span) -> Result<ItemFn> {
-    let analysis = crate::analyze(&function)?;
-    if !analysis.stages.is_empty() {
-        return stage::expand(function, &analysis, scope);
+        let bindings = Bindings::new(&analysis);
+        let parameters = parameters::emit(&mut function, &analysis, &bindings, scope);
+        let body = flow(&analysis.flow, &analysis.execution_plan, &bindings);
+        // Lower in place to preserve `Self`, enclosing generics, and receiver scope.
+        *function.block = syn::parse2(quote!({
+            {
+                #parameters
+                #body
+            }
+        }))?;
+    } else {
+        function = stage::expand(function, &analysis, scope)?;
     }
-    // Diagram realizability is required even when compilation discards the arrangement.
-    let topology = crate::project(&analysis, false);
-    crate::construct(&analysis, &topology)?;
-
-    let bindings = Bindings::new(&analysis);
-    let parameters = parameters::emit(&mut function, &bindings, scope);
-    let body = flow(&analysis.flow, &analysis.execution_plan, &bindings);
-    // Lower in place to preserve `Self`, enclosing generics, and receiver scope.
-    *function.block = syn::parse2(quote!({
-        {
-            #parameters
-            #body
-        }
-    }))?;
-
+    if !errors.is_empty() {
+        let body = &function.block;
+        *function.block = syn::parse2(quote!({ #errors #body }))?;
+    }
     Ok(function)
 }

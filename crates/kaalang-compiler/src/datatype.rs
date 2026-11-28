@@ -11,6 +11,7 @@ use syn::{
 };
 
 use crate::{
+    conditional,
     configure::{cfg_attributes, is_cfg_attr, split_at_commas},
     is_kaalang_attribute,
     parse::{annotation_name, description, literal_text, path_annotation_name},
@@ -62,6 +63,9 @@ pub struct Relationship {
     /// The `cfg` attributes of the field and its variant: the target exists
     /// only where they hold.
     pub cfgs: Vec<Attribute>,
+    /// The guards of the type parameters under `cfg` spelled like the
+    /// target: where a parameter remains, it shadows the target.
+    pub shadowing: Vec<Vec<Attribute>>,
 }
 
 impl TypeDeclaration {
@@ -328,13 +332,32 @@ pub(crate) fn expansion(arguments: &TokenStream, mut item: Item) -> Result<(Item
             .relationships()
             .into_iter()
             .map(|relationship| {
-                let (import, cfgs) = (import(&relationship.target), &relationship.cfgs);
-                quote!(#(#cfgs)* #import)
+                let check = target_check(&relationship.target, &relationship.shadowing);
+                let cfgs = &relationship.cfgs;
+                quote!(#(#cfgs)* #check)
             })
             .collect::<TokenStream>(),
     );
     let checks = (!checks.is_empty()).then(|| quote! { const _: () = { #checks }; });
     Ok((item, quote!(#checks)))
+}
+
+/// The import that checks `target`, or, where a type parameter under `cfg` may
+/// shadow it, the import unless one remains and the error if one does. The
+/// selection stands in a `const` of its own, so a guard before it covers it.
+fn target_check(target: &Path, shadowing: &[Vec<Attribute>]) -> TokenStream {
+    let import = import(target);
+    if shadowing.is_empty() {
+        return import;
+    }
+    let error = Error::new_spanned(target, TYPE_PARAMETER_TARGET).into_compile_error();
+    let selection = conditional::select(
+        &Ident::new("__kaalang_relationship", Span::mixed_site()),
+        &import,
+        &error,
+        shadowing.iter().cloned(),
+    );
+    quote!(const _: () = { #selection };)
 }
 
 /// The import that has rustc resolve `target`, placed at it, where rustc
@@ -361,7 +384,9 @@ fn expand_fields<'a>(
                 .into_iter()
                 .next()
                 .and_then(|field| match field.annotation {
-                    Some(Annotation::Refer(relationship)) => Some(relationship.target),
+                    Some(Annotation::Refer(relationship)) => {
+                        Some(target_check(&relationship.target, &relationship.shadowing))
+                    }
                     _ => None,
                 }))
         }));
@@ -374,7 +399,7 @@ fn expand_fields<'a>(
 fn expand_annotations(
     attributes: &mut Vec<Attribute>,
     outer: &[Attribute],
-    mut validate: impl FnMut(&[Attribute]) -> Result<Option<Path>>,
+    mut validate: impl FnMut(&[Attribute]) -> Result<Option<TokenStream>>,
 ) -> TokenStream {
     let (kept, annotations) = lift_annotations(attributes);
     *attributes = kept;
@@ -394,9 +419,9 @@ fn expand_annotations(
             quote! { #(#cfgs)* #condition #check }
         };
         match validate(std::slice::from_ref(annotation)) {
-            Ok(target) => {
-                if let Some(target) = target {
-                    checks.extend(guarded(import(&target), &[]));
+            Ok(check) => {
+                if let Some(check) = check {
+                    checks.extend(guarded(check, &[]));
                 }
                 for &(previous, prior) in &valid {
                     if let Err(error) = validate(&[Attribute::clone(prior), annotation.clone()]) {
@@ -572,6 +597,8 @@ fn misplaced_case(attribute: &Attribute) -> Error {
     Error::new_spanned(attribute, "`case` describes an enum variant")
 }
 
+const TYPE_PARAMETER_TARGET: &str = "a type parameter is not a relationship target";
+
 /// Parses `refer(Target, "description")` on a field of the type `owner` under
 /// `cfgs`, or on a type alias, which has no owner.
 fn relationship(
@@ -613,6 +640,7 @@ fn relationship(
             "a relationship target is written without parameters",
         ));
     }
+    let mut shadowing = Vec::new();
     if target.is_ident("Self") {
         // As in Rust, `Self` names the type in its fields, and an alias has none.
         let Some(owner) = owner else {
@@ -622,20 +650,24 @@ fn relationship(
         let mut name = owner.clone();
         name.set_span(target.span());
         target = name.into();
-    } else if let Some(name) = target.get_ident()
-        && generics
+    } else if let Some(name) = target.get_ident() {
+        for parameter in generics
             .type_params()
-            .any(|parameter| parameter.ident.unraw() == name.unraw())
-    {
-        return Err(Error::new_spanned(
-            name,
-            "a type parameter is not a relationship target",
-        ));
+            .filter(|parameter| parameter.ident.unraw() == name.unraw())
+        {
+            // rustc decides whether a parameter under `cfg` remains.
+            let guards = cfg_attributes(&parameter.attrs);
+            if guards.is_empty() {
+                return Err(Error::new_spanned(name, TYPE_PARAMETER_TARGET));
+            }
+            shadowing.push(guards);
+        }
     }
     Ok(Relationship {
         target,
         description: text,
         cfgs,
+        shadowing,
     })
 }
 

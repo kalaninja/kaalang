@@ -1,0 +1,5 @@
+error: every kaalang flow input must have a consumer
+ --> tests/flow/empty_flow/compile_fail/active_uncaptured_parameter.rs:4:38
+  |
+4 | fn invalid(name: &str, #[cfg(all())] log: &mut Vec<String>) -> String {
+  |                                      ^^^

@@ -6,6 +6,9 @@ use syn::{Error, Result};
 
 use crate::model::{Flow, FlowKind};
 
+pub(crate) const UNKNOWN_INPUT: &str =
+    "a kaalang block input must name a flow input or an earlier block output";
+
 /// Resolves a parsed flow's wires: every reachable input names an earlier
 /// producer and declarations do not collide with themselves.
 pub(crate) fn flow(flow: &Flow) -> Result<()> {
@@ -38,10 +41,7 @@ pub(crate) fn flow(flow: &Flow) -> Result<()> {
                 ));
             }
             if !producers.contains(&input.ident) {
-                return Err(Error::new(
-                    input.ident.span(),
-                    "a kaalang block input must name a flow input or an earlier block output",
-                ));
+                return Err(Error::new(input.ident.span(), UNKNOWN_INPUT));
             }
             if input.borrowed
                 && input.mutable
