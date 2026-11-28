@@ -55,6 +55,12 @@ val json = ObjectMapper()
 fun message(type: String): ObjectNode = json.createObjectNode().put("type", type)
 
 /**
+ * Whether `file` is one of `project`'s sources, which the diagram follows, not what a build writes.
+ */
+fun inSources(project: Project, file: VirtualFile?): Boolean =
+    file != null && file.isValid && ProjectFileIndex.getInstance(project).isInContent(file)
+
+/**
  * The shared page in a browser, following the last Rust editor of the project that was active: it
  * hands the page that editor's text and cursor with the cfg set RustRover reads it with, carries
  * out a click with the IDE's navigation, and answers what the page asks of the engine: the wires'
@@ -65,7 +71,6 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
     private val query = JBCefJSQuery.create(browser as JBCefBrowserBase)
     private val modules = Modules(::post)
     private val changes = Alarm(Alarm.ThreadToUse.SWING_THREAD, this)
-    private val index = ProjectFileIndex.getInstance(project)
     private var ready = false
     private var source: Editor? = null
     /** Counts the questions for a cfg set; only the latest answer is sent. */
@@ -186,16 +191,18 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                 private var deleting = false
 
                 override fun before(events: List<VFileEvent>) {
-                    deleting = events.any { it is VFileDeleteEvent && inSources(it.file) }
+                    deleting = events.any { it is VFileDeleteEvent && inSources(project, it.file) }
                 }
 
                 override fun after(events: List<VFileEvent>) {
                     val ours = events.filter { event ->
                         when (event) {
                             is VFileDeleteEvent -> false
-                            is VFileMoveEvent -> inSources(event.file) || inSources(event.oldParent)
-                            is VFileCopyEvent -> inSources(event.newParent)
-                            else -> event.file?.let(::inSources) == true
+                            is VFileMoveEvent ->
+                                inSources(project, event.file) ||
+                                    inSources(project, event.oldParent)
+                            is VFileCopyEvent -> inSources(project, event.newParent)
+                            else -> inSources(project, event.file)
                         }
                     }
                     // A file or a directory created, deleted, or moved can change any
@@ -228,7 +235,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
             object : DocumentListener {
                 override fun documentChanged(event: DocumentEvent) {
                     val file = FileDocumentManager.getInstance().getFile(event.document) ?: return
-                    if (file.extension != "rs" || !inSources(file)) return
+                    if (file.extension != "rs" || !inSources(project, file)) return
                     val own = event.document == source?.document
                     edited += file.path
                     later(send = own)
@@ -239,10 +246,6 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
             this,
         )
     }
-
-    /** Whether `file` is one of this project's sources, not what a build writes. */
-    private fun inSources(file: VirtualFile?): Boolean =
-        file != null && file.isValid && index.isInContent(file)
 
     /**
      * Hands on a burst once: one text for every caret of a multi-caret edit, one forget per file.
@@ -270,7 +273,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
     /** Follows a Rust editor of the project's sources. */
     private fun follow(editor: Editor?) {
         val file = editor?.virtualFile ?: return
-        if (file.extension != "rs" || !inSources(file)) return
+        if (file.extension != "rs" || !inSources(project, file)) return
         val moved = editor.document != source?.document
         source = editor
         send()

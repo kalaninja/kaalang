@@ -118,13 +118,15 @@ fun showDiagram(project: Project) {
         )
 }
 
-/** Opens the project's diagram from a Rust editor. */
+/** Opens the project's diagram from a Rust editor of its sources, the files the diagram follows. */
 class ShowDiagram : AnAction(), DumbAware {
     override fun getActionUpdateThread() = ActionUpdateThread.BGT
 
     override fun update(event: AnActionEvent) {
+        val project = event.project
+        val file = event.getData(CommonDataKeys.VIRTUAL_FILE)
         event.presentation.isEnabledAndVisible =
-            event.project != null && event.getData(CommonDataKeys.VIRTUAL_FILE)?.extension == "rs"
+            project != null && file?.extension == "rs" && inSources(project, file)
     }
 
     override fun actionPerformed(event: AnActionEvent) {
@@ -132,7 +134,9 @@ class ShowDiagram : AnAction(), DumbAware {
     }
 }
 
-/** A gutter icon at the name of each `#[kaa]` item, which shows the item's diagram. */
+/**
+ * A gutter icon at the name of each `#[kaa]` item of the sources, which shows the item's diagram.
+ */
 class DiagramMarker : LineMarkerProvider, DumbAware {
     override fun getLineMarkerInfo(element: PsiElement): LineMarkerInfo<*>? {
         val item = element.parent
@@ -140,7 +144,8 @@ class DiagramMarker : LineMarkerProvider, DumbAware {
             item !is RsNameIdentifierOwner ||
                 item !is RsOuterAttributeOwner ||
                 item.nameIdentifier != element ||
-                item.rawOuterMetaItems.none { it.path?.referenceName == "kaa" }
+                item.rawOuterMetaItems.none { it.path?.referenceName == "kaa" } ||
+                !inSources(item.project, item.containingFile?.virtualFile)
         ) {
             return null
         }
