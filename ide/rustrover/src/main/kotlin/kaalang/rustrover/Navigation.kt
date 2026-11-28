@@ -44,27 +44,34 @@ fun select(project: Project, file: VirtualFile, start: Int, end: Int) =
             }
     }
 
+/**
+ * A target as a choice lists it: a list of PSI elements would hand one to the platform's data
+ * context on the UI thread, which the platform reports as an error.
+ */
+private class Choice(val text: String, val file: VirtualFile, val offset: Int)
+
 /** Opens `targets`, offering a choice when there are several, or says that none was found. */
 fun open(project: Project, targets: List<PsiElement>, editor: Editor?, none: String) {
-    fun go(target: PsiElement) =
+    val choices = targets.mapNotNull { target ->
+        val file = target.containingFile?.virtualFile ?: return@mapNotNull null
+        val text =
+            (target as? NavigationItem)?.presentation?.presentableText
+                ?: target.text.lineSequence().first()
+        Choice(text, file, target.textOffset)
+    }
+    fun go(choice: Choice) =
         navigation(project) {
-            val file = target.containingFile?.virtualFile ?: return@navigation
             PsiNavigationSupport.getInstance()
-                .createNavigatable(project, file, target.textOffset)
+                .createNavigatable(project, choice.file, choice.offset)
                 .navigate(true)
         }
-    when (targets.size) {
+    when (choices.size) {
         0 -> editor?.let { HintManager.getInstance().showInformationHint(it, none) }
-        1 -> go(targets.single())
+        1 -> go(choices.single())
         else ->
             JBPopupFactory.getInstance()
-                .createPopupChooserBuilder(targets)
-                .setRenderer(
-                    textListCellRenderer { target ->
-                        (target as? NavigationItem)?.presentation?.presentableText
-                            ?: target.text.lineSequence().first()
-                    },
-                )
+                .createPopupChooserBuilder(choices)
+                .setRenderer(textListCellRenderer { it.text })
                 .setItemChosenCallback(::go)
                 .createPopup()
                 .showInFocusCenter()
