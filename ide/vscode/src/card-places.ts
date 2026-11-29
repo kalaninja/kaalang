@@ -54,7 +54,8 @@ export function forgetModules(file?: string): void {
 
 /** Explicit #[path] modules can have an extension VS Code opens as plain text. */
 export function knownModule(uri: vscode.Uri): boolean {
-  return uri.scheme === "file" && known.has(uri.fsPath);
+  // `known` holds real paths, and the editor may hold a symlink.
+  return uri.scheme === "file" && known.has(realFile(uri.fsPath));
 }
 
 /** The module trees of `roots`, read with the `unsaved` texts by real path. */
