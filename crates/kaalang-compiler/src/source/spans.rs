@@ -47,6 +47,38 @@ impl Analysis {
         }
     }
 
+    /// Where the expansion binds the wire `producer` binds, a producer of the
+    /// local flow `part`, to a block's own name for it: each capture the
+    /// expansion copies from the source, a borrow binding a reference to the
+    /// wire's value. A wire preparation shares with a stage counts the stage's
+    /// captures too.
+    ///
+    /// # Panics
+    ///
+    /// Panics unless `producer` is one of that local flow.
+    #[must_use]
+    pub fn captures(&self, part: Option<usize>, producer: ProducerId) -> Vec<Span> {
+        let local = self.part(part);
+        let wire = local.flow.wire(producer);
+        let sharing = self.stages.iter().filter(|stage| {
+            part.is_none() && stage.entry != *wire && stage.analysis.flow.flow_inputs.contains(wire)
+        });
+        std::iter::once(local)
+            .chain(sharing.map(|stage| &*stage.analysis))
+            .flat_map(|analysis| &analysis.flow.blocks)
+            // As the expansion binds them: a loop cycle binds no gate, and a
+            // hidden export renames what it forwards.
+            .filter(|block| match block.kind {
+                BlockKind::Cycle => block.iteration.is_some(),
+                BlockKind::End | BlockKind::Export => false,
+                _ => true,
+            })
+            .flat_map(|block| &block.inputs)
+            .filter(|input| input.binds() && input.ident == *wire)
+            .map(|input| input.alias.span())
+            .collect()
+    }
+
     /// The source `node`, a node of the local flow `part`, draws: where its
     /// block starts, at its kind attribute. Start draws the flow's name, a
     /// stage's entry its stage and a transition the stage it selects, each at the
@@ -130,5 +162,118 @@ fn operands(value: &Expr) -> Vec<Option<&Ident>> {
         Expr::Tuple(tuple) if tuple.elems.is_empty() => vec![None],
         Expr::Tuple(tuple) => tuple.elems.iter().flat_map(operands).collect(),
         _ => unreachable!("a return value is validated as captured inputs"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{Analysis, ProducerId, tests::model};
+
+    /// The lines of the captures of the output of the block `described`.
+    fn capture_lines(analysis: &Analysis, described: &str) -> Vec<usize> {
+        let block = analysis
+            .flow
+            .blocks
+            .iter()
+            .position(|block| block.description.as_deref() == Some(described))
+            .unwrap();
+        analysis
+            .captures(None, ProducerId::BlockOutput { block, output: 0 })
+            .iter()
+            .map(|span| span.start().line)
+            .collect()
+    }
+
+    #[test]
+    fn captures_include_a_borrow() {
+        let model = model(
+            r#"#[kaa]
+            fn scale(value: i32) -> i32 {
+                #[kaa::question("Is the value positive?")]
+                let (positive, negative) = |&value| *value > 0;
+
+                #[kaa::action("Double it.")]
+                let scaled = |positive, value| value * 2;
+
+                #[kaa::action("Negate it.")]
+                let scaled = |negative, value| -value;
+
+                |scaled| return scaled;
+            }"#,
+        );
+        let lines: Vec<usize> = model
+            .analysis
+            .captures(None, ProducerId::FlowInput(0))
+            .iter()
+            .map(|span| span.start().line)
+            .collect();
+        assert_eq!(lines, [4, 7, 10]);
+    }
+
+    #[test]
+    fn captures_reach_a_stage_from_each_producer_in_preparation() {
+        let model = model(
+            r#"#[kaa]
+            fn settle(flag: bool) -> u8 {
+                #[kaa::question("Big?")]
+                let (yes, no) = |flag| flag;
+
+                #[kaa::action("Take one.")]
+                let base = |yes| 1u8;
+
+                #[kaa::action("Take two.")]
+                let base = |no| 2u8;
+
+                #[kaa::action("Begin.")]
+                let go = |&base| ();
+
+                #[kaa::stage("Return it.")]
+                |go| {
+                    |base| return base;
+                };
+            }"#,
+        );
+        assert_eq!(capture_lines(&model.analysis, "Take two."), [13, 17]);
+    }
+
+    #[test]
+    fn captures_leave_out_a_loop_cycle_gate() {
+        let model = model(
+            r#"#[kaa]
+            fn spin(start: u8) -> u8 {
+                #[kaa::action("Step.")]
+                let ready = |start| start + 1;
+
+                #[kaa::cycle("Wait until ready.")]
+                let done = |ready| loop {
+                    #[kaa::question("Ready?")]
+                    let (done, again) = |&ready| *ready > 0;
+
+                    |again| continue;
+                };
+
+                |done, ready| return ready;
+            }"#,
+        );
+        assert_eq!(capture_lines(&model.analysis, "Step."), [9, 14]);
+    }
+
+    #[test]
+    fn captures_leave_out_the_receiver() {
+        let model = model(
+            r#"#[kaa]
+            fn read(self) -> u8 {
+                #[kaa::action("Read it.")]
+                let value = |self| self.0;
+
+                |value| return value;
+            }"#,
+        );
+        assert!(
+            model
+                .analysis
+                .captures(None, ProducerId::FlowInput(0))
+                .is_empty()
+        );
     }
 }

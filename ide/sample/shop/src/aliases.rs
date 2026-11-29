@@ -1,5 +1,5 @@
-//! A renamed import: rust-analyzer's reference search stops at `as`, so the
-//! editor finds `Refund` through the target's definition.
+//! A renamed import, which a reference search does not follow: the editor
+//! finds `Refund` through the target's definition.
 
 use kaalang::kaa;
 

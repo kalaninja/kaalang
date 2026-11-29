@@ -1,6 +1,10 @@
 # The formatting image, selected with MISE_ENV=fmt: nightly rustfmt for the
-# import options in `rustfmt.toml`, and Node.js for Prettier and the VS Code
-# extension's TypeScript.
+# import options in `rustfmt.toml`, Node.js for Prettier and the VS Code
+# extension's TypeScript, and a JDK for ktfmt, a jar that needs the compiler's
+# `jdk.compiler` module.
 [tools]
 rust = { version = "nightly-2026-10-01", profile = "minimal", components = "rustfmt" }
 node = "24.21.0"
+"npm:prettier" = "3.6.2"
+java = "temurin-25.0.5.1+2.0.LTS"
+"aqua:facebook/ktfmt" = "0.65.1"

@@ -44,6 +44,7 @@ async function following(active) {
   const handlers = {};
   const webview = events({
     asWebviewUri: (uri) => uri,
+    onDidReceiveMessage: (handle) => (handlers.receive = handle),
     postMessage(message) {
       if (message.type === "document") {
         assert.equal(message.waitForTarget, true);
@@ -53,7 +54,10 @@ async function following(active) {
     },
   });
   const vscode = {
-    Uri: { joinPath: (base, name) => uri(`${base.path}/${name}`) },
+    Uri: {
+      joinPath: (base, name) => uri(`${base.path}/${name}`),
+      parse: (text) => uri(text.replace("file://", "")),
+    },
     ViewColumn: { Active: 1 },
     commands: { registerCommand: (name, handle) => commands.set(name, handle) },
     window: events({
@@ -123,12 +127,17 @@ test("the diagram keeps a pending external Rust editor when its webview takes fo
   second.resolve(located);
   await second.promise;
   assert.deepEqual(host.shown, named([external, local]));
-  await new Promise(setImmediate);
-  assert.deepEqual(host.targets.at(-1), {
+});
+
+test("a question for the cfg set is answered with its id", async () => {
+  const local = editor("/workspace/lib.rs");
+  const host = await following(local);
+  await host.receive({
     type: "target",
-    uri: local.document.uri.toString(),
-    cfg: "",
+    id: 7,
+    uri: "file:///workspace/lib.rs",
   });
+  assert.deepEqual(host.targets, [{ type: "target", id: 7, cfg: "" }]);
 });
 
 test("an edit in the source leaves a pending external Rust editor to follow", async () => {

@@ -1,7 +1,13 @@
 import assert from "node:assert";
 import test from "node:test";
 
-import { carryingAt, innermost, request, wires } from "../hotspots.js";
+import {
+  carryingAt,
+  innermost,
+  request,
+  typeParts,
+  wires,
+} from "../hotspots.js";
 
 /** A cycle boundary around a node and a wire name in its body. */
 const boundary = {
@@ -32,6 +38,7 @@ const wire = {
   bottom: 134,
   start: 50,
   end: 55,
+  captures: [70],
 };
 /**
  * Two connections sharing a rail inside the cycle, below the node, along
@@ -169,11 +176,12 @@ test("a call asks for its callee's definition", () => {
   });
 });
 
-test("a wire name asks for its value's type", () => {
+test("a wire name asks for its value's type, with where blocks capture it", () => {
   assert.deepEqual(request(wire, ["a.rs"]), {
     type: "typeDefinition",
     uri: "a.rs",
     offset: 50,
+    captures: [70],
   });
 });
 
@@ -224,4 +232,22 @@ test("a hotspot from another file names its drawn text", () => {
     uri: "b.rs",
     text: "snapshot",
   });
+});
+
+test("a type's text names each capitalized type once, a path by its last segment", () => {
+  assert.deepStrictEqual(typeParts("&'a mut Vec<crate::catalog::Line>"), [
+    { text: "&'a mut " },
+    { text: "Vec", name: "Vec" },
+    { text: "<" },
+    { text: "crate::catalog::Line", name: "Line" },
+    { text: ">" },
+  ]);
+  assert.deepStrictEqual(typeParts("(u32, [Option<Self>; 2])"), [
+    { text: "(u32, [" },
+    { text: "Option", name: "Option" },
+    { text: "<" },
+    { text: "Self", name: "Self" },
+    { text: ">; 2])" },
+  ]);
+  assert.deepStrictEqual(typeParts("u8"), [{ text: "u8" }]);
 });

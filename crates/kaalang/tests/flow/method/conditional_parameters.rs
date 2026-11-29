@@ -1,13 +1,12 @@
 #![deny(unexpected_cfgs)]
 
-use kaalang::kaa as derive;
+use kaalang::kaa;
 
-#[derive]
 struct Counter(u32);
 
 impl Counter {
     #[allow(unexpected_cfgs)]
-    #[kaalang::kaa]
+    #[kaa]
     fn conditional_parameters(
         &self,
         #[r#cfg_attr(any(), cfg(inactive_backend(ignored)))]

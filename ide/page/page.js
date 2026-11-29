@@ -7,14 +7,23 @@
 // bindings.
 
 import { Crash, createBindings } from "./bindings.js";
-import { carryingAt, innermost, request, wires } from "./hotspots.js";
+import {
+  carryingAt,
+  innermost,
+  request,
+  typeParts,
+  wires,
+} from "./hotspots.js";
 import { TypeContext } from "./type-context.js";
 
 /** How long typing pauses before the page draws again, in milliseconds. */
 const PAUSE = 100;
-
-/** Counts the type cells of every page, so that each has its own id. */
-let cells = 0;
+/**
+ * How long changes pause before the page asks again for the cfg set and the
+ * references, in milliseconds: an engine reports a burst of them as it
+ * analyzes.
+ */
+export const SETTLE = 1000;
 
 /**
  * @typedef {object} Host
@@ -28,10 +37,9 @@ let cells = 0;
  *
  * From the host:
  * - `{type: "document", uri, text, cursor, waitForTarget?}` on opening a
- *   document, on every edit, and on every cursor move. A host that will send
- *   a target can defer the first type drawing until then;
- * - `{type: "target", uri, cfg}` with the cfg set the editor's engine reads the
- *   document with;
+ *   document, on every edit, and on every cursor move. A host that will answer
+ *   `target` with a set can defer the first type drawing until then;
+ * - `{type: "target", id, cfg}` in answer to `target`;
  * - `{type: "types", id, types}` in answer to `types`, at once or in parts:
  *   each offset answered maps to the type's text, or to `null` when the host
  *   learns none;
@@ -40,11 +48,13 @@ let cells = 0;
  *   focus in, the focus's own included, read once, in the crate the engine
  *   reads it in, with the references' `offsets`. A `place` is where a text
  *   stands in the workspace's module tree, as `drawType` takes it. The focus
- *   draws in the cfg set of `target`. When the sources change during a search,
- *   a host may leave it unanswered: the page asks again after an edit of its
- *   own text, and after `changed`, which the host sends for any other change;
- * - `{type: "changed"}` when the engine may answer `referrers` otherwise: it
- *   has analyzed more, or a document was saved.
+ *   draws in the cfg set of `target`. A host leaves a search it could not
+ *   finish unanswered, as when the sources change during it: the page keeps
+ *   the cards it has, and asks again after an edit of its own text and after
+ *   `changed`;
+ * - `{type: "changed"}` at once for any change but an edit of the document's
+ *   own text, when the engine may answer `target` or `referrers` otherwise: it
+ *   has analyzed more, or another source or a manifest changed.
  *
  * To the host:
  * - `{type: "ready"}` once started;
@@ -54,13 +64,22 @@ let cells = 0;
  * - `{type: "definition", uri, offset}` and `{type: "typeDefinition", uri, offset}`
  *   to run the editor's own go-to action in the document drawn. The editor's
  *   cursor moves to the target, and the diagram follows it. A go-to or reveal
- *   from a card in another file includes its drawn `text`;
- * - `{type: "types", id, uri, offsets}` for the types of the values bound at these
- *   offsets, as the editor's hover gives them; each answer repeats `id`;
+ *   from a card in another file includes its drawn `text`. A wire's type
+ *   definition includes `captures`, the offsets where blocks capture it, and,
+ *   from the list of a ribbon's wires, the `name` of the one type wanted
+ *   among those the wire's type names, as `Order` in `Vec<Order>`;
+ * - `{type: "target", id, uri}` for the cfg set the editor's engine reads that
+ *   document with, on a new document and once changes pause: edits of its
+ *   text, and `changed`;
+ * - `{type: "types", id, uri, offsets, captures}` for the types of the values
+ *   bound at these offsets, as the editor's hover gives them, with each
+ *   value's captures at the same position; each answer repeats `id`;
  * - `{type: "referrers", id, uri, offset}` for the references to the type
  *   named at this offset of that document, as the editor's engine finds them;
  * - `{type: "back"}` and `{type: "forward"}` for a mouse's back and forward
- *   buttons, which go through the editor's own history.
+ *   buttons, which go through the editor's own history;
+ * - `{type: "drawn"}` once the diagram's place holds other content, for a host
+ *   that composites the page itself and must repaint all of it.
  *
  * A host colors the page with the `--vscode-*` variables `page.css` reads, as a
  * VS Code webview sets them.
@@ -91,7 +110,7 @@ export function start(root, host) {
     waitingForTarget: false,
     /**
      * What the cursor was last in, by its path in the file. Until then the
-     * first flow is drawn.
+     * first flow is drawn, or the first type in a file without flows.
      */
     declared: null,
     collapseCycles: false,
@@ -104,6 +123,27 @@ export function start(root, host) {
   let generation = 0;
   let timer;
   let drawing = false;
+  /** The latest question for the cfg set: only its answer counts. */
+  let target = 0;
+  /** Whether the pause after changes ends with the references asked again. */
+  let refresh = false;
+  let settling;
+
+  function askTarget() {
+    // Before any document there is nothing to read with a set.
+    if (state.uri) host.send({ type: "target", id: ++target, uri: state.uri });
+  }
+
+  /** Asks again once changes pause; `changed` asks for the references too. */
+  function settle(changed) {
+    refresh ||= changed;
+    clearTimeout(settling);
+    settling = setTimeout(() => {
+      askTarget();
+      if (refresh) type?.refresh(host);
+      refresh = false;
+    }, SETTLE);
+  }
 
   function schedule(delay) {
     ++generation;
@@ -130,7 +170,11 @@ export function start(root, host) {
       if (declared !== null) {
         state.declared = declared;
       }
-      const shown = state.declared ?? { flow: 0 };
+      const shown = state.declared ??
+        (await bindings.first(text, cfg)) ?? { flow: 0 };
+      if (current !== generation) {
+        return;
+      }
       if (shown.type !== type?.path) {
         type = shown.type === undefined ? null : new TypeContext(shown.type);
       }
@@ -175,7 +219,7 @@ export function start(root, host) {
         return;
       }
       if (result === null && state.declared !== null) {
-        // What the cursor was last in is gone: the first flow stands in.
+        // What the cursor was last in is gone: the first declaration stands in.
         state.declared = null;
         schedule(0);
         return;
@@ -188,7 +232,7 @@ export function start(root, host) {
       let outlines = new Map();
       let measured = true;
       if (result === null) {
-        redraw('<p class="kaalang-empty">No flow to draw.</p>');
+        redraw('<p class="kaalang-empty">Nothing to draw.</p>');
       } else {
         redraw(result.svg);
         const svg = diagram.querySelector("svg");
@@ -238,6 +282,7 @@ export function start(root, host) {
     close();
     highlight([]);
     diagram.innerHTML = html;
+    host.send({ type: "drawn" });
   }
 
   /** Shows `message` over the last diagram, dimmed, or clears it. */
@@ -324,7 +369,7 @@ export function start(root, host) {
   let popup = null;
   /** Numbers the lists, so that types asked for one never fill a later one. */
   let listing = 0;
-  /** The type cell of each wire listed, by its binding's offset. */
+  /** The type cell of each wire listed, with the wire, by its binding's offset. */
   const typeCells = new Map();
 
   function close() {
@@ -346,19 +391,15 @@ export function start(root, host) {
       popup.textContent = "No wires.";
     }
     for (const wire of listed) {
-      const name = document.createElement("button");
-      name.type = "button";
+      const name = document.createElement("div");
       name.textContent = wire.name;
-      name.addEventListener("click", () => {
-        close();
-        host.send({ type: "typeDefinition", uri, offset: wire.start });
-      });
       const type = document.createElement("span");
-      type.id = `kaalang-type-${++cells}`;
-      name.setAttribute("aria-describedby", type.id);
-      typeCells.set(wire.start, type);
+      typeCells.set(wire.start, { cell: type, wire, uri });
       popup.append(name, type);
     }
+    popup.addEventListener("pointermove", (event) =>
+      popup.classList.toggle("kaalang-linking", navigating(event)),
+    );
     // It grows away from the nearer edges, so that it stays in view.
     const { clientX: x, clientY: y } = event;
     if (x > innerWidth / 2) {
@@ -373,15 +414,43 @@ export function start(root, host) {
     }
     root.append(popup);
     popup.tabIndex = -1;
-    (popup.querySelector("button") ?? popup).focus();
+    popup.focus();
     if (listed.length > 0) {
       host.send({
         type: "types",
         id,
         uri,
         offsets: listed.map((wire) => wire.start),
+        captures: listed.map((wire) => wire.captures),
       });
     }
+  }
+
+  /**
+   * Writes a wire's type into its cell, each type it names a link to that type,
+   * which a pointer follows with Ctrl, as in the diagram, and a key without.
+   */
+  function fill({ cell, wire, uri }, text) {
+    cell.replaceChildren(
+      ...typeParts(text).map(({ text, name }) => {
+        if (name === undefined) return text;
+        const link = document.createElement("button");
+        link.type = "button";
+        link.textContent = text;
+        link.addEventListener("click", (event) => {
+          if (event.detail > 0 && !navigating(event)) return;
+          close();
+          host.send({
+            type: "typeDefinition",
+            uri,
+            offset: wire.start,
+            captures: wire.captures,
+            name,
+          });
+        });
+        return link;
+      }),
+    );
   }
 
   /** Ctrl, or Cmd on macOS, as an editor goes to a definition. */
@@ -401,6 +470,7 @@ export function start(root, host) {
       if (event.key === "Escape") {
         close();
       }
+      popup?.classList.toggle("kaalang-linking", navigating(event));
       if (pointer !== null) {
         highlight(targets(pointer, navigating(event)));
       }
@@ -461,6 +531,9 @@ export function start(root, host) {
               ? '<p class="kaalang-empty" role="status">Loading diagram…</p>'
               : "",
           );
+          askTarget();
+        } else if (message.text !== state.text) {
+          settle(false);
         }
         if (message.text !== state.text) {
           // A list's offsets count in the text it was opened on.
@@ -472,7 +545,7 @@ export function start(root, host) {
         schedule(PAUSE);
         break;
       case "target":
-        if (message.uri && message.uri !== state.uri) break;
+        if (message.id !== target) break;
         if (state.waitingForTarget || message.cfg !== state.cfg) {
           state.waitingForTarget = false;
           state.cfg = message.cfg;
@@ -482,7 +555,7 @@ export function start(root, host) {
         }
         break;
       case "changed":
-        type?.refresh(host);
+        settle(true);
         break;
       case "referrers":
         if (type?.receive(message)) schedule(0);
@@ -492,9 +565,9 @@ export function start(root, host) {
           break;
         }
         for (const [offset, type] of Object.entries(message.types)) {
-          const cell = typeCells.get(Number(offset));
-          if (cell !== undefined) {
-            cell.textContent = type ?? "";
+          const listed = typeCells.get(Number(offset));
+          if (listed !== undefined) {
+            fill(listed, type ?? "");
           }
         }
         break;

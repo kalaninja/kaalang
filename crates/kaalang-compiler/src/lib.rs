@@ -17,7 +17,6 @@ pub use self::source::{
 pub use self::{
     attribute::expand_attribute,
     codegen::expand,
-    conditional::{configured_parameters, parameter_choices},
     configure::configure,
     construct::{
         Arrangement, ArrangementChecks, ArrangementGeometry, Contour, Route, Run, RunLine, Side,

@@ -26,9 +26,6 @@ extern "C" {
     /// The host's file system, as [`Files`] asks it, in the host's own paths.
     pub type ModuleHost;
 
-    #[wasm_bindgen(method)]
-    fn join(this: &ModuleHost, parent: &str, parts: Vec<String>) -> String;
-
     /// `undefined` when no file is there.
     #[wasm_bindgen(method, catch)]
     fn canonical(this: &ModuleHost, path: &str) -> Result<Option<String>, JsValue>;
@@ -37,22 +34,13 @@ extern "C" {
     fn read(this: &ModuleHost, canonical: &str) -> Result<String, JsValue>;
 }
 
-/// The host, with the paths it joined: a join depends on nothing else, and
-/// asking it again would cost more than looking it up.
 struct Host<'a> {
     host: &'a ModuleHost,
-    joined: &'a mut HashMap<String, HashMap<Vec<String>, String>>,
 }
 
 impl Files for Host<'_> {
     fn join(&mut self, parent: &Path, file: &ModuleFile) -> PathBuf {
-        let joined = self.joined.entry(text(parent).to_owned()).or_default();
-        if let Some(path) = joined.get(&file.parts) {
-            return path.into();
-        }
-        let path = self.host.join(text(parent), file.parts.clone());
-        joined.insert(file.parts.clone(), path.clone());
-        path.into()
+        join(text(parent), &file.parts).into()
     }
 
     fn canonical(&mut self, path: &Path) -> io::Result<Option<PathBuf>> {
@@ -73,6 +61,82 @@ impl Files for Host<'_> {
 /// Every path came from the host as a string.
 fn text(path: &Path) -> &str {
     path.to_str().expect("the host's paths are strings")
+}
+
+/// The path of `parts` from the directory of the file at `parent`, as
+/// [`Path::join`] joins them on the host's system, which the CLI's walk uses:
+/// an absolute part starts again, a part with only a root keeps the drive, and
+/// `..` stays for the file system, which may reach it through a symlink. Runs
+/// of separators become the system's one. The bindings' [`Path`] knows only
+/// `/`, so the host's system is read off `parent`: a real path starts at `/`
+/// everywhere but on Windows, where it starts with a drive or `\\`.
+fn join(parent: &str, parts: &[String]) -> String {
+    let windows = !parent.starts_with('/');
+    let separator = if windows { '\\' } else { '/' };
+    let is_separator = |c: char| c == '/' || (windows && c == '\\');
+    let root = root_length(parent, windows);
+    let mut path = match parent.rfind(is_separator) {
+        Some(at) if at >= root => parent[..at].to_owned(),
+        _ => parent[..root].to_owned(),
+    };
+    for part in parts {
+        let prefix = if windows { prefix_length(part) } else { 0 };
+        let rest = if prefix > 0 || (!windows && part.starts_with('/')) {
+            // An absolute part starts again, from its prefix as written.
+            path = part[..prefix].replace('/', "\\");
+            &part[prefix..]
+        } else if part.starts_with(is_separator) {
+            path.truncate(prefix_length(&path));
+            part.as_str()
+        } else {
+            if !path.is_empty() && !path.ends_with(is_separator) {
+                path.push(separator);
+            }
+            part.as_str()
+        };
+        for c in rest.chars() {
+            if !is_separator(c) {
+                path.push(c);
+            } else if !path.ends_with(separator) {
+                path.push(separator);
+            }
+        }
+    }
+    path
+}
+
+/// The length of `path`'s root, which its directory keeps: `/`, or on
+/// Windows its prefix with the separator after it.
+fn root_length(path: &str, windows: bool) -> usize {
+    if !windows {
+        return usize::from(path.starts_with('/'));
+    }
+    let prefix = prefix_length(path);
+    prefix + usize::from(path[prefix..].starts_with(['\\', '/']))
+}
+
+/// The length of a Windows path's prefix: a drive, `C:`, or a server's share,
+/// `\\server\share`, which a verbatim `\\?\C:` reads as.
+fn prefix_length(path: &str) -> usize {
+    let bytes = path.as_bytes();
+    if bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' {
+        return 2;
+    }
+    let separator = |b: &u8| *b == b'\\' || *b == b'/';
+    if bytes.len() < 3 || !separator(&bytes[0]) || !separator(&bytes[1]) {
+        return 0;
+    }
+    // Two components after the leading pair: the server and the share.
+    let mut components = 0;
+    for (at, byte) in bytes.iter().enumerate().skip(2) {
+        if separator(byte) {
+            components += 1;
+            if components == 2 {
+                return at;
+            }
+        }
+    }
+    bytes.len()
 }
 
 fn host_error(error: &JsValue) -> io::Error {
@@ -101,7 +165,6 @@ struct Declared {
 struct Cache {
     /// By canonical path, then by set and directory.
     declared: HashMap<String, Vec<(String, ModuleDirectory, Rc<Declared>)>>,
-    joined: HashMap<String, HashMap<Vec<String>, String>>,
 }
 
 thread_local! {
@@ -156,8 +219,8 @@ pub(crate) fn tree(roots: &str, host: &ModuleHost) -> Result<String, String> {
             continue;
         };
         let cfg: CfgSet = root.cfg.parse()?;
-        let tree = CACHE.with_borrow_mut(|Cache { declared, joined }| {
-            let mut files = Host { host, joined };
+        let tree = CACHE.with_borrow_mut(|Cache { declared }| {
+            let mut files = Host { host };
             walk(
                 root.root.clone().into(),
                 &mut files,
@@ -242,5 +305,71 @@ fn collect(tree: TreeFile<Rc<Declared>>, index: usize, target: &Target, trees: &
     }
     for child in tree.children.into_iter().flatten() {
         collect(child, index, target, trees);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::{Path, PathBuf};
+
+    use super::join;
+
+    /// Joins each case's parts from its parent, as the CLI's walk joins them
+    /// with [`Path`] on this system when `native` holds.
+    fn check(cases: &[(&str, &[&str], &str)], native: bool) {
+        for (parent, parts, joined) in cases {
+            let parts: Vec<String> = parts.iter().map(|part| (*part).to_owned()).collect();
+            let found = join(parent, &parts);
+            assert_eq!(found, *joined, "{parent} {parts:?}");
+            if native {
+                let cli = Path::new(parent)
+                    .parent()
+                    .unwrap_or(Path::new(""))
+                    .join(parts.iter().collect::<PathBuf>());
+                assert!(
+                    Path::new(&found).components().eq(cli.components()),
+                    "{found} against {}",
+                    cli.display()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_unix_module_path_joins_as_the_cli_joins_it() {
+        check(
+            &[
+                ("/src/lib.rs", &["a.rs"], "/src/a.rs"),
+                ("/src/lib.rs", &["a", "b.rs"], "/src/a/b.rs"),
+                ("/lib.rs", &["a.rs"], "/a.rs"),
+                ("/src/lib.rs", &["../x//y.rs"], "/src/../x/y.rs"),
+                ("/src/lib.rs", &["/abs/y.rs"], "/abs/y.rs"),
+            ],
+            cfg!(unix),
+        );
+    }
+
+    #[test]
+    fn a_windows_module_path_joins_as_the_cli_joins_it() {
+        check(
+            &[
+                (r"C:\src\lib.rs", &["a.rs"], r"C:\src\a.rs"),
+                (r"C:\src\lib.rs", &["a/b.rs"], r"C:\src\a\b.rs"),
+                (r"C:\lib.rs", &["a.rs"], r"C:\a.rs"),
+                ("C:/src/lib.rs", &["a.rs"], r"C:/src\a.rs"),
+                (r"C:\src\lib.rs", &[r"..\x.rs"], r"C:\src\..\x.rs"),
+                (r"C:\src\lib.rs", &[r"D:\y.rs"], r"D:\y.rs"),
+                (r"C:\src\lib.rs", &[r"\y.rs"], r"C:\y.rs"),
+                (r"\\srv\share\lib.rs", &["a.rs"], r"\\srv\share\a.rs"),
+                (r"\\srv\share\d\lib.rs", &[r"\y.rs"], r"\\srv\share\y.rs"),
+                (
+                    r"C:\src\lib.rs",
+                    &[r"\\srv\share\y.rs"],
+                    r"\\srv\share\y.rs",
+                ),
+                (r"\\?\C:\src\lib.rs", &["a.rs"], r"\\?\C:\src\a.rs"),
+            ],
+            cfg!(windows),
+        );
     }
 }

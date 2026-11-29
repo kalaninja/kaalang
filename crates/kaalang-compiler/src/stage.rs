@@ -127,12 +127,17 @@ fn mutable_outer(function: &ItemFn, preparation: &Flow, name: &Ident) -> bool {
         Some(ProducerId::BlockOutput { block, output }) => {
             preparation.blocks[block].output_binding(output).mutability.is_some()
         }
-        Some(ProducerId::FlowInput(index)) => match function.sig.inputs.iter().filter(|argument| {
-            !matches!(argument, FnArg::Typed(argument) if matches!(argument.pat.as_ref(), Pat::Wild(_)))
-        }).nth(index).expect("each flow input comes from a named parameter") {
-            FnArg::Typed(argument) => matches!(argument.pat.as_ref(), Pat::Ident(binding) if binding.mutability.is_some()),
-            FnArg::Receiver(receiver) => crate::parse::receiver_capture(receiver).2,
-        },
+        // Same-named parameters under `cfg` provide one wire; rustc rejects
+        // the `&mut` under a `cfg` whose parameter is not `mut`.
+        Some(ProducerId::FlowInput(_)) => function
+            .sig
+            .inputs
+            .iter()
+            .filter(|argument| crate::parse::flow_input(argument).is_ok_and(|input| input == *name))
+            .any(|argument| match argument {
+                FnArg::Typed(argument) => matches!(argument.pat.as_ref(), Pat::Ident(binding) if binding.mutability.is_some()),
+                FnArg::Receiver(receiver) => crate::parse::receiver_capture(receiver).2,
+            }),
         None => false,
     }
 }

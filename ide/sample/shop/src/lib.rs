@@ -10,7 +10,7 @@ pub mod customers;
 pub mod flows;
 #[path = "generated/ids.rs"]
 pub mod ids;
-// One file, two modules: rustc reads it twice, rust-analyzer only in the first.
+// One file, two modules: rustc reads it twice, the editor's engine only in the first.
 mod shared;
 #[path = "shared.rs"]
 mod twin;

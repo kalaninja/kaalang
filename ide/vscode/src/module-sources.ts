@@ -96,20 +96,6 @@ function start() {
   return { worker, pending };
 }
 
-/** Keep `..` for the filesystem: the preceding directory may be a symlink. */
-function moduleFile(parent: string, parts: string[]): string {
-  let file = path.dirname(parent);
-  for (const part of parts) {
-    const root = path.parse(part).root;
-    if (root) file = path.resolve(file, root);
-    const tail = part
-      .slice(root.length)
-      .replace(path.sep === "\\" ? /[\\/]+/g : /\/+/g, path.sep);
-    if (tail) file += (file.endsWith(path.sep) ? "" : path.sep) + tail;
-  }
-  return file;
-}
-
 /** Resolve a missing candidate against its nearest existing parent, including directory symlinks. */
 function directoryPath(directory: string): string {
   try {
@@ -138,7 +124,6 @@ export function treeHost(
   consulted: Map<string, string>,
 ) {
   return {
-    join: moduleFile,
     canonical(file: string): string | undefined {
       let entry = found.get(file);
       if (!entry) {
@@ -190,6 +175,9 @@ async function serve(port: MessagePort): Promise<void> {
   const bindings = await import(
     pathToFileURL(path.join(wasm, "kaalang_js.mjs")).href
   );
+  const { runJob } = await import(
+    pathToFileURL(path.join(__dirname, "page", "module-jobs.mjs")).href
+  );
   bindings.initSync({
     module: await readFile(path.join(wasm, "kaalang_js_bg.wasm")),
   });
@@ -211,15 +199,10 @@ async function serve(port: MessagePort): Promise<void> {
       JSON.parse(bindings.relationshipTargets(text, cfg)),
   };
   port.on("message", (job: { id: number; name: Name; args: unknown[] }) => {
-    let answer: unknown;
-    try {
-      answer = (jobs[job.name] as (...args: unknown[]) => unknown)(...job.args);
-    } catch (error) {
-      // A parse error leaves the instance usable. A Wasm trap ends the worker.
-      if (!(error instanceof Error) || error.constructor !== Error) throw error;
-      answer = null;
-    }
-    port.postMessage({ id: job.id, answer });
+    const done = runJob(jobs, job);
+    // A trap ends the worker, which answers every pending call `null`.
+    if (done.trapped) throw new Error(`The bindings trapped in ${job.name}.`);
+    port.postMessage(done);
   });
 }
 

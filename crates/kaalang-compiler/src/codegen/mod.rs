@@ -373,31 +373,28 @@ fn transfer_value(body: &Expr) -> Option<TokenStream2> {
 
 /// Binds explicit captures at their own spans for Rust's move/borrow diagnostics.
 pub(crate) fn input_bindings(inputs: &[Input], bindings: &Bindings) -> TokenStream2 {
-    let bindings = inputs
-        .iter()
-        .filter(|input| input.ident != "self" && !input.derived)
-        .map(|input| {
-            // The alias keeps the authored spelling, so a wire named `r#type` binds.
-            let alias = &input.alias;
-            let wire = bindings.wire_at(&input.ident);
-            let borrow = input.borrowed.then(|| quote_spanned!(alias.span()=> &));
-            let mutable = input.mutable.then(|| quote_spanned!(alias.span()=> mut));
-            let (binding_mut, borrow_mut) = if input.borrowed {
-                (None, mutable)
-            } else {
-                (mutable, None)
-            };
-            // The read keeps an alias used that only places its block, where an
-            // `allow` would fail under `forbid`; rustc reports no unread `_name`,
-            // and clippy would report this read of one.
-            let read = (!alias.to_string().starts_with('_')).then(|| quote!(let _ = #alias;));
-            // The binding takes the expansion's hygiene, where clippy reports no
-            // binding of a unit control wire.
-            quote_spanned!(Span::mixed_site().located_at(alias.span())=>
-                let #binding_mut #alias = #borrow #borrow_mut #wire;
-                #read
-            )
-        });
+    let bindings = inputs.iter().filter(|input| input.binds()).map(|input| {
+        // The alias keeps the authored spelling, so a wire named `r#type` binds.
+        let alias = &input.alias;
+        let wire = bindings.wire_at(&input.ident);
+        let borrow = input.borrowed.then(|| quote_spanned!(alias.span()=> &));
+        let mutable = input.mutable.then(|| quote_spanned!(alias.span()=> mut));
+        let (binding_mut, borrow_mut) = if input.borrowed {
+            (None, mutable)
+        } else {
+            (mutable, None)
+        };
+        // The read keeps an alias used that only places its block, where an
+        // `allow` would fail under `forbid`; rustc reports no unread `_name`,
+        // and clippy would report this read of one.
+        let read = (!alias.to_string().starts_with('_')).then(|| quote!(let _ = #alias;));
+        // The binding takes the expansion's hygiene, where clippy reports no
+        // binding of a unit control wire.
+        quote_spanned!(Span::mixed_site().located_at(alias.span())=>
+            let #binding_mut #alias = #borrow #borrow_mut #wire;
+            #read
+        )
+    });
 
     quote!(#(#bindings)*)
 }
@@ -406,32 +403,34 @@ pub(crate) fn input_bindings(inputs: &[Input], bindings: &Bindings) -> TokenStre
 ///
 /// # Errors
 ///
-/// Returns the same errors as [`crate::build`].
-pub fn expand(function: ItemFn) -> Result<ItemFn> {
-    expand_in_scope(function, Span::mixed_site())
-}
+/// Returns the errors [`crate::build`] returns for the flow read without the
+/// parameters under `cfg` it leaves out; an error that depends on such a
+/// parameter stands in the expansion under its `cfg`.
+pub fn expand(mut function: ItemFn) -> Result<ItemFn> {
+    // The span the signature gives the parameters' identifiers.
+    let scope = Span::mixed_site();
+    let (analysis, errors) = crate::conditional::analyze(&function)?;
+    if analysis.stages.is_empty() {
+        // Diagram realizability is required even when compilation discards the arrangement.
+        let topology = crate::project(&analysis, false);
+        crate::construct(&analysis, &topology)?;
 
-/// Expands as [`expand`] does, binding the parameters at `scope`, the span the
-/// shell's signature gives their identifiers.
-pub(crate) fn expand_in_scope(mut function: ItemFn, scope: Span) -> Result<ItemFn> {
-    let analysis = crate::analyze(&function)?;
-    if !analysis.stages.is_empty() {
-        return stage::expand(function, &analysis, scope);
+        let bindings = Bindings::new(&analysis);
+        let parameters = parameters::emit(&mut function, &analysis, &bindings, scope);
+        let body = flow(&analysis.flow, &analysis.execution_plan, &bindings);
+        // Lower in place to preserve `Self`, enclosing generics, and receiver scope.
+        *function.block = syn::parse2(quote!({
+            {
+                #parameters
+                #body
+            }
+        }))?;
+    } else {
+        function = stage::expand(function, &analysis, scope)?;
     }
-    // Diagram realizability is required even when compilation discards the arrangement.
-    let topology = crate::project(&analysis, false);
-    crate::construct(&analysis, &topology)?;
-
-    let bindings = Bindings::new(&analysis);
-    let parameters = parameters::emit(&mut function, &bindings, scope);
-    let body = flow(&analysis.flow, &analysis.execution_plan, &bindings);
-    // Lower in place to preserve `Self`, enclosing generics, and receiver scope.
-    *function.block = syn::parse2(quote!({
-        {
-            #parameters
-            #body
-        }
-    }))?;
-
+    if !errors.is_empty() {
+        let body = &function.block;
+        *function.block = syn::parse2(quote!({ #errors #body }))?;
+    }
     Ok(function)
 }

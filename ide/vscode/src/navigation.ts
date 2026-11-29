@@ -22,6 +22,8 @@ export type Navigation =
       uri: string;
       offset: number;
       text?: string;
+      /** The one type wanted among those a type definition finds. */
+      name?: string;
     };
 
 /** Opens a click's targets from the source editor, so going back returns there. */
@@ -73,7 +75,7 @@ export async function navigate(
       ),
     ];
   } else {
-    const found = await vscode.commands
+    let found = await vscode.commands
       .executeCommand<
         (vscode.Location | vscode.LocationLink)[] | undefined
       >(PROVIDERS[request.type], document.uri, document.positionAt(request.offset))
@@ -81,6 +83,9 @@ export async function navigate(
         (found) => found ?? [],
         () => [],
       );
+    if (request.name !== undefined) {
+      found = await named(found, request.name);
+    }
     if (!current() || document.version !== version) {
       return;
     }
@@ -135,4 +140,28 @@ export async function navigate(
     const { range } = locations[0];
     active.selection = new vscode.Selection(range.start, range.end);
   }
+}
+
+/**
+ * The targets whose selected name is `name`, or all of them when none is:
+ * `Order` among the `Vec` and `Order` of `Vec<Order>`.
+ */
+async function named(
+  found: (vscode.Location | vscode.LocationLink)[],
+  name: string,
+): Promise<(vscode.Location | vscode.LocationLink)[]> {
+  const kept = [];
+  for (const target of found) {
+    if (!("targetUri" in target) || !target.targetSelectionRange) continue;
+    const { start, end } = target.targetSelectionRange;
+    const text = await documentText(target.targetUri).catch(() => undefined);
+    const line = text?.split("\n")[start.line];
+    if (
+      start.line === end.line &&
+      line?.slice(start.character, end.character) === name
+    ) {
+      kept.push(target);
+    }
+  }
+  return kept.length > 0 ? kept : found;
 }

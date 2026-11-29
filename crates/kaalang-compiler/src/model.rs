@@ -266,6 +266,15 @@ pub struct Input {
     pub derived: bool,
 }
 
+impl Input {
+    /// Whether the block binds the wire under the input's own name: the
+    /// receiver keeps its one name, `self`, and a derived input binds nothing.
+    #[must_use]
+    pub fn binds(&self) -> bool {
+        self.ident != "self" && !self.derived
+    }
+}
+
 impl Analysis {
     /// Each flow input's binding, in flow-input order: `None` for the
     /// receiver, whose one name is `self`.

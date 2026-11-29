@@ -31,6 +31,7 @@ const VIEW_TYPE = "kaalang.diagram";
 type Request =
   | { type: "ready" }
   | Navigation
+  | { type: "target"; id: number; uri: string }
   | { type: "types"; id: number; uri: string; offsets: number[] }
   | { type: "referrers"; id: number; uri: string; offset: number }
   | { type: "back" | "forward" };
@@ -44,8 +45,6 @@ export function activate(context: vscode.ExtensionContext): void {
    * document, cursor, and column.
    */
   let source: vscode.TextEditor | undefined;
-  /** Counts the questions for a cfg set; only the latest answer is sent. */
-  let asked = 0;
   /** A newer click or a switch to another source overtakes a pending go-to. */
   let navigation = 0;
   let following = 0;
@@ -80,29 +79,8 @@ export function activate(context: vscode.ExtensionContext): void {
   }
 
   function followSource(editor: vscode.TextEditor): void {
-    const moved = editor.document !== source?.document;
     source = editor;
     send();
-    if (moved) void sendCfg();
-  }
-
-  async function sendCfg(): Promise<void> {
-    if (panel === undefined || source === undefined) {
-      return;
-    }
-    const question = ++asked;
-    const uri = source.document.uri;
-    const cfg =
-      uri.scheme === "file"
-        ? await analyzedCfg(uri.fsPath, (line) => log.appendLine(line))
-        : "";
-    if (question === asked && panel !== undefined) {
-      void panel.webview.postMessage({
-        type: "target",
-        uri: uri.toString(),
-        cfg,
-      });
-    }
   }
 
   /** Hands the page the document, as on every change. */
@@ -137,8 +115,18 @@ export function activate(context: vscode.ExtensionContext): void {
     switch (request.type) {
       case "ready":
         send();
-        void sendCfg();
         break;
+      case "target": {
+        // The page asks once changes pause: rust-analyzer's sets may have moved.
+        forgetAnalyzedCfg();
+        const uri = vscode.Uri.parse(request.uri);
+        const cfg =
+          uri.scheme === "file"
+            ? await analyzedCfg(uri.fsPath, (line) => log.appendLine(line))
+            : "";
+        reply({ type: "target", id: request.id, cfg });
+        break;
+      }
       case "definition":
       case "typeDefinition":
       case "reveal": {
@@ -164,14 +152,14 @@ export function activate(context: vscode.ExtensionContext): void {
         }
         break;
       case "referrers": {
-        // A failed search draws the focus alone rather than none at all.
+        // A failed search stays unanswered: the page keeps the cards it has.
         const result = await referringFiles(
           request.uri,
           request.offset,
           (line) => log.appendLine(line),
         ).catch((error: unknown) => {
           log.appendLine(`Could not find the referring types: ${error}`);
-          return { files: [] };
+          return undefined;
         });
         if (result !== undefined) {
           reply({ type: "referrers", id: request.id, ...result });
@@ -192,17 +180,28 @@ export function activate(context: vscode.ExtensionContext): void {
   }
 
   function show(column: vscode.ViewColumn): void {
+    // Beside the code, the focus stays there, as in every supported IDE.
+    const preserveFocus = column === vscode.ViewColumn.Beside;
     if (panel !== undefined) {
-      panel.reveal(column);
+      panel.reveal(column, preserveFocus);
       return;
     }
     const editor = vscode.window.activeTextEditor;
-    panel = vscode.window.createWebviewPanel(VIEW_TYPE, "Diagram", column, {
-      enableScripts: true,
-      // Else every return to the diagram's tab compiles the module again.
-      retainContextWhenHidden: true,
-      localResourceRoots: [out],
-    });
+    panel = vscode.window.createWebviewPanel(
+      VIEW_TYPE,
+      "Diagram",
+      { viewColumn: column, preserveFocus },
+      {
+        enableScripts: true,
+        // Else every return to the diagram's tab compiles the module again.
+        retainContextWhenHidden: true,
+        localResourceRoots: [out],
+      },
+    );
+    panel.iconPath = {
+      light: vscode.Uri.joinPath(out, "icon-light.svg"),
+      dark: vscode.Uri.joinPath(out, "icon-dark.svg"),
+    };
     panel.webview.html = html(panel.webview, out);
     if (editor && editor !== source) follow(editor);
     panel.webview.onDidReceiveMessage(receive);
@@ -222,7 +221,6 @@ export function activate(context: vscode.ExtensionContext): void {
   function reconfigure(): void {
     forgetCfg();
     forgetReferences();
-    void sendCfg();
     changed();
   }
 
@@ -233,31 +231,19 @@ export function activate(context: vscode.ExtensionContext): void {
     rereading = setTimeout(reconfigure, 500);
   }
 
-  let changing: ReturnType<typeof setTimeout> | undefined;
-  let announce = false;
   /**
-   * Once changes pause, asks rust-analyzer for the set again, which it changes
-   * as it loads the workspace and reruns build scripts, and tells the page
-   * that the engine may find other references: it publishes diagnostics as it
-   * analyzes the workspace. The page asks again by itself after an edit of the
-   * text it follows.
+   * Tells the page that the engine may answer otherwise: rust-analyzer changes
+   * the set as it loads the workspace and reruns build scripts, and publishes
+   * diagnostics as it analyzes. The page asks again once changes pause, and
+   * sees an edit of the text it follows by itself.
    */
-  function changed(page = true): void {
-    announce ||= page;
-    clearTimeout(changing);
-    changing = setTimeout(() => {
-      forgetAnalyzedCfg();
-      void sendCfg();
-      if (announce) {
-        announce = false;
-        void panel?.webview.postMessage({ type: "changed" });
-      }
-    }, 1000);
+  function changed(): void {
+    void panel?.webview.postMessage({ type: "changed" });
   }
 
   function sourcesChanged(source: vscode.Uri | string, page = true): void {
     forgetReferences(source);
-    changed(page);
+    if (page) changed();
   }
   /**
    * Whether a build wrote what a watcher reports: no Cargo target is there,

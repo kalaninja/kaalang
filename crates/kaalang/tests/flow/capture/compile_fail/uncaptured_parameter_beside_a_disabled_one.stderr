@@ -1,0 +1,14 @@
+error[E0425]: cannot find value `_trace` in this scope
+ --> tests/flow/capture/compile_fail/uncaptured_parameter_beside_a_disabled_one.rs:6:42
+  |
+6 |     let doubled = |base| base * 2 + dbg!(_trace);
+  |                                          ^^^^^^ not found in this scope
+  |
+help: an identifier with the same name is defined here, but is not accessible due to macro hygiene
+ --> tests/flow/capture/compile_fail/uncaptured_parameter_beside_a_disabled_one.rs:4:52
+  |
+3 | #[kaa]
+  | ------ in this attribute macro expansion
+4 | fn invalid(#[cfg(any())] unused: u8, #[cfg(all())] _trace: u8, base: u8) -> u8 {
+  |                                                    ^^^^^^
+  = note: this error originates in the attribute macro `kaa` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -17,6 +17,7 @@ export class Crash extends Error {}
  * @property {number} [calleeEnd]
  * @property {number[]} [ribbon] A connection's or a merge's ribbon, as
  *   positions in the answer's `wires`.
+ * @property {number[]} [captures] A wire name's captures, as a `Wire`'s.
  * @property {number} [source] In a type diagram, the text `start` and `end`
  *   count in: 0 for the one drawn, then the files of its context.
  * @property {number[]} [fieldText] Field-type line, start and end in its UTF-16 text.
@@ -36,6 +37,9 @@ export class Crash extends Error {}
  * @property {string} name
  * @property {number} start Where its producer binds it.
  * @property {number} end
+ * @property {number[]} captures Where blocks capture it, in source order, a
+ *   borrow binding a reference to its value: an engine that reads the macro's
+ *   expansion knows its type there.
  */
 
 /**
@@ -112,23 +116,27 @@ export function createBindings(wasm) {
     });
   }
 
+  /** What `text` declares, by its caret ranges, read once for each text and cfg set. */
+  async function declared(text, cfg) {
+    if (declarations?.text !== text || declarations.cfg !== cfg) {
+      declarations = { text, cfg, ranges: null };
+    }
+    const read = declarations;
+    read.ranges ??= call("declaredRanges", text, cfg);
+    try {
+      return await read.ranges;
+    } catch (error) {
+      if (error instanceof Crash) read.ranges = null;
+      throw error;
+    }
+  }
+
   return {
     /**
      * @returns {Promise<{flow: number, path: string} | {type: string} | null>}
      */
     async declaredAt(text, cfg, offset) {
-      if (declarations?.text !== text || declarations.cfg !== cfg) {
-        declarations = { text, cfg, ranges: null };
-      }
-      const read = declarations;
-      read.ranges ??= call("declaredRanges", text, cfg);
-      let items;
-      try {
-        items = await read.ranges;
-      } catch (error) {
-        if (error instanceof Crash) read.ranges = null;
-        throw error;
-      }
+      const items = await declared(text, cfg);
       let low = 0;
       let high = items.length;
       while (low < high) {
@@ -139,6 +147,20 @@ export function createBindings(wasm) {
       const at = items[low - 1];
       if (!at || offset > at[1]) return null;
       return at[2];
+    },
+    /**
+     * What a file shows before the cursor enters a declaration: its first flow,
+     * or its first type when it has none.
+     *
+     * @returns {Promise<{flow: number, path: string} | {type: string} | null>}
+     */
+    async first(text, cfg) {
+      const items = (await declared(text, cfg)).map((item) => item[2]);
+      return (
+        items.find((item) => item.flow !== undefined) ??
+        items.find((item) => item.type !== undefined) ??
+        null
+      );
     },
     /**
      * @returns {Promise<{svg: string, hotspots: Hotspot[], wires: Wire[]} | null>}

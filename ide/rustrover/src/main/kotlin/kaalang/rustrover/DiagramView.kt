@@ -1,0 +1,448 @@
+package kaalang.rustrover
+
+import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.databind.node.ObjectNode
+import com.intellij.ide.ui.LafManagerListener
+import com.intellij.openapi.Disposable
+import com.intellij.openapi.actionSystem.ActionManager
+import com.intellij.openapi.actionSystem.ActionPlaces
+import com.intellij.openapi.actionSystem.IdeActions
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.application.ModalityState
+import com.intellij.openapi.application.ReadAction
+import com.intellij.openapi.diagnostic.ControlFlowException
+import com.intellij.openapi.diagnostic.logger
+import com.intellij.openapi.editor.Editor
+import com.intellij.openapi.editor.EditorFactory
+import com.intellij.openapi.editor.colors.EditorColorsListener
+import com.intellij.openapi.editor.colors.EditorColorsManager
+import com.intellij.openapi.editor.event.CaretEvent
+import com.intellij.openapi.editor.event.CaretListener
+import com.intellij.openapi.editor.event.DocumentEvent
+import com.intellij.openapi.editor.event.DocumentListener
+import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.fileEditor.FileEditorManagerEvent
+import com.intellij.openapi.fileEditor.FileEditorManagerListener
+import com.intellij.openapi.fileEditor.TextEditor
+import com.intellij.openapi.project.Project
+import com.intellij.openapi.roots.ProjectFileIndex
+import com.intellij.openapi.util.Disposer
+import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.openapi.vfs.VirtualFileManager
+import com.intellij.openapi.vfs.newvfs.BulkFileListener
+import com.intellij.openapi.vfs.newvfs.events.VFileContentChangeEvent
+import com.intellij.openapi.vfs.newvfs.events.VFileCopyEvent
+import com.intellij.openapi.vfs.newvfs.events.VFileDeleteEvent
+import com.intellij.openapi.vfs.newvfs.events.VFileEvent
+import com.intellij.openapi.vfs.newvfs.events.VFileMoveEvent
+import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiFile
+import com.intellij.psi.PsiManager
+import com.intellij.ui.jcef.JBCefBrowser
+import com.intellij.ui.jcef.JBCefBrowserBase
+import com.intellij.ui.jcef.JBCefJSQuery
+import com.intellij.util.concurrency.AppExecutorUtil
+import java.util.concurrent.Executor
+import javax.swing.JComponent
+import org.rust.cargo.project.model.CargoProject
+import org.rust.cargo.project.model.CargoProjectsService
+import org.rust.lang.core.macros.MacroExpansionTaskListener
+
+/** Reads and writes the page's messages. */
+val json = ObjectMapper()
+
+/** A message to the page. */
+fun message(type: String): ObjectNode = json.createObjectNode().put("type", type)
+
+/**
+ * Whether `file` is one of `project`'s sources, which the diagram follows, not what a build writes.
+ */
+fun inSources(project: Project, file: VirtualFile?): Boolean =
+    file != null && file.isValid && ProjectFileIndex.getInstance(project).isInContent(file)
+
+/** The PSI of `file`, `null` once it is deleted, which the platform reports as an error. */
+fun psiFile(project: Project, file: VirtualFile): PsiFile? =
+    file.takeIf { it.isValid }?.let { PsiManager.getInstance(project).findFile(it) }
+
+/**
+ * The shared page in a browser, following the last Rust editor of the project that was active: it
+ * hands the page that editor's text and cursor with the cfg set RustRover reads it with, carries
+ * out a click with the IDE's navigation, and answers what the page asks of the engine: the wires'
+ * types and the files that refer to a type.
+ */
+class DiagramView(private val project: Project, parent: Disposable) : Disposable {
+    private val browser = JBCefBrowser()
+    private val query = JBCefJSQuery.create(browser as JBCefBrowserBase)
+    private val modules = Modules(::post)
+    private var ready = false
+    private var source: Editor? = null
+    /** A newer click, Back or Forward, or another document overtakes a pending go-to. */
+    private var clicks = 0
+    /** A newer search for referrers overtakes a running one. */
+    @Volatile private var searches = 0
+    /** Runs one search at a time, so that searches waiting for indexing hold no thread each. */
+    private val searching =
+        AppExecutorUtil.createBoundedApplicationPoolExecutor("Kaalang referrers", 1)
+    /** A burst of caret moves and edits, handed on once the UI thread is free. */
+    private var flushing = false
+    private var unsent = false
+    private val edited = linkedSetOf<String>()
+
+    val component: JComponent
+        get() = browser.component
+
+    init {
+        Disposer.register(parent, this)
+        Disposer.register(this, browser)
+        Disposer.register(this, query)
+        query.addHandler { message ->
+            receive(json.readTree(message))
+            null
+        }
+        browser.jbCefClient.addRequestHandler(
+            Resources(query.inject("message")),
+            browser.cefBrowser,
+        )
+        browser.loadURL("$ORIGIN/index.html")
+        listen()
+        follow(FileEditorManager.getInstance(project).selectedTextEditor)
+    }
+
+    override fun dispose() = modules.cancel()
+
+    private fun post(message: JsonNode) {
+        browser.cefBrowser.executeJavaScript("kaalangReceive($message)", ORIGIN, 0)
+    }
+
+    private fun receive(message: JsonNode) {
+        when (message.string("type")) {
+            "modules" -> modules.answer(message.int("id"), message["answer"])
+            "target" -> target(message)
+            "types" -> background { types(message) }
+            "referrers" -> {
+                val search = ++searches
+                background(searching) {
+                    val current = { search == searches }
+                    referrers(
+                            project,
+                            modules,
+                            message.string("uri"),
+                            message.int("offset"),
+                            current,
+                        )
+                        ?.let {
+                            post(it.put("type", "referrers").set<JsonNode>("id", message["id"]))
+                        }
+                }
+            }
+            else ->
+                ApplicationManager.getApplication()
+                    .invokeLater(
+                        {
+                            when (message.string("type")) {
+                                "ready" -> {
+                                    ready = true
+                                    send()
+                                }
+                                // Under a fractional display scale, JCEF copies less than
+                                // changed to the screen, which keeps a larger diagram's edges.
+                                "drawn" -> browser.cefBrowser.invalidate()
+                                // The editor's history overtakes a pending go-to.
+                                "back" -> {
+                                    ++clicks
+                                    run(IdeActions.ACTION_GOTO_BACK)
+                                }
+                                "forward" -> {
+                                    ++clicks
+                                    run(IdeActions.ACTION_GOTO_FORWARD)
+                                }
+                                else -> navigate(message)
+                            }
+                        },
+                        ModalityState.any(),
+                        project.disposed,
+                    )
+        }
+    }
+
+    private fun listen() {
+        val bus = project.messageBus.connect(this)
+        bus.subscribe(
+            FileEditorManagerListener.FILE_EDITOR_MANAGER,
+            object : FileEditorManagerListener {
+                override fun selectionChanged(event: FileEditorManagerEvent) =
+                    follow((event.newEditor as? TextEditor)?.editor)
+            },
+        )
+        bus.subscribe(
+            CargoProjectsService.CARGO_PROJECTS_TOPIC,
+            object : CargoProjectsService.CargoProjectsListener {
+                override fun cargoProjectsUpdated(
+                    service: CargoProjectsService,
+                    projects: Collection<CargoProject>,
+                ) = ApplicationManager.getApplication().invokeLater { changed() }
+            },
+        )
+        // RustRover resolves more once it has expanded the workspace's macros.
+        bus.subscribe(
+            MacroExpansionTaskListener.MACRO_EXPANSION_TASK_TOPIC,
+            object : MacroExpansionTaskListener {
+                override fun onMacroExpansionTaskFinished() =
+                    ApplicationManager.getApplication().invokeLater { changed() }
+            },
+        )
+        bus.subscribe(
+            VirtualFileManager.VFS_CHANGES,
+            object : BulkFileListener {
+                /**
+                 * Whether the batch deletes from the sources: a deleted file leaves the index
+                 * before `after`.
+                 */
+                private var deleting = false
+
+                override fun before(events: List<VFileEvent>) {
+                    deleting = events.any { it is VFileDeleteEvent && followed(it.file) }
+                }
+
+                override fun after(events: List<VFileEvent>) {
+                    val ours = events.filter { event ->
+                        when (event) {
+                            is VFileDeleteEvent -> false
+                            is VFileMoveEvent ->
+                                inSources(project, event.file) ||
+                                    inSources(project, event.oldParent)
+                            is VFileCopyEvent -> inSources(project, event.newParent)
+                            // A save writes what the documents already hold.
+                            else -> !event.isFromSave && followed(event.file)
+                        }
+                    }
+                    // A file or a directory created, deleted, or moved can change any
+                    // module tree, and is reported alone, without the files in it.
+                    if (deleting || ours.any { it !is VFileContentChangeEvent }) {
+                        modules.forget(null)
+                        changed()
+                        // A rename or move keeps the editor, under another URI.
+                        later(send = true)
+                        return
+                    }
+                    val sources = ours.filter { it.path.endsWith(".rs") || modules.knows(it.path) }
+                    if (sources.isEmpty()) return
+                    sources.forEach { modules.forget(canonical(it.path)) }
+                    changed()
+                }
+            },
+        )
+        val application = ApplicationManager.getApplication().messageBus.connect(this)
+        application.subscribe(LafManagerListener.TOPIC, LafManagerListener { restyle() })
+        application.subscribe(EditorColorsManager.TOPIC, EditorColorsListener { restyle() })
+        val events = EditorFactory.getInstance().eventMulticaster
+        events.addCaretListener(
+            object : CaretListener {
+                override fun caretPositionChanged(event: CaretEvent) {
+                    if (event.editor == source) later(send = true)
+                }
+            },
+            this,
+        )
+        events.addDocumentListener(
+            object : DocumentListener {
+                override fun documentChanged(event: DocumentEvent) {
+                    val file = FileDocumentManager.getInstance().getFile(event.document) ?: return
+                    val rustSource = file.extension == "rs" && inSources(project, file)
+                    if (!rustSource && !modules.knows(file.path)) return
+                    val own = event.document == source?.document
+                    edited += file.path
+                    later(send = own)
+                    // The page sees an edit of its own text.
+                    if (!own) changed()
+                }
+            },
+            this,
+        )
+    }
+
+    /**
+     * Whether a change of `file` can change a module tree: a source, or a module read outside them.
+     */
+    private fun followed(file: VirtualFile?) =
+        inSources(project, file) || file != null && modules.knows(file.path)
+
+    /**
+     * Hands on a burst once: one text for every caret of a multi-caret edit, one forget per file.
+     */
+    private fun later(send: Boolean) {
+        unsent = unsent || send
+        if (flushing) return
+        flushing = true
+        ApplicationManager.getApplication()
+            .invokeLater(
+                {
+                    flushing = false
+                    edited.forEach { modules.forget(canonical(it)) }
+                    edited.clear()
+                    if (unsent) {
+                        unsent = false
+                        send()
+                    }
+                },
+                ModalityState.any(),
+                project.disposed,
+            )
+    }
+
+    /** Follows a Rust editor of the project's sources. */
+    private fun follow(editor: Editor?) {
+        // Another document overtakes a pending go-to, as a click does.
+        if (editor != null && editor.document != source?.document) ++clicks
+        val file = editor?.virtualFile ?: return
+        if (file.extension != "rs" || !inSources(project, file)) return
+        source = editor
+        send()
+    }
+
+    /** Hands the page the document, as on every change. */
+    private fun send() {
+        val editor = source?.takeUnless { it.isDisposed } ?: return
+        val file = editor.virtualFile ?: return
+        if (!ready) return
+        post(
+            message("document")
+                .put("uri", file.url)
+                .put("text", editor.document.text)
+                .put("cursor", editor.caretModel.offset)
+                .put("waitForTarget", analyzed(project, file)),
+        )
+    }
+
+    /** Answers a question for the cfg set RustRover reads a document with. */
+    private fun target(message: JsonNode) {
+        val uri = message.string("uri")
+        ReadAction.nonBlocking<String> {
+                file(uri)?.let { psiFile(project, it) }?.let { cfgOf(crateOf(it)) }.orEmpty()
+            }
+            .inSmartMode(project)
+            .withDocumentsCommitted(project)
+            .expireWith(this)
+            .finishOnUiThread(ModalityState.any()) { cfg ->
+                post(message("target").set<ObjectNode>("id", message["id"]).put("cfg", cfg))
+            }
+            .submit(AppExecutorUtil.getAppExecutorService())
+            // A page waiting for the set draws without one rather than not at all.
+            .onError { post(message("target").set<ObjectNode>("id", message["id"]).put("cfg", "")) }
+    }
+
+    /**
+     * Tells the page that the engine may answer otherwise: RustRover changes the set as it loads
+     * the workspace, and resolves more as it expands macros. The page asks again once changes
+     * pause, and sees an edit of the text it follows by itself.
+     */
+    private fun changed() {
+        if (ready) post(message("changed"))
+    }
+
+    private fun restyle() {
+        browser.cefBrowser.executeJavaScript(
+            "document.getElementById('theme').href = '/theme.css?' + Date.now()",
+            ORIGIN,
+            0,
+        )
+    }
+
+    private fun types(message: JsonNode) {
+        val file = file(message.string("uri")) ?: return
+        val offsets = message["offsets"].map { it.asInt() }
+        val captures = message["captures"]?.map(::ints).orEmpty()
+        val types =
+            smartRead<Map<Int, String?>>(project) {
+                val psi = psiFile(project, file) ?: return@smartRead emptyMap()
+                offsets.withIndex().associate { (index, offset) ->
+                    offset to wireType(psi, offset, captures.getOrElse(index) { emptyList() })
+                }
+            }
+        val answer = message("types").set<ObjectNode>("id", message["id"])
+        val found = answer.putObject("types")
+        for ((offset, type) in types) found.put(offset.toString(), type)
+        post(answer)
+    }
+
+    /** Carries out a click: a range to select, or a go-to the engine resolves. */
+    private fun navigate(message: JsonNode) {
+        val click = ++clicks
+        val file = file(message.string("uri")) ?: return
+        val documents = FileDocumentManager.getInstance()
+        val document = documents.getDocument(file) ?: return
+        // A click on a diagram of another text would lead astray.
+        if (message["text"]?.let { it.asText() != document.text } == true) return
+        val origin = message["origin"]
+        if (
+            origin != null &&
+                file(origin.string("uri"))?.let(documents::getDocument)?.text !=
+                    origin.string("text")
+        ) {
+            return
+        }
+        if (message.string("type") == "reveal") {
+            val (start, end) = message.int("start") to message.int("end")
+            if (start in 0..end && end <= document.textLength) select(project, file, start, end)
+            return
+        }
+        val offset = message.int("offset").takeIf { it in 0..document.textLength } ?: return
+        val definition = message.string("type") == "definition"
+        val captures = message["captures"]?.let(::ints).orEmpty()
+        // An edit while the go-to waits for indexing moves what `offset` points at.
+        val stamp = document.modificationStamp
+        ReadAction.nonBlocking<List<PsiElement>> {
+                val psi = psiFile(project, file) ?: return@nonBlocking emptyList()
+                if (definition) definitions(psi, offset)
+                else typeDeclarations(psi, offset, captures, message["name"]?.asText())
+            }
+            .inSmartMode(project)
+            .withDocumentsCommitted(project)
+            .expireWith(this)
+            .finishOnUiThread(ModalityState.defaultModalityState()) { targets ->
+                if (click != clicks || document.modificationStamp != stamp) {
+                    return@finishOnUiThread
+                }
+                val none = if (definition) "No definition found." else "No type definition found."
+                open(
+                    project,
+                    targets.filter { it.isValid },
+                    source?.takeUnless { it.isDisposed },
+                    none,
+                )
+            }
+            .submit(AppExecutorUtil.getAppExecutorService())
+    }
+
+    private fun run(action: String) {
+        ActionManager.getInstance().getAction(action)?.let {
+            ActionManager.getInstance()
+                .tryToExecute(it, null, component, ActionPlaces.UNKNOWN, true)
+        }
+    }
+
+    private fun background(
+        executor: Executor = AppExecutorUtil.getAppExecutorService(),
+        task: () -> Unit,
+    ) = executor.execute {
+        try {
+            task()
+        } catch (e: Exception) {
+            // The page asks again after the next change.
+            if (e !is ControlFlowException) logger<DiagramView>().warn(e)
+        }
+    }
+
+    private fun file(uri: String): VirtualFile? =
+        VirtualFileManager.getInstance().findFileByUrl(uri)
+}
+
+private fun JsonNode.string(key: String): String = get(key).asText()
+
+private fun JsonNode.int(key: String): Int = get(key).asInt()
+
+/** The numbers of an array, none for anything else. */
+private fun ints(node: JsonNode): List<Int> =
+    if (node.isArray) node.map { it.asInt() } else emptyList()

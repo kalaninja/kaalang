@@ -21,3 +21,10 @@ Thumbs.db
 # The VS Code extension's dependencies and build
 /ide/vscode/node_modules/
 /ide/vscode/out/
+
+# The RustRover plugin's build, and the project RustRover writes into the sample
+/ide/rustrover/.gradle/
+/ide/rustrover/.intellijPlatform/
+/ide/rustrover/.kotlin/
+/ide/rustrover/build/
+/ide/sample/.idea/

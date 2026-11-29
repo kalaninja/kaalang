@@ -15,7 +15,10 @@ use syn::{
 };
 
 pub(crate) use self::stage::{ParsedStaged, staged};
-use crate::model::{Block, BlockKind, Flow, FlowKind, Input};
+use crate::{
+    conditional,
+    model::{Block, BlockKind, Flow, FlowKind, Input},
+};
 
 mod action;
 mod call;
@@ -47,22 +50,39 @@ pub(crate) fn is_flow_input(argument: &FnArg) -> bool {
 
 /// Extracts identifier flow parameters, preserving mutability in the signature.
 fn flow_inputs(function: &ItemFn) -> Result<Vec<Ident>> {
-    function
+    let mut inputs = Vec::new();
+    let mut under_cfg = Vec::new();
+    for argument in function
         .sig
         .inputs
         .iter()
         .filter(|argument| is_flow_input(argument))
-        .map(|argument| match argument {
-            FnArg::Typed(argument) => {
-                simple_binding(&argument.pat, "kaalang flow parameters", true)
-                    .map(|input| input.unraw())
-            }
-            // A receiver is a flow input like any other, under the one name
-            // Rust gives it. Its wire is the receiver itself, so no capture
-            // rebinds it and no spelling other than the authored one is legal.
-            FnArg::Receiver(receiver) => Ok(Ident::new("self", receiver.self_token.span())),
-        })
-        .collect()
+    {
+        let input = flow_input(argument)?;
+        let guarded = !conditional::guards(argument).is_empty();
+        // Same-named parameters under `cfg` provide one wire: rustc keeps one
+        // of them or none, or rejects two.
+        if (guarded || under_cfg.contains(&input)) && inputs.contains(&input) {
+            continue;
+        }
+        if guarded {
+            under_cfg.push(input.clone());
+        }
+        inputs.push(input);
+    }
+    Ok(inputs)
+}
+
+/// The wire a flow parameter provides.
+pub(crate) fn flow_input(argument: &FnArg) -> Result<Ident> {
+    match argument {
+        FnArg::Typed(argument) => simple_binding(&argument.pat, "kaalang flow parameters", true)
+            .map(|input| input.unraw()),
+        // A receiver is a flow input like any other, under the one name
+        // Rust gives it. Its wire is the receiver itself, so no capture
+        // rebinds it and no spelling other than the authored one is legal.
+        FnArg::Receiver(receiver) => Ok(Ident::new("self", receiver.self_token.span())),
+    }
 }
 
 /// How RFC 0001 §5 spells a capture of the receiver, with whether it borrows

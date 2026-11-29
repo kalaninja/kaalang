@@ -1,182 +1,169 @@
-//! Rust configures a derive's fields before calling it. A flow uses those
-//! choices inside its original function, where the parameter lints also apply.
+//! A parameter under `cfg` is read as present unless the flow holds only
+//! without it, and what the expansion emits for it stands under the same
+//! `cfg`: rustc decides which parameters remain, and the procedural macro,
+//! which runs for the host, never has to.
 
-use std::{
-    collections::HashSet,
-    hash::{DefaultHasher, Hasher},
-};
+use std::{borrow::Cow, collections::HashMap};
 
-use proc_macro2::{Ident, Span, TokenStream};
-use quote::{ToTokens, quote};
-use syn::{
-    Attribute, FnArg, GenericParam, Item, ItemEnum, Meta, Pat, Result, Token,
-    parse::{ParseStream, Parser},
-    punctuated::Punctuated,
-};
+use proc_macro2::{Span, TokenStream};
+use quote::quote;
+use syn::{Attribute, FnArg, Ident, ItemFn, Result};
 
 use crate::{
-    codegen,
-    configure::{cfg_attributes, conditional},
-    datatype,
+    configure::cfg_attributes,
+    model::{Analysis, Flow},
+    parse,
 };
 
-fn variant(i: usize) -> Ident {
-    Ident::new(&format!("P{i}"), Span::mixed_site())
-}
-
-fn variants<'a>(parameters: impl Iterator<Item = &'a [Attribute]> + Clone) -> Option<TokenStream> {
-    if !parameters.clone().flatten().any(conditional) {
-        return None;
-    }
-    let mut conditional = false;
-    let variants: TokenStream = parameters
-        .enumerate()
-        .map(|(i, attrs)| {
-            let id = variant(i);
-            let guards = cfg_attributes(attrs);
-            conditional |= !guards.is_empty();
-            quote!(#(#guards)* #id,)
-        })
-        .collect();
-    conditional.then_some(variants)
-}
-
-pub(super) fn parameters(
-    item: &Item,
-    arguments: &TokenStream,
-    defining_crate: impl FnOnce() -> TokenStream,
-) -> Result<Option<TokenStream>> {
-    let variants = if let Item::Fn(function) = item {
-        variants(function.sig.inputs.iter().map(|arg| match arg {
-            FnArg::Typed(arg) => arg.attrs.as_slice(),
-            FnArg::Receiver(arg) => arg.attrs.as_slice(),
-        }))
-    } else if let Some((_, _, generics)) = datatype::parts(item) {
-        variants(generics.params.iter().map(|param| match param {
-            GenericParam::Type(param) => param.attrs.as_slice(),
-            _ => &[],
-        }))
-    } else {
-        None
-    };
-    let Some(variants) = variants else {
-        return Ok(None);
-    };
-    let defining_crate = defining_crate();
-    let source = item.to_token_stream();
-    // A local module shares the caller's type namespace, including paths in authored macros.
-    let mut hash = DefaultHasher::new();
-    hash.write(source.to_string().as_bytes());
-    let scope = Ident::new(
-        &format!("__kaalang_parameters_{:x}", hash.finish()),
-        Span::mixed_site(),
-    );
-    // Keep the authored tokens in the invocation, including any `$` in local
-    // macros. Rust only needs the guards to choose the surviving parameters.
-    let body = quote! {
-        #[no_implicit_prelude]
-        mod #scope {
-            #[derive(#defining_crate::__KaalangParameters)]
-            #[#defining_crate::__kaa_discard]
-            enum Parameters { #variants }
-        }
-        #scope::apply! { (#defining_crate::__kaa_configured_parameters) #scope (#arguments) #source }
-    };
-    Ok(Some(if let Item::Fn(function) = item {
-        let mut shell = function.clone();
-        for arg in &mut shell.sig.inputs {
-            if let FnArg::Typed(arg) = arg
-                && let Pat::Ident(pat) = arg.pat.as_mut()
-            {
-                pat.ident
-                    .set_span(scope.span().located_at(pat.ident.span()));
-            }
-        }
-        shell.block = syn::parse_quote!({ #body });
-        quote!(#shell)
-    } else {
-        let (shell, checks) = datatype::expansion(arguments, item.clone())?;
-        if checks.is_empty() {
-            return Ok(Some(quote!(#shell)));
-        }
-        let (attrs, _, _) = datatype::parts(&shell).expect("only datatypes reach this branch");
-        let lints = attrs.iter().filter_map(|attr| {
-            let Meta::List(list) = &attr.meta else {
-                return None;
-            };
-            match list.path.get_ident()?.to_string().as_str() {
-                "allow" | "warn" | "deny" | "forbid" => Some(quote!(#attr)),
-                "expect" => {
-                    // The original item owns the lint expectation.
-                    let lints = &list.tokens;
-                    Some(quote!(#[allow(#lints)]))
-                }
-                _ => None,
-            }
-        });
-        quote!(#shell #(#lints)* const _: () = { #body };)
-    }))
-}
-
-/// Forwards the original item to lowering with the parameter indices rustc kept.
-#[doc(hidden)]
-#[must_use]
-pub fn parameter_choices(probe: &ItemEnum) -> TokenStream {
-    let active = probe.variants.iter().map(|variant| &variant.ident);
-    quote! {
-        macro_rules! apply {
-            (($($lower:tt)*) $($source:tt)*) => {
-                $($lower)*! { (#(#active),*) $($source)* }
-            };
-        }
-        pub(super) use apply;
-    }
-}
-
-/// Lowers the body in the selected parameter scope, or checks a datatype's relationships.
-///
-/// # Errors
-///
-/// Returns a diagnostic for an invalid flow or datatype.
-#[doc(hidden)]
-pub fn configured_parameters(tokens: TokenStream) -> Result<TokenStream> {
-    (|input: ParseStream<'_>| {
-        let indices;
-        syn::parenthesized!(indices in input);
-        let active = Punctuated::<Ident, Token![,]>::parse_terminated(&indices)?
-            .into_iter()
-            .collect::<HashSet<_>>();
-        let scope: Ident = input.parse()?;
-        let attrs;
-        syn::parenthesized!(attrs in input);
-        let arguments: TokenStream = attrs.parse()?;
-        let mut item: Item = input.parse()?;
-        if let Item::Fn(mut function) = item {
-            function.sig.inputs = selected(function.sig.inputs, &active);
-            let body = codegen::expand_in_scope(function, scope.span())?.block;
-            return Ok(quote!(#body));
-        }
-        let generics = match &mut item {
-            Item::Struct(item) => &mut item.generics,
-            Item::Enum(item) => &mut item.generics,
-            Item::Union(item) => &mut item.generics,
-            Item::Type(item) => &mut item.generics,
-            _ => return Err(syn::Error::new_spanned(item, "expected a flow or datatype")),
-        };
-        generics.params = selected(std::mem::take(&mut generics.params), &active);
-        let (_, checks) = datatype::expansion(&arguments, item)?;
-        Ok(quote!({ #checks }))
+/// The `cfg` guards of a function parameter.
+pub(crate) fn guards(argument: &FnArg) -> Vec<Attribute> {
+    cfg_attributes(match argument {
+        FnArg::Receiver(receiver) => &receiver.attrs,
+        FnArg::Typed(parameter) => &parameter.attrs,
     })
-    .parse2(tokens)
 }
 
-fn selected<T>(
-    parameters: Punctuated<T, Token![,]>,
-    active: &HashSet<Ident>,
-) -> Punctuated<T, Token![,]> {
-    parameters
+/// Expands to `chosen` where the guards of one of `guards` hold, otherwise to
+/// `fallback`. A macro is defined for the fallback and redefined under each
+/// guard list, so rustc evaluates the guards as written, however nested, and
+/// expands only one of the two. Both reach the macro as arguments, which keep
+/// their spans: a diagnostic in them names no macro of ours.
+pub(crate) fn select(
+    name: &Ident,
+    fallback: &TokenStream,
+    chosen: &TokenStream,
+    guards: impl IntoIterator<Item = Vec<Attribute>>,
+) -> TokenStream {
+    let pattern = quote!(({ $($fallback:tt)* } { $($chosen:tt)* }));
+    let overrides = guards
         .into_iter()
-        .enumerate()
-        .filter_map(|(i, param)| active.contains(&variant(i)).then_some(param))
-        .collect()
+        .map(|guards| quote!(#(#guards)* macro_rules! #name { #pattern => { $($chosen)* }; }));
+    quote! {
+        macro_rules! #name { #pattern => { $($fallback)* }; }
+        #(#overrides)*
+        #name!({ #fallback } { #chosen });
+    }
+}
+
+/// The analysis of `function`, read without the parameters under `cfg` the
+/// flow holds only without, and their errors, each under its parameter's
+/// guards: a pattern a flow does not accept, a name a block produces, and a
+/// name no block captures. A flow that fails with every parameter is read again
+/// without all such names, and each name's error is the one the flow fails with
+/// when only that name returns.
+pub(crate) fn analyze(function: &ItemFn) -> Result<(Analysis, TokenStream)> {
+    let guarded = |argument: &FnArg| {
+        let guards = guards(argument);
+        (!guards.is_empty() && parse::is_flow_input(argument))
+            .then(|| (guards, parse::flow_input(argument)))
+    };
+    let mut errors = TokenStream::new();
+    for argument in &function.sig.inputs {
+        if let Some((guards, Err(error))) = guarded(argument) {
+            let error = error.into_compile_error();
+            errors.extend(quote!(#(#guards)* #error));
+        }
+    }
+    let read = if errors.is_empty() {
+        Cow::Borrowed(function)
+    } else {
+        Cow::Owned(without(function, |argument| {
+            matches!(guarded(argument), Some((_, Err(_))))
+        }))
+    };
+    let error = match crate::analyze(&read) {
+        Ok(analysis) => return Ok((analysis, errors)),
+        Err(error) => error,
+    };
+    // A body may name a parameter under `cfg` it does not capture, which
+    // fails the parse with that parameter; the receiver stays for `self`.
+    let (produced, captured) = wires(&without(&read, |argument| {
+        matches!(argument, FnArg::Typed(_)) && guarded(argument).is_some()
+    }));
+    let left_out = |argument: &FnArg| match guarded(argument) {
+        Some((_, Ok(name))) if produced.contains(&name) || !captured.contains(&name) => Some(name),
+        _ => None,
+    };
+    let mut names: Vec<Ident> = Vec::new();
+    for name in read.sig.inputs.iter().filter_map(left_out) {
+        if !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    if names.is_empty() {
+        return Err(error);
+    }
+    // Failing without them too, the flow's error is not theirs.
+    let analysis = crate::analyze(&without(&read, |argument| left_out(argument).is_some()))?;
+    for name in &names {
+        let returned = without(&read, |argument| {
+            left_out(argument).is_some_and(|other| other != *name)
+        });
+        // The flow holds with a name no block captures that begins with `_`.
+        let Err(error) = crate::analyze(&returned) else {
+            continue;
+        };
+        let error = error.into_compile_error();
+        for argument in &read.sig.inputs {
+            if left_out(argument).as_ref() == Some(name) {
+                let guards = guards(argument);
+                errors.extend(quote!(#(#guards)* #error));
+            }
+        }
+    }
+    Ok((analysis, errors))
+}
+
+/// `function` without the parameters it `leaves`.
+fn without(function: &ItemFn, leaves: impl Fn(&FnArg) -> bool) -> ItemFn {
+    let mut read = function.clone();
+    read.sig.inputs = std::mem::take(&mut read.sig.inputs)
+        .into_iter()
+        .filter(|argument| !leaves(argument))
+        .collect();
+    read
+}
+
+/// The names the blocks of `function` produce and those they capture, none
+/// when it does not parse. A stage captures its entry.
+fn wires(function: &ItemFn) -> (Vec<Ident>, Vec<Ident>) {
+    let mut captured = Vec::new();
+    let flows: Vec<Flow> = match parse::staged(function) {
+        Ok(Some(staged)) => {
+            captured.extend(staged.stages.iter().map(|stage| stage.entry.clone()));
+            std::iter::once(staged.preparation)
+                .chain(staged.stages.into_iter().map(|stage| stage.flow))
+                .collect()
+        }
+        Ok(None) => parse::flow(function).into_iter().collect(),
+        Err(_) => return (Vec::new(), Vec::new()),
+    };
+    let blocks = flows.iter().flat_map(|flow| &flow.blocks);
+    captured.extend(
+        blocks
+            .clone()
+            .flat_map(|block| &block.inputs)
+            .map(|input| input.ident.clone()),
+    );
+    (
+        blocks.flat_map(|block| &block.outputs).cloned().collect(),
+        captured,
+    )
+}
+
+/// Where a block of the flow or of its stages first captures each wire.
+pub(crate) fn first_captures(analysis: &Analysis) -> HashMap<Ident, Span> {
+    let mut captures = HashMap::new();
+    let flows =
+        std::iter::once(analysis).chain(analysis.stages.iter().map(|stage| &*stage.analysis));
+    for input in flows
+        .flat_map(|analysis| &analysis.flow.blocks)
+        .flat_map(|block| &block.inputs)
+        .filter(|input| !input.derived)
+    {
+        captures
+            .entry(input.ident.clone())
+            .or_insert_with(|| input.ident.span());
+    }
+    captures
 }

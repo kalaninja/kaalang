@@ -78,9 +78,13 @@ Before committing:
   baseline; no other check reaches the nested cycle shapes in bulk.
 - After a change to the IDE page, try it with `just ide page-open`; every check
   on its `checks.html` must pass.
-- After a change under `ide/`, check the cases of `ide/sample/README.md` in
-  every supported IDE: `just ide vscode-open`, then **Show Diagram to the Side**
-  in the editor title.
+- After a change under `ide/`, `crates/kaalang-js/`, or
+  `crates/kaalang-compiler/src/source/`, check the cases of
+  `ide/sample/README.md` in every supported IDE: `just ide vscode-open`, then
+  **Show Diagram to the Side** in the editor title; `just ide rustrover-open`,
+  then **Show Diagram** in the editor's tab bar.
+- After a change under `ide/rustrover/`, run `just ide rustrover-test`, which
+  the baseline leaves out.
 
 Flow fixtures live in `crates/kaalang/tests/flow/`, one directory per language
 feature and one flow per file, named for its flow, with its diagram beside it. A
@@ -110,8 +114,9 @@ the stress tier of the corpus budgets.
 ### Packaging a release
 
 1. Set the version in the root `Cargo.toml`, in `[workspace.package]` and in
-   each path crate's entry in `[workspace.dependencies]`, and date its section
-   in `CHANGELOG.md`.
+   each path crate's entry in `[workspace.dependencies]`, in
+   `ide/vscode/package.json` and `ide/vscode/package-lock.json`, and in
+   `ide/rustrover/build.gradle.kts`, and date its section in `CHANGELOG.md`.
 2. Run `just release package`, then commit the version and the date: the
    publishing recipes refuse an uncommitted tree.
 3. Run `just release publish-dry-run`, then `just release publish`.

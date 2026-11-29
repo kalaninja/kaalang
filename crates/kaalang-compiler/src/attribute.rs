@@ -4,7 +4,7 @@ use proc_macro2::TokenStream;
 use quote::{ToTokens, quote};
 use syn::{AttrStyle, Attribute, Error, Item, Meta, Result};
 
-use crate::{conditional, configure, datatype, datatype::expand_type, expand, parse};
+use crate::{configure, datatype, datatype::expand_type, expand, parse};
 
 /// Whether `attribute` is kaalang's own: its path ends in `kaa`, as `#[kaa]`
 /// and `#[kaalang::kaa]` do.
@@ -17,8 +17,7 @@ pub(crate) fn is_kaalang_attribute(attribute: &Attribute) -> bool {
         .is_some_and(|segment| segment.ident == "kaa" || segment.ident == "r#kaa")
 }
 
-/// Expands the attribute, letting rustc evaluate conditional parameters before
-/// reading a flow or a datatype that has them.
+/// Expands the attribute on a flow or a datatype.
 ///
 /// # Errors
 ///
@@ -64,9 +63,6 @@ pub fn expand_attribute(
             let owner = defining_crate();
             attrs.push(syn::parse_quote!(#[#owner::__kaa_applied]));
         }
-    }
-    if let Some(expansion) = conditional::parameters(&item, arguments, defining_crate)? {
-        return Ok(expansion);
     }
     match item {
         Item::Fn(function) => expand(function).map(ToTokens::into_token_stream),

@@ -1,0 +1,5 @@
+error: every kaalang action output must have a consumer
+ --> tests/flow/wire/compile_fail/unconsumed_output_beside_a_disabled_parameter.rs:9:9
+  |
+9 |     let tripled = |base| base * 3;
+  |         ^^^^^^^

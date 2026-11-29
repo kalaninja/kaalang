@@ -2,8 +2,9 @@
 
 use std::collections::BTreeMap;
 
-use kaalang_compiler::SourceError;
+use kaalang_compiler::{ProducerId, SemanticModel, SourceError};
 use kaalang_svg::{HotspotKind, RibbonWire};
+use proc_macro2::Span;
 use serde::Serialize;
 
 use crate::utf16;
@@ -37,6 +38,9 @@ struct Spot {
     /// A connection's or a merge's ribbon, as positions in [`Drawn::wires`].
     #[serde(skip_serializing_if = "Option::is_none")]
     ribbon: Option<Vec<usize>>,
+    /// A wire name's captures, as [`Wire::captures`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    captures: Option<Vec<u32>>,
 }
 
 /// A [`kaalang_svg::RibbonWire`] with its binding as a UTF-16 range.
@@ -45,6 +49,11 @@ struct Wire {
     name: String,
     start: u32,
     end: u32,
+    /// Where blocks capture the wire, in source order, a borrow binding a
+    /// reference to its value. An engine that sees only the source tokens a
+    /// macro's expansion copies finds the wire's type there, not at the
+    /// binding, which the expansion renames.
+    captures: Vec<u32>,
 }
 
 /// The answer as JSON, `null` when no flow stands at `position`, or why the flow
@@ -67,9 +76,11 @@ pub(crate) fn flow(
     let Some(flow) = selected.map_err(|error| error.to_string())? else {
         return Ok("null".into());
     };
-    let (svg, hotspots) = kaalang_svg::render_flow(flow).map_err(|error| error.to_string())?;
     let offsets = utf16::Offsets::new(text);
     let range = |span| offsets.range(&file.range(span));
+    let by_binding = captures(&flow.model, range);
+    let captured = |binding: (u32, u32)| by_binding.get(&binding).cloned().unwrap_or_default();
+    let (svg, hotspots) = kaalang_svg::render_flow(flow).map_err(|error| error.to_string())?;
     let mut wires = Vec::new();
     let mut listed = BTreeMap::new();
     // The positions of `ribbon` in `wires`, each listed at its first use. A
@@ -84,6 +95,7 @@ pub(crate) fn flow(
                         name: wire.name.clone(),
                         start,
                         end,
+                        captures: captured((start, end)),
                     });
                     wires.len() - 1
                 })
@@ -94,6 +106,7 @@ pub(crate) fn flow(
         .iter()
         .map(|hotspot| {
             let span = hotspot.span.map(range);
+            let wire = matches!(hotspot.kind, HotspotKind::Wire);
             let (kind, callee, ribbon) = match &hotspot.kind {
                 HotspotKind::Node => ("node", None, None),
                 HotspotKind::Call { callee } => ("call", Some(range(*callee)), None),
@@ -115,6 +128,7 @@ pub(crate) fn flow(
                 callee_start: callee.map(|(start, _)| start),
                 callee_end: callee.map(|(_, end)| end),
                 ribbon,
+                captures: span.filter(|_| wire).map(captured),
             }
         })
         .collect();
@@ -124,6 +138,45 @@ pub(crate) fn flow(
         wires,
     })
     .expect("a diagram serializes"))
+}
+
+/// The captures of each wire of `model`, by the range of each of its bindings,
+/// as [`kaalang_compiler::Analysis::binding`] places them in each local flow.
+fn captures(
+    model: &SemanticModel,
+    range: impl Fn(Span) -> (u32, u32),
+) -> BTreeMap<(u32, u32), Vec<u32>> {
+    let analysis = &model.analysis;
+    let mut found = BTreeMap::<_, Vec<u32>>::new();
+    for part in std::iter::once(None).chain((0..analysis.stages.len()).map(Some)) {
+        let flow = &part
+            .map_or(analysis, |stage| &*analysis.stages[stage].analysis)
+            .flow;
+        let inputs = (0..flow.flow_inputs.len()).map(ProducerId::FlowInput);
+        let outputs = flow
+            .blocks
+            .iter()
+            .enumerate()
+            .flat_map(|(block, declaration)| {
+                (0..declaration.outputs.len())
+                    .map(move |output| ProducerId::BlockOutput { block, output })
+            });
+        for producer in inputs.chain(outputs) {
+            let starts = analysis
+                .captures(part, producer)
+                .into_iter()
+                .map(|span| range(span).0);
+            found
+                .entry(range(analysis.binding(part, producer)))
+                .or_default()
+                .extend(starts);
+        }
+    }
+    for starts in found.values_mut() {
+        starts.sort_unstable();
+        starts.dedup();
+    }
+    found
 }
 
 #[cfg(test)]
@@ -197,10 +250,26 @@ fn pick(condition: bool, first: u8) -> u8 {
     }
 
     #[test]
+    fn a_wire_name_lists_where_blocks_capture_it() {
+        let drawn = drawn(SOURCE);
+        let name = of_kind(&drawn, "wire")
+            .into_iter()
+            .find(|spot| spot["start"] == unit_of("first: u8"))
+            .unwrap();
+        assert_eq!(
+            name["captures"],
+            serde_json::json!([unit_of("first| math")])
+        );
+    }
+
+    #[test]
     fn a_connection_names_each_wire_with_its_binding() {
         let drawn = drawn(SOURCE);
         let first = unit_of("first: u8");
-        let expected = serde_json::json!({"name": "first", "start": first, "end": first + 5});
+        let captures = [unit_of("first| math")];
+        let expected = serde_json::json!({
+            "name": "first", "start": first, "end": first + 5, "captures": captures,
+        });
         assert!(
             of_kind(&drawn, "connection")
                 .iter()
@@ -218,6 +287,15 @@ fn pick(condition: bool, first: u8) -> u8 {
             .map(|wire| &wire["name"])
             .collect();
         assert_eq!(names, [&Value::from("value")]);
+    }
+
+    #[test]
+    fn a_merged_block_output_lists_the_capture_that_takes_it() {
+        let drawn = drawn(PICK);
+        let merge = of_kind(&drawn, "merge")[0];
+        let value = listed(&drawn, merge)[0];
+        let capture = PICK.find("value| return").unwrap();
+        assert_eq!(value["captures"], serde_json::json!([capture]));
     }
 
     #[test]
