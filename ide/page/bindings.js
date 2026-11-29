@@ -133,7 +133,7 @@ export function createBindings(wasm) {
 
   return {
     /**
-     * @returns {Promise<{flow: number, path: string} | {type: string} | null>}
+     * @returns {Promise<{flow: number, path: string} | {type: string, datatype: boolean} | null>}
      */
     async declaredAt(text, cfg, offset) {
       const items = await declared(text, cfg);
@@ -152,7 +152,7 @@ export function createBindings(wasm) {
      * What a file shows before the cursor enters a declaration: its first flow,
      * or its first type when it has none.
      *
-     * @returns {Promise<{flow: number, path: string} | {type: string} | null>}
+     * @returns {Promise<{flow: number, path: string} | {type: string, datatype: boolean} | null>}
      */
     async first(text, cfg) {
       const items = (await declared(text, cfg)).map((item) => item[2]);

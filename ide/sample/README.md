@@ -32,3 +32,7 @@ Put the cursor in `Order` (`shop/src/lib.rs`).
 
 Before the cursor enters a flow or a type, a file's diagram shows its first
 flow, or its first type in a file without flows, as `shop/src/lib.rs`.
+
+Each `#[kaa]` flow and datatype carries a mark that shows its diagram beside the
+code; a plain type, such as `CustomerId`, and `GiftWrap`, whose feature is off,
+carry none.

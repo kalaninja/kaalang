@@ -126,8 +126,9 @@ pub fn forget_modules(path: Option<String>) {
 
 /// What `text`, read for the target `cfg`, declares that kaalang draws, in
 /// source order, as JSON `[firstCaret, lastCaret, declaration]` triples in
-/// UTF-16 code units: `{"flow": position, "path": path}` or `{"type": path}`.
-/// Where two declarations meet, the later one owns the caret.
+/// UTF-16 code units: `{"flow": position, "path": path}` or
+/// `{"type": path, "datatype": datatype}`. Where two declarations meet, the
+/// later one owns the caret.
 ///
 /// # Errors
 ///

@@ -29,7 +29,7 @@ export interface Tree {
 }
 
 /** The jobs this worker runs. */
-type Name = "moduleTree" | "forget" | "relationshipTargets";
+type Name = "moduleTree" | "forget" | "relationshipTargets" | "declaredRanges";
 
 let parser: ReturnType<typeof start> | undefined;
 let next = 0;
@@ -70,6 +70,17 @@ export function relationshipTargets(
   cfg: string,
 ): Promise<number[] | null> {
   return call("relationshipTargets", [text, cfg]) as Promise<number[] | null>;
+}
+
+/** A declaration's caret range and what it declares, as the bindings' `declaredRanges` gives it. */
+export type Declared = [number, number, { flow?: number; datatype?: boolean }];
+
+/** What `text` declares that kaalang draws, or `null` when the file does not parse. */
+export function declaredRanges(
+  text: string,
+  cfg: string,
+): Promise<Declared[] | null> {
+  return call("declaredRanges", [text, cfg]) as Promise<Declared[] | null>;
 }
 
 export function stopModuleWorker(): void {
@@ -197,6 +208,8 @@ async function serve(port: MessagePort): Promise<void> {
     },
     relationshipTargets: (text: string, cfg: string): number[] =>
       JSON.parse(bindings.relationshipTargets(text, cfg)),
+    declaredRanges: (text: string, cfg: string): unknown =>
+      JSON.parse(bindings.declaredRanges(text, cfg)),
   };
   port.on("message", (job: { id: number; name: Name; args: unknown[] }) => {
     const done = runJob(jobs, job);

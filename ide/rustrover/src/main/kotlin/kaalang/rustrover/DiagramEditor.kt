@@ -30,6 +30,8 @@ import javax.swing.JComponent
 import javax.swing.SwingConstants
 import org.rust.lang.core.psi.ext.RsNameIdentifierOwner
 import org.rust.lang.core.psi.ext.RsOuterAttributeOwner
+import org.rust.lang.core.psi.ext.isEnabledByCfg
+import org.rust.lang.core.psi.ext.queryAttributes
 
 // The diagram is an editor tab of its own, as VS Code's panel is: the IDE puts
 // it beside the code, alone, or in another window, and it follows the last
@@ -135,7 +137,8 @@ class ShowDiagram : AnAction(), DumbAware {
 }
 
 /**
- * A gutter icon at the name of each `#[kaa]` item of the sources, which shows the item's diagram.
+ * A gutter icon at the name of each `#[kaa]` item of the sources that the crate's cfg set keeps,
+ * which shows the item's diagram.
  */
 class DiagramMarker : LineMarkerProvider, DumbAware {
     override fun getLineMarkerInfo(element: PsiElement): LineMarkerInfo<*>? {
@@ -144,7 +147,8 @@ class DiagramMarker : LineMarkerProvider, DumbAware {
             item !is RsNameIdentifierOwner ||
                 item !is RsOuterAttributeOwner ||
                 item.nameIdentifier != element ||
-                item.rawOuterMetaItems.none { it.path?.referenceName == "kaa" } ||
+                item.queryAttributes.metaItems.none { it.path?.referenceName == "kaa" } ||
+                !item.isEnabledByCfg ||
                 !inSources(item.project, item.containingFile?.virtualFile)
         ) {
             return null

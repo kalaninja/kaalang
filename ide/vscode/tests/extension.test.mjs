@@ -26,22 +26,47 @@ const editor = (path) => ({
     languageId: "rust",
     getText: () => path,
     offsetAt: () => 0,
+    positionAt: (offset) => offset,
   },
   selection: { active: 0 },
 });
 const named = (editors) => editors.map((e) => e.document.uri.toString());
 const located = { place: {}, cfg: "", roots: [] };
 
+/** Whatever registers an emitter or a lens provider, which `lenses` takes. */
+const lensApi = (lenses = {}) => ({
+  EventEmitter: class {
+    event = ignore;
+    fire() {}
+  },
+  CodeLens: class {
+    constructor(range, command) {
+      Object.assign(this, { range, command });
+    }
+  },
+  Range: class {
+    constructor(start, end) {
+      Object.assign(this, { start, end });
+    }
+  },
+  languages: events({
+    registerCodeLensProvider: (selector, provider) =>
+      Object.assign(lenses, { selector, provider }),
+  }),
+});
+
 /**
  * The extension showing a diagram of `active` with the folder `/workspace`
- * open, where locating an editor's source waits for `pending(editor)`.
+ * open, where locating an editor's source waits for `pending(editor)` and the
+ * bindings answer `declared` in turn, then that nothing is declared.
  */
-async function following(active) {
+async function following(active, ...declared) {
   const commands = new Map(),
     ownership = new Map(),
     shown = [],
     targets = [];
-  const handlers = {};
+  const handlers = {},
+    lenses = {};
   const webview = events({
     asWebviewUri: (uri) => uri,
     onDidReceiveMessage: (handle) => (handlers.receive = handle),
@@ -54,6 +79,7 @@ async function following(active) {
     },
   });
   const vscode = {
+    ...lensApi(lenses),
     Uri: {
       joinPath: (base, name) => uri(`${base.path}/${name}`),
       parse: (text) => uri(text.replace("file://", "")),
@@ -75,11 +101,13 @@ async function following(active) {
         uri.path.startsWith("/workspace/") ? uri : undefined,
       createFileSystemWatcher: () => events(),
     }),
-    languages: events(),
   };
   const modules = {
     vscode,
     "node:path": path,
+    "./module-sources": {
+      declaredRanges: async () => (declared.length ? declared.shift() : []),
+    },
     "./card-places": { watchModuleSources: ignore },
     "./target": {
       forgetAnalyzedCfg: ignore,
@@ -104,6 +132,7 @@ async function following(active) {
   commands.get("kaalang.showDiagram")();
   return {
     ...handlers,
+    lenses,
     pending: (editor) => ownership.get(editor.document.uri),
     shown,
     targets,
@@ -140,6 +169,48 @@ test("a question for the cfg set is answered with its id", async () => {
   assert.deepEqual(host.targets, [{ type: "target", id: 7, cfg: "" }]);
 });
 
+test("a lens stands at each `#[kaa]` flow and datatype, none at a plain type", async () => {
+  const local = editor("/workspace/lib.rs");
+  const host = await following(local, [
+    [0, 9, { flow: 0, path: "settle" }],
+    [10, 19, { type: "Plain", datatype: false }],
+    [20, 29, { type: "Order", datatype: true }],
+  ]);
+  assert.deepEqual(host.lenses.selector, { language: "rust" });
+  const lenses = await host.lenses.provider.provideCodeLenses(local.document);
+  assert.deepEqual(
+    lenses.map(({ range, command }) => [range.start, command.arguments[1]]),
+    [
+      [0, 0],
+      [20, 20],
+    ],
+  );
+});
+
+test("a Rust file outside the open folders gets no lens, and its place is not looked for", async () => {
+  const local = editor("/workspace/lib.rs"),
+    external = editor("/outside.rs");
+  const host = await following(local, [[0, 9, { flow: 0, path: "settle" }]]);
+  const lenses = await host.lenses.provider.provideCodeLenses(
+    external.document,
+  );
+  assert.deepEqual(lenses, []);
+  assert.equal(host.pending(external), undefined);
+});
+
+test("the lenses stay while the text does not parse", async () => {
+  const local = editor("/workspace/lib.rs");
+  const host = await following(
+    local,
+    [[0, 9, { flow: 0, path: "settle" }]],
+    null,
+  );
+  const parsed = await host.lenses.provider.provideCodeLenses(local.document);
+  const typing = await host.lenses.provider.provideCodeLenses(local.document);
+  assert.equal(parsed.length, 1);
+  assert.deepEqual(typing, parsed);
+});
+
 test("an edit in the source leaves a pending external Rust editor to follow", async () => {
   const local = editor("/workspace/lib.rs"),
     external = editor("/outside.rs");
@@ -161,6 +232,7 @@ async function watching(target) {
   const watchers = new Map();
   const modules = {
     vscode: {
+      ...lensApi(),
       Uri: { joinPath: ignore },
       commands: { registerCommand: ignore },
       window: events({ createOutputChannel: ignore }),
@@ -176,7 +248,6 @@ async function watching(target) {
           });
         },
       }),
-      languages: events(),
     },
     "./card-places": { watchModuleSources: ignore },
     "./references": { forgetReferences: ignore },

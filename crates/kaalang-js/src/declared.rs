@@ -9,7 +9,7 @@ use crate::utf16;
 fn value(declared: Declared) -> Value {
     match declared {
         Declared::Flow(position, path) => json!({ "flow": position, "path": path }),
-        Declared::Type(path) => json!({ "type": path }),
+        Declared::Type(path, datatype) => json!({ "type": path, "datatype": datatype }),
     }
 }
 
@@ -38,7 +38,7 @@ mod tests {
         let plain = unit_of("struct Plain");
         let expected = json!([
             [unit_of("#[kaa]"), unit_of("\nstruct"), { "flow": 0, "path": "settle" }],
-            [plain, plain + 13, { "type": "Plain" }],
+            [plain, plain + 13, { "type": "Plain", "datatype": false }],
         ]);
         assert_eq!(ranges(crate::fixture::SOURCE, ""), Ok(expected.to_string()));
     }

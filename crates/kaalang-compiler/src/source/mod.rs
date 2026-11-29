@@ -17,7 +17,7 @@ use syn::{
 pub use self::{cards::NamedPath, ribbons::Ribbons};
 use crate::{
     Annotation, CfgSet, FlowItem, Owner, Relationship, SemanticModel, TypeDeclaration, TypeForm,
-    build_with_options, datatype::parts, flows, type_declaration, type_items,
+    build_with_options, datatype::parts, flows, is_kaalang_attribute, type_declaration, type_items,
 };
 
 mod cards;
@@ -177,10 +177,10 @@ impl<'a> SourceFile<'a> {
             ));
         }
         for (path, item) in self.type_items() {
-            if let (Some((_, name, _)), Some(bounds)) = (parts(item), type_bounds(item)) {
+            if let (Some((attributes, name, _)), Some(bounds)) = (parts(item), type_bounds(item)) {
                 ranges.push((
                     start(name, bounds.start)..self.prefix + bounds.end,
-                    Declared::Type(path.clone()),
+                    Declared::Type(path.clone(), attributes.iter().any(is_kaalang_attribute)),
                 ));
             }
         }
@@ -430,8 +430,8 @@ fn source_prefix(text: &str, file: &syn::File) -> usize {
 pub enum Declared {
     /// A flow, by its position among the file's flows and its file-local path.
     Flow(usize, String),
-    /// A type, by its path within the file.
-    Type(String),
+    /// A type, by its path within the file, and whether it is a datatype.
+    Type(String, bool),
 }
 
 /// A method's path names its owner within its module; a free function's
@@ -821,7 +821,20 @@ mod tests {
     fn a_type_in_a_module_is_declared_by_its_path() {
         assert_eq!(
             declared(DECLARED, CfgSet::EMPTY, "id: u8"),
-            Some(Declared::Type("model::Member".into()))
+            Some(Declared::Type("model::Member".into(), false))
+        );
+    }
+
+    #[test]
+    fn a_type_marked_kaa_is_declared_as_a_datatype() {
+        let source = "#[kaalang::kaa]\nstruct Marked;\nstruct Plain;\n";
+        assert_eq!(
+            declared(source, CfgSet::EMPTY, "struct Marked"),
+            Some(Declared::Type("Marked".into(), true))
+        );
+        assert_eq!(
+            declared(source, CfgSet::EMPTY, "struct Plain"),
+            Some(Declared::Type("Plain".into(), false))
         );
     }
 
@@ -847,7 +860,7 @@ mod tests {
         );
         assert_eq!(
             declared(source, &unix, "#[cfg(unix)]\nstruct"),
-            Some(Declared::Type("Kept".into()))
+            Some(Declared::Type("Kept".into(), false))
         );
         assert_eq!(declared(source, &unix, "struct Removed"), None);
     }
@@ -887,8 +900,8 @@ mod tests {
         let source = "#[kaa] fn a() {}#[kaa] fn b() {}struct C;struct D;#[kaa] fn e() {}";
         for (marker, expected) in [
             ("#[kaa] fn b", Declared::Flow(1, "b".into())),
-            ("struct C", Declared::Type("C".into())),
-            ("struct D", Declared::Type("D".into())),
+            ("struct C", Declared::Type("C".into(), false)),
+            ("struct D", Declared::Type("D".into(), false)),
             ("#[kaa] fn e", Declared::Flow(2, "e".into())),
         ] {
             assert_eq!(declared(source, CfgSet::EMPTY, marker), Some(expected));

@@ -10,7 +10,7 @@ import * as vscode from "vscode";
 import { RUST_ANALYZER } from "./analyzer";
 import { knownModule, watchModuleSources } from "./card-places";
 import { hoverType } from "./hover";
-import { stopModuleWorker } from "./module-sources";
+import { declaredRanges, stopModuleWorker } from "./module-sources";
 import { navigate, type Navigation } from "./navigation";
 import { forgetReferences, referringFiles } from "./references";
 import {
@@ -231,14 +231,59 @@ export function activate(context: vscode.ExtensionContext): void {
     rereading = setTimeout(reconfigure, 500);
   }
 
+  const lensesChanged = new vscode.EventEmitter<void>();
   /**
-   * Tells the page that the engine may answer otherwise: rust-analyzer changes
-   * the set as it loads the workspace and reruns build scripts, and publishes
-   * diagnostics as it analyzes. The page asks again once changes pause, and
-   * sees an edit of the text it follows by itself.
+   * Tells the page and the lenses that the engine may answer otherwise:
+   * rust-analyzer changes the set as it loads the workspace and reruns build
+   * scripts, and publishes diagnostics as it analyzes. The page asks again once
+   * changes pause, and sees an edit of the text it follows by itself.
    */
   function changed(): void {
+    // The page forgets the set before it asks; the lenses have only this signal.
+    forgetAnalyzedCfg();
     void panel?.webview.postMessage({ type: "changed" });
+    lensesChanged.fire();
+  }
+
+  /** The lenses a document had when its text last parsed. */
+  const lastLenses = new WeakMap<vscode.TextDocument, vscode.CodeLens[]>();
+  /**
+   * A lens at each `#[kaa]` flow and datatype of a Rust file in an open folder,
+   * or of any with none open, which shows its diagram, as RustRover's gutter
+   * icon does.
+   */
+  async function lenses(
+    document: vscode.TextDocument,
+  ): Promise<vscode.CodeLens[]> {
+    const { uri } = document;
+    // Outside the open folders only the module trees would tell a source of
+    // the workspace, and walking them on a jump into a dependency costs more
+    // than a lens is worth.
+    if (
+      vscode.workspace.workspaceFolders?.length &&
+      !vscode.workspace.getWorkspaceFolder(uri)
+    )
+      return [];
+    const cfg =
+      uri.scheme === "file"
+        ? await analyzedCfg(uri.fsPath, (line) => log.appendLine(line))
+        : "";
+    const declared = await declaredRanges(document.getText(), cfg);
+    // Text being typed seldom parses: lenses that vanished would make the code jump.
+    if (declared === null) return lastLenses.get(document) ?? [];
+    const lenses = declared
+      .filter(([, , what]) => what.flow !== undefined || what.datatype)
+      .map(([start]) => {
+        const at = document.positionAt(start);
+        return new vscode.CodeLens(new vscode.Range(at, at), {
+          title: "Show Diagram",
+          tooltip: "Show this item's kaalang diagram beside the code",
+          command: "kaalang.showDiagramAt",
+          arguments: [uri, at],
+        });
+      });
+    lastLenses.set(document, lenses);
+    return lenses;
   }
 
   function sourcesChanged(source: vscode.Uri | string, page = true): void {
@@ -284,6 +329,20 @@ export function activate(context: vscode.ExtensionContext): void {
     ),
     vscode.commands.registerCommand("kaalang.showDiagramToSide", () =>
       show(vscode.ViewColumn.Beside),
+    ),
+    vscode.commands.registerCommand(
+      "kaalang.showDiagramAt",
+      async (uri: vscode.Uri, at: vscode.Position) => {
+        await vscode.window.showTextDocument(uri, {
+          selection: new vscode.Range(at, at),
+        });
+        show(vscode.ViewColumn.Beside);
+      },
+    ),
+    lensesChanged,
+    vscode.languages.registerCodeLensProvider(
+      { language: "rust" },
+      { onDidChangeCodeLenses: lensesChanged.event, provideCodeLenses: lenses },
     ),
     vscode.commands.registerCommand("kaalang.showSource", () => {
       if (source !== undefined) {

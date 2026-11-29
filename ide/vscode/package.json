@@ -13,6 +13,9 @@
     "Visualization"
   ],
   "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:rust"
+  ],
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
