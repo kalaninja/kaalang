@@ -177,6 +177,8 @@ function open(overrides = {}) {
       );
     },
     requests,
+    /** The questions for the cfg set, in the order asked. */
+    targets,
     /** Answers `request` with `type` for each offset. */
     answer: (request, type) =>
       receive({
@@ -581,6 +583,33 @@ const checks = {
     await settled();
     const again = page.requests.findLast((r) => r.type === "referrers");
     return again.id !== asked.id && again.offset === asked.offset;
+  },
+
+  async "an edit asks for the cfg set again once changes pause"() {
+    const page = open();
+    page.show(flow, inFlow);
+    await settled();
+    const asked = page.targets.length;
+    page.show(`${flow}\n`, inFlow);
+    await wait(SETTLE + 100);
+    return page.targets.length === asked + 1;
+  },
+
+  async "a change the host reports asks for the cfg set again once changes pause"() {
+    const page = open();
+    page.show(flow, inFlow);
+    await settled();
+    const asked = page.targets.length;
+    page.receive({ type: "changed" });
+    await wait(SETTLE + 100);
+    return page.targets.length === asked + 1;
+  },
+
+  async "a change before any document asks for no cfg set"() {
+    const page = open();
+    page.receive({ type: "changed" });
+    await wait(SETTLE + 100);
+    return page.targets.length === 0;
   },
 
   async "after a trap, the next text draws"() {

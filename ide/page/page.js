@@ -130,7 +130,8 @@ export function start(root, host) {
   let settling;
 
   function askTarget() {
-    host.send({ type: "target", id: ++target, uri: state.uri });
+    // Before any document there is nothing to read with a set.
+    if (state.uri) host.send({ type: "target", id: ++target, uri: state.uri });
   }
 
   /** Asks again once changes pause; `changed` asks for the references too. */
