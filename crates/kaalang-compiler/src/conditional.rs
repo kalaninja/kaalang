@@ -153,23 +153,17 @@ fn wires(function: &ItemFn) -> (Vec<Ident>, Vec<Ident>) {
 
 /// Where a block of the flow or of its stages first captures each wire.
 pub(crate) fn first_captures(analysis: &Analysis) -> HashMap<Ident, Span> {
-    fn visit(analysis: &Analysis, captures: &mut HashMap<Ident, Span>) {
-        for input in analysis
-            .flow
-            .blocks
-            .iter()
-            .flat_map(|block| &block.inputs)
-            .filter(|input| !input.derived)
-        {
-            captures
-                .entry(input.ident.clone())
-                .or_insert_with(|| input.ident.span());
-        }
-        for stage in &analysis.stages {
-            visit(&stage.analysis, captures);
-        }
-    }
     let mut captures = HashMap::new();
-    visit(analysis, &mut captures);
+    let flows =
+        std::iter::once(analysis).chain(analysis.stages.iter().map(|stage| &*stage.analysis));
+    for input in flows
+        .flat_map(|analysis| &analysis.flow.blocks)
+        .flat_map(|block| &block.inputs)
+        .filter(|input| !input.derived)
+    {
+        captures
+            .entry(input.ident.clone())
+            .or_insert_with(|| input.ident.span());
+    }
     captures
 }

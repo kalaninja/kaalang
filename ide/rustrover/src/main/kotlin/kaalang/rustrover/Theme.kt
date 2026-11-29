@@ -7,12 +7,11 @@ import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.NamedColorUtil
 import com.intellij.util.ui.UIUtil
 import java.awt.Color
-import javax.swing.UIManager
 
 /** The IDE's colors and fonts as the `--vscode-*` variables `page.css` reads. */
 fun themeCss(): String {
     val scheme = EditorColorsManager.getInstance().globalScheme
-    val color = { name: String, fallback: Color -> UIManager.getColor(name) ?: fallback }
+    val color: (String, Color) -> Color = JBColor::namedColor
     val variables =
         mapOf(
                 "editor-background" to scheme.defaultBackground,

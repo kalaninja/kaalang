@@ -61,8 +61,8 @@ fn flow_inputs(function: &ItemFn) -> Result<Vec<Ident>> {
         let input = flow_input(argument)?;
         let guarded = !conditional::guards(argument).is_empty();
         // Same-named parameters under `cfg` provide one wire: rustc keeps one
-        // of them, or rejects both.
-        if inputs.contains(&input) && (guarded || under_cfg.contains(&input)) {
+        // of them or none, or rejects two.
+        if (guarded || under_cfg.contains(&input)) && inputs.contains(&input) {
             continue;
         }
         if guarded {
