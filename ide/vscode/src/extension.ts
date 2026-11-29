@@ -117,6 +117,8 @@ export function activate(context: vscode.ExtensionContext): void {
         send();
         break;
       case "target": {
+        // The page asks once changes pause: rust-analyzer's sets may have moved.
+        forgetAnalyzedCfg();
         const uri = vscode.Uri.parse(request.uri);
         const cfg =
           uri.scheme === "file"
@@ -235,14 +237,13 @@ export function activate(context: vscode.ExtensionContext): void {
    * diagnostics as it analyzes. The page asks again once changes pause, and
    * sees an edit of the text it follows by itself.
    */
-  function changed(page = true): void {
-    forgetAnalyzedCfg();
-    if (page) void panel?.webview.postMessage({ type: "changed" });
+  function changed(): void {
+    void panel?.webview.postMessage({ type: "changed" });
   }
 
   function sourcesChanged(source: vscode.Uri | string, page = true): void {
     forgetReferences(source);
-    changed(page);
+    if (page) changed();
   }
   /**
    * Whether a build wrote what a watcher reports: no Cargo target is there,
