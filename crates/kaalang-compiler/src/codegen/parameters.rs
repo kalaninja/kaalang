@@ -30,9 +30,6 @@ pub(crate) fn emit(
         let Ok(name) = parse::flow_input(argument) else {
             continue;
         };
-        if !analysis.flow.flow_inputs.contains(&name) {
-            continue;
-        }
         let guards = conditional::guards(argument);
         let FnArg::Typed(argument) = argument else {
             continue;
@@ -45,6 +42,10 @@ pub(crate) fn emit(
         parameter
             .ident
             .set_span(scope.located_at(parameter.ident.span()));
+        // A parameter the flow is read without stays hidden, and provides no wire.
+        if !analysis.flow.flow_inputs.contains(&name) {
+            continue;
+        }
         let binding = wire(parameter, bindings);
         wires.extend(quote!(#(#guards)* #binding));
         let guarded = (!guards.is_empty()).then_some(guards);
