@@ -193,7 +193,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                 private var deleting = false
 
                 override fun before(events: List<VFileEvent>) {
-                    deleting = events.any { it is VFileDeleteEvent && inSources(project, it.file) }
+                    deleting = events.any { it is VFileDeleteEvent && followed(it.file) }
                 }
 
                 override fun after(events: List<VFileEvent>) {
@@ -204,7 +204,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                                 inSources(project, event.file) ||
                                     inSources(project, event.oldParent)
                             is VFileCopyEvent -> inSources(project, event.newParent)
-                            else -> inSources(project, event.file)
+                            else -> followed(event.file)
                         }
                     }
                     // A file or a directory created, deleted, or moved can change any
@@ -237,8 +237,8 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
             object : DocumentListener {
                 override fun documentChanged(event: DocumentEvent) {
                     val file = FileDocumentManager.getInstance().getFile(event.document) ?: return
-                    if (file.extension != "rs" && !modules.knows(file.path)) return
-                    if (!inSources(project, file)) return
+                    val rustSource = file.extension == "rs" && inSources(project, file)
+                    if (!rustSource && !modules.knows(file.path)) return
                     val own = event.document == source?.document
                     edited += file.path
                     later(send = own)
@@ -249,6 +249,12 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
             this,
         )
     }
+
+    /**
+     * Whether a change of `file` can change a module tree: a source, or a module read outside them.
+     */
+    private fun followed(file: VirtualFile?) =
+        inSources(project, file) || file != null && modules.knows(file.path)
 
     /**
      * Hands on a burst once: one text for every caret of a multi-caret edit, one forget per file.
