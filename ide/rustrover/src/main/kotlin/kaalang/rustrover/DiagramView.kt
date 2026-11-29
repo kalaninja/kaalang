@@ -71,7 +71,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
     private val modules = Modules(::post)
     private var ready = false
     private var source: Editor? = null
-    /** A newer click overtakes a pending go-to. */
+    /** A newer click, Back or Forward, or another document overtakes a pending go-to. */
     private var clicks = 0
     /** A newer search for referrers overtakes a running one. */
     @Volatile private var searches = 0
@@ -139,8 +139,15 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                                 // Under a fractional display scale, JCEF copies less than
                                 // changed to the screen, which keeps a larger diagram's edges.
                                 "drawn" -> browser.cefBrowser.invalidate()
-                                "back" -> run(IdeActions.ACTION_GOTO_BACK)
-                                "forward" -> run(IdeActions.ACTION_GOTO_FORWARD)
+                                // The editor's history overtakes a pending go-to.
+                                "back" -> {
+                                    ++clicks
+                                    run(IdeActions.ACTION_GOTO_BACK)
+                                }
+                                "forward" -> {
+                                    ++clicks
+                                    run(IdeActions.ACTION_GOTO_FORWARD)
+                                }
                                 else -> navigate(message)
                             }
                         },
@@ -268,6 +275,8 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
 
     /** Follows a Rust editor of the project's sources. */
     private fun follow(editor: Editor?) {
+        // Another document overtakes a pending go-to, as a click does.
+        if (editor != null && editor.document != source?.document) ++clicks
         val file = editor?.virtualFile ?: return
         if (file.extension != "rs" || !inSources(project, file)) return
         source = editor
