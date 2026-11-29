@@ -44,6 +44,7 @@ import com.intellij.ui.jcef.JBCefBrowser
 import com.intellij.ui.jcef.JBCefBrowserBase
 import com.intellij.ui.jcef.JBCefJSQuery
 import com.intellij.util.concurrency.AppExecutorUtil
+import java.util.concurrent.Executor
 import javax.swing.JComponent
 import org.rust.cargo.project.model.CargoProject
 import org.rust.cargo.project.model.CargoProjectsService
@@ -81,6 +82,9 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
     private var clicks = 0
     /** A newer search for referrers overtakes a running one. */
     @Volatile private var searches = 0
+    /** Runs one search at a time, so that searches waiting for indexing hold no thread each. */
+    private val searching =
+        AppExecutorUtil.createBoundedApplicationPoolExecutor("Kaalang referrers", 1)
     /** A burst of caret moves and edits, handed on once the UI thread is free. */
     private var flushing = false
     private var unsent = false
@@ -119,7 +123,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
             "types" -> background { types(message) }
             "referrers" -> {
                 val search = ++searches
-                background {
+                background(searching) {
                     val current = { search == searches }
                     referrers(
                             project,
@@ -414,15 +418,17 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
         }
     }
 
-    private fun background(task: () -> Unit) =
-        AppExecutorUtil.getAppExecutorService().execute {
-            try {
-                task()
-            } catch (e: Exception) {
-                // The page asks again after the next change.
-                if (e !is ControlFlowException) logger<DiagramView>().warn(e)
-            }
+    private fun background(
+        executor: Executor = AppExecutorUtil.getAppExecutorService(),
+        task: () -> Unit,
+    ) = executor.execute {
+        try {
+            task()
+        } catch (e: Exception) {
+            // The page asks again after the next change.
+            if (e !is ControlFlowException) logger<DiagramView>().warn(e)
         }
+    }
 
     private fun file(uri: String): VirtualFile? =
         VirtualFileManager.getInstance().findFileByUrl(uri)

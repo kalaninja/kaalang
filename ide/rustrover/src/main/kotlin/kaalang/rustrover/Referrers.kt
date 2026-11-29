@@ -28,6 +28,7 @@ fun referrers(
     offset: Int,
     current: () -> Boolean,
 ): ObjectNode? {
+    if (!current()) return null
     val answer =
         json.createObjectNode().apply {
             putObject("focus")
