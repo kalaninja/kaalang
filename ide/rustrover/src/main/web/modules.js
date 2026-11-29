@@ -9,7 +9,10 @@ const ready = WebAssembly.compileStreaming(
   fetch("/wasm/kaalang_js_bg.wasm"),
 ).then((module) => glue.initSync({ module }));
 
-/** What each path holds, kept until the host reports a change. */
+/**
+ * The real path of each path, or `undefined` for none, kept until the host
+ * reports a file created, deleted, or moved: an edit changes no real path.
+ */
 const canonical = new Map();
 
 function ask(what, query) {
@@ -35,7 +38,7 @@ const jobs = {
   moduleTree: (roots) => glue.moduleTree(roots, host),
   relationshipTargets: (text, cfg) => glue.relationshipTargets(text, cfg),
   forget(path) {
-    canonical.clear();
+    if (path === null) canonical.clear();
     glue.forgetModules(path ?? undefined);
     return null;
   },
