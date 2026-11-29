@@ -26,7 +26,7 @@ dependencies {
             "intellij.libraries.jcef",
             "intellij.libraries.jackson.databind",
         )
-        pluginVerifier()
+        pluginVerifier("1.411")
     }
     testImplementation(kotlin("test"))
 }
