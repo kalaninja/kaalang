@@ -15,6 +15,7 @@ mod const_partial_merge;
 mod converged_selection_meets_a_branch;
 mod convergence_after_a_terminal_case;
 mod convergence_before_a_terminal_case;
+mod disabled_parameter_named_in_a_body;
 mod disabled_parameter_output;
 mod disjoint_and_nested_groups;
 mod drop_a_branch_guard;

@@ -75,7 +75,11 @@ pub(crate) fn analyze(function: &ItemFn) -> Result<(Analysis, TokenStream)> {
         Ok(analysis) => return Ok((analysis, errors)),
         Err(error) => error,
     };
-    let (produced, captured) = wires(&read);
+    // A body may name a parameter under `cfg` it does not capture, which
+    // fails the parse with that parameter; the receiver stays for `self`.
+    let (produced, captured) = wires(&without(&read, |argument| {
+        matches!(argument, FnArg::Typed(_)) && guarded(argument).is_some()
+    }));
     let left_out = |argument: &FnArg| match guarded(argument) {
         Some((_, Ok(name))) if produced.contains(&name) || !captured.contains(&name) => Some(name),
         _ => None,
