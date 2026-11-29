@@ -222,6 +222,8 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                     if (deleting || ours.any { it !is VFileContentChangeEvent }) {
                         modules.forget(null)
                         changed()
+                        // A rename or move keeps the editor, under another URI.
+                        later(send = true)
                         return
                     }
                     val sources = ours.filter { it.path.endsWith(".rs") || modules.knows(it.path) }
