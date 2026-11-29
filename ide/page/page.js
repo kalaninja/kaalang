@@ -18,6 +18,12 @@ import { TypeContext } from "./type-context.js";
 
 /** How long typing pauses before the page draws again, in milliseconds. */
 const PAUSE = 100;
+/**
+ * How long changes pause before the page asks again for the cfg set and the
+ * references, in milliseconds: an engine reports a burst of them as it
+ * analyzes.
+ */
+export const SETTLE = 1000;
 
 /**
  * @typedef {object} Host
@@ -33,8 +39,7 @@ const PAUSE = 100;
  * - `{type: "document", uri, text, cursor, waitForTarget?}` on opening a
  *   document, on every edit, and on every cursor move. A host that will send
  *   a target can defer the first type drawing until then;
- * - `{type: "target", uri, cfg}` with the cfg set the editor's engine reads the
- *   document with;
+ * - `{type: "target", id, cfg}` in answer to `target`;
  * - `{type: "types", id, types}` in answer to `types`, at once or in parts:
  *   each offset answered maps to the type's text, or to `null` when the host
  *   learns none;
@@ -43,11 +48,13 @@ const PAUSE = 100;
  *   focus in, the focus's own included, read once, in the crate the engine
  *   reads it in, with the references' `offsets`. A `place` is where a text
  *   stands in the workspace's module tree, as `drawType` takes it. The focus
- *   draws in the cfg set of `target`. When the sources change during a search,
- *   a host may leave it unanswered: the page asks again after an edit of its
- *   own text, and after `changed`, which the host sends for any other change;
- * - `{type: "changed"}` when the engine may answer `referrers` otherwise: it
- *   has analyzed more, or a document was saved.
+ *   draws in the cfg set of `target`. A host leaves a search it could not
+ *   finish unanswered, as when the sources change during it: the page keeps
+ *   the cards it has, and asks again after an edit of its own text and after
+ *   `changed`;
+ * - `{type: "changed"}` at once for any change but an edit of the document's
+ *   own text, when the engine may answer `target` or `referrers` otherwise: it
+ *   has analyzed more, or another source or a manifest changed.
  *
  * To the host:
  * - `{type: "ready"}` once started;
@@ -61,6 +68,9 @@ const PAUSE = 100;
  *   definition includes `captures`, the offsets where blocks capture it, and,
  *   from the list of a ribbon's wires, the `name` of the one type wanted
  *   among those the wire's type names, as `Order` in `Vec<Order>`;
+ * - `{type: "target", id, uri}` for the cfg set the editor's engine reads that
+ *   document with, on a new document and once changes pause: edits of its
+ *   text, and `changed`;
  * - `{type: "types", id, uri, offsets, captures}` for the types of the values
  *   bound at these offsets, as the editor's hover gives them, with each
  *   value's captures at the same position; each answer repeats `id`;
@@ -113,6 +123,26 @@ export function start(root, host) {
   let generation = 0;
   let timer;
   let drawing = false;
+  /** The latest question for the cfg set: only its answer counts. */
+  let target = 0;
+  /** Whether the pause after changes ends with the references asked again. */
+  let refresh = false;
+  let settling;
+
+  function askTarget() {
+    host.send({ type: "target", id: ++target, uri: state.uri });
+  }
+
+  /** Asks again once changes pause; `changed` asks for the references too. */
+  function settle(changed) {
+    refresh ||= changed;
+    clearTimeout(settling);
+    settling = setTimeout(() => {
+      askTarget();
+      if (refresh) type?.refresh(host);
+      refresh = false;
+    }, SETTLE);
+  }
 
   function schedule(delay) {
     ++generation;
@@ -500,6 +530,9 @@ export function start(root, host) {
               ? '<p class="kaalang-empty" role="status">Loading diagram…</p>'
               : "",
           );
+          askTarget();
+        } else if (message.text !== state.text) {
+          settle(false);
         }
         if (message.text !== state.text) {
           // A list's offsets count in the text it was opened on.
@@ -511,7 +544,7 @@ export function start(root, host) {
         schedule(PAUSE);
         break;
       case "target":
-        if (message.uri && message.uri !== state.uri) break;
+        if (message.id !== target) break;
         if (state.waitingForTarget || message.cfg !== state.cfg) {
           state.waitingForTarget = false;
           state.cfg = message.cfg;
@@ -521,7 +554,7 @@ export function start(root, host) {
         }
         break;
       case "changed":
-        type?.refresh(host);
+        settle(true);
         break;
       case "referrers":
         if (type?.receive(message)) schedule(0);

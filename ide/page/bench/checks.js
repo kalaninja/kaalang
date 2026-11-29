@@ -1,7 +1,7 @@
 // Plays the page's races against the real worker, timing its answers through a
 // wrapped `Worker`.
 
-import { start } from "../page.js";
+import { SETTLE, start } from "../page.js";
 
 const built = new URL("/target/wasm/web/", location.href);
 const wasm = {
@@ -83,8 +83,10 @@ function open(overrides = {}) {
     "position: fixed; top: 0; left: 0; opacity: 0; pointer-events: none";
   document.body.append(root);
   const requests = [];
+  const targets = [];
   const receive = start(root, {
     send: (message) => {
+      if (message.type === "target") targets.push(message);
       if (
         ["types", "referrers", "reveal", "definition"].includes(message.type)
       ) {
@@ -117,7 +119,13 @@ function open(overrides = {}) {
     },
     show: (text, cursor, uri = "a") =>
       receive({ type: "document", uri, text, cursor }),
-    target: (cfg) => receive({ type: "target", cfg }),
+    /** Answers the latest question for the cfg set of `uri`, or of any document. */
+    target(cfg, uri) {
+      const asked = targets.findLast(
+        (question) => (uri ?? question.uri) === question.uri,
+      );
+      receive({ type: "target", id: asked.id, cfg });
+    },
     banner: () => (banner.hidden ? null : banner.textContent),
     /** How many cards the type diagram drawn shows. */
     cards: () => root.querySelectorAll(".kaalang-diagram .card-outline").length,
@@ -422,6 +430,8 @@ const checks = {
     await settled();
     const old = page.requests.at(-1);
     page.receive({ type: "changed" });
+    // The page asks again once changes pause.
+    await wait(SETTLE + 100);
     const newer = page.requests.at(-1);
     const files = (offsets) => [
       { uri: "review.rs", text: review, cfg: "", offsets },
@@ -470,10 +480,10 @@ const checks = {
     });
     await settled();
     if (page.drawn() || page.requests.length) return false;
-    page.receive({ type: "target", uri: "a", cfg: "red" });
+    page.target("red", "a");
     await settled();
     if (!page.fieldNames().includes("red_field")) return false;
-    page.receive({ type: "target", uri: "a", cfg: "blue" });
+    page.target("blue", "a");
     await settled();
     return (
       page.fieldNames().includes("blue_field") &&
@@ -495,7 +505,7 @@ const checks = {
     await settled();
     if (page.flow() !== "settle" || page.loading()) return false;
     pending("model.rs", member, member.indexOf("Member"));
-    page.receive({ type: "target", uri: "flow.rs", cfg: "" });
+    page.target("", "flow.rs");
     await settled();
     if (
       !page.loading() ||
@@ -504,7 +514,7 @@ const checks = {
     )
       return false;
     // A file without a Cargo owner can draw as soon as the empty target arrives.
-    page.receive({ type: "target", uri: "model.rs", cfg: "" });
+    page.target("", "model.rs");
     await settled();
     return page.cards() === 1 && !page.loading();
   },
@@ -522,6 +532,7 @@ const checks = {
     await settled();
     if (page.cards() !== 2) return false;
     page.receive({ type: "changed" });
+    await wait(SETTLE + 100);
     await settled();
     if (page.cards() !== 2) return false;
     reply([]);

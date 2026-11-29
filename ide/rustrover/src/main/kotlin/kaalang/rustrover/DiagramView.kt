@@ -41,7 +41,6 @@ import com.intellij.psi.PsiManager
 import com.intellij.ui.jcef.JBCefBrowser
 import com.intellij.ui.jcef.JBCefBrowserBase
 import com.intellij.ui.jcef.JBCefJSQuery
-import com.intellij.util.Alarm
 import com.intellij.util.concurrency.AppExecutorUtil
 import javax.swing.JComponent
 import org.rust.cargo.project.model.CargoProject
@@ -70,16 +69,12 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
     private val browser = JBCefBrowser()
     private val query = JBCefJSQuery.create(browser as JBCefBrowserBase)
     private val modules = Modules(::post)
-    private val changes = Alarm(Alarm.ThreadToUse.SWING_THREAD, this)
     private var ready = false
     private var source: Editor? = null
-    /** Counts the questions for a cfg set; only the latest answer is sent. */
-    private var asked = 0
     /** A newer click overtakes a pending go-to. */
     private var clicks = 0
     /** A newer search for referrers overtakes a running one. */
     @Volatile private var searches = 0
-    private var announce = false
     /** A burst of caret moves and edits, handed on once the UI thread is free. */
     private var flushing = false
     private var unsent = false
@@ -114,6 +109,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
     private fun receive(message: JsonNode) {
         when (message.string("type")) {
             "modules" -> modules.answer(message.int("id"), message["answer"])
+            "target" -> target(message)
             "types" -> background { types(message) }
             "referrers" -> {
                 val search = ++searches
@@ -139,7 +135,6 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                                 "ready" -> {
                                     ready = true
                                     send()
-                                    sendCfg()
                                 }
                                 // Under a fractional display scale, JCEF copies less than
                                 // changed to the screen, which keeps a larger diagram's edges.
@@ -239,8 +234,8 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                     val own = event.document == source?.document
                     edited += file.path
                     later(send = own)
-                    // The page asks again after an edit of its own text.
-                    changed(announce = !own)
+                    // The page sees an edit of its own text.
+                    if (!own) changed()
                 }
             },
             this,
@@ -274,10 +269,8 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
     private fun follow(editor: Editor?) {
         val file = editor?.virtualFile ?: return
         if (file.extension != "rs" || !inSources(project, file)) return
-        val moved = editor.document != source?.document
         source = editor
         send()
-        if (moved) sendCfg()
     }
 
     /** Hands the page the document, as on every change. */
@@ -294,36 +287,28 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
         )
     }
 
-    private fun sendCfg() {
-        val file = source?.virtualFile ?: return
-        if (!ready) return
-        val question = ++asked
-        ReadAction.nonBlocking<String> { psiFile(file)?.let { cfgOf(crateOf(it)) }.orEmpty() }
+    /** Answers a question for the cfg set RustRover reads a document with. */
+    private fun target(message: JsonNode) {
+        val uri = message.string("uri")
+        ReadAction.nonBlocking<String> {
+                file(uri)?.let(::psiFile)?.let { cfgOf(crateOf(it)) }.orEmpty()
+            }
             .inSmartMode(project)
             .withDocumentsCommitted(project)
             .expireWith(this)
             .finishOnUiThread(ModalityState.any()) { cfg ->
-                if (question == asked) post(message("target").put("uri", file.url).put("cfg", cfg))
+                post(message("target").set<ObjectNode>("id", message["id"]).put("cfg", cfg))
             }
             .submit(AppExecutorUtil.getAppExecutorService())
     }
 
     /**
-     * Once changes pause, asks for the set again, which RustRover changes as it loads the
-     * workspace, and, unless only the page's own text changed, tells the page that the engine may
-     * find other referring files.
+     * Tells the page that the engine may answer otherwise: RustRover changes the set as it loads
+     * the workspace, and resolves more as it expands macros. The page asks again once changes
+     * pause, and sees an edit of the text it follows by itself.
      */
-    private fun changed(announce: Boolean = true) {
-        this.announce = this.announce || announce
-        changes.cancelAllRequests()
-        changes.addRequest(
-            {
-                sendCfg()
-                if (this.announce) post(message("changed"))
-                this.announce = false
-            },
-            1000,
-        )
+    private fun changed() {
+        if (ready) post(message("changed"))
     }
 
     private fun restyle() {
