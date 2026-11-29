@@ -17,6 +17,23 @@ class Modules(private val post: (JsonNode) -> Unit) {
     private val next = AtomicInteger()
     /** Once the page has gone, nothing answers. */
     @Volatile private var closed = false
+    /** Every file the last module trees read, by real path. */
+    @Volatile private var known = emptySet<String>()
+
+    /**
+     * The module trees of the Cargo targets `roots`, `null` when the worker failed or the page
+     * went.
+     */
+    fun moduleTree(roots: String): JsonNode? =
+        call("moduleTree", roots)?.let(json::readTree)?.also { tree ->
+            known = tree["files"]?.fieldNames()?.asSequence()?.toSet().orEmpty()
+        }
+
+    /**
+     * Whether the trees read the file at `path`: a `#[path]` module may have any extension, and an
+     * edit of it changes the trees too.
+     */
+    fun knows(path: String): Boolean = canonical(path) in known
 
     /**
      * The bindings' answer to `name` as text, or `null` when the worker failed or the page went.

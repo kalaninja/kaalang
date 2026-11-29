@@ -48,9 +48,7 @@ fun referrers(
         } ?: return answer
     val roots = smartRead(project) { cargoRoots(project) }
     if (!current()) return null
-    val tree =
-        modules.call("moduleTree", json.writeValueAsString(roots))?.let(json::readTree)
-            ?: return answer
+    val tree = modules.moduleTree(json.writeValueAsString(roots)) ?: return answer
 
     /** The reading of `path` in the crate whose root is `root`, else its first. */
     fun reading(path: String, root: String?): JsonNode? {

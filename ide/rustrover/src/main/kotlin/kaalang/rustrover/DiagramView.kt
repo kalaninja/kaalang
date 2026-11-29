@@ -207,7 +207,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                         changed()
                         return
                     }
-                    val sources = ours.filter { it.path.endsWith(".rs") }
+                    val sources = ours.filter { it.path.endsWith(".rs") || modules.knows(it.path) }
                     if (sources.isEmpty()) return
                     sources.forEach { modules.forget(canonical(it.path)) }
                     changed()
@@ -230,7 +230,8 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
             object : DocumentListener {
                 override fun documentChanged(event: DocumentEvent) {
                     val file = FileDocumentManager.getInstance().getFile(event.document) ?: return
-                    if (file.extension != "rs" || !inSources(project, file)) return
+                    if (file.extension != "rs" && !modules.knows(file.path)) return
+                    if (!inSources(project, file)) return
                     val own = event.document == source?.document
                     edited += file.path
                     later(send = own)
