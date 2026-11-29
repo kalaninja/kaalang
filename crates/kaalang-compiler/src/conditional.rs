@@ -93,10 +93,8 @@ pub(crate) fn analyze(function: &ItemFn) -> Result<(Analysis, TokenStream)> {
     if names.is_empty() {
         return Err(error);
     }
-    let Ok(analysis) = crate::analyze(&without(&read, |argument| left_out(argument).is_some()))
-    else {
-        return Err(error);
-    };
+    // Failing without them too, the flow's error is not theirs.
+    let analysis = crate::analyze(&without(&read, |argument| left_out(argument).is_some()))?;
     for name in &names {
         let returned = without(&read, |argument| {
             left_out(argument).is_some_and(|other| other != *name)
