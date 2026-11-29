@@ -178,17 +178,24 @@ export function activate(context: vscode.ExtensionContext): void {
   }
 
   function show(column: vscode.ViewColumn): void {
+    // Beside the code, the focus stays there, as in every supported IDE.
+    const preserveFocus = column === vscode.ViewColumn.Beside;
     if (panel !== undefined) {
-      panel.reveal(column);
+      panel.reveal(column, preserveFocus);
       return;
     }
     const editor = vscode.window.activeTextEditor;
-    panel = vscode.window.createWebviewPanel(VIEW_TYPE, "Diagram", column, {
-      enableScripts: true,
-      // Else every return to the diagram's tab compiles the module again.
-      retainContextWhenHidden: true,
-      localResourceRoots: [out],
-    });
+    panel = vscode.window.createWebviewPanel(
+      VIEW_TYPE,
+      "Diagram",
+      { viewColumn: column, preserveFocus },
+      {
+        enableScripts: true,
+        // Else every return to the diagram's tab compiles the module again.
+        retainContextWhenHidden: true,
+        localResourceRoots: [out],
+      },
+    );
     panel.iconPath = {
       light: vscode.Uri.joinPath(out, "icon-light.svg"),
       dark: vscode.Uri.joinPath(out, "icon-dark.svg"),
