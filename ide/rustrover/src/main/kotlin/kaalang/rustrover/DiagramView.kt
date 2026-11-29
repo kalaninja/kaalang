@@ -59,6 +59,10 @@ fun message(type: String): ObjectNode = json.createObjectNode().put("type", type
 fun inSources(project: Project, file: VirtualFile?): Boolean =
     file != null && file.isValid && ProjectFileIndex.getInstance(project).isInContent(file)
 
+/** The PSI of `file`, `null` once it is deleted, which the platform reports as an error. */
+fun psiFile(project: Project, file: VirtualFile): PsiFile? =
+    file.takeIf { it.isValid }?.let { PsiManager.getInstance(project).findFile(it) }
+
 /**
  * The shared page in a browser, following the last Rust editor of the project that was active: it
  * hands the page that editor's text and cursor with the cfg set RustRover reads it with, carries
@@ -307,7 +311,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
     private fun target(message: JsonNode) {
         val uri = message.string("uri")
         ReadAction.nonBlocking<String> {
-                file(uri)?.let(::psiFile)?.let { cfgOf(crateOf(it)) }.orEmpty()
+                file(uri)?.let { psiFile(project, it) }?.let { cfgOf(crateOf(it)) }.orEmpty()
             }
             .inSmartMode(project)
             .withDocumentsCommitted(project)
@@ -341,7 +345,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
         val captures = message["captures"]?.map(::ints).orEmpty()
         val types =
             smartRead<Map<Int, String?>>(project) {
-                val psi = psiFile(file) ?: return@smartRead emptyMap()
+                val psi = psiFile(project, file) ?: return@smartRead emptyMap()
                 offsets.withIndex().associate { (index, offset) ->
                     offset to wireType(psi, offset, captures.getOrElse(index) { emptyList() })
                 }
@@ -379,7 +383,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
         // An edit while the go-to waits for indexing moves what `offset` points at.
         val stamp = document.modificationStamp
         ReadAction.nonBlocking<List<PsiElement>> {
-                val psi = psiFile(file) ?: return@nonBlocking emptyList()
+                val psi = psiFile(project, file) ?: return@nonBlocking emptyList()
                 if (definition) definitions(psi, offset)
                 else typeDeclarations(psi, offset, captures, message["name"]?.asText())
             }
@@ -419,9 +423,6 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
 
     private fun file(uri: String): VirtualFile? =
         VirtualFileManager.getInstance().findFileByUrl(uri)
-
-    private fun psiFile(file: VirtualFile): PsiFile? =
-        PsiManager.getInstance(project).findFile(file)
 }
 
 private fun JsonNode.string(key: String): String = get(key).asText()

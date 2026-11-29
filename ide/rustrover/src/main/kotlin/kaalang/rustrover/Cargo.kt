@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
-import com.intellij.psi.PsiManager
 import org.rust.cargo.project.model.CargoProjectsService
 import org.rust.cargo.project.workspace.CargoWorkspace.TargetKind
 import org.rust.cargo.project.workspace.PackageOrigin
@@ -72,7 +71,6 @@ fun cargoKind(kind: TargetKind): String =
  */
 fun cargoRoots(project: Project): List<ObjectNode> {
     val service = project.getService(CargoProjectsService::class.java) ?: return emptyList()
-    val psi = PsiManager.getInstance(project)
     return service.allProjects
         .mapNotNull { it.workspace }
         .flatMap { it.packages }
@@ -85,7 +83,7 @@ fun cargoRoots(project: Project): List<ObjectNode> {
                 .put("package", pkg)
                 .put("name", target.name)
                 .put("root", root.path)
-                .put("cfg", cfgOf(psi.findFile(root)?.let(::crateOf)))
+                .put("cfg", cfgOf(psiFile(project, root)?.let(::crateOf)))
                 .apply { putArray("kind").add(cargoKind(target.kind)) }
         }
         .distinctBy { it["root"].asText() }

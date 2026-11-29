@@ -7,7 +7,6 @@ import com.intellij.openapi.roots.ProjectRootManager
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileManager
-import com.intellij.psi.PsiManager
 import com.intellij.psi.PsiNameIdentifierOwner
 import com.intellij.psi.util.PsiTreeUtil
 import java.io.File
@@ -34,11 +33,10 @@ fun referrers(
             putObject("focus")
             putArray("files")
         }
-    val psi = PsiManager.getInstance(project)
     val focusFile = VirtualFileManager.getInstance().findFileByUrl(uri) ?: return answer
     val (focus, focusRoot) =
         smartRead<Pair<Pair<String?, Int>, String?>?>(project) {
-            val file = psi.findFile(focusFile) ?: return@smartRead null
+            val file = psiFile(project, focusFile) ?: return@smartRead null
             val declaration =
                 PsiTreeUtil.getParentOfType(
                     file.findElementAt(offset),
@@ -65,7 +63,9 @@ fun referrers(
         val (file, text, root) =
             smartRead<Triple<VirtualFile, String, String?>?>(project) {
                 val file = spelled(project, path) ?: return@smartRead null
-                psi.findFile(file)?.let { Triple(file, it.text, crateOf(it)?.rootModFile?.path) }
+                psiFile(project, file)?.let {
+                    Triple(file, it.text, crateOf(it)?.rootModFile?.path)
+                }
             } ?: continue
         val reading = reading(path, root) ?: continue
         val cfg = roots[reading["target"].asInt()]["cfg"].asText()
@@ -75,7 +75,8 @@ fun referrers(
         val offsets =
             smartRead(project) {
                 val read =
-                    psi.findFile(file)?.takeIf { it.text == text } ?: return@smartRead emptyList()
+                    psiFile(project, file)?.takeIf { it.text == text }
+                        ?: return@smartRead emptyList()
                 targets.filter { target -> definitions(read, target).any { identity(it) == focus } }
             }
         if (offsets.isEmpty()) continue
