@@ -52,7 +52,7 @@ test("the module worker survives invalid Rust and restarts after a Wasm trap", a
   assert.deepEqual(await read("again"), [5]);
 });
 
-test("a module path keeps its dot segment after a directory symlink until a change forgets it", async (t) => {
+test("a candidate resolves `..` through a directory symlink until a change forgets it", async (t) => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "kaalang-tree-host-"));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const file = (name) => path.join(root, name);
@@ -81,9 +81,20 @@ test("a module path keeps its dot segment after a directory symlink until a chan
   assert.equal(host.canonical(candidate), undefined);
   forgetFound(found, physical);
   assert.equal(host.canonical(candidate), physical);
-  assert.equal(host.read(physical), "struct Chosen;");
-  unsaved.set(physical, "struct Unsaved;");
-  assert.equal(host.read(physical), "struct Unsaved;");
+});
+
+test("a file with unsaved changes is read with them", async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "kaalang-tree-host-"));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  // The trees read real paths, which macOS's temporary directory is not.
+  const saved = path.join(await fs.realpath(root), "lib.rs");
+  await fs.writeFile(saved, "struct Saved;");
+  const { treeHost } = require("../out/module-sources.js");
+  const unsaved = new Map();
+  const host = treeHost(new Map(), unsaved, new Map());
+  assert.equal(host.read(saved), "struct Saved;");
+  unsaved.set(saved, "struct Unsaved;");
+  assert.equal(host.read(saved), "struct Unsaved;");
 });
 
 test("a saved file is read without its byte order mark", async (t) => {
