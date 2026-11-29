@@ -11,6 +11,8 @@ import com.intellij.openapi.actionSystem.IdeActions
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.application.ReadAction
+import com.intellij.openapi.diagnostic.ControlFlowException
+import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.editor.colors.EditorColorsListener
@@ -416,8 +418,9 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
         AppExecutorUtil.getAppExecutorService().execute {
             try {
                 task()
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 // The page asks again after the next change.
+                if (e !is ControlFlowException) logger<DiagramView>().warn(e)
             }
         }
 
