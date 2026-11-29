@@ -1,5 +1,6 @@
-//! The parameter bindings a lowered flow opens with: every named parameter
-//! moved into its hygienic wire, with authored parameter bindings hidden.
+//! The parameter bindings a lowered flow opens with: every named parameter the
+//! flow reads moved into its hygienic wire, with authored parameter bindings
+//! hidden.
 
 use proc_macro2::{Span, TokenStream as TokenStream2};
 use quote::quote;

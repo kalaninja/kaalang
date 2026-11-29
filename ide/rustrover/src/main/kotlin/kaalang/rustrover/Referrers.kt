@@ -19,7 +19,8 @@ import java.nio.file.Path
  * search finds no relationship target, so every target of the files the module trees list as
  * referring is resolved, as VS Code does behind a renamed import. Runs off the UI thread: it waits
  * for the page's module worker. `null` once a newer search makes `current` false: the page drops an
- * answer it no longer waits for. `null` too when the worker fails: the page keeps the cards it has.
+ * answer it no longer waits for. `null` too when the module trees fail: the page keeps the cards it
+ * has.
  */
 fun referrers(
     project: Project,

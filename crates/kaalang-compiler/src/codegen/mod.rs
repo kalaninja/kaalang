@@ -403,7 +403,9 @@ pub(crate) fn input_bindings(inputs: &[Input], bindings: &Bindings) -> TokenStre
 ///
 /// # Errors
 ///
-/// Returns the same errors as [`crate::build`].
+/// Returns the errors [`crate::build`] returns for the flow read without the
+/// parameters under `cfg` it leaves out; an error that depends on such a
+/// parameter stands in the expansion under its `cfg`.
 pub fn expand(mut function: ItemFn) -> Result<ItemFn> {
     // The span the signature gives the parameters' identifiers.
     let scope = Span::mixed_site();

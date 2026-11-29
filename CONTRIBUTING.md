@@ -114,8 +114,9 @@ the stress tier of the corpus budgets.
 ### Packaging a release
 
 1. Set the version in the root `Cargo.toml`, in `[workspace.package]` and in
-   each path crate's entry in `[workspace.dependencies]`, and date its section
-   in `CHANGELOG.md`.
+   each path crate's entry in `[workspace.dependencies]`, in
+   `ide/vscode/package.json` and `ide/vscode/package-lock.json`, and in
+   `ide/rustrover/build.gradle.kts`, and date its section in `CHANGELOG.md`.
 2. Run `just release package`, then commit the version and the date: the
    publishing recipes refuse an uncommitted tree.
 3. Run `just release publish-dry-run`, then `just release publish`.

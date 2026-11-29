@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicInteger
 /**
  * The bindings' module trees and relationship targets, which the page's module worker computes for
  * the host: only the browser runs the bindings. A call blocks its thread until the answer, so it
- * never runs on the UI thread or under a read action, which the worker's file reads take.
+ * never runs on the UI thread or under a read action, which would hold off every write as long.
  */
 class Modules(private val post: (JsonNode) -> Unit) {
     private val pending = ConcurrentHashMap<Int, CompletableFuture<JsonNode>>()
