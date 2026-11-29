@@ -376,6 +376,8 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
         val offset = message.int("offset").takeIf { it in 0..document.textLength } ?: return
         val definition = message.string("type") == "definition"
         val captures = message["captures"]?.let(::ints).orEmpty()
+        // An edit while the go-to waits for indexing moves what `offset` points at.
+        val stamp = document.modificationStamp
         ReadAction.nonBlocking<List<PsiElement>> {
                 val psi = psiFile(file) ?: return@nonBlocking emptyList()
                 if (definition) definitions(psi, offset)
@@ -385,7 +387,9 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
             .withDocumentsCommitted(project)
             .expireWith(this)
             .finishOnUiThread(ModalityState.defaultModalityState()) { targets ->
-                if (click != clicks) return@finishOnUiThread
+                if (click != clicks || document.modificationStamp != stamp) {
+                    return@finishOnUiThread
+                }
                 val none = if (definition) "No definition found." else "No type definition found."
                 open(
                     project,
