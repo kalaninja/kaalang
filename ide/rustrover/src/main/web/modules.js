@@ -19,8 +19,6 @@ function ask(what, query) {
 }
 
 const host = {
-  join: (parent, parts) =>
-    ask("join", { parent, parts: JSON.stringify(parts) }),
   canonical(path) {
     if (!canonical.has(path)) canonical.set(path, ask("canonical", { path }));
     return canonical.get(path);

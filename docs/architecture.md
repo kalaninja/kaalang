@@ -236,7 +236,8 @@ lists the ribbon of a clicked connection or merge, and asks its host to reveal a
 range, to run the editor's own go-to action at a position, for the types of
 values, and for the files that refer to a type, each with its references and its
 place in the module tree; a host gives the text, the cursor, the target's cfg
-set, and what the editor knows.
+set, and what the editor knows. The bindings join a module's path themselves,
+on the host's system, and a host gives only file-system calls.
 
 In VS Code, [`ide/vscode/`](../ide/vscode/src/target.ts) takes that set from
 rust-analyzer, whose status report gives the set of each crate a file belongs

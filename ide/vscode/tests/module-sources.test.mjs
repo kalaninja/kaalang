@@ -66,7 +66,8 @@ test("a module path keeps its dot segment after a directory symlink until a chan
   const consulted = new Map();
   const unsaved = new Map();
   const host = treeHost(found, unsaved, consulted);
-  const candidate = host.join(file("lib.rs"), ["linked/../child.rs"]);
+  // As the bindings join `linked/../child.rs` beside `lib.rs`.
+  const candidate = [root, "linked", "..", "child.rs"].join(path.sep);
   assert.equal(host.canonical(candidate), undefined);
   // The watch for a missing module stands where the file system would put it.
   const physical = path.join(await fs.realpath(file("branch")), "child.rs");

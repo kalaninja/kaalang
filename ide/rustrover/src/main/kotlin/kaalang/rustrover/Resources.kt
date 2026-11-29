@@ -4,11 +4,9 @@ import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.impl.LoadTextUtil
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.openapi.vfs.LocalFileSystem
-import java.io.File
 import java.net.URI
 import java.net.URLDecoder
 import java.nio.file.Files
-import java.nio.file.InvalidPathException
 import java.nio.file.Path
 import org.cef.browser.CefBrowser
 import org.cef.browser.CefFrame
@@ -37,9 +35,9 @@ fun canonical(path: String): String =
 
 /**
  * Serves the page from the plugin's resources, the host's script and theme, and the file system as
- * the module trees walk it: `/fs/join`, `/fs/canonical`, and `/fs/read`, which reads a document
- * with its unsaved changes. The page stays on its origin. Nothing here waits for the IDE's lock:
- * the browser's resource thread serves every page of the IDE.
+ * the module trees walk it: `/fs/canonical` and `/fs/read`, which reads a document with its unsaved
+ * changes. The page stays on its origin. Nothing here waits for the IDE's lock: the browser's
+ * resource thread serves every page of the IDE.
  */
 class Resources(private val inject: String) : CefRequestHandlerAdapter() {
     override fun onBeforeBrowse(
@@ -83,7 +81,6 @@ class Resources(private val inject: String) : CefRequestHandlerAdapter() {
                 "/host.js" ->
                     Answer.text("window.kaalangSend = (message) => { $inject };", "text/javascript")
                 "/theme.css" -> Answer.text(themeCss(), "text/css")
-                "/fs/join" -> Answer.text(join(query.getValue("parent"), query.getValue("parts")))
                 "/fs/canonical" ->
                     realFile(Path.of(query.getValue("path")))?.let { Answer.text(it) }
                         ?: Answer.missing()
@@ -92,21 +89,6 @@ class Resources(private val inject: String) : CefRequestHandlerAdapter() {
             }
         } catch (_: Exception) {
             Answer.missing()
-        }
-    }
-
-    /**
-     * A path as rustc joins a module's: from the parent's directory, keeping `..` for the file
-     * system. A part no path can hold, as `a:b.rs` on Windows, still joins, and names no file.
-     */
-    private fun join(parent: String, parts: String): String {
-        val names = json.readTree(parts).map { it.asText() }
-        return try {
-            names.fold(Path.of(parent).parent) { file, part -> file.resolve(part) }.toString()
-        } catch (_: InvalidPathException) {
-            (listOf(parent.substringBeforeLast(File.separatorChar)) + names).joinToString(
-                File.separator,
-            )
         }
     }
 

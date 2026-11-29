@@ -104,11 +104,10 @@ pub fn relationship_targets(text: &str, cfg: &str) -> Result<String, JsError> {
 /// files that may hold a relationship. A tree is not `complete` when a file
 /// that exists could not be read or parsed, or a module has two files.
 ///
-/// `host` answers `join(parent, parts)`, the path of a module file's
-/// candidate starting in the directory of the file at `parent`;
-/// `canonical(path)`, the canonical path of the file there or `undefined`; and
-/// `read(canonical)`. What each file declares is kept between calls until
-/// [`forget_modules`] forgets it.
+/// `host` answers `canonical(path)`, the canonical path of the file there or
+/// `undefined`, and `read(canonical)`; the bindings join a module file's
+/// candidate themselves, as the CLI does on the host's system. What each file
+/// declares is kept between calls until [`forget_modules`] forgets it.
 ///
 /// # Errors
 ///

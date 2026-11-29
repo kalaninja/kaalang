@@ -96,20 +96,6 @@ function start() {
   return { worker, pending };
 }
 
-/** Keep `..` for the filesystem: the preceding directory may be a symlink. */
-function moduleFile(parent: string, parts: string[]): string {
-  let file = path.dirname(parent);
-  for (const part of parts) {
-    const root = path.parse(part).root;
-    if (root) file = path.resolve(file, root);
-    const tail = part
-      .slice(root.length)
-      .replace(path.sep === "\\" ? /[\\/]+/g : /\/+/g, path.sep);
-    if (tail) file += (file.endsWith(path.sep) ? "" : path.sep) + tail;
-  }
-  return file;
-}
-
 /** Resolve a missing candidate against its nearest existing parent, including directory symlinks. */
 function directoryPath(directory: string): string {
   try {
@@ -138,7 +124,6 @@ export function treeHost(
   consulted: Map<string, string>,
 ) {
   return {
-    join: moduleFile,
     canonical(file: string): string | undefined {
       let entry = found.get(file);
       if (!entry) {

@@ -218,7 +218,8 @@ test(
     const found = new Map();
     const consulted = new Map();
     const host = treeHost(found, new Map(), consulted);
-    const model = host.join(main, [modulePath]);
+    // As the bindings join the module's path beside `lib.rs`.
+    const model = [src, ...modulePath.split("/")].join(path.sep);
     assert.equal(host.canonical(model), await realpath(first));
     const events = new EventEmitter();
     const watch = moduleWatches((file) => {
