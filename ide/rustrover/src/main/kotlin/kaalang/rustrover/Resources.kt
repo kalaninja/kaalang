@@ -119,7 +119,8 @@ class Resources(private val inject: String) : CefRequestHandlerAdapter() {
         val type =
             when (path.substringAfterLast('.')) {
                 "html" -> "text/html"
-                "js" -> "text/javascript"
+                "js",
+                "mjs" -> "text/javascript"
                 "css" -> "text/css"
                 "wasm" -> "application/wasm"
                 else -> "application/octet-stream"

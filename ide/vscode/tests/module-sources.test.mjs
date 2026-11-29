@@ -23,6 +23,11 @@ test("the module worker survives invalid Rust and restarts after a Wasm trap", a
       path.join(directory, name),
     );
   }
+  await fs.mkdir(path.join(directory, "page"));
+  await fs.copyFile(
+    new URL("../../page/module-jobs.mjs", import.meta.url),
+    path.join(directory, "page", "module-jobs.mjs"),
+  );
   const wasm = path.join(directory, "wasm");
   await fs.mkdir(wasm);
   await fs.writeFile(path.join(wasm, "kaalang_js_bg.wasm"), "");

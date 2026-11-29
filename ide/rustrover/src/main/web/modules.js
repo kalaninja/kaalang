@@ -2,6 +2,7 @@
 // `ide/vscode/src/module-sources.ts` does in Node. The walk asks the file
 // system synchronously, so it reads through the host's `/fs/` resources.
 
+import { runJob } from "./page/module-jobs.mjs";
 import * as glue from "./wasm/kaalang_js.js";
 
 const ready = WebAssembly.compileStreaming(
@@ -40,18 +41,12 @@ const jobs = {
   },
 };
 
-self.onmessage = async ({ data: { id, name, args } }) => {
-  try {
-    await ready;
-    self.postMessage({ id, answer: jobs[name](...args) });
-  } catch (error) {
-    // The bindings throw a plain `Error` for text they cannot read; anything
-    // else is a trap, which leaves the instance broken.
-    if (Object.getPrototypeOf(error) !== Error.prototype) {
-      self.postMessage({ id, trapped: true });
-      self.close();
-      return;
-    }
-    self.postMessage({ id, answer: null });
-  }
+// Bindings that fail to load end the worker, which answers every job `null`.
+self.onmessage = async ({ data }) => {
+  const done = await ready.then(
+    () => runJob(jobs, data),
+    () => ({ id: data.id, trapped: true }),
+  );
+  self.postMessage(done);
+  if (done.trapped) self.close();
 };

@@ -55,7 +55,7 @@ tasks {
     // The shared page and the bindings, which `just wasm build` builds.
     processResources {
         from("../page") {
-            include("*.js", "page.css")
+            include("*.js", "*.mjs", "page.css")
             into("web/page")
         }
         from("../../target/wasm/web") {

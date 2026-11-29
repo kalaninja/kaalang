@@ -43,7 +43,7 @@ vscode-build: wasm::build (tooling::build "fmt")
     rm -rf ide/vscode/out
     ./scripts/docker/run-tooling.sh kaalang-fmt sh -c 'cd ide/vscode && npm ci --cache ../../.cache/npm && npx tsc'
     mkdir -p ide/vscode/out/page ide/vscode/out/wasm
-    cp ide/page/*.js ide/page/page.css ide/vscode/out/page/
+    cp ide/page/*.js ide/page/*.mjs ide/page/page.css ide/vscode/out/page/
     cp ide/vscode/src/webview.js ide/vscode/out/
     cp target/wasm/web/kaalang_js.js ide/vscode/out/wasm/kaalang_js.mjs
     cp target/wasm/web/kaalang_js_bg.wasm ide/vscode/out/wasm/
