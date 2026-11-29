@@ -329,6 +329,8 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                 post(message("target").set<ObjectNode>("id", message["id"]).put("cfg", cfg))
             }
             .submit(AppExecutorUtil.getAppExecutorService())
+            // A page waiting for the set draws without one rather than not at all.
+            .onError { post(message("target").set<ObjectNode>("id", message["id"]).put("cfg", "")) }
     }
 
     /**
