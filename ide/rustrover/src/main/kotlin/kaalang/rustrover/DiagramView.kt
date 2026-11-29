@@ -214,7 +214,8 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                                 inSources(project, event.file) ||
                                     inSources(project, event.oldParent)
                             is VFileCopyEvent -> inSources(project, event.newParent)
-                            else -> followed(event.file)
+                            // A save writes what the documents already hold.
+                            else -> !event.isFromSave && followed(event.file)
                         }
                     }
                     // A file or a directory created, deleted, or moved can change any
