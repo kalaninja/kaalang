@@ -13,6 +13,7 @@ mod interior_mutability_in_stage;
 mod is_even;
 mod local_signal_in_stage_cycle;
 mod mutable_initial_parameter;
+mod mutable_parameter_after_conditional_ones;
 mod mutable_self_output;
 mod nested_stage_alternative_outputs;
 mod owned_entry_self_transition;
