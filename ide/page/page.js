@@ -37,8 +37,8 @@ export const SETTLE = 1000;
  *
  * From the host:
  * - `{type: "document", uri, text, cursor, waitForTarget?}` on opening a
- *   document, on every edit, and on every cursor move. A host that will send
- *   a target can defer the first type drawing until then;
+ *   document, on every edit, and on every cursor move. A host that will answer
+ *   `target` with a set can defer the first type drawing until then;
  * - `{type: "target", id, cfg}` in answer to `target`;
  * - `{type: "types", id, types}` in answer to `types`, at once or in parts:
  *   each offset answered maps to the type's text, or to `null` when the host
