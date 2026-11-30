@@ -64,7 +64,9 @@ export const SETTLE = 1000;
  *   own text, when the engine may answer `target` or `referrers` otherwise: it
  *   has analyzed more, or another source or a manifest changed;
  * - `{type: "view", view}` after `ready`: the view the page last sent, as
- *   sent, or nothing before it sent any.
+ *   sent, or nothing before it sent any;
+ * - `{type: "session", session}` after `view`, before the document: the
+ *   session a page last sent, as sent, or nothing once the host forgot it;
  *
  * To the host:
  * - `{type: "ready"}` once started;
@@ -93,7 +95,11 @@ export const SETTLE = 1000;
  * - `{type: "view", view}` whenever the reader changes the view, for the host
  *   to keep across restarts as it is: an object only the page reads, as
  *   `{zoom}`, a number, or `"fit"` while each diagram shrinks to the view's
- *   width.
+ *   width;
+ * - `{type: "session", session}` once changes to the collapsed cycles pause,
+ *   for the host to keep as it is at least while the diagram stays open, since
+ *   an IDE starts the page again when it moves the diagram into another window:
+ *   an object only the page reads, which a restart forgets.
  *
  * A host colors the page with the `--vscode-*` variables `page.css` reads, as a
  * VS Code webview sets them.
@@ -144,6 +150,16 @@ export function start(root, host) {
   const collapsed = new Map();
   /** Where the collapsed cycles of the current document start. */
   const folded = () => collapsed.get(state.uri)?.positions ?? [];
+  let remembering;
+  /** Hands the host the collapsed cycles once changes pause. */
+  function remember() {
+    clearTimeout(remembering);
+    remembering = setTimeout(
+      () =>
+        host.send({ type: "session", session: { collapsed: [...collapsed] } }),
+      PAUSE,
+    );
+  }
   /** References and module paths belong to one type in one source snapshot. */
   let type = null;
   /** What the diagram on screen was drawn from. */
@@ -412,6 +428,7 @@ export function start(root, host) {
     } else {
       collapsed.delete(state.uri);
     }
+    remember();
     schedule(0);
     return true;
   }
@@ -700,6 +717,7 @@ export function start(root, host) {
           cycles.positions = carry(cycles.positions, cycles.text, message.text);
           cycles.text = message.text;
           if (cycles.positions.length === 0) collapsed.delete(message.uri);
+          remember();
         }
         if (message.uri !== state.uri) {
           collapseAll.disabled = expandAll.disabled = true;
@@ -744,6 +762,11 @@ export function start(root, host) {
         break;
       case "referrers":
         if (type?.receive(message)) schedule(0);
+        break;
+      case "session":
+        for (const [uri, cycles] of message.session?.collapsed ?? []) {
+          collapsed.set(uri, cycles);
+        }
         break;
       case "view": {
         const kept = message.view?.zoom ?? "fit";

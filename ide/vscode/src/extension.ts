@@ -37,11 +37,17 @@ type Request =
   | { type: "types"; id: number; uri: string; offsets: number[] }
   | { type: "referrers"; id: number; uri: string; offset: number }
   | { type: "back" | "forward" }
-  | { type: "view"; view: unknown };
+  | { type: "view"; view: unknown }
+  | { type: "session"; session: unknown };
 
 export function activate(context: vscode.ExtensionContext): void {
   const out = vscode.Uri.joinPath(context.extensionUri, "out");
   let panel: vscode.WebviewPanel | undefined;
+  /**
+   * The session the panel's page last sent, kept while the panel is open: VS
+   * Code starts the page again on a move into another window.
+   */
+  let session: unknown;
   /**
    * The last Rust editor active, which the diagram follows while another has
    * focus. Its column stays current as groups close; hidden, it keeps its
@@ -119,10 +125,14 @@ export function activate(context: vscode.ExtensionContext): void {
       case "ready":
         // Before the document, so that the first diagram shows in that view.
         reply({ type: "view", view: context.globalState.get(VIEW) });
+        reply({ type: "session", session });
         send();
         break;
       case "view":
         void context.globalState.update(VIEW, request.view);
+        break;
+      case "session":
+        session = request.session;
         break;
       case "target": {
         // The page asks once changes pause: rust-analyzer's sets may have moved.
@@ -217,6 +227,7 @@ export function activate(context: vscode.ExtensionContext): void {
       ++following;
       ++navigation;
       panel = undefined;
+      session = undefined;
       // Without a panel nothing reads the trees: the next one walks again.
       stopModuleWorker();
       forgetReferences();

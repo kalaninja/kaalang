@@ -76,6 +76,15 @@ class KeptView : SimplePersistentStateComponent<KeptView.Data>(Data()) {
 }
 
 /**
+ * The session the project's page last sent, kept until the project closes: the IDE moves the
+ * diagram into another window as a new tab with a new page.
+ */
+@Service(Service.Level.PROJECT)
+class KeptSession {
+    var session: JsonNode? = null
+}
+
+/**
  * Whether `file` is one of `project`'s sources, which the diagram follows, not what a build writes.
  */
 fun inSources(project: Project, file: VirtualFile?): Boolean =
@@ -169,10 +178,14 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                                         runCatching { json.readTree(it) }.getOrNull()
                                     }
                                     post(message("view").set<JsonNode>("view", view))
+                                    val session = project.service<KeptSession>().session
+                                    post(message("session").set<JsonNode>("session", session))
                                     send()
                                 }
                                 "view" ->
                                     service<KeptView>().state.view = message["view"].toString()
+                                "session" ->
+                                    project.service<KeptSession>().session = message["session"]
                                 // Under a fractional display scale, JCEF copies less than
                                 // changed to the screen, which keeps a larger diagram's edges.
                                 "drawn" -> browser.cefBrowser.invalidate()

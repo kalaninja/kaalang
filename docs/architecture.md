@@ -43,7 +43,7 @@
   checks; its README lists the cases, and `just ide sample-check` keeps it
   building.
 - `ide/vscode/` is the VS Code extension, in TypeScript: it shows the page in a
-  webview, in place of a Rust editor or beside it.
+  webview, in place of a Rust editor, beside it, or in another window.
 - `ide/rustrover/` is the RustRover plugin, in Kotlin: it shows the page in an
   editor tab of its own, which the IDE places beside the code, alone, or in
   another window. Gradle builds it against RustRover, which it downloads.

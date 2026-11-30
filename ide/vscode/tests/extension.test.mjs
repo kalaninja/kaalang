@@ -95,7 +95,11 @@ async function following(active, ...declared) {
       onDidChangeActiveTextEditor: (handle) => (handlers.changeEditor = handle),
       onDidChangeTextEditorSelection: (handle) =>
         (handlers.changeSelection = handle),
-      createWebviewPanel: () => events({ webview }),
+      createWebviewPanel: () =>
+        events({
+          webview,
+          onDidDispose: (handle) => (handlers.dispose = handle),
+        }),
     }),
     workspace: events({
       isTrusted: true,
@@ -110,7 +114,9 @@ async function following(active, ...declared) {
     "node:path": path,
     "./module-sources": {
       declaredRanges: async () => (declared.length ? declared.shift() : []),
+      stopModuleWorker: ignore,
     },
+    "./references": { forgetReferences: ignore },
     "./card-places": { watchModuleSources: ignore },
     "./target": {
       forgetAnalyzedCfg: ignore,
@@ -143,6 +149,7 @@ async function following(active, ...declared) {
   return {
     ...handlers,
     lenses,
+    show: () => commands.get("kaalang.showDiagram")(),
     pending: (editor) => ownership.get(editor.document.uri),
     posted,
     shown,
@@ -184,16 +191,31 @@ test("a page gets the view it last sent before its first document", async () => 
   const host = await following(editor("/workspace/lib.rs"));
   await host.receive({ type: "ready" });
   assert.deepEqual(
-    host.posted.slice(-2).map(({ type, view }) => [type, view]),
+    host.posted.slice(-3).map(({ type, view }) => [type, view]),
     [
       ["view", undefined],
+      ["session", undefined],
       ["document", undefined],
     ],
   );
   const view = { zoom: 1.5, later: [true] };
   await host.receive({ type: "view", view });
   await host.receive({ type: "ready" });
-  assert.deepEqual(host.posted.at(-2), { type: "view", view });
+  assert.deepEqual(host.posted.at(-3), { type: "view", view });
+});
+
+test("a page gets the session its panel's page last sent, until the panel closes", async () => {
+  const host = await following(editor("/workspace/lib.rs"));
+  const session = {
+    collapsed: [["file:///workspace/lib.rs", { positions: [3] }]],
+  };
+  await host.receive({ type: "session", session });
+  await host.receive({ type: "ready" });
+  assert.deepEqual(host.posted.at(-2), { type: "session", session });
+  host.dispose();
+  host.show();
+  await host.receive({ type: "ready" });
+  assert.deepEqual(host.posted.at(-2), { type: "session", session: undefined });
 });
 
 test("a lens stands at each `#[kaa]` flow and datatype, none at a plain type", async () => {

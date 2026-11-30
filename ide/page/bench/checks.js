@@ -115,9 +115,13 @@ function open(overrides = {}) {
   document.body.append(root);
   const requests = [];
   const targets = [];
+  const sessions = [];
   const receive = start(root, {
     send: (message) => {
       if (message.type === "target") targets.push(message);
+      // A copy, as a host serializes it.
+      if (message.type === "session")
+        sessions.push(structuredClone(message.session));
       if (
         ["types", "referrers", "reveal", "definition"].includes(message.type)
       ) {
@@ -211,6 +215,8 @@ function open(overrides = {}) {
     requests,
     /** The questions for the cfg set, in the order asked. */
     targets,
+    /** The sessions the page sent, in order. */
+    sessions,
     /** Answers `request` with `type` for each offset. */
     answer: (request, type) =>
       receive({
@@ -431,6 +437,36 @@ const checks = {
     page.show(edited, 0);
     await settled();
     return String(page.collapsed()) === "Count down.";
+  },
+  async "a page started again keeps its collapsed cycles through an edit meanwhile"() {
+    const page = open();
+    page.show(steps, 0);
+    await settled();
+    page.toggle(true, 1);
+    await settled();
+    const again = open();
+    again.receive({ type: "session", session: page.sessions.at(-1) });
+    // The edit moves the collapsed cycle's start.
+    again.show(steps.replace("Count up.", "Count up now."), 0);
+    await settled();
+    return String(again.collapsed()) === "Count down.";
+  },
+  async "an edit sends the collapsed cycles carried into the new text"() {
+    const page = open();
+    page.show(steps, 0);
+    await settled();
+    page.toggle(true, 1);
+    await settled();
+    const [[, before]] = page.sessions.at(-1).collapsed;
+    // Four characters before the collapsed cycle.
+    const edited = steps.replace("Count up.", "Count up now.");
+    page.show(edited, 0);
+    await settled();
+    const [[, after]] = page.sessions.at(-1).collapsed;
+    return (
+      after.text === edited &&
+      String(after.positions) === String(before.positions.map((at) => at + 4))
+    );
   },
   async "a type draws the types the host finds referring to it"() {
     const page = open();
