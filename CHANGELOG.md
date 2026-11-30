@@ -14,6 +14,10 @@
   node, wire name, or type path to open its source or definition.
 - The RustRover plugin shows the same diagrams in an editor tab.
 - In both IDEs, each cycle has a button that collapses or expands it alone.
+- In both IDEs, each diagram shrinks to fit the view's width until it is zoomed
+  with Ctrl+wheel (Cmd+wheel on macOS) or the toolbar; the zoom or the fit is
+  kept across restarts.
+- `cargo kaalang diagram --scale` multiplies the SVG's displayed size.
 
 ## 0.3.0 - 2026-11-12
 

@@ -187,6 +187,7 @@ function open(overrides = {}) {
         files: [{ uri: "a", text, cfg: "", offsets }],
       }),
     drawn: () => root.querySelector(".kaalang-diagram svg") !== null,
+    diagram: root.querySelector(".kaalang-diagram"),
     loading: () => !!root.querySelector('.kaalang-diagram [role="status"]'),
     /** The name of the flow drawn. */
     flow: () =>
@@ -712,6 +713,39 @@ const checks = {
     page.receive({ type: "changed" });
     await wait(SETTLE + 100);
     return page.targets.length === 0;
+  },
+
+  async "a zoom out at the diagram's end keeps the point under the pointer"() {
+    const page = open();
+    page.show(steps, 0);
+    await settled();
+    const { diagram } = page;
+    // A view smaller than the diagram, at 100%, scrolled to its end.
+    diagram.style.cssText = "width: 300px; height: 300px; overflow: auto";
+    page.receive({ type: "view", view: { zoom: 1 } });
+    diagram.scrollTop = diagram.scrollHeight;
+    const end = diagram.scrollTop;
+    const svg = diagram.querySelector("svg");
+    const box = diagram.getBoundingClientRect();
+    const [clientX, clientY] = [
+      box.left + 150,
+      box.top + diagram.clientHeight - 1,
+    ];
+    const under = () =>
+      new DOMPoint(clientX, clientY).matrixTransform(
+        svg.getScreenCTM().inverse(),
+      ).y;
+    const before = under();
+    diagram.dispatchEvent(
+      new WheelEvent("wheel", {
+        deltaY: 100,
+        ctrlKey: true,
+        clientX,
+        clientY,
+        cancelable: true,
+      }),
+    );
+    return end > 0 && Math.abs(under() - before) < 1;
   },
 
   async "after a trap, the next text draws"() {

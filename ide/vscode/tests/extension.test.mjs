@@ -63,6 +63,8 @@ const lensApi = (lenses = {}) => ({
 async function following(active, ...declared) {
   const commands = new Map(),
     ownership = new Map(),
+    posted = [],
+    saved = new Map(),
     shown = [],
     targets = [];
   const handlers = {},
@@ -71,6 +73,7 @@ async function following(active, ...declared) {
     asWebviewUri: (uri) => uri,
     onDidReceiveMessage: (handle) => (handlers.receive = handle),
     postMessage(message) {
+      posted.push(message);
       if (message.type === "document") {
         assert.equal(message.waitForTarget, true);
         shown.push(message.uri);
@@ -128,12 +131,20 @@ async function following(active, ...declared) {
     host,
     (name) => modules[name] ?? {},
   );
-  host.activate({ extensionUri: uri("/extension"), subscriptions: [] });
+  host.activate({
+    extensionUri: uri("/extension"),
+    subscriptions: [],
+    globalState: {
+      get: (key, fallback) => (saved.has(key) ? saved.get(key) : fallback),
+      update: async (key, value) => void saved.set(key, value),
+    },
+  });
   commands.get("kaalang.showDiagram")();
   return {
     ...handlers,
     lenses,
     pending: (editor) => ownership.get(editor.document.uri),
+    posted,
     shown,
     targets,
   };
@@ -167,6 +178,22 @@ test("a question for the cfg set is answered with its id", async () => {
     uri: "file:///workspace/lib.rs",
   });
   assert.deepEqual(host.targets, [{ type: "target", id: 7, cfg: "" }]);
+});
+
+test("a page gets the view it last sent before its first document", async () => {
+  const host = await following(editor("/workspace/lib.rs"));
+  await host.receive({ type: "ready" });
+  assert.deepEqual(
+    host.posted.slice(-2).map(({ type, view }) => [type, view]),
+    [
+      ["view", undefined],
+      ["document", undefined],
+    ],
+  );
+  const view = { zoom: 1.5, later: [true] };
+  await host.receive({ type: "view", view });
+  await host.receive({ type: "ready" });
+  assert.deepEqual(host.posted.at(-2), { type: "view", view });
 });
 
 test("a lens stands at each `#[kaa]` flow and datatype, none at a plain type", async () => {

@@ -462,8 +462,8 @@ cargo kaalang diagram --type order::Order
 ```
 
 A flow or a type is named by its path from the crate root; `--collapse-cycles`
-draws the collapsed cycle view. The output is a standalone SVG that needs no
-external rendering tools.
+draws the collapsed cycle view, and `--scale` multiplies the displayed size. The
+output is a standalone SVG that needs no external rendering tools.
 
 ## Read more
 

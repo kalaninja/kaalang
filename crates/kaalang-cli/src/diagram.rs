@@ -30,6 +30,9 @@ pub(super) struct Diagram {
     /// Incoming types to a row [default: as many as fit a Full HD screen]
     #[arg(long, conflicts_with = "flow")]
     columns: Option<NonZeroUsize>,
+    /// Multiply the SVG's displayed width and height; the drawing keeps its units
+    #[arg(long, value_parser = positive_scale)]
+    scale: Option<f64>,
     #[command(flatten)]
     target: workspace::TargetOptions,
 }
@@ -48,6 +51,11 @@ impl Diagram {
                 (ty, datatype::draw(&crates, ty, package, options)?)
             }
             (None, None) => unreachable!("clap requires --flow or --type"),
+        };
+        let svg = match self.scale {
+            Some(scale) => kaalang_svg::scale_svg(&svg, scale)
+                .ok_or_else(|| "--scale makes the diagram too large".to_owned())?,
+            None => svg,
         };
         // The last segment's name, without its generic arguments or `r#`. The
         // path rendered, so it parses.
@@ -96,6 +104,14 @@ impl Diagram {
     }
 }
 
+/// A positive finite number, as `--scale` takes.
+fn positive_scale(text: &str) -> Result<f64, String> {
+    match text.parse::<f64>() {
+        Ok(scale) if scale.is_finite() && scale > 0.0 => Ok(scale),
+        _ => Err("expected a positive number".to_owned()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use clap::Parser;
@@ -106,6 +122,18 @@ mod tests {
     fn rejects_a_repeated_collapse_cycles_flag() {
         let line = "cargo-kaalang diagram --flow decide --collapse-cycles --collapse-cycles";
         assert!(Cli::try_parse_from(line.split_whitespace()).is_err());
+    }
+
+    #[test]
+    fn takes_only_a_positive_finite_scale() {
+        let line = |scale: &str| format!("cargo-kaalang diagram --flow decide --scale={scale}");
+        assert!(Cli::try_parse_from(line("1.5").split_whitespace()).is_ok());
+        for scale in ["0", "-1", "NaN", "inf", "two"] {
+            assert!(
+                Cli::try_parse_from(line(scale).split_whitespace()).is_err(),
+                "{scale}"
+            );
+        }
     }
 
     #[test]

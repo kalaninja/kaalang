@@ -26,6 +26,8 @@ import {
 
 /** The panel's type, which the `when` clauses in package.json name. */
 const VIEW_TYPE = "kaalang.diagram";
+/** The view the page last sent, in the global state: one for every workspace. */
+const VIEW = "view";
 
 /** What the page asks of the host; `page.js` documents each message. */
 type Request =
@@ -34,7 +36,8 @@ type Request =
   | { type: "target"; id: number; uri: string }
   | { type: "types"; id: number; uri: string; offsets: number[] }
   | { type: "referrers"; id: number; uri: string; offset: number }
-  | { type: "back" | "forward" };
+  | { type: "back" | "forward" }
+  | { type: "view"; view: unknown };
 
 export function activate(context: vscode.ExtensionContext): void {
   const out = vscode.Uri.joinPath(context.extensionUri, "out");
@@ -114,7 +117,12 @@ export function activate(context: vscode.ExtensionContext): void {
     };
     switch (request.type) {
       case "ready":
+        // Before the document, so that the first diagram shows in that view.
+        reply({ type: "view", view: context.globalState.get(VIEW) });
         send();
+        break;
+      case "view":
+        void context.globalState.update(VIEW, request.view);
         break;
       case "target": {
         // The page asks once changes pause: rust-analyzer's sets may have moved.

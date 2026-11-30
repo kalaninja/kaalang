@@ -16,6 +16,7 @@ import {
   wires,
 } from "./hotspots.js";
 import { TypeContext } from "./type-context.js";
+import { ZOOMS, clampZoom, fitZoom, stepZoom } from "./zoom.js";
 
 /** How long typing pauses before the page draws again, in milliseconds. */
 const PAUSE = 100;
@@ -23,6 +24,8 @@ const PAUSE = 100;
 const TOGGLE = 18;
 /** How far a boundary's button stands inside its top left corner. */
 const INSET = 6;
+/** How much a wheel's pixel zooms: a mouse's notch, about 100, is about a step. */
+const WHEEL = 0.002;
 /**
  * How long changes pause before the page asks again for the cfg set and the
  * references, in milliseconds: an engine reports a burst of them as it
@@ -59,7 +62,9 @@ export const SETTLE = 1000;
  *   `changed`;
  * - `{type: "changed"}` at once for any change but an edit of the document's
  *   own text, when the engine may answer `target` or `referrers` otherwise: it
- *   has analyzed more, or another source or a manifest changed.
+ *   has analyzed more, or another source or a manifest changed;
+ * - `{type: "view", view}` after `ready`: the view the page last sent, as
+ *   sent, or nothing before it sent any.
  *
  * To the host:
  * - `{type: "ready"}` once started;
@@ -84,7 +89,11 @@ export const SETTLE = 1000;
  * - `{type: "back"}` and `{type: "forward"}` for a mouse's back and forward
  *   buttons, which go through the editor's own history;
  * - `{type: "drawn"}` once the diagram's place holds other content, for a host
- *   that composites the page itself and must repaint all of it.
+ *   that composites the page itself and must repaint all of it;
+ * - `{type: "view", view}` whenever the reader changes the view, for the host
+ *   to keep across restarts as it is: an object only the page reads, as
+ *   `{zoom}`, a number, or `"fit"` while each diagram shrinks to the view's
+ *   width.
  *
  * A host colors the page with the `--vscode-*` variables `page.css` reads, as a
  * VS Code webview sets them.
@@ -99,12 +108,19 @@ export function start(root, host) {
     <div class="kaalang-toolbar">
       <button type="button" class="kaalang-collapse-all" disabled>Collapse all</button>
       <button type="button" class="kaalang-expand-all" disabled>Expand all</button>
+      <button type="button" class="kaalang-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+      <button type="button" class="kaalang-zoom-reset" title="Reset zoom">100%</button>
+      <button type="button" class="kaalang-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+      <button type="button" class="kaalang-zoom-fit" title="Shrink each diagram to the view's width" aria-pressed="true">Fit width</button>
     </div>
     <p class="kaalang-banner" role="status" hidden></p>
     <div class="kaalang-diagram"></div>`;
-  const toolbar = root.querySelector(".kaalang-toolbar");
   const collapseAll = root.querySelector(".kaalang-collapse-all");
   const expandAll = root.querySelector(".kaalang-expand-all");
+  const zoomOut = root.querySelector(".kaalang-zoom-out");
+  const zoomReset = root.querySelector(".kaalang-zoom-reset");
+  const zoomIn = root.querySelector(".kaalang-zoom-in");
+  const zoomFit = root.querySelector(".kaalang-zoom-fit");
   const banner = root.querySelector(".kaalang-banner");
   const diagram = root.querySelector(".kaalang-diagram");
   const bindings = createBindings(host.wasm);
@@ -242,7 +258,8 @@ export function start(root, host) {
         type.ask(host, uris[0], result.cards[0].start);
         if (current !== generation || !type.canPublish()) return;
       }
-      toolbar.hidden = shown.type !== undefined;
+      // A type's diagram has no cycle to collapse.
+      collapseAll.hidden = expandAll.hidden = shown.type !== undefined;
       let outlines = new Map();
       let measured = true;
       if (result === null) {
@@ -301,8 +318,79 @@ export function start(root, host) {
     close();
     highlight([]);
     diagram.innerHTML = html;
+    resize();
+  }
+
+  /** How large the diagram shows, relative to its own size. */
+  let zoom = 1;
+  /** Whether each diagram shrinks to the view's width, until the reader zooms. */
+  let fit = true;
+
+  /**
+   * Sizes the diagram on screen at `zoom`, or at the fit of its width, since
+   * it draws in its own units, shows the zoom, and tells the host it drew.
+   */
+  function resize() {
+    const svg = diagram.querySelector(":scope > svg");
+    if (svg !== null) {
+      const { width, height } = svg.viewBox.baseVal;
+      // A hidden view has no width; it fits once shown.
+      if (fit && diagram.clientWidth > 0) {
+        zoom = fitZoom(diagram.clientWidth, width);
+      }
+      svg.style.width = `${width * zoom}px`;
+      svg.style.height = `${height * zoom}px`;
+    }
+    zoomReset.textContent = `${Math.round(zoom * 100)}%`;
+    zoomOut.disabled = zoom <= ZOOMS[0];
+    zoomIn.disabled = zoom >= ZOOMS.at(-1);
+    zoomFit.setAttribute("aria-pressed", String(fit));
     host.send({ type: "drawn" });
   }
+
+  new ResizeObserver(() => {
+    if (fit) resize();
+  }).observe(diagram);
+
+  /**
+   * Zooms to `next` and ends the fit, keeping in place the point of the
+   * diagram under `anchor`, a pointer event, or at the middle of the view
+   * without one.
+   */
+  function setZoom(next, anchor) {
+    next = clampZoom(next);
+    if (!fit && next === zoom) return;
+    const box = diagram.getBoundingClientRect();
+    // Read before the resize, which clamps them to a smaller diagram.
+    const { scrollLeft, scrollTop } = diagram;
+    const x = anchor ? anchor.clientX - box.left : diagram.clientWidth / 2;
+    const y = anchor ? anchor.clientY - box.top : diagram.clientHeight / 2;
+    const ratio = next / zoom;
+    zoom = next;
+    fit = false;
+    // A list stands where its wires were.
+    close();
+    resize();
+    diagram.scrollLeft = (scrollLeft + x) * ratio - x;
+    diagram.scrollTop = (scrollTop + y) * ratio - y;
+    keep();
+  }
+
+  /** Hands the host the view to keep. */
+  function keep() {
+    host.send({ type: "view", view: { zoom: fit ? "fit" : zoom } });
+  }
+
+  zoomOut.addEventListener("click", () => setZoom(stepZoom(zoom, -1)));
+  zoomReset.addEventListener("click", () => setZoom(1));
+  zoomIn.addEventListener("click", () => setZoom(stepZoom(zoom, 1)));
+  // Turned off, the fit leaves the zoom it reached.
+  zoomFit.addEventListener("click", () => {
+    fit = !fit;
+    close();
+    resize();
+    keep();
+  });
 
   /** Shows `message` over the last diagram, dimmed, or clears it. */
   function show(message) {
@@ -540,6 +628,16 @@ export function start(root, host) {
     pointer = event;
     highlight(targets(event, navigating(event)));
   });
+  // Ctrl or Cmd with the wheel zooms, as a touchpad's pinch does.
+  diagram.addEventListener(
+    "wheel",
+    (event) => {
+      if (!navigating(event)) return;
+      event.preventDefault();
+      setZoom(zoom * Math.exp(-event.deltaY * WHEEL), event);
+    },
+    { passive: false },
+  );
   diagram.addEventListener("pointerleave", () => {
     pointer = null;
     highlight([]);
@@ -647,6 +745,13 @@ export function start(root, host) {
       case "referrers":
         if (type?.receive(message)) schedule(0);
         break;
+      case "view": {
+        const kept = message.view?.zoom ?? "fit";
+        fit = kept === "fit";
+        if (!fit) zoom = clampZoom(kept);
+        resize();
+        break;
+      }
       case "types":
         if (message.id !== listing) {
           break;

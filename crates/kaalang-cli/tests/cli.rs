@@ -410,6 +410,29 @@ fn collapsed_default_output_has_a_collapsed_suffix() {
 }
 
 #[test]
+fn the_scale_option_doubles_the_shown_size_and_keeps_the_view_box() {
+    let directory = package("cli-scale", CYCLE_SOURCE);
+    for (arguments, output) in [("", "plain.svg"), (" --scale 2", "scaled.svg")] {
+        let line = format!("diagram --flow route -o {output}{arguments}");
+        let rendered = run(&directory, &line);
+        assert!(rendered.status.success(), "{:?}", rendered.stderr);
+    }
+    let plain = fs::read_to_string(directory.join("plain.svg")).unwrap();
+    let scaled = fs::read_to_string(directory.join("scaled.svg")).unwrap();
+    let size = |svg: &str| -> (i32, i32) {
+        let side = |name: &str| {
+            let start = svg.find(&format!(" {name}=\"")).unwrap() + name.len() + 3;
+            svg[start..].split('"').next().unwrap().parse().unwrap()
+        };
+        (side("width"), side("height"))
+    };
+    let (width, height) = size(&plain);
+    assert_eq!(size(&scaled), (width * 2, height * 2));
+    let view_box = format!(r#"viewBox="0 0 {width} {height}""#);
+    assert!(scaled.contains(&view_box), "{scaled}");
+}
+
+#[test]
 fn flows_in_file_modules_are_found_by_their_path() {
     let directory = package("cli-file-modules", "mod review;\n");
     write(&directory, "src/review/mod.rs", "mod inner;\n");

@@ -9,13 +9,13 @@
 
 .kaalang-toolbar {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 6px 8px;
 }
 
-/* A type's diagram has no cycle to collapse. */
-.kaalang-toolbar[hidden] {
-  display: none;
+.kaalang-zoom-out {
+  margin-left: auto;
 }
 
 /* A button as the editor draws its own, or plain outside VS Code. */
@@ -26,6 +26,15 @@
   background: var(--vscode-button-secondaryBackground, transparent);
   border: 1px solid var(--vscode-button-border, currentColor);
   border-radius: 2px;
+}
+
+/* Fit width while it is on, as the editor draws its primary button. */
+.kaalang-toolbar > button[aria-pressed="true"] {
+  color: var(--vscode-button-foreground, inherit);
+  background: var(
+    --vscode-button-background,
+    color-mix(in srgb, currentColor 15%, transparent)
+  );
 }
 
 .kaalang-toolbar > button:disabled {
@@ -68,6 +77,8 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  /* The fit measures the view without a scrollbar it may add. */
+  scrollbar-gutter: stable;
 }
 
 .kaalang-diagram > svg {

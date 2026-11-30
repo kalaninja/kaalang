@@ -267,6 +267,32 @@ pub fn render_type<K: PartialEq>(
     datatype::render(focus, incoming, groups, options.columns)
 }
 
+/// A diagram this crate rendered, shown at `scale` times its own size: the
+/// root's `width` and `height` are multiplied and rounded to whole pixels, and
+/// its `viewBox` keeps the drawing's units. `None` when a side overflows.
+///
+/// # Panics
+///
+/// Panics when `svg` does not open as this crate's diagrams do.
+#[must_use]
+pub fn scale_svg(svg: &str, scale: f64) -> Option<String> {
+    const ROOT: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" width=""#;
+    let side = |text: &str| {
+        let pixels: i32 = text.parse().expect("a diagram's side is whole pixels");
+        let side = (f64::from(pixels) * scale).round().max(1.0);
+        side.is_finite().then_some(side)
+    };
+    let rest = svg
+        .strip_prefix(ROOT)
+        .expect("a diagram opens with its size");
+    let (width, rest) = rest
+        .split_once(r#"" height=""#)
+        .expect("a diagram's width precedes its height");
+    let (height, rest) = rest.split_once('"').expect("a diagram's height ends");
+    let (width, height) = (side(width)?, side(height)?);
+    Some(format!(r#"{ROOT}{width}" height="{height}"{rest}"#))
+}
+
 /// The UML visibility marker.
 fn visibility_marker(visibility: &Visibility) -> char {
     match visibility {
@@ -337,6 +363,41 @@ mod tests {
         render_type(&card, &[], &[(); 0], TypeOptions::default())
             .map(|(svg, _)| svg)
             .map_err(|error| error.error)
+    }
+
+    #[test]
+    fn a_scaled_diagram_changes_only_its_root_size() {
+        let flow = "#[kaa] fn copy(input: u8) -> u8 {\n    #[kaa::action(\"Return the input\")]\n    let end = |input| { input };\n    |end| return end;\n}\n";
+        let staged = "#[kaa] fn staged() {\n    #[kaa::action(\"Prepare.\")]\n    let go = || {};\n    #[kaa::stage(\"Run.\")]\n    |go| { return; };\n}\n";
+        for svg in [
+            render_source(flow, "copy").unwrap(),
+            render_source(staged, "staged").unwrap(),
+            render_card("struct Plain { id: u32 }\n", "Plain").unwrap(),
+        ] {
+            let side = |name: &str| -> i32 {
+                let start = svg.find(&format!(" {name}=\"")).unwrap() + name.len() + 3;
+                svg[start..].split('"').next().unwrap().parse().unwrap()
+            };
+            let (width, height) = (side("width"), side("height"));
+            let scaled = scale_svg(&svg, 1.5).unwrap();
+            let expected = svg.replacen(
+                &format!(r#"width="{width}" height="{height}""#),
+                &format!(
+                    r#"width="{}" height="{}""#,
+                    (f64::from(width) * 1.5).round(),
+                    (f64::from(height) * 1.5).round()
+                ),
+                1,
+            );
+            assert_eq!(scaled, expected);
+            assert!(scaled.contains(&format!(r#"viewBox="0 0 {width} {height}""#)));
+        }
+    }
+
+    #[test]
+    fn a_scale_that_overflows_a_side_gives_nothing() {
+        let svg = render_card("struct Plain { id: u32 }\n", "Plain").unwrap();
+        assert_eq!(scale_svg(&svg, f64::MAX), None);
     }
 
     #[test]

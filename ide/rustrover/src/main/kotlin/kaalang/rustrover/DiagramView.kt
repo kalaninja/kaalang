@@ -11,6 +11,13 @@ import com.intellij.openapi.actionSystem.IdeActions
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.application.ReadAction
+import com.intellij.openapi.components.BaseState
+import com.intellij.openapi.components.RoamingType
+import com.intellij.openapi.components.Service
+import com.intellij.openapi.components.SimplePersistentStateComponent
+import com.intellij.openapi.components.State
+import com.intellij.openapi.components.Storage
+import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.ControlFlowException
 import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.editor.Editor
@@ -55,6 +62,18 @@ val json = ObjectMapper()
 
 /** A message to the page. */
 fun message(type: String): ObjectNode = json.createObjectNode().put("type", type)
+
+/**
+ * The view the page last sent, as its JSON, one for every project. It suits this machine's screen,
+ * so it never roams.
+ */
+@Service
+@State(name = "kaalang", storages = [Storage("kaalang.xml", roamingType = RoamingType.DISABLED)])
+class KeptView : SimplePersistentStateComponent<KeptView.Data>(Data()) {
+    class Data : BaseState() {
+        var view by string()
+    }
+}
 
 /**
  * Whether `file` is one of `project`'s sources, which the diagram follows, not what a build writes.
@@ -144,8 +163,16 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                             when (message.string("type")) {
                                 "ready" -> {
                                     ready = true
+                                    // Before the document, so that the first diagram shows in it.
+                                    val kept = service<KeptView>().state.view
+                                    val view = kept?.let {
+                                        runCatching { json.readTree(it) }.getOrNull()
+                                    }
+                                    post(message("view").set<JsonNode>("view", view))
                                     send()
                                 }
+                                "view" ->
+                                    service<KeptView>().state.view = message["view"].toString()
                                 // Under a fractional display scale, JCEF copies less than
                                 // changed to the screen, which keeps a larger diagram's edges.
                                 "drawn" -> browser.cefBrowser.invalidate()
