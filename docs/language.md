@@ -122,9 +122,9 @@ The RFC paragraphs in force, by subject.
   and [§4](rfcs/0003-svg-renderer.md#4-validation-and-failures), with
   description styling by
   [RFC 0005 §4](rfcs/0005-markdown.md#4-presentation-and-accessibility).
-- Limits: [RFC 0003 §6](rfcs/0003-svg-renderer.md#6-scope-and-limits), whose
+- Limits: [RFC 0003 §5](rfcs/0003-svg-renderer.md#5-scope-and-limits), whose
   limits on searching a crate, external modules, and conditional compilation
-  [RFC 0009 §6](rfcs/0009-types.md#6-command-line-interface) supersedes.
+  [RFC 0009 §6](rfcs/0009-types.md#6-item-paths-and-the-workspace) supersedes.
 
 ## Type diagrams
 
@@ -133,10 +133,9 @@ The RFC paragraphs in force, by subject.
 - Card paths: [RFC 0010 §2](rfcs/0010-type-card-paths.md#2-displayed-paths),
   superseding the crate-root path rule of RFC 0009 §4.2.
 
-## Command-line interface
+## Item paths and the workspace
 
-- [RFC 0009 §6](rfcs/0009-types.md#6-command-line-interface), superseding RFC
-  0003 §5.
+- [RFC 0009 §6](rfcs/0009-types.md#6-item-paths-and-the-workspace).
 
 ## Acceptance scenarios
 

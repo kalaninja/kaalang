@@ -37,8 +37,8 @@ displayed. Source-derived and generated labels remain literal.
 
 Descriptions remain ordinary Rust string literals. Decode the Rust literal
 first, then interpret its value as inline text. Ordinary and raw literals with
-the same value produce the same display. No attribute, renderer option, or CLI
-flag enables the feature; it applies to descriptions by default.
+the same value produce the same display. No attribute or option enables the
+feature; it applies to descriptions by default.
 
 ## 3. Notation
 

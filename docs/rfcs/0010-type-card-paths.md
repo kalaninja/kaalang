@@ -59,8 +59,8 @@ paths.
 
 The diagram title, accessible description, and relationship titles use the same
 displayed names as the cards. Authored field types and relationship targets
-remain literal. CLI queries, name resolution, diagnostics, and output filenames
-keep their existing rules.
+remain literal. Item paths, name resolution, and diagnostics keep their existing
+rules.
 
 ## 3. Acceptance scenarios
 

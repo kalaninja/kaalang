@@ -450,22 +450,7 @@ the geometry, labels or witness correspondence of that view do not hold after
 dimensions and spacing are assigned; that is a renderer defect. Final route,
 label and correspondence checks remain necessary after measurement.
 
-## 5. Command-line interface
-
-The command-line interface is:
-
-```text
-cargo kaalang diagram <source.rs> --flow <name> [--collapse-loops] [-o <path>]
-```
-
-Without `-o`, the expanded command writes `./<name>.svg` and `--collapse-loops`
-writes `./<name>_collapsed.svg`. An explicit output path overrides either
-default. The command creates or replaces the output only after the file has been
-parsed, the selected flow validated, and its view rendered. On success it prints
-the output path; on failure it writes a diagnostic to stderr and exits with a
-nonzero status.
-
-## 6. Scope and limits
+## 5. Scope and limits
 
 The renderer does not search an entire crate or resolve external modules,
 conditional compilation, or macro-expanded source. It does not support batch

@@ -312,9 +312,9 @@ card of its own, at its own position.
 The incoming cards stand in rows above the focus, read from left to right and
 then from top to bottom. Each package's library and binaries, its tests, its
 examples, and its benches start a new row. A row holds as many cards as fit a
-Full HD screen, or the focus when the focus is wider, unless the command sets
-the number (§6); the cards of one column share its width. Field and variant
-order is never changed to improve routing. The same source and rendering
+Full HD screen, or the focus when the focus is wider, unless the rendering
+settings give the number; the cards of one column share its width. Field and
+variant order is never changed to improve routing. The same source and rendering
 settings produce the same arrangement; hash-map iteration or compiler field
 order must not determine card order.
 
@@ -353,21 +353,14 @@ not change the representation of its field types, and a struct with the default
 representation need not store fields in source order.
 [Rust Reference: representations](https://doc.rust-lang.org/reference/type-layout.html#representations).
 
-## 6. Command-line interface
+## 6. Item paths and the workspace
 
-The command selects a flow or a focus type by its Rust path:
+A flow or a type is named by its Rust path from the crate root, which resolves
+as the compiler resolves a path in an expression: `model::Member`,
+`review::route`, or a re-export of either. A method is named through its type or
+its trait, in whichever module the crate declares the `impl` block:
 
-```text
-cargo kaalang diagram [-p <package>] [<compilation options>] --flow <item> [--collapse-cycles] [-o <path>]
-cargo kaalang diagram [-p <package>] [<compilation options>] --type <item> [--columns <n>] [-o <path>]
-```
-
-The item is a Rust path from the crate root, which the command resolves as the
-compiler resolves a path in an expression: `model::Member`, `review::route`, or
-a re-export of either. A method is named through its type or its trait, in
-whichever module the crate declares the `impl` block:
-
-| Path                                     | Selects                                                                                                 |
+| Path                                     | Names                                                                                                   |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `Report::approve` or `<Report>::approve` | The inherent method, or, when there is none of that name, the method of the one trait that provides it. |
 | `<Report as Approve>::approve`           | `Approve`'s method as `Report` implements it, or the trait's default method when the `impl` keeps it.   |
@@ -378,70 +371,49 @@ Matching a type against an `impl` block ignores lifetimes, and the block's type
 parameters, `_`, and omitted generic arguments match any type:
 `<Vec<u8> as Approve>::approve` matches `impl<T> Approve for Vec<T>`. A type or
 trait the workspace does not declare is compared by its last segment, since the
-source alone cannot resolve it. A flow is not selected from an `impl` block
-inside a function body or another block, or from one whose self type is an
-associated type, as `impl Step for <A as Iterator>::Item`.
+source alone cannot resolve it. A path names no flow in an `impl` block inside a
+function body or another block, or in one whose self type is an associated type,
+as `impl Step for <A as Iterator>::Item`.
 
-The command runs inside a cargo workspace and searches every member crate, for
-the item and for incoming types. When the path exists in several packages, `-p`
-names the package to take it from. Each target of a package (its library,
-binaries, tests, examples, and benches) is a separate crate; a path that
-resolves in more than one of them cannot be selected, unless they all reach one
-declaration in a file they share, which selects the first one's copy in the
-order of §4.3. Exactly one of `--flow` and `--type` is given.
-`--collapse-cycles` applies to flows and is rejected with `--type`; `--columns`,
-how many incoming cards a row holds, applies to types and is rejected with
-`--flow`. Without `-o`, the command writes `./<name>.svg` from the last path
-segment, or `./<name>_collapsed.svg` with `--collapse-cycles`. A `--flow` path
-that names no `#[kaa]` function, or a `--type` path that names no struct, enum,
-union, or type alias, is a failure; one that matches several without `-p` is a
-failure that lists them with their packages. As the compiler rejects an
-ambiguous path, a method path that matches several flows of one crate, such as
-`Report::approve` when two traits provide `approve`, is a failure that lists
-them. With `--type`, the command resolves every relationship in the workspace to
-find the incoming types, and one whose target is not a type of the workspace is
-a failure too.
+A path is looked up in every member crate of the cargo workspace, where the
+incoming types are found too. Each target of a package (its library, binaries,
+tests, examples, and benches) is a separate crate; a path that resolves in more
+than one of them is a failure that lists them, unless they all reach one
+declaration, or copies of one in a file they share, which names the first one's
+copy in the order of §4.3. A path sought as a flow that names no `#[kaa]`
+function, or as a type that names no struct, enum, union, or type alias, is a
+failure. As the compiler rejects an ambiguous path, a method path that matches
+several flows of one crate, such as `Report::approve` when two traits provide
+`approve`, is a failure that lists them. For a type diagram, every relationship
+in the workspace is resolved to find the incoming types, and one whose target is
+not a type of the workspace is a failure too.
 
-The command reads the workspace as cargo compiles it for one compilation target.
-The compilation options are cargo's: `--target <triple>` names the compilation
-target, the host when it is omitted, and `--features <features>`,
-`--all-features`, and `--no-default-features` select features. With `-p`, a
-feature without a package is that package's, as with `cargo build -p`; the other
-two apply to every member. The compilation target's cfg set is what
-`rustc --print cfg` prints for it, with the flags in `RUSTFLAGS`, then
-`feature = "…"` for each feature `cargo metadata` resolves for the crate's
-package, and `test` in test and bench targets. That resolution counts the
-features a dev-dependency enables, as `cargo test` does and `cargo build` does
-not. A procedural macro is read for the same compilation target, with
-`proc_macro` in its set, though cargo builds it for the host; and a target whose
-required features are not all enabled is not read, as cargo does not build it. A
-`cfg` holds when its predicate holds for that set, as cargo decides a
+The workspace is read as cargo compiles it for one compilation target. A crate's
+cfg set is the compilation target's, with `feature = "…"` for each feature
+enabled for its package, and `test` in test and bench targets. A procedural
+macro is read for the same compilation target, with `proc_macro` in its set,
+though cargo builds it for the host; and a target whose required features are
+not all enabled is not read, as cargo does not build it. A `cfg` holds when its
+predicate holds for that set, as cargo decides a
 `[target.'cfg(…)'.dependencies]` table; any other name is unset, one a build
-script sets included. Cargo's configuration files are not read, so their
-`build.target` and `rustflags` do not apply. An unknown compilation target is a
-failure.
+script sets included.
 
-Before reading a file, the command removes what does not hold, as rustc does:
-items, `impl` and trait items, fields, variants, and generic and function
-parameters under a `cfg` that fails, and the whole file when its inner `cfg`
-fails. It replaces each `cfg_attr` whose predicate holds with the attributes it
-carries, so `#[cfg_attr(unix, path = "unix.rs")]` names a module's file for a
-Unix compilation target.
+Before a file is read, what does not hold is removed, as rustc does: items,
+`impl` and trait items, fields, variants, and generic and function parameters
+under a `cfg` that fails, and the whole file when its inner `cfg` fails. Each
+`cfg_attr` whose predicate holds is replaced with the attributes it carries, so
+`#[cfg_attr(unix, path = "unix.rs")]` names a module's file for a Unix
+compilation target.
 
-The command reads each crate from its root through its `mod` declarations, as
-Rust does, and resolves by Rust's path rules the item from the crate root and a
-`refer` target from the module that declares the field: `crate`, `self`, and
+Each crate is read from its root through its `mod` declarations, as Rust does.
+An item's path resolves from the crate root, and a `refer` target from the
+module that declares the field, by Rust's path rules: `crate`, `self`, and
 `super`, declared items, `use` imports with renames, groups, and globs, and the
 workspace's libraries by their crate names, renamed dependencies included. A
 target the source alone cannot resolve, such as a name an item macro may
-declare, draws no line and is reported as a warning. The command creates or
-replaces the output only after the selected declaration and, for a type, its
-incoming types are validated and the diagram rendered. On success it prints the
-output path; on failure it writes a diagnostic to stderr and exits with a
-nonzero status.
+declare, draws no line and is reported as a warning.
 
-This supersedes two provisions of [RFC 0003](0003-svg-renderer.md): §5, which
-selects a flow by source file and name, and the part of §6 under which the
+This supersedes the part of [RFC 0003](0003-svg-renderer.md) §5 under which the
 renderer does not search an entire crate or resolve external modules or
 conditional compilation. Macro-expanded source remains outside the renderer's
 scope.
@@ -483,8 +455,7 @@ Acceptance scenarios:
 | Multiple fields referring to the focus                  | Draw the incoming type once and retain the separate relationships.     |
 | An unannotated container or a large array               | Keep one field tile, with no element expansion.                        |
 | Focus view                                              | Draw incoming types above it and omit target cards below.              |
-| The item path declared in two packages                  | Fail listing both packages; `-p` selects one.                          |
-| The item path declared in two crates of one package     | Fail listing both crates, even with `-p`.                              |
+| The item path declared in two crates                    | Fail listing both.                                                     |
 | A re-exported item path                                 | Select the declaration it resolves to.                                 |
 | A method whose `impl` block is in another module        | Select it through its type's path.                                     |
 | `Report::approve` with inherent and trait methods       | Select the inherent method.                                            |
@@ -502,9 +473,8 @@ Acceptance scenarios:
 | `cfg_attr(unix, path = "unix.rs")` on a module          | Read `unix.rs` for a Unix compilation target.                          |
 | `repr(C)` under `cfg_attr(unix, …)`                     | Show `repr(C)` for a Unix compilation target and no `repr` otherwise.  |
 | `cfg_attr(unix, kaa::refer(Device, …))` on a field      | Check and draw the relationship only where the predicate holds.        |
-| `cfg(feature = "audit")`                                | Hold with `audit` enabled by default or through `--features`.          |
+| `cfg(feature = "audit")`                                | Hold where `audit` is enabled.                                         |
 | `cfg(test)`                                             | Hold in test and bench targets only.                                   |
-| An unknown `--target`                                   | Fail.                                                                  |
 
 ## 8. Compatibility and exclusions
 
@@ -518,5 +488,5 @@ and `case` annotations; derives, representation attributes, and conditional
 compilation pass through. Cards show no traits, methods, or behavior, and
 whole-domain diagrams are outside this RFC's scope.
 
-kaalang supports crates on Rust 2024 only: the attribute generates, and the
-command-line interface resolves, code by the rules of Rust 2024.
+kaalang supports crates on Rust 2024 only: the attribute generates code, and
+paths resolve, by the rules of Rust 2024.
