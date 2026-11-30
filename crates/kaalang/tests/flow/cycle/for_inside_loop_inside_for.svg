@@ -79,12 +79,14 @@
     <g class="node for-entry" transform="translate(202 338)">
       <title xml:space="preserve">Visit every row.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Visit every row.</tspan></text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Visit every row.</tspan></text>
     </g>
     <g class="node for-entry" transform="translate(202 546)">
       <title xml:space="preserve">Visit every column.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Visit every column.</tspan></text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Visit every column.</tspan></text>
     </g>
     <g class="node action" transform="translate(202 682)">
       <title xml:space="preserve">Count one cell.</title>

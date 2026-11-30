@@ -14,7 +14,7 @@ use kaalang_compiler::{
 
 use self::label::{label_rect, vertical_gaps};
 pub(crate) use self::{
-    cycle::CAP_CHAMFER,
+    cycle::{CAP_CHAMFER, MARKER_INSET_X, MARKER_SPACE},
     label::name_rects,
     staged::{StagedScene, layout_staged},
 };
@@ -996,10 +996,11 @@ fn parameter_panel(parameters: &[String]) -> Option<ParameterPanel> {
 fn node_dimensions(kind: NodeKind, label: &RichText) -> (i32, i32, Vec<RichText>) {
     match kind {
         NodeKind::Start | NodeKind::End => capsule_dimensions(label),
-        // A for cycle's caps hold its description like an action.
-        NodeKind::Action | NodeKind::ForEntry | NodeKind::ForEnd => action::dimensions(label),
+        NodeKind::Action => action::dimensions(label),
         NodeKind::Call => call::dimensions(label),
-        NodeKind::Cycle => cycle::dimensions(label),
+        // A for-entry holds a loop marker before its description, as a
+        // collapsed cycle does, and its for-end wraps the description alike.
+        NodeKind::Cycle | NodeKind::ForEntry | NodeKind::ForEnd => cycle::dimensions(label),
         NodeKind::Question | NodeKind::Select => {
             block_dimensions(label, BRANCH_LABEL_WIDTH, BRANCH_MIN_HEIGHT)
         }

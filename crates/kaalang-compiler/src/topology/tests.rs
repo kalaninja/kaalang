@@ -9,7 +9,7 @@ fn drawn(source: &str) -> Topology {
 
 fn collapsed(source: &str) -> Topology {
     let function = syn::parse_str(source).expect("the flow parses");
-    crate::build_with_options(&function, true)
+    crate::build_with_options(&function, &|_| true)
         .expect("the flow is valid")
         .topology
 }
@@ -113,7 +113,7 @@ fn a_collapsed_cycle_omits_its_internal_choice_connections() {
         include_str!("../../../kaalang/tests/flow/cycle/diverging_middle_branch.rs"),
         "diverging_middle_branch",
     );
-    let topology = crate::build_with_options(&function, true)
+    let topology = crate::build_with_options(&function, &|_| true)
         .expect("the collapsed cycle hides its internal choice")
         .topology;
 
@@ -525,4 +525,95 @@ fn a_branch_local_block_reaches_the_merge_it_precedes() {
             "{source:?} does not reach the junction"
         );
     }
+}
+
+/// A fixture's model with the cycle described as `collapsed` drawn as one node.
+fn collapsing(source: &str, flow: &str, collapsed: &str) -> SemanticModel {
+    crate::build_with_options(&crate::tests::fixture(source, flow), &|block| {
+        block.description.as_deref() == Some(collapsed)
+    })
+    .expect("the view is drawn")
+}
+
+/// The descriptions of the cycles drawn with a boundary, then of those drawn
+/// as one node.
+fn cycle_views(model: &SemanticModel) -> (Vec<&str>, Vec<&str>) {
+    let described = |header: usize| {
+        model.analysis.flow.blocks[header]
+            .description
+            .as_deref()
+            .expect("a cycle is described")
+    };
+    let boundaries = model.topology.cycle_boundaries.iter();
+    let nodes = model
+        .topology
+        .nodes
+        .iter()
+        .filter_map(|node| match node.id {
+            NodeId::Block(header) if node.kind == NodeKind::Cycle => Some(header),
+            _ => None,
+        });
+    (
+        boundaries
+            .map(|boundary| described(boundary.header))
+            .collect(),
+        nodes.map(described).collect(),
+    )
+}
+
+/// Whether nothing inside the cycle described as `cycle` draws a node of its
+/// own.
+fn hides_body(model: &SemanticModel, cycle: &str) -> bool {
+    let blocks = &model.analysis.flow.blocks;
+    let header = blocks
+        .iter()
+        .position(|block| block.description.as_deref() == Some(cycle))
+        .expect("the cycle is in the flow");
+    let body = header + 1..blocks[header].cycle_end.expect("a cycle owns a body");
+    model.topology.nodes.iter().all(|node| match node.id {
+        NodeId::Block(block) | NodeId::Case { choice: block, .. } => !body.contains(&block),
+        NodeId::Start => true,
+    })
+}
+
+const COLLECT_STEPS: &str = include_str!("../../../kaalang/tests/flow/cycle/collect_steps.rs");
+const NESTED_CYCLES: &str = include_str!("../../../kaalang/tests/flow/cycle/nested_cycles.rs");
+
+#[test]
+fn a_collapsed_cycle_beside_an_expanded_one_draws_as_one_node() {
+    let first = "Collect the first steps.";
+    let model = collapsing(COLLECT_STEPS, "collect_steps", first);
+    assert_eq!(
+        cycle_views(&model),
+        (vec!["Collect the second steps."], vec![first])
+    );
+    assert!(hides_body(&model, first));
+}
+
+#[test]
+fn a_collapsed_cycle_inside_an_expanded_one_is_a_node_of_its_body() {
+    let inner = "Advance the inner counter to the outer counter.";
+    let model = collapsing(NESTED_CYCLES, "nested_cycles", inner);
+    assert_eq!(
+        cycle_views(&model),
+        (vec!["Advance the outer counter to the limit."], vec![inner])
+    );
+    assert!(hides_body(&model, inner));
+    let outer = &model.topology.cycle_boundaries[0];
+    assert!(
+        model
+            .topology
+            .nodes
+            .iter()
+            .any(|node| node.kind == NodeKind::Cycle
+                && matches!(node.id, NodeId::Block(header) if outer.encloses(header)))
+    );
+}
+
+#[test]
+fn a_collapsed_cycle_hides_the_cycles_inside_it() {
+    let outer = "Advance the outer counter to the limit.";
+    let model = collapsing(NESTED_CYCLES, "nested_cycles", outer);
+    assert_eq!(cycle_views(&model), (Vec::new(), vec![outer]));
+    assert!(hides_body(&model, outer));
 }

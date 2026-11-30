@@ -22,6 +22,37 @@ const review =
 /** Two flows named `first` and `second`. */
 const two = (first, second) =>
   `${flow.replace("settle", first)}${flow.replace("settle", second)}`;
+/** Two cycles side by side. */
+const steps = `#[kaa]
+fn twice(limit: u8) -> u8 {
+    #[kaa::action("Start at zero.")]
+    let mut count = || 0;
+
+    #[kaa::cycle("Count up.")]
+    let up = loop {
+        #[kaa::question("Below the limit?")]
+        let (again, up) = |&count, &limit| *count < *limit;
+
+        #[kaa::action("Step.")]
+        |again, &mut count| *count += 1;
+
+        |again| continue;
+    };
+
+    #[kaa::cycle("Count down.")]
+    let down = |up| loop {
+        #[kaa::question("Above zero?")]
+        let (again, down) = |&count, &limit| *count > 0 && *limit > 0;
+
+        #[kaa::action("Step.")]
+        |again, &mut count| *count -= 1;
+
+        |again| continue;
+    };
+
+    |down, count| return count;
+}
+`;
 const nested = 200_000;
 const deep = flow.replace(
   "return first",
@@ -190,7 +221,20 @@ function open(overrides = {}) {
     types: () =>
       root.querySelector(".kaalang-popup")?.querySelector("span").textContent ??
       null,
-    collapse: () => root.querySelector(".kaalang-collapse").click(),
+    collapse: () => root.querySelector(".kaalang-collapse-all").click(),
+    expand: () => root.querySelector(".kaalang-expand-all").click(),
+    /** Clicks the button of the cycle at `index` among those `expanded` or not. */
+    toggle: (expanded, index = 0) =>
+      root
+        .querySelectorAll(
+          `.kaalang-toggles button[aria-expanded="${expanded}"]`,
+        )
+        [index].click(),
+    /** The descriptions of the cycles drawn as one node. */
+    collapsed: () =>
+      [...root.querySelectorAll(".kaalang-diagram svg .cycle > title")].map(
+        (title) => title.textContent,
+      ),
   };
 }
 
@@ -322,12 +366,70 @@ const checks = {
   },
   async "a list opened while the diagram updates closes with it"() {
     const page = open();
-    page.show(flow, inFlow);
+    page.show(steps, 0);
     await settled();
     on("posted", "drawFlow", () => page.click());
     page.collapse();
     await settled();
     return page.requests.length === 1 && page.types() === null;
+  },
+  async "a cycle's button collapses that cycle alone, and again expands it"() {
+    const page = open();
+    page.show(steps, 0);
+    await settled();
+    page.toggle(true, 1);
+    await settled();
+    const alone = page.collapsed();
+    page.toggle(false);
+    await settled();
+    return String(alone) === "Count down." && page.collapsed().length === 0;
+  },
+  async "collapse all before anything is drawn does nothing"() {
+    const page = open();
+    page.collapse();
+    page.show(steps, 0);
+    await settled();
+    return page.drawn() && page.collapsed().length === 0;
+  },
+  async "a cycle's button lists no wires"() {
+    const page = open();
+    page.show(steps, 0);
+    await settled();
+    page.toggle(true);
+    await settled();
+    return page.types() === null && page.collapsed().length === 1;
+  },
+  async "collapse all and expand all reach every cycle"() {
+    const page = open();
+    page.show(steps, 0);
+    await settled();
+    page.collapse();
+    await settled();
+    const all = page.collapsed().length;
+    page.expand();
+    await settled();
+    return all === 2 && page.collapsed().length === 0;
+  },
+  async "a collapsed cycle stays so through edits and a visit elsewhere"() {
+    const page = open();
+    page.show(steps, 0);
+    await settled();
+    page.toggle(true, 1);
+    await settled();
+    // A new cycle before both, its output consumed, then an edit inside the
+    // first cycle.
+    const top = steps.indexOf("    #[kaa::action");
+    const added = `${steps.slice(0, top)}    #[kaa::cycle("Added.")]\n    let ready = loop {\n        #[kaa::question("Ready?")]\n        let (ready, again) = |&limit| *limit > 0;\n\n        |again| continue;\n    };\n\n${steps.slice(top)}`;
+    const consumed = added.replace("count = || 0", "count = |ready| 0");
+    const edited = consumed.replace("Count up.", "Count up now.");
+    page.show(added, 0);
+    page.show(consumed, 0);
+    page.show(edited, 0);
+    page.show(flow, inFlow, "b");
+    await settled();
+    page.show(edited, 0);
+    await settled();
+    return String(page.collapsed()) === "Count down.";
   },
   async "a type draws the types the host finds referring to it"() {
     const page = open();

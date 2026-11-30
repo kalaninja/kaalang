@@ -69,8 +69,8 @@
     <g class="node cycle" transform="translate(172 203)">
       <title xml:space="preserve">Select an early result or continue.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Select an early result or </tspan><tspan x="-124" dy="18">continue.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Select an early result or </tspan><tspan x="-96" dy="18">continue.</tspan></text>
     </g>
     <g class="node question" transform="translate(172 344)">
       <title xml:space="preserve">Was an early result selected?</title>
@@ -85,8 +85,8 @@
     <g class="node cycle" transform="translate(532 484)">
       <title xml:space="preserve">Count to three.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Count to three.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Count to three.</tspan></text>
     </g>
     <g class="node end" transform="translate(172 697)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>

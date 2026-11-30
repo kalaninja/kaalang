@@ -324,7 +324,7 @@ mod tests {
     fn first_flow(source: &str, collapsed: bool) -> kaalang_compiler::SourceFlow {
         kaalang_compiler::SourceFile::parse(source, kaalang_compiler::CfgSet::EMPTY)
             .unwrap()
-            .flow(0, collapsed)
+            .flow(0, &|_| collapsed)
             .unwrap_or_else(|error| panic!("{error}"))
     }
 

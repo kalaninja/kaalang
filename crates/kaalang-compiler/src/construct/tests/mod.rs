@@ -47,7 +47,7 @@ pub(super) fn parts_of(source: &str) -> Option<Parts> {
 
 pub(super) fn parts_from(function: &syn::ItemFn) -> Option<Parts> {
     let analysis = crate::analyze(function).ok()?;
-    let topology = crate::project(&analysis, false);
+    let topology = crate::project(&analysis, &|_| false);
     Some(Parts {
         flow: analysis.flow,
         merges: analysis.merges,

@@ -45,16 +45,12 @@ their cycle's result interface; the flow's structural return connects directly
 to end. The end node appears only when a structural execution can reach the
 flow's return. No block is duplicated to simplify layout.
 
-Every cycle is rendered in one of two representations selected for the whole
-diagram. The expanded representation draws its boundary, body, local result
-routes, and iteration back edge. The collapsed representation replaces that
-region with one described cycle node. Both project the same validated cycle
-block and preserve the same captures, outputs, branch participation, and source
-order. Internal wires and transfers never cross a cycle boundary directly.
-
-Expanded is the default. A presentation may request that all cycles be
-collapsed; this version has no source attribute, interactive folding state, or
-per-cycle selection for that choice.
+Every cycle is rendered in one of two representations. The expanded
+representation draws its boundary, body, local result routes, and iteration back
+edge. The collapsed representation replaces that region with one described cycle
+node. Both project the same validated cycle block and preserve the same
+captures, outputs, branch participation, and source order. Internal wires and
+transfers never cross a cycle boundary directly.
 
 Connections preserve the validated model's dependencies, wire merges, and branch
 routes. The serial order they show is the source order RFC 0001 §7 defines, so
@@ -503,7 +499,7 @@ typography, spacing, and routing offsets are presentation choices.
 
 Every accepted flow has a conforming expanded diagram. A flow whose expanded
 connections and boundaries cannot be drawn under these rules is rejected before
-view selection. The collapsed projection is then derived from that validated
-model and its own arrangement and geometry are checked. Acceptance carries the
-chosen arrangement with the model, so a presentation realizes that one rather
-than searching for another.
+view selection. A projection with collapsed cycles is then derived from that
+validated model and its own arrangement and geometry are checked. Acceptance
+carries the chosen arrangement with the model, so a presentation realizes that
+one rather than searching for another.

@@ -11,7 +11,8 @@ import {
 
 /** A cycle boundary around a node and a wire name in its body. */
 const boundary = {
-  kind: "node",
+  kind: "cycle",
+  collapsed: false,
   left: 0,
   top: 0,
   right: 400,
@@ -185,7 +186,7 @@ test("a wire name asks for its value's type, with where blocks capture it", () =
   });
 });
 
-test("any other node asks to reveal its code", () => {
+test("a cycle or any other node asks to reveal its code", () => {
   assert.deepEqual(request(boundary, ["a.rs"]), {
     type: "reveal",
     uri: "a.rs",

@@ -81,7 +81,8 @@
     <g class="node for-entry" transform="translate(221 331)">
       <title xml:space="preserve">Spin on the first value, if there is one.</title>
       <polygon class="node-shape" points="-124,-33 124,-33 140,-17 140,33 -140,33 -140,-17"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Spin on the first value, if there is </tspan><tspan x="-124" dy="18">one.</tspan></text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Spin on the first value, if </tspan><tspan x="-96" dy="18">there is one.</tspan></text>
     </g>
     <g class="node action" transform="translate(221 468)">
       <title xml:space="preserve">Take the value.</title>
@@ -96,7 +97,7 @@
     <g class="node for-end" transform="translate(221 885)">
       <title xml:space="preserve">Spin on the first value, if there is one.</title>
       <polygon class="node-shape" points="-140,-33 140,-33 140,17 124,33 -124,33 -140,17"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Spin on the first value, if there is </tspan><tspan x="-124" dy="18">one.</tspan></text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Spin on the first value, if </tspan><tspan x="-124" dy="18">there is one.</tspan></text>
     </g>
     <g class="node end" transform="translate(221 1019)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>

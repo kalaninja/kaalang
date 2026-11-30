@@ -108,8 +108,8 @@
     <g class="node cycle" transform="translate(892 481)">
       <title xml:space="preserve">Stay on the remaining branch.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Stay on the remaining branch.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Stay on the remaining branch.</tspan></text>
     </g>
     <g class="node stage-transition" transform="translate(172 701)">
       <title xml:space="preserve">Return the merged owner.</title>

@@ -68,7 +68,8 @@
     <g class="node for-entry" transform="translate(173 331)">
       <title xml:space="preserve">Add every even number up to the limit.</title>
       <polygon class="node-shape" points="-124,-33 124,-33 140,-17 140,33 -140,33 -140,-17"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Add every even number up to the </tspan><tspan x="-124" dy="18">limit.</tspan></text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Add every even number up to </tspan><tspan x="-96" dy="18">the limit.</tspan></text>
     </g>
     <g class="node action" transform="translate(173 468)">
       <title xml:space="preserve">Add the number.</title>
@@ -78,7 +79,7 @@
     <g class="node for-end" transform="translate(173 605)">
       <title xml:space="preserve">Add every even number up to the limit.</title>
       <polygon class="node-shape" points="-140,-33 140,-33 140,17 124,33 -124,33 -140,17"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Add every even number up to the </tspan><tspan x="-124" dy="18">limit.</tspan></text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Add every even number up to </tspan><tspan x="-124" dy="18">the limit.</tspan></text>
     </g>
     <g class="node end" transform="translate(173 739)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>

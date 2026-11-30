@@ -134,10 +134,10 @@ pub(super) fn prepare(
 }
 
 pub(super) fn expand(mut function: ItemFn, analysis: &Analysis, scope: Span) -> Result<ItemFn> {
-    let preparation_topology = crate::project(analysis, false);
+    let preparation_topology = crate::project(analysis, &|_| false);
     crate::construct(analysis, &preparation_topology)?;
     for stage in &analysis.stages {
-        let topology = crate::project(&stage.analysis, false);
+        let topology = crate::project(&stage.analysis, &|_| false);
         crate::construct(&stage.analysis, &topology)?;
     }
 

@@ -54,14 +54,14 @@
     <g class="node cycle" transform="translate(172 194)">
       <title xml:space="preserve">Complete without a header.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Complete without a header.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Complete without a header.</tspan></text>
     </g>
     <g class="node cycle" transform="translate(172 331)">
       <title xml:space="preserve">Complete through an explicit empty capture list.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Complete through an explicit </tspan><tspan x="-124" dy="18">empty capture list.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Complete through an explicit </tspan><tspan x="-96" dy="18">empty capture list.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 468)">
       <title xml:space="preserve">Continue after both cycles.</title>

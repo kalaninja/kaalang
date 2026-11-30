@@ -269,19 +269,20 @@ and drop order, and decides whether a `for` loop is allowed in a `const fn`.
 
 ### 6.1 Expanded for cycle
 
-An expanded for cycle has no boundary, caption, loop marker, or back edge. Two
-caps enclose its body:
+An expanded for cycle has no boundary, caption, or back edge. Two caps enclose
+its body:
 
 - The **for-entry** is a rectangle whose two upper corners are cut at 45°. It
-  holds the cycle's description, rendered and wrapped like an action's. Its
-  receiving label lists the header captures, as an action's does, and its
-  hand-over lists the item wires. An `_` item pattern has no hand-over label.
+  holds the loop marker and, after it, the cycle's description, as a collapsed
+  cycle's node does. Its receiving label lists the header captures, as an
+  action's does, and its hand-over lists the item wires. An `_` item pattern has
+  no hand-over label.
 - The **for-end** is a rectangle whose two lower corners are cut at 45°. It
-  repeats the cycle's description, rendered like the for-entry's, so nested
-  for-ends each name the for-entry they close. Every body route that ends the
-  iteration arrives at it. Several such routes first meet on one unmarked rail,
-  as repeating routes meet at a loop cycle's iteration tail, and enter the cap
-  together.
+  repeats the cycle's description, wrapped as the for-entry's but without its
+  marker, so nested for-ends each name the for-entry they close. Every body
+  route that ends the iteration arrives at it. Several such routes first meet on
+  one unmarked rail, as repeating routes meet at a loop cycle's iteration tail,
+  and enter the cap together.
 
 Both caps attach their connections like an action: arrivals at the upper edge,
 the continuation at the lower edge. The cycle's continuation leaves the for-end

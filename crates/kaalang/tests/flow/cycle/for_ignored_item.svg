@@ -67,7 +67,8 @@
     <g class="node for-entry" transform="translate(173 330)">
       <title xml:space="preserve">Knock as many times as asked.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Knock as many times as asked.</tspan></text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Knock as many times as asked.</tspan></text>
     </g>
     <g class="node action" transform="translate(173 466)">
       <title xml:space="preserve">Knock once.</title>

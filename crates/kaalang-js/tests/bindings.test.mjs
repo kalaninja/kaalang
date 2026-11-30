@@ -26,7 +26,10 @@ function* directories(directory) {
   }
 }
 
-/** The flow a fixture declares, drawn, or `null` for one that declares none. */
+/**
+ * The flow a fixture declares, drawn with the cycles starting at `collapsed`
+ * as one node, or `null` for one that declares none.
+ */
 function draw(source, collapsed) {
   return JSON.parse(kaalang.drawFlow(source, target, 0, collapsed));
 }
@@ -47,7 +50,7 @@ test("every fixture flow draws its golden diagrams", () => {
         const diagram = path.join(directory, `${name}${suffix}.svg`);
         return fs.existsSync(diagram) ? fs.readFileSync(diagram, "utf8") : null;
       };
-      const expanded = draw(source, false);
+      const expanded = draw(source, []);
       if (expanded === null) {
         continue;
       }
@@ -55,7 +58,7 @@ test("every fixture flow draws its golden diagrams", () => {
       drawn += 1;
       if (source.includes("#[kaa::cycle(")) {
         // A collapsed view equal to the expanded one has no file of its own.
-        const collapsed = draw(source, true);
+        const collapsed = draw(source, expanded.cycles);
         assert.equal(
           collapsed.svg,
           golden("_collapsed") ?? golden(""),
@@ -77,7 +80,7 @@ test("drawing and asking many times keeps the memory level", () => {
     ) + `// ${"x".repeat(200_000)}\n`;
   const memory = () => module.memory.buffer.byteLength;
   const round = () => {
-    kaalang.drawFlow(source, "", 0, false);
+    kaalang.drawFlow(source, "", 0, []);
     kaalang.declaredRanges(source, "");
   };
   for (let warm = 0; warm < 5; warm++) {
@@ -93,7 +96,7 @@ test("drawing and asking many times keeps the memory level", () => {
 test("positions count UTF-16 code units of a JavaScript string", () => {
   const source =
     "// Пример 🦀\n#[kaa]\nfn settle(first: u8) -> u8 {\n    #[kaa::call]\n    let end = |first| math::add(first);\n\n    |end| return end;\n}\n";
-  const call = JSON.parse(kaalang.drawFlow(source, "", 0, false)).hotspots.find(
+  const call = JSON.parse(kaalang.drawFlow(source, "", 0, [])).hotspots.find(
     (hotspot) => hotspot.kind === "call",
   );
   assert.equal(source.slice(call.start, call.end), "#[kaa::call]");

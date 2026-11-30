@@ -16,8 +16,9 @@ use syn::{
 
 pub use self::{cards::NamedPath, ribbons::Ribbons};
 use crate::{
-    Annotation, CfgSet, FlowItem, Owner, Relationship, SemanticModel, TypeDeclaration, TypeForm,
-    build_with_options, datatype::parts, flows, is_kaalang_attribute, type_declaration, type_items,
+    Annotation, BlockKind, CfgSet, FlowItem, Owner, Relationship, SemanticModel, TypeDeclaration,
+    TypeForm, build_with_options, datatype::parts, flows, is_kaalang_attribute, type_declaration,
+    type_items,
 };
 
 mod cards;
@@ -212,26 +213,32 @@ impl<'a> SourceFile<'a> {
     }
 
     /// Reads the flow at `position` among the file's flows, counted in source
-    /// order as [`fn@flows`] lists them, with each cycle as one node when
-    /// `collapse_cycles` is set. The caller selected it by its own rules.
+    /// order as [`fn@flows`] lists them. Each cycle `collapsed` accepts by
+    /// where its attribute starts, in bytes of the text as given, draws as one
+    /// node. The caller selected the flow by its own rules.
     ///
     /// # Errors
     ///
     /// Returns [`SourceError::FlowNotFound`] when no flow stands at `position`
     /// and [`SourceError::InvalidFlow`] when that function is not a valid
     /// kaalang flow.
-    pub fn flow(&self, position: usize, collapse_cycles: bool) -> Result<SourceFlow, SourceError> {
+    pub fn flow(
+        &self,
+        position: usize,
+        collapsed: &dyn Fn(usize) -> bool,
+    ) -> Result<SourceFlow, SourceError> {
         let item = flows(&self.items)
             .into_iter()
             .nth(position)
             .ok_or(SourceError::FlowNotFound(position))?;
-        self.read_flow(item, collapse_cycles)
+        self.read_flow(item, collapsed)
     }
 
     /// Reads the flow at the file-local `path` from [`Declared::Flow`], even
     /// after edits have moved it from `position`. If the path occurs more
     /// than once, its previous position takes precedence. Returns `None`
-    /// when the file no longer declares that flow.
+    /// when the file no longer declares that flow. `collapsed` selects cycles
+    /// as [`SourceFile::flow`] takes it.
     ///
     /// # Errors
     ///
@@ -241,7 +248,7 @@ impl<'a> SourceFile<'a> {
         &self,
         path: &str,
         position: usize,
-        collapse_cycles: bool,
+        collapsed: &dyn Fn(usize) -> bool,
     ) -> Result<Option<SourceFlow>, SourceError> {
         let mut flows = flows(&self.items);
         let matches = |flow: &FlowItem| flow_path(flow) == path;
@@ -250,15 +257,32 @@ impl<'a> SourceFile<'a> {
         } else {
             flows.into_iter().find(matches)
         };
-        item.map(|item| self.read_flow(item, collapse_cycles))
-            .transpose()
+        item.map(|item| self.read_flow(item, collapsed)).transpose()
     }
 
-    fn read_flow(&self, item: FlowItem, collapse_cycles: bool) -> Result<SourceFlow, SourceError> {
-        let model = build_with_options(&item.function, collapse_cycles)
-            .map_err(|error| invalid_flow(&item.path, &error))?;
+    fn read_flow(
+        &self,
+        item: FlowItem,
+        collapsed: &dyn Fn(usize) -> bool,
+    ) -> Result<SourceFlow, SourceError> {
+        let model = build_with_options(&item.function, &|block| {
+            collapsed(self.range(block.span).start)
+        })
+        .map_err(|error| invalid_flow(&item.path, &error))?;
+        let analysis = &model.analysis;
+        let mut cycles: Vec<_> = std::iter::once(analysis)
+            .chain(analysis.stages.iter().map(|stage| &*stage.analysis))
+            .flat_map(|part| &part.flow.blocks)
+            .filter(|block| block.kind == BlockKind::Cycle)
+            .map(|block| {
+                let description = block.description.clone().unwrap_or_default();
+                (self.range(block.span).start, description)
+            })
+            .collect();
+        cycles.sort_unstable();
         let signature = &item.function.sig;
         Ok(SourceFlow {
+            cycles,
             header: self.header(signature),
             parameters: signature
                 .inputs
@@ -534,8 +558,12 @@ fn record(attributes: &[Attribute], name: &Ident, starts: &mut BTreeMap<usize, u
 #[non_exhaustive]
 pub struct SourceFlow {
     pub item: FlowItem,
-    /// Its model, with each cycle as one node when the caller asked for that.
+    /// Its model, with each cycle the caller collapsed as one node.
     pub model: SemanticModel,
+    /// Each of its cycles, those inside a collapsed one too, in source order:
+    /// where its attribute starts, in bytes of the text as given, which is how
+    /// the caller names the cycles to collapse, and its description.
+    pub cycles: Vec<(usize, String)>,
     /// The authored header without its parameters and return type: the
     /// qualifiers and the name, then the generic parameters the target keeps
     /// and the where clause.
@@ -636,7 +664,7 @@ mod tests {
     /// What reading the first flow of `source` for no target fails with.
     fn flow_error(source: &str) -> SourceError {
         SourceFile::parse(source, CfgSet::EMPTY)
-            .and_then(|file| file.flow(0, false).map(|_| ()))
+            .and_then(|file| file.flow(0, &|_| false).map(|_| ()))
             .expect_err("the source declares no valid flow")
     }
 
@@ -753,7 +781,7 @@ mod tests {
 
         let flow = SourceFile::parse(source, &unix)
             .unwrap()
-            .flow(0, false)
+            .flow(0, &|_| false)
             .unwrap_or_else(|error| panic!("{error}"));
         assert_eq!(flow.header, "copy<U>");
         assert_eq!(flow.parameters, ["input: U"]);
@@ -769,7 +797,7 @@ mod tests {
 
         let flow = SourceFile::parse(&source, CfgSet::EMPTY)
             .unwrap()
-            .flow(0, false)
+            .flow(0, &|_| false)
             .unwrap_or_else(|error| panic!("{error}"));
         assert_eq!(flow.header, "const unsafe copy<T> where T: Copy,");
     }
@@ -778,7 +806,59 @@ mod tests {
     fn a_flow_is_found_under_a_reexported_attribute() {
         let source = format!("#[facade::kaa]\n{COPY}");
         let file = SourceFile::parse(&source, CfgSet::EMPTY).unwrap();
-        assert!(file.flow(0, false).is_ok());
+        assert!(file.flow(0, &|_| false).is_ok());
+    }
+
+    #[test]
+    fn a_cycle_collapses_by_where_its_attribute_starts_in_the_text() {
+        let source = format!(
+            "\u{feff}{}",
+            include_str!("../../../kaalang/tests/flow/cycle/nested_cycles.rs")
+        );
+        let inner = source.find("#[kaa::cycle(\"Advance the inner").unwrap();
+
+        let flow = SourceFile::parse(&source, CfgSet::EMPTY)
+            .unwrap()
+            .flow(0, &|start| start == inner)
+            .unwrap_or_else(|error| panic!("{error}"));
+        let blocks = &flow.model.analysis.flow.blocks;
+        let collapsed = flow
+            .model
+            .topology
+            .nodes
+            .iter()
+            .filter_map(|node| match node.id {
+                crate::topology::NodeId::Block(block)
+                    if node.kind == crate::topology::NodeKind::Cycle =>
+                {
+                    blocks[block].description.as_deref()
+                }
+                _ => None,
+            });
+        assert_eq!(
+            collapsed.collect::<Vec<_>>(),
+            ["Advance the inner counter to the outer counter."]
+        );
+    }
+
+    #[test]
+    fn a_flow_lists_the_cycles_a_collapsed_one_hides_by_where_they_start() {
+        let source = format!(
+            "\u{feff}{}",
+            include_str!("../../../kaalang/tests/flow/cycle/nested_cycles.rs")
+        );
+        let start = |description: &str| {
+            let attribute = format!("#[kaa::cycle(\"{description}\")]");
+            (source.find(&attribute).unwrap(), description.to_owned())
+        };
+        let outer = start("Advance the outer counter to the limit.");
+        let inner = start("Advance the inner counter to the outer counter.");
+
+        let flow = SourceFile::parse(&source, CfgSet::EMPTY)
+            .unwrap()
+            .flow(0, &|at| at == outer.0)
+            .unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(flow.cycles, [outer, inner]);
     }
 
     /// What `source`, read for `target`, declares where `marker` starts.
@@ -919,10 +999,13 @@ mod tests {
         };
         let edited = format!("#[kaa] fn start() {{ || return; }}\n{source}");
         let file = SourceFile::parse(&edited, CfgSet::EMPTY).unwrap();
-        let method = file.flow_named(&path, position, false).unwrap().unwrap();
+        let method = file
+            .flow_named(&path, position, &|_| false)
+            .unwrap()
+            .unwrap();
         assert_eq!(method.item.module, "b::");
         assert!(
-            file.flow_named("b::Owner::gone", position, false)
+            file.flow_named("b::Owner::gone", position, &|_| false)
                 .unwrap()
                 .is_none()
         );
@@ -932,7 +1015,7 @@ mod tests {
     fn the_position_disambiguates_a_flow_path_while_editing() {
         let source = "#[kaa] fn run() { || return; }\n#[kaa] fn run(input: u8) -> u8 { |input| return input; }";
         let file = SourceFile::parse(source, CfgSet::EMPTY).unwrap();
-        let flow = file.flow_named("run", 1, false).unwrap().unwrap();
+        let flow = file.flow_named("run", 1, &|_| false).unwrap().unwrap();
         assert_eq!(flow.parameters, ["input: u8"]);
     }
 
@@ -943,7 +1026,7 @@ mod tests {
         assert!(
             SourceFile::parse(&source, CfgSet::EMPTY)
                 .unwrap()
-                .flow(0, false)
+                .flow(0, &|_| false)
                 .is_ok()
         );
     }
@@ -968,12 +1051,12 @@ mod tests {
         let source = format!("#[kaa]\n#[cfg_attr(unix, kaalang::kaa)]\n{COPY}");
         let enabled = SourceFile::parse(&source, &"unix".parse().unwrap()).unwrap();
         assert!(matches!(
-            enabled.flow(0, false),
+            enabled.flow(0, &|_| false),
             Err(SourceError::InvalidFlow { line: 2, message, .. })
                 if message == "a function takes one `#[kaa]` attribute"
         ));
         let disabled = SourceFile::parse(&source, CfgSet::EMPTY).unwrap();
-        assert!(disabled.flow(0, false).is_ok());
+        assert!(disabled.flow(0, &|_| false).is_ok());
     }
 
     #[test]
@@ -992,7 +1075,10 @@ mod tests {
             }
         "#;
         let source = SourceFile::parse(source, CfgSet::EMPTY).unwrap();
-        assert_eq!(source.flow(0, false).unwrap().parameters, ["value: u8"]);
+        assert_eq!(
+            source.flow(0, &|_| false).unwrap().parameters,
+            ["value: u8"]
+        );
         let owner = source.ty("sample::Owner").unwrap();
         assert_eq!(owner.declaration.description.as_deref(), Some("The owner."));
         assert_eq!(owner.declaration.relationships().len(), 1);
@@ -1061,7 +1147,7 @@ fn invalid(condition: bool) -> u32 {
         let labels = |source: &str| {
             let flow = SourceFile::parse(source, CfgSet::EMPTY)
                 .unwrap()
-                .flow(0, false)
+                .flow(0, &|_| false)
                 .unwrap_or_else(|error| panic!("{error}"));
             (flow.header, flow.parameters, flow.return_type)
         };

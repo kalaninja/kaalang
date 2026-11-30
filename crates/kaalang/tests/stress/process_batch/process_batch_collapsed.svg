@@ -82,8 +82,8 @@
     <g class="node cycle" transform="translate(172 511)">
       <title xml:space="preserve">Process tasks until the queue ends or cancellation is requested.</title>
       <rect class="node-shape" x="-140" y="-42" width="280" height="84" rx="8"/>
-      <text class="label" y="-12" xml:space="preserve"><tspan x="-124" dy="0">Process tasks until the queue </tspan><tspan x="-124" dy="18">ends or cancellation is </tspan><tspan x="-124" dy="18">requested.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-12" xml:space="preserve"><tspan x="-96" dy="0">Process tasks until the queue </tspan><tspan x="-96" dy="18">ends or cancellation is </tspan><tspan x="-96" dy="18">requested.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 658)">
       <title xml:space="preserve">Attach the batch&apos;s completion reason.</title>
@@ -98,8 +98,8 @@
     <g class="node cycle" transform="translate(172 932)">
       <title xml:space="preserve">Audit every recorded task before returning the report.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Audit every recorded task </tspan><tspan x="-124" dy="18">before returning the report.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Audit every recorded task </tspan><tspan x="-96" dy="18">before returning the report.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 1069)">
       <title xml:space="preserve">Close the batch after all audits.</title>

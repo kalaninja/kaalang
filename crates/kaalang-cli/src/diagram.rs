@@ -79,7 +79,7 @@ impl Diagram {
         let located = |error: &dyn std::fmt::Display| format!("{}: {error}", found.file.display());
         // The file and the renderer know only the path within the file.
         let flow = SourceFile::parse(found.source, found.cfg)
-            .and_then(|file| file.flow(found.position, self.collapse_cycles))
+            .and_then(|file| file.flow(found.position, &|_| self.collapse_cycles))
             .map_err(|mut error| {
                 if let SourceError::InvalidFlow { name, .. } = &mut error {
                     path.clone_into(name);

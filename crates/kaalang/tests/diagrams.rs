@@ -96,7 +96,7 @@ fn flow_diagrams(
         for collapse_cycles in kaalang_testing::corpus::views(source) {
             let suffix = if collapse_cycles { "_collapsed" } else { "" };
             let (svg, _) = file
-                .flow(position, collapse_cycles)
+                .flow(position, &|_| collapse_cycles)
                 .map_err(|error| error.to_string())
                 .and_then(|flow| kaalang_svg::render_flow(flow).map_err(|error| error.to_string()))
                 .unwrap_or_else(|error| panic!("{}: {error}", fixture.display()));

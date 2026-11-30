@@ -306,7 +306,7 @@ fn derive_with_parameters(
                 .insert(boundary.header, names.join(", "));
         }
     }
-    // Both views name a cycle's outputs: the expanded results and the
+    // Every view names a cycle's outputs: an expanded cycle's results and a
     // collapsed node's exits.
     for (header, block) in model.analysis.flow.blocks.iter().enumerate() {
         if block.cycle_end.is_some() {

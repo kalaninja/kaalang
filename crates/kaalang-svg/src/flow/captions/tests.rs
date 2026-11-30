@@ -70,7 +70,7 @@ fn stage_cycle_inputs_keep_outer_mutability_but_not_the_initial_entry_mutability
         }
     };
     for collapsed in [false, true] {
-        let model = kaalang_compiler::build_with_options(&function, collapsed).unwrap();
+        let model = kaalang_compiler::build_with_options(&function, &|_| collapsed).unwrap();
         let captions = super::derive_stage(
             &model.stages[0],
             &model.analysis,

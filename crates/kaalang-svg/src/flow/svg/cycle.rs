@@ -4,17 +4,16 @@
 use std::fmt::Write;
 
 use super::{
-    Node, TextAnchor, needs_composed_lines, write_composed_lines, write_lines, write_start_label,
-    write_title,
+    Node, TextAnchor, needs_composed_lines, write_composed_lines, write_label, write_lines,
+    write_start_label, write_title,
 };
 use crate::flow::layout::{
     CAP_CHAMFER, CYCLE_CAPTION_BASELINE, CYCLE_CAPTION_FONT, CYCLE_CAPTION_LINE_HEIGHT,
-    CYCLE_CAPTION_PADDING_X, CycleRegion,
+    CYCLE_CAPTION_PADDING_X, CycleRegion, MARKER_INSET_X, MARKER_SPACE, NODE_LABEL_PADDING_X,
 };
 
 const NODE_CORNER_RADIUS: i32 = 8;
 const BOUNDARY_CORNER_RADIUS: i32 = 12;
-const MARKER_INSET_X: i32 = 18;
 const MARKER_BASELINE: i32 = 7;
 
 pub(super) fn write_node(svg: &mut String, node: &Node) {
@@ -26,12 +25,19 @@ pub(super) fn write_node(svg: &mut String, node: &Node) {
         node.width,
         node.height
     );
-    write_start_label(svg, node);
+    write_marked_label(svg, node);
+}
+
+/// The loop marker at the start of `node`, and its label after it.
+fn write_marked_label(svg: &mut String, node: &Node) {
+    let left = -node.width / 2;
     emit!(
         svg,
         "      <text class=\"loop-marker\" x=\"{}\" y=\"{MARKER_BASELINE}\" aria-hidden=\"true\">↻</text>",
-        half_width - MARKER_INSET_X
+        left + MARKER_INSET_X
     );
+    let x = left + NODE_LABEL_PADDING_X + MARKER_SPACE;
+    write_label(svg, node, 0, x, TextAnchor::Start);
 }
 
 pub(super) fn write(svg: &mut String, region: &CycleRegion) {
@@ -85,8 +91,8 @@ pub(super) fn write(svg: &mut String, region: &CycleRegion) {
 }
 
 /// A for-entry cuts its two upper corners at 45° and a for-end its two lower
-/// ones. Both hold the cycle's description like an action's, so each for-end
-/// names the for-entry it closes.
+/// ones. Both hold the cycle's description, wrapped alike, so each for-end
+/// names the for-entry it closes; the for-entry puts a loop marker before it.
 pub(super) fn write_cap(svg: &mut String, node: &Node, entry: bool) {
     let (half_width, half_height) = (node.width / 2, node.height / 2);
     let inner = half_width - CAP_CHAMFER;
@@ -99,5 +105,9 @@ pub(super) fn write_cap(svg: &mut String, node: &Node, entry: bool) {
         svg,
         "      <polygon class=\"node-shape\" points=\"-{top},-{half_height} {top},-{half_height} {half_width},{shoulder} {bottom},{half_height} -{bottom},{half_height} -{half_width},{shoulder}\"/>"
     );
-    write_start_label(svg, node);
+    if entry {
+        write_marked_label(svg, node);
+    } else {
+        write_start_label(svg, node);
+    }
 }

@@ -10,7 +10,7 @@ use kaalang_compiler::{
 };
 use proc_macro2::Span;
 
-use super::layout::{LabelKind, Point, Scene, name_rects};
+use super::layout::{LabelKind, MARKER_INSET_X, Point, Scene, name_rects};
 use crate::{Hotspot, HotspotKind, RibbonWire};
 
 /// How far a connection's strip reaches either side of its line, and a merge's
@@ -46,9 +46,23 @@ pub(crate) fn collect(
         let Some(span) = analysis.node_span(part, drawn) else {
             continue;
         };
+        let (left, top, _, bottom) = Scene::bounds(node);
+        // Where a collapsed cycle or a for-entry centres its loop marker.
+        let marker = Some((
+            origin.x + left + MARKER_INSET_X,
+            origin.y + i32::midpoint(top, bottom),
+        ));
         let kind = match (drawn.kind, node.id) {
             (NodeKind::Call, NodeId::Block(block)) => HotspotKind::Call {
                 callee: flow.blocks[block].callee_name().span(),
+            },
+            (NodeKind::Cycle, _) => HotspotKind::Cycle {
+                collapsed: true,
+                marker,
+            },
+            (NodeKind::ForEntry, _) => HotspotKind::Cycle {
+                collapsed: false,
+                marker,
             },
             _ => HotspotKind::Node,
         };
@@ -63,7 +77,14 @@ pub(crate) fn collect(
         if region.drawn
             && let Some(span) = analysis.node_span(part, &cycle)
         {
-            push(HotspotKind::Node, region.bounds(), Some(span));
+            push(
+                HotspotKind::Cycle {
+                    collapsed: false,
+                    marker: None,
+                },
+                region.bounds(),
+                Some(span),
+            );
         }
     }
     for label in &scene.labels {

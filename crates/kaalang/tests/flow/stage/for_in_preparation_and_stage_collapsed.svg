@@ -68,8 +68,8 @@
     <g class="node cycle" transform="translate(172 202)">
       <title xml:space="preserve">Check every value.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Check every value.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Check every value.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 338)">
       <title xml:space="preserve">Start with a total of zero.</title>
@@ -139,8 +139,8 @@
     <g class="node cycle" transform="translate(172 218)">
       <title xml:space="preserve">Add every value.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Add every value.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Add every value.</tspan></text>
     </g>
     <g class="node end" transform="translate(172 351)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>

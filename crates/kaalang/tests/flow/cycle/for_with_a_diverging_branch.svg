@@ -86,7 +86,8 @@
     <g class="node for-entry" transform="translate(221 339)">
       <title xml:space="preserve">Add the values, spinning forever on a zero.</title>
       <polygon class="node-shape" points="-124,-33 124,-33 140,-17 140,33 -140,33 -140,-17"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Add the values, spinning forever </tspan><tspan x="-124" dy="18">on a zero.</tspan></text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Add the values, spinning </tspan><tspan x="-96" dy="18">forever on a zero.</tspan></text>
     </g>
     <g class="node question" transform="translate(221 480)">
       <title xml:space="preserve">Is the value zero?</title>
@@ -106,7 +107,7 @@
     <g class="node for-end" transform="translate(221 1037)">
       <title xml:space="preserve">Add the values, spinning forever on a zero.</title>
       <polygon class="node-shape" points="-140,-33 140,-33 140,17 124,33 -124,33 -140,17"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Add the values, spinning forever </tspan><tspan x="-124" dy="18">on a zero.</tspan></text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Add the values, spinning </tspan><tspan x="-124" dy="18">forever on a zero.</tspan></text>
     </g>
     <g class="node end" transform="translate(221 1171)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>

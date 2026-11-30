@@ -186,6 +186,7 @@ pub(crate) fn ty(text: &str, cfg: &str, path: &str, context: &str) -> Result<Str
                 HotspotKind::Target { card, .. } => ("target", card),
                 HotspotKind::Header { card } => ("header", card),
                 HotspotKind::Node
+                | HotspotKind::Cycle { .. }
                 | HotspotKind::Call { .. }
                 | HotspotKind::Wire
                 | HotspotKind::Connection { .. }

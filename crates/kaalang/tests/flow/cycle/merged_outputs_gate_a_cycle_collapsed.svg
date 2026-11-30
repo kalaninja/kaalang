@@ -80,8 +80,8 @@
     <g class="node cycle" transform="translate(172 203)">
       <title xml:space="preserve">Count the first number past five.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Count the first number past </tspan><tspan x="-124" dy="18">five.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Count the first number past </tspan><tspan x="-96" dy="18">five.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 340)">
       <title xml:space="preserve">Start from one.</title>
@@ -96,8 +96,8 @@
     <g class="node cycle" transform="translate(172 557)">
       <title xml:space="preserve">Count the second number past three.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Count the second number past </tspan><tspan x="-124" dy="18">three.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Count the second number past </tspan><tspan x="-96" dy="18">three.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 694)">
       <title xml:space="preserve">Add three.</title>

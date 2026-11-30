@@ -67,14 +67,14 @@
     <g class="node cycle" transform="translate(172 194)">
       <title xml:space="preserve">Produce a named unit result.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Produce a named unit result.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Produce a named unit result.</tspan></text>
     </g>
     <g class="node cycle" transform="translate(172 331)">
       <title xml:space="preserve">Produce a mutable scalar result.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Produce a mutable scalar </tspan><tspan x="-124" dy="18">result.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Produce a mutable scalar </tspan><tspan x="-96" dy="18">result.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 468)">
       <title xml:space="preserve">Adjust the mutable cycle result.</title>
@@ -84,14 +84,14 @@
     <g class="node cycle" transform="translate(172 605)">
       <title xml:space="preserve">Declare a singleton output, which does not destructure.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Declare a singleton output, </tspan><tspan x="-124" dy="18">which does not destructure.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Declare a singleton output, </tspan><tspan x="-96" dy="18">which does not destructure.</tspan></text>
     </g>
     <g class="node cycle" transform="translate(172 743)">
       <title xml:space="preserve">Hand over a tuple-valued output whole.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Hand over a tuple-valued </tspan><tspan x="-124" dy="18">output whole.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Hand over a tuple-valued </tspan><tspan x="-96" dy="18">output whole.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 881)">
       <title xml:space="preserve">Destructure the pair after the cycle.</title>

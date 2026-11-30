@@ -84,7 +84,8 @@ under `cfg` named like a block's output or captured by none, and each one's
 error stands under its `cfg`.
 
 For each local flow, `build_with_options` constructs the expanded projection
-first, and a requested collapsed one only after it succeeds.
+first, and one with the requested cycles collapsed only after it succeeds. A
+collapsed cycle draws every cycle inside it as part of its node.
 
 ## Execution representation
 
@@ -198,7 +199,9 @@ crate decides what a click does: that is the reader's. `Captions` keeps, with
 every list of wire names a label draws, where each producer binds its wire; a
 wire label records which list it draws, and the label module finds each name's
 rectangle on its lines. `SourceFile::range` turns a hotspot's span into bytes of
-the text as given.
+the text as given. A caller names a cycle by where its attribute starts in those
+bytes: `SourceFile::flow` collapses the cycles named so, and
+`SourceFlow::cycles` lists every cycle of the flow.
 
 ## Type diagrams
 

@@ -416,16 +416,16 @@
     <g class="node cycle" transform="translate(172 1921)">
       <title xml:space="preserve">x</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <g class="label">
-        <rect class="md-highlight-box" x="-124" y="-6" width="8" height="15"/>
-        <svg class="md-math" stroke="none" x="-124" y="-0.706" width="7.826" height="6.846" viewBox="0 0 0.559 0.489" aria-hidden="true">
+        <rect class="md-highlight-box" x="-96" y="-6" width="8" height="15"/>
+        <svg class="md-math" stroke="none" x="-96" y="-0.706" width="7.826" height="6.846" viewBox="0 0 0.559 0.489" aria-hidden="true">
 
 <g fill="inherit">
 <path d="M 315.0 298.0 L 312.0 298.0 L 300.0 349.0 C 286.0 403.0 267.0 447.0 243.0 475.0 L 228.0 475.0 L 89.0 459.0 L 89.0 429.0 C 89.0 429.0 104.0 432.0 120.0 432.0 C 186.0 433.0 203.0 406.0 230.0 322.0 L 258.0 231.0 L 186.0 126.0 C 147.0 70.0 129.0 69.0 125.0 69.0 C 108.0 69.0 84.0 82.0 62.0 82.0 C 38.0 82.0 23.0 60.0 23.0 40.0 C 23.0 15.0 38.0 -9.0 81.0 -9.0 C 141.0 -9.0 174.0 38.0 206.0 90.0 L 270.0 194.0 L 274.0 194.0 L 299.0 93.0 C 313.0 28.0 335.0 -10.0 381.0 -10.0 C 449.0 -10.0 491.0 58.0 520.0 102.0 L 499.0 118.0 C 472.0 82.0 453.0 62.0 427.0 62.0 C 396.0 62.0 376.0 99.0 348.0 191.0 L 327.0 259.0 L 388.0 356.0 C 405.0 384.0 419.0 398.0 442.0 398.0 C 455.0 398.0 478.0 388.0 494.0 388.0 C 521.0 388.0 540.0 411.0 540.0 435.0 C 540.0 463.0 528.0 479.0 490.0 479.0 C 431.0 479.0 391.0 430.0 364.0 382.0 Z" transform="translate(0.0 0.479) scale(0.001 -0.001)"/>
 </g>
         </svg>
       </g>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
     </g>
     <g class="node end" transform="translate(172 2054)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>

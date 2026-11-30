@@ -12,12 +12,12 @@ independently reinterpret the authored source.
 
 The validated model supplies the topology and its arrangement. Building the
 model validates the complete expanded topology and independently checks its
-arrangement against RFC 0002. For a collapsed view, the model layer projects
-each validated cycle boundary to one node and checks a second arrangement for
-that projection. Before any concrete renderer measures it, a shared step may
-compact that witness into the common rows, columns, corridors, lanes, and
-contours. A concrete renderer chooses no structure of its own; it assigns
-dimensions and spacing to the shared arrangement.
+arrangement against RFC 0002. For a view with collapsed cycles, the model layer
+projects each collapsed cycle's boundary to one node and checks a second
+arrangement for that projection. Before any concrete renderer measures it, a
+shared step may compact that witness into the common rows, columns, corridors,
+lanes, and contours. A concrete renderer chooses no structure of its own; it
+assigns dimensions and spacing to the shared arrangement.
 
 ### 2.1 The decision procedure
 
@@ -437,9 +437,9 @@ edge.
 ## 4. Validation and failures
 
 A diagram draws one flow. That flow alone undergoes kaalang validation, and its
-view, every cycle expanded or every cycle collapsed, is drawn only after the
-full expanded flow has passed semantic and topology validation. Drawing does not
-invoke `cargo check` or perform full Rust type checking.
+view is drawn only after the full expanded flow has passed semantic and topology
+validation. Drawing does not invoke `cargo check` or perform full Rust type
+checking.
 
 A diagram fails for invalid Rust syntax in the source file and for a flow that
 is not valid kaalang: invalid kaalang attributes and errors from model
@@ -469,8 +469,8 @@ nonzero status.
 
 The renderer does not search an entire crate or resolve external modules,
 conditional compilation, or macro-expanded source. It does not support batch
-rendering, official `build.rs` integration, interactive or per-cycle folding, a
-public JSON descriptor, or alternative output formats.
+rendering, official `build.rs` integration, a public JSON descriptor, or
+alternative output formats.
 
 These limits constrain the SVG renderer, not the semantic model or other visual
 representations.

@@ -197,8 +197,8 @@
     <g class="node cycle" transform="translate(172 352)">
       <title xml:space="preserve">Group the other values around the pivot.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Group the other values around </tspan><tspan x="-124" dy="18">the pivot.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Group the other values around </tspan><tspan x="-96" dy="18">the pivot.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 497)">
       <title xml:space="preserve">Place the pivot with its equals; separate the left and right groups.</title>

@@ -13,6 +13,7 @@
   or merge to inspect the wires it carries. Ctrl-click (Cmd-click on macOS) a
   node, wire name, or type path to open its source or definition.
 - The RustRover plugin shows the same diagrams in an editor tab.
+- In both IDEs, each cycle has a button that collapses or expands it alone.
 
 ## 0.3.0 - 2026-11-12
 

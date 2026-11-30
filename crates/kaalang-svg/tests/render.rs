@@ -10,7 +10,7 @@ fn read(source: &str, path: &str, collapse_cycles: bool) -> Result<SourceFlow, S
         .iter()
         .position(|flow| flow.path == path)
         .unwrap_or_else(|| panic!("the source declares no flow `{path}`"));
-    file.flow(position, collapse_cycles)
+    file.flow(position, &|_| collapse_cycles)
 }
 
 /// Renders that flow, which must read.
@@ -581,6 +581,29 @@ fn renders_cycles_as_expanded_boundaries_or_collapsed_nodes() {
             read(&invalid, "count_to", collapse_cycles),
             Err(SourceError::InvalidFlow { .. })
         ));
+    }
+}
+
+/// Every cycle of an ordinary fixture renders collapsed beside expanded
+/// cycles, and expanded beside collapsed ones.
+#[test]
+fn each_cycle_renders_collapsed_or_expanded_among_the_others() {
+    for diagram in corpus::diagrams(Suite::Ordinary) {
+        if !diagram.collapse_cycles {
+            continue;
+        }
+        let file = SourceFile::parse(&diagram.source, &corpus::TARGET).unwrap();
+        let expanded = file.flow(diagram.position, &|_| false).unwrap();
+        for &(start, _) in &expanded.cycles {
+            for alone in [true, false] {
+                file.flow(diagram.position, &|cycle| (cycle == start) == alone)
+                    .map_err(|error| error.to_string())
+                    .and_then(|flow| render_flow(flow).map_err(|error| error.to_string()))
+                    .unwrap_or_else(|error| {
+                        panic!("{diagram}, cycle at {start}, collapsed alone {alone}: {error}")
+                    });
+            }
+        }
     }
 }
 

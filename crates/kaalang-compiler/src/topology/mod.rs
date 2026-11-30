@@ -424,8 +424,17 @@ pub(crate) struct Analyzed<'a> {
     pub(crate) symbolic: Option<&'a crate::symbolic::Executions>,
     pub(crate) merges: &'a [WireMerge],
     pub(crate) execution_plan: &'a ExecutionPlan,
-    /// Whether each cycle draws as one collapsed node instead of its body.
-    pub(crate) collapse_cycles: bool,
+    /// Per block, whether it is a cycle drawn as one node instead of its body.
+    pub(crate) collapsed: Vec<bool>,
+    /// Per block, whether it lies inside a collapsed cycle, which draws it.
+    pub(crate) hidden: Vec<bool>,
+}
+
+impl Analyzed<'_> {
+    /// Whether the cycle at `header` draws its boundary and body.
+    pub(crate) fn expanded(&self, header: usize) -> bool {
+        !self.collapsed[header] && !self.hidden[header]
+    }
 }
 
 #[allow(clippy::too_many_lines)] // Coordinates each projection phase in dependency order.
@@ -445,13 +454,13 @@ pub(crate) fn project(model: &Analyzed<'_>) -> Topology {
             .collect(),
     }];
     for (index, block) in model.flow.blocks.iter().enumerate() {
-        if model.collapse_cycles && block.parent.is_some() {
+        if model.hidden[index] {
             continue;
         }
         match block.kind {
             BlockKind::Action => action::project(index, block, &mut nodes, &mut exits),
             BlockKind::Call => call::project(index, block, &mut nodes, &mut exits),
-            BlockKind::Cycle if model.collapse_cycles => {
+            BlockKind::Cycle if model.collapsed[index] => {
                 let completes = model
                     .executions
                     .iter()
@@ -488,24 +497,19 @@ pub(crate) fn project(model: &Analyzed<'_>) -> Topology {
 
     let merges = merges(model);
     let mut count = merges.len();
-    let (cycle_boundaries, cycles) = if model.collapse_cycles {
-        (Vec::new(), Vec::new())
-    } else {
-        let mut found = boundaries(model, &mut count);
-        let cycles = cycles(model, &mut found, &mut count);
-        (found, cycles)
-    };
+    let mut cycle_boundaries = boundaries(model, &mut count);
+    let cycles = cycles(model, &mut cycle_boundaries, &mut count);
     let structural = model
         .flow
         .blocks
         .iter()
         .enumerate()
         .filter_map(|(block, statement)| {
-            if model.collapse_cycles && statement.parent.is_some() {
+            if model.hidden[block] {
                 return None;
             }
             let junction = match statement.kind {
-                BlockKind::Cycle if model.collapse_cycles => return None,
+                BlockKind::Cycle if model.collapsed[block] => return None,
                 BlockKind::Cycle => cycle_boundaries
                     .iter()
                     .find(|boundary| boundary.header == block)
@@ -571,8 +575,8 @@ pub(crate) fn project(model: &Analyzed<'_>) -> Topology {
             topology.junctions[result].is_cycle_result = true;
         }
     }
-    // A collapsed projection has no cycles, so nothing below has work there.
-    if !model.collapse_cycles {
+    // Without an expanded cycle nothing below has work.
+    if !topology.cycle_boundaries.is_empty() {
         cycle::order_exits(model, &structural, &mut topology);
         close_cycles(&mut topology);
         cycle::order_boundaries(&mut topology);
@@ -947,11 +951,7 @@ fn serial_connections(
         .filter(|&block| visits(model.flow, execution, block))
         .peekable();
     while let Some(block) = steps.next() {
-        let transfer = if model.collapse_cycles {
-            None
-        } else {
-            transfer_junction(model, cycles, boundaries, block)
-        };
+        let transfer = transfer_junction(model, cycles, boundaries, block);
         direct.insert(Connection {
             source: previous,
             destination: match transfer {
@@ -1068,7 +1068,7 @@ pub(crate) fn represented(
 }
 
 pub(crate) fn represented_block(model: &Analyzed<'_>, block: usize) -> bool {
-    !model.collapse_cycles || model.flow.blocks[block].parent.is_none()
+    !model.hidden[block]
 }
 
 pub(crate) fn destination(
@@ -1108,7 +1108,7 @@ pub(crate) fn serial_blocks(
     crate::plan::serial_order(model.execution_plan, &mut order);
     order.retain(|&block| {
         represented(model, structural, block)
-            || (!model.collapse_cycles
+            || (represented_block(model, block)
                 && model.flow.blocks[block].kind == BlockKind::Continue
                 && !structural.contains_key(&block))
     });
@@ -1227,7 +1227,7 @@ pub(crate) fn source(
     match producer {
         ProducerId::FlowInput(_) => Source::Exit(ExitId::of(NodeId::Start)),
         ProducerId::BlockOutput { block, output }
-            if model.flow.blocks[block].kind == BlockKind::Cycle && !model.collapse_cycles =>
+            if model.flow.blocks[block].kind == BlockKind::Cycle && model.expanded(block) =>
         {
             boundaries
                 .iter()
@@ -1353,7 +1353,7 @@ fn boundaries(model: &Analyzed<'_>, count: &mut usize) -> Vec<CycleBoundary> {
         .blocks
         .iter()
         .enumerate()
-        .filter(|(_, block)| block.kind == BlockKind::Cycle)
+        .filter(|&(header, block)| block.kind == BlockKind::Cycle && model.expanded(header))
         .map(|(header, _)| {
             let end = model.flow.blocks[header]
                 .cycle_end
@@ -1413,6 +1413,7 @@ fn cycles(model: &Analyzed<'_>, boundaries: &mut [CycleBoundary], count: &mut us
             ExecutionOutcome::Repeat { cycle_index } => Some(cycle_index),
             ExecutionOutcome::Return { .. } => None,
         })
+        .filter(|&header| model.expanded(header))
         .collect::<BTreeSet<_>>();
     let mut cycles = Vec::new();
     for header in repeating {

@@ -85,8 +85,8 @@
     <g class="node cycle" transform="translate(532 388)">
       <title xml:space="preserve">Query the source until it answers or the retries run out.</title>
       <rect class="node-shape" x="-140" y="-42" width="280" height="84" rx="8"/>
-      <text class="label" y="-12" xml:space="preserve"><tspan x="-124" dy="0">Query the source until it </tspan><tspan x="-124" dy="18">answers or the retries run </tspan><tspan x="-124" dy="18">out.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-12" xml:space="preserve"><tspan x="-96" dy="0">Query the source until it </tspan><tspan x="-96" dy="18">answers or the retries run </tspan><tspan x="-96" dy="18">out.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 388)">
       <title xml:space="preserve">Use the cached record.</title>

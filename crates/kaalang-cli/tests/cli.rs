@@ -147,7 +147,7 @@ fn explicit_output_replaces_an_existing_file() {
         kaalang_svg::render_flow(
             kaalang_compiler::SourceFile::parse(SOURCE, kaalang_compiler::CfgSet::EMPTY)
                 .unwrap()
-                .flow(0, false)
+                .flow(0, &|_| false)
                 .unwrap_or_else(|error| panic!("{error}"))
         )
         .unwrap()

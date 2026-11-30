@@ -1520,6 +1520,34 @@ fn every_generated_shape_the_model_accepts_also_renders() {
     assert_eq!((drawn, refused), (1095, 1740));
 }
 
+/// A collapsed cycle inside an expanded one is a node of its body, with as many
+/// exits as it has outputs: a shape no all-or-nothing view draws.
+#[test]
+fn every_accepted_nested_shape_renders_with_each_cycle_collapsed_alone() {
+    let mut drawn = 0;
+    for shape in kaalang_testing::shapes::cycle_shapes() {
+        let source = format!("#[kaa]\n{shape}");
+        let file = kaalang_compiler::SourceFile::parse(&source, kaalang_compiler::CfgSet::EMPTY)
+            .unwrap_or_else(|error| panic!("{source}\nthe shape did not read: {error}"));
+        let Ok(expanded) = file.flow(0, &|_| false) else {
+            continue;
+        };
+        if expanded.cycles.len() < 2 {
+            continue;
+        }
+        for &(start, _) in &expanded.cycles {
+            file.flow(0, &|cycle| cycle == start)
+                .map_err(|error| error.to_string())
+                .and_then(|flow| crate::render_flow(flow).map_err(|error| error.to_string()))
+                .unwrap_or_else(|error| {
+                    panic!("{source}\nthe cycle at {start} did not draw alone: {error}")
+                });
+            drawn += 1;
+        }
+    }
+    assert!(drawn > 0, "no nested shape was accepted");
+}
+
 /// Over generated cycles with two outputs.
 #[test]
 fn every_accepted_alternative_output_shape_renders_in_both_views() {
@@ -1548,12 +1576,12 @@ fn every_accepted_staged_shape_renders_in_both_views() {
     for source in kaalang_testing::shapes::staged_shapes() {
         let file = kaalang_compiler::SourceFile::parse(&source, kaalang_compiler::CfgSet::EMPTY)
             .unwrap_or_else(|error| panic!("{source}\n{error}"));
-        if file.flow(0, false).is_err() {
+        if file.flow(0, &|_| false).is_err() {
             continue;
         }
         for collapse_cycles in [false, true] {
             let flow = file
-                .flow(0, collapse_cycles)
+                .flow(0, &|_| collapse_cycles)
                 .unwrap_or_else(|error| panic!("{source}\n{error}"));
             crate::render_flow(flow).unwrap_or_else(|error| panic!("{source}\n{error}"));
             rendered += 1;

@@ -16,6 +16,9 @@ struct Drawn {
     svg: String,
     hotspots: Vec<Spot>,
     wires: Vec<Wire>,
+    /// Where each cycle of the flow starts, in source order, drawn or inside a
+    /// collapsed one.
+    cycles: Vec<u32>,
 }
 
 /// A [`kaalang_svg::Hotspot`] with its spans as UTF-16 ranges.
@@ -35,6 +38,15 @@ struct Spot {
     callee_start: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     callee_end: Option<u32>,
+    /// Whether a cycle's view draws it as one node.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    collapsed: Option<bool>,
+    /// A cycle node's loop marker centre.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    marker: Option<(i32, i32)>,
+    /// A cycle's description.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    description: Option<String>,
     /// A connection's or a merge's ribbon, as positions in [`Drawn::wires`].
     #[serde(skip_serializing_if = "Option::is_none")]
     ribbon: Option<Vec<usize>>,
@@ -62,13 +74,15 @@ pub(crate) fn flow(
     text: &str,
     cfg: &str,
     position: usize,
-    collapse_cycles: bool,
+    collapsed: &[u32],
     path: Option<String>,
 ) -> Result<String, String> {
     let file = crate::parse(text, cfg)?;
+    let collapsed = utf16::bytes(text, collapsed);
+    let collapsed = |start| collapsed.contains(&start);
     let selected = match path {
-        Some(path) => file.flow_named(&path, position, collapse_cycles),
-        None => match file.flow(position, collapse_cycles) {
+        Some(path) => file.flow_named(&path, position, &collapsed),
+        None => match file.flow(position, &collapsed) {
             Err(SourceError::FlowNotFound(_)) => Ok(None),
             flow => flow.map(Some),
         },
@@ -79,6 +93,12 @@ pub(crate) fn flow(
     let offsets = utf16::Offsets::new(text);
     let range = |span| offsets.range(&file.range(span));
     let by_binding = captures(&flow.model, range);
+    let descriptions: BTreeMap<u32, String> = flow
+        .cycles
+        .iter()
+        .map(|(start, description)| (offsets.at(*start), description.clone()))
+        .collect();
+    let cycles: Vec<u32> = descriptions.keys().copied().collect();
     let captured = |binding: (u32, u32)| by_binding.get(&binding).cloned().unwrap_or_default();
     let (svg, hotspots) = kaalang_svg::render_flow(flow).map_err(|error| error.to_string())?;
     let mut wires = Vec::new();
@@ -107,8 +127,13 @@ pub(crate) fn flow(
         .map(|hotspot| {
             let span = hotspot.span.map(range);
             let wire = matches!(hotspot.kind, HotspotKind::Wire);
+            let (collapsed, marker) = match hotspot.kind {
+                HotspotKind::Cycle { collapsed, marker } => (Some(collapsed), marker),
+                _ => (None, None),
+            };
             let (kind, callee, ribbon) = match &hotspot.kind {
                 HotspotKind::Node => ("node", None, None),
+                HotspotKind::Cycle { .. } => ("cycle", None, None),
                 HotspotKind::Call { callee } => ("call", Some(range(*callee)), None),
                 HotspotKind::Wire => ("wire", None, None),
                 HotspotKind::Connection { ribbon } => ("connection", None, Some(list(ribbon))),
@@ -127,6 +152,11 @@ pub(crate) fn flow(
                 end: span.map(|(_, end)| end),
                 callee_start: callee.map(|(start, _)| start),
                 callee_end: callee.map(|(_, end)| end),
+                collapsed,
+                marker,
+                description: collapsed
+                    .and(span)
+                    .and_then(|(start, _)| descriptions.get(&start).cloned()),
                 ribbon,
                 captures: span.filter(|_| wire).map(captured),
             }
@@ -136,6 +166,7 @@ pub(crate) fn flow(
         svg,
         hotspots,
         wires,
+        cycles,
     })
     .expect("a diagram serializes"))
 }
@@ -226,7 +257,7 @@ fn pick(condition: bool, first: u8) -> u8 {
 
     /// The diagram of the first flow in `source`, as JSON.
     fn drawn(source: &str) -> Value {
-        serde_json::from_str(&flow(source, "", 0, false, None).unwrap()).unwrap()
+        serde_json::from_str(&flow(source, "", 0, &[], None).unwrap()).unwrap()
     }
 
     /// The ribbon of a hotspot of `drawn`, from the answer's table.
@@ -319,10 +350,87 @@ fn pick(condition: bool, first: u8) -> u8 {
         assert_eq!(unique.len(), wires.len(), "{wires:#?}");
     }
 
+    /// Two nested cycles behind text that takes more bytes than UTF-16 units.
+    const NESTED: &str = concat!(
+        "// Пример 🦀\n",
+        include_str!("../../kaalang/tests/flow/cycle/nested_cycles.rs")
+    );
+    const OUTER: &str = "#[kaa::cycle(\"Advance the outer";
+    const INNER: &str = "#[kaa::cycle(\"Advance the inner";
+
+    /// The UTF-16 offset of the first `text` in [`NESTED`].
+    fn nested_unit(text: &str) -> u32 {
+        utf16::Offsets::new(NESTED).at(NESTED.find(text).unwrap())
+    }
+
+    /// The diagram of [`NESTED`] with the cycles at `collapsed` as one node.
+    fn nested(collapsed: &[u32]) -> Value {
+        serde_json::from_str(&flow(NESTED, "", 0, collapsed, None).unwrap()).unwrap()
+    }
+
+    /// Where each cycle hotspot of `drawn` starts, and whether it is collapsed.
+    fn cycle_spots(drawn: &Value) -> Vec<(u64, bool)> {
+        of_kind(drawn, "cycle")
+            .iter()
+            .map(|spot| {
+                (
+                    spot["start"].as_u64().unwrap(),
+                    spot["collapsed"].as_bool().unwrap(),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_collapsed_cycle_inside_an_expanded_one_says_so() {
+        let (outer, inner) = (nested_unit(OUTER), nested_unit(INNER));
+        let mut spots = cycle_spots(&nested(&[inner]));
+        spots.sort_unstable();
+        assert_eq!(spots, [(outer.into(), false), (inner.into(), true)]);
+    }
+
+    #[test]
+    fn the_answer_lists_cycles_a_collapsed_one_hides() {
+        let (outer, inner) = (nested_unit(OUTER), nested_unit(INNER));
+        let drawn = nested(&[outer]);
+        assert_eq!(cycle_spots(&drawn), [(outer.into(), true)]);
+        assert_eq!(drawn["cycles"], serde_json::json!([outer, inner]));
+    }
+
+    #[test]
+    fn a_cycle_hotspot_names_its_cycle_and_a_node_its_marker() {
+        let drawn = nested(&[nested_unit(INNER)]);
+        let spots = of_kind(&drawn, "cycle");
+        let named = |spot: &Value| spot["description"].as_str().unwrap().to_owned();
+        let mut descriptions: Vec<String> = spots.iter().map(|spot| named(spot)).collect();
+        descriptions.sort();
+        assert_eq!(
+            descriptions,
+            [
+                "Advance the inner counter to the outer counter.",
+                "Advance the outer counter to the limit."
+            ]
+        );
+        // The collapsed inner cycle draws a marker; the outer boundary none.
+        for spot in spots {
+            assert_eq!(
+                spot["marker"].is_array(),
+                spot["collapsed"] == true,
+                "{spot}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_offset_that_starts_no_cycle_collapses_nothing() {
+        let inside = nested_unit(INNER) + 1;
+        assert_eq!(nested(&[inside])["svg"], nested(&[])["svg"]);
+    }
+
     #[test]
     fn text_that_does_not_parse_says_so() {
         assert!(
-            flow("fn", "", 0, false, None)
+            flow("fn", "", 0, &[], None)
                 .unwrap_err()
                 .contains("could not parse")
         );
@@ -330,13 +438,13 @@ fn pick(condition: bool, first: u8) -> u8 {
 
     #[test]
     fn no_flow_at_a_position_draws_nothing() {
-        assert_eq!(flow(SOURCE, "", 1, false, None), Ok("null".into()));
+        assert_eq!(flow(SOURCE, "", 1, &[], None), Ok("null".into()));
     }
 
     #[test]
     fn a_cfg_that_does_not_parse_says_so() {
         assert!(
-            flow(SOURCE, "not a cfg", 0, false, None)
+            flow(SOURCE, "not a cfg", 0, &[], None)
                 .unwrap_err()
                 .contains("not a cfg")
         );

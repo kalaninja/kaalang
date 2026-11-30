@@ -121,9 +121,7 @@ impl Executions {
         let mut previous = BTreeMap::from([(Source::Exit(ExitId::of(NodeId::Start)), ALWAYS)]);
         for (position, &block) in order.iter().enumerate() {
             let participates = runs(self, block);
-            let transfer = (!model.collapse_cycles)
-                .then(|| crate::topology::transfer_junction(model, cycles, boundaries, block))
-                .flatten();
+            let transfer = crate::topology::transfer_junction(model, cycles, boundaries, block);
             let destination = match transfer {
                 Some(junction) if !structural.contains_key(&block) => {
                     Destination::Junction(junction)

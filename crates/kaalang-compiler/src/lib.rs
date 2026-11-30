@@ -66,32 +66,40 @@ pub mod topology;
 ///
 /// Returns a source-spanned error from [`analyze()`] or [`construct()`].
 pub fn build(function: &ItemFn) -> Result<SemanticModel> {
-    build_with_options(function, false)
+    build_with_options(function, &|_| false)
 }
 
-/// Builds a validated model with the requested cycle presentation.
+/// Builds a validated model that draws each cycle block `collapsed` accepts
+/// as one node, and every block inside it as part of that node.
 /// Always validates the expanded diagram before collapsing cycles.
 ///
 /// # Errors
 ///
 /// Returns the same parsing, validation, and topology errors as [`build`].
-pub fn build_with_options(function: &ItemFn, collapse_cycles: bool) -> Result<SemanticModel> {
+pub fn build_with_options(
+    function: &ItemFn,
+    collapsed: &dyn Fn(&Block) -> bool,
+) -> Result<SemanticModel> {
     let analysis = analyze(function)?;
     let stages = analysis
         .stages
         .iter()
-        .map(|stage| build_analysis((*stage.analysis).clone(), collapse_cycles))
+        .map(|stage| build_analysis((*stage.analysis).clone(), collapsed))
         .collect::<Result<Vec<_>>>()?;
-    let mut model = build_analysis(analysis, collapse_cycles)?;
+    let mut model = build_analysis(analysis, collapsed)?;
     model.stages = stages;
     Ok(model)
 }
 
-fn build_analysis(analysis: Analysis, collapse_cycles: bool) -> Result<SemanticModel> {
-    let expanded = project(&analysis, false);
+fn build_analysis(analysis: Analysis, collapsed: &dyn Fn(&Block) -> bool) -> Result<SemanticModel> {
+    let expanded = project(&analysis, &|_| false);
     let expanded_arrangement = construct(&analysis, &expanded)?;
-    let (topology, arrangement) = if collapse_cycles {
-        let topology = project(&analysis, true);
+    let blocks = &analysis.flow.blocks;
+    let (topology, arrangement) = if blocks
+        .iter()
+        .any(|block| block.kind == BlockKind::Cycle && collapsed(block))
+    {
+        let topology = project(&analysis, collapsed);
         let arrangement = construct(&analysis, &topology)?;
         (topology, arrangement)
     } else {
@@ -165,17 +173,33 @@ fn analyze_local(function: &ItemFn, flow: Flow, check_usage: bool) -> Result<Ana
     })
 }
 
-/// Projects an analyzed flow onto its structural topology.
+/// Projects an analyzed flow onto its structural topology, drawing each cycle
+/// block `collapsed` accepts as one node.
 /// Projection is total; [`construct()`] checks whether the topology can be drawn.
 #[must_use]
-pub fn project(analysis: &Analysis, collapse_cycles: bool) -> topology::Topology {
+pub fn project(analysis: &Analysis, collapsed: &dyn Fn(&Block) -> bool) -> topology::Topology {
+    let blocks = &analysis.flow.blocks;
+    let mut collapsed = blocks
+        .iter()
+        .map(|block| block.kind == BlockKind::Cycle && collapsed(block))
+        .collect::<Vec<_>>();
+    // A parent precedes its body, so its own facts are ready. A cycle inside a
+    // collapsed one is hidden, not collapsed: no node draws it.
+    let mut hidden = vec![false; blocks.len()];
+    for (index, block) in blocks.iter().enumerate() {
+        hidden[index] = block
+            .parent
+            .is_some_and(|parent| collapsed[parent] || hidden[parent]);
+        collapsed[index] &= !hidden[index];
+    }
     topology::project(&topology::Analyzed {
         flow: &analysis.flow,
         executions: analysis.executions.summaries(),
         symbolic: analysis.executions.symbolic(),
         merges: &analysis.merges,
         execution_plan: &analysis.execution_plan,
-        collapse_cycles,
+        collapsed,
+        hidden,
     })
 }
 

@@ -22,13 +22,17 @@ fn parse<'a>(text: &'a str, cfg: &str) -> Result<SourceFile<'a>, String> {
 }
 
 /// Draws the flow at `position` among those that the target `cfg` compiles in
-/// `text`, with each cycle as one node when `collapse_cycles` is set, as JSON:
-/// `{"svg": …, "hotspots": [{"kind", "left", "top", "right", "bottom",
-/// "start", "end", for a call "calleeStart", "calleeEnd", and for a connection
-/// or a merge "ribbon", its positions in the answer's "wires", instead of
-/// "start" and "end"}], "wires": [{"name", "start", "end"}]}`. `kind` is
-/// `node`, `call`, `wire`, `connection`, or `merge`; a rectangle is in the
-/// SVG's user units, and a wire's range is its binding. `cfg` is the target's
+/// `text`, with each cycle whose attribute starts at one of `collapsed` as one
+/// node, as JSON: `{"svg": …, "hotspots": [{"kind", "left", "top", "right",
+/// "bottom", "start", "end", for a call "calleeStart", "calleeEnd", for a
+/// cycle "collapsed", "description" and, on a node that draws one, its loop
+/// "marker" centre `[x, y]`, and for a connection or a merge "ribbon", its
+/// positions in the answer's "wires", instead of "start" and "end"}],
+/// "wires": [{"name", "start", "end"}], "cycles": [start]}`. `kind` is `node`,
+/// `cycle`, `call`, `wire`, `connection`, or `merge`; a rectangle is in the
+/// SVG's user units, and a wire's range is its binding. `cycles` lists where
+/// every cycle of the flow starts, those inside a collapsed one too, and a
+/// `collapsed` offset that starts none is ignored. `cfg` is the target's
 /// cfg set as `rustc --print cfg` prints it, empty for none. The answer is
 /// `null` when the selected flow is absent. When given, `path` selects the
 /// flow previously returned by [`declared_ranges`], even after other flows move.
@@ -42,10 +46,10 @@ pub fn draw_flow(
     text: &str,
     cfg: &str,
     position: usize,
-    collapse_cycles: bool,
+    collapsed: &[u32],
     path: Option<String>,
 ) -> Result<String, JsError> {
-    answer(draw::flow(text, cfg, position, collapse_cycles, path))
+    answer(draw::flow(text, cfg, position, collapsed, path))
 }
 
 /// Draws the type at `path` within `text`, read for the target `cfg`, as the

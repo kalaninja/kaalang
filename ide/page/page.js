@@ -7,6 +7,7 @@
 // bindings.
 
 import { Crash, createBindings } from "./bindings.js";
+import { carry } from "./collapsed.js";
 import {
   carryingAt,
   innermost,
@@ -18,6 +19,10 @@ import { TypeContext } from "./type-context.js";
 
 /** How long typing pauses before the page draws again, in milliseconds. */
 const PAUSE = 100;
+/** The side of a cycle's collapse button, in the SVG's user units. */
+const TOGGLE = 18;
+/** How far a boundary's button stands inside its top left corner. */
+const INSET = 6;
 /**
  * How long changes pause before the page asks again for the cfg set and the
  * references, in milliseconds: an engine reports a burst of them as it
@@ -92,12 +97,14 @@ export function start(root, host) {
   root.classList.add("kaalang-page");
   root.innerHTML = `
     <div class="kaalang-toolbar">
-      <button type="button" class="kaalang-collapse" aria-pressed="false">Collapse cycles</button>
+      <button type="button" class="kaalang-collapse-all" disabled>Collapse all</button>
+      <button type="button" class="kaalang-expand-all" disabled>Expand all</button>
     </div>
     <p class="kaalang-banner" role="status" hidden></p>
     <div class="kaalang-diagram"></div>`;
   const toolbar = root.querySelector(".kaalang-toolbar");
-  const collapse = root.querySelector(".kaalang-collapse");
+  const collapseAll = root.querySelector(".kaalang-collapse-all");
+  const expandAll = root.querySelector(".kaalang-expand-all");
   const banner = root.querySelector(".kaalang-banner");
   const diagram = root.querySelector(".kaalang-diagram");
   const bindings = createBindings(host.wasm);
@@ -113,8 +120,14 @@ export function start(root, host) {
      * first flow is drawn, or the first type in a file without flows.
      */
     declared: null,
-    collapseCycles: false,
   };
+  /**
+   * Where the collapsed cycles start in each document that has one, in the
+   * text last seen there, which each edit carries them through.
+   */
+  const collapsed = new Map();
+  /** Where the collapsed cycles of the current document start. */
+  const folded = () => collapsed.get(state.uri)?.positions ?? [];
   /** References and module paths belong to one type in one source snapshot. */
   let type = null;
   /** What the diagram on screen was drawn from. */
@@ -159,7 +172,8 @@ export function start(root, host) {
   async function update() {
     drawing = true;
     const current = generation;
-    const { text, cfg, cursor, collapseCycles } = state;
+    const { text, cfg, cursor } = state;
+    const cycles = folded();
     try {
       const declared = await bindings.declaredAt(text, cfg, cursor);
       if (current !== generation) {
@@ -185,7 +199,7 @@ export function start(root, host) {
         drawn.shown.flow === shown.flow &&
         drawn.shown.path === shown.path &&
         drawn.shown.type === shown.type &&
-        drawn.collapseCycles === collapseCycles &&
+        drawn.cycles.join() === cycles.join() &&
         drawn.type === type &&
         drawn.version === version
       ) {
@@ -201,7 +215,7 @@ export function start(root, host) {
           text,
           cfg,
           shown.flow,
-          collapseCycles,
+          cycles,
           shown.path,
         );
       } else {
@@ -238,14 +252,19 @@ export function start(root, host) {
         const svg = diagram.querySelector("svg");
         outlines = outline(svg, result.hotspots);
         if (result.cards) measured = measureFieldText(svg, outlines);
+        else addToggles(svg, result.hotspots);
       }
+      const drawable = result?.cycles ?? [];
+      collapseAll.disabled = drawable.every((at) => cycles.includes(at));
+      expandAll.disabled = !drawable.some((at) => cycles.includes(at));
       drawn = {
         text,
         cfg,
         shown,
         type,
-        collapseCycles,
+        cycles,
         version,
+        drawable,
         hotspots: result?.hotspots ?? [],
         wires: result?.wires ?? [],
         cards: result?.cards,
@@ -292,11 +311,71 @@ export function start(root, host) {
     root.classList.toggle("kaalang-stale", message !== null);
   }
 
-  collapse.addEventListener("click", () => {
-    state.collapseCycles = !state.collapseCycles;
-    collapse.setAttribute("aria-pressed", String(state.collapseCycles));
+  /**
+   * Collapses the cycles of the diagram on screen that start at `positions`
+   * and expands its others, while it shows the current text; whether it did.
+   */
+  function fold(positions) {
+    if (drawn?.text !== state.text) return false;
+    const kept = folded().filter((at) => !drawn.drawable.includes(at));
+    const all = [...new Set([...kept, ...positions])].sort((a, b) => a - b);
+    if (all.length > 0) {
+      collapsed.set(state.uri, { text: state.text, positions: all });
+    } else {
+      collapsed.delete(state.uri);
+    }
     schedule(0);
-  });
+    return true;
+  }
+
+  collapseAll.addEventListener("click", () => fold(drawn?.drawable ?? []));
+  expandAll.addEventListener("click", () => fold([]));
+
+  /** The cycle whose button was pressed, to focus its new one once drawn. */
+  let pressed = null;
+
+  /**
+   * Adds a button to each cycle of `svg` that collapses or expands it, on the
+   * left of its shape, where nothing else is drawn: over the loop marker of a
+   * collapsed cycle or a for-entry, and in a boundary's top left corner, which
+   * its back edge leaves free.
+   */
+  function addToggles(svg, hotspots) {
+    const group = document.createElementNS(svg.namespaceURI, "g");
+    group.setAttribute("class", "kaalang-toggles");
+    for (const spot of hotspots.filter((spot) => spot.kind === "cycle")) {
+      const [x, y] = spot.marker
+        ? [spot.marker[0] - TOGGLE / 2, spot.marker[1] - TOGGLE / 2]
+        : [spot.left + INSET, spot.top + INSET];
+      const place = document.createElementNS(svg.namespaceURI, "foreignObject");
+      place.setAttribute("x", x);
+      place.setAttribute("y", y);
+      place.setAttribute("width", TOGGLE);
+      place.setAttribute("height", TOGGLE);
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.textContent = spot.collapsed ? "+" : "−";
+      toggle.title = `${spot.collapsed ? "Expand" : "Collapse"} ${spot.description}`;
+      toggle.setAttribute("aria-label", toggle.title);
+      toggle.setAttribute("aria-expanded", String(!spot.collapsed));
+      toggle.dataset.start = spot.start;
+      toggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const others = folded().filter((at) => at !== spot.start);
+        if (fold(spot.collapsed ? others : [...others, spot.start])) {
+          pressed = spot.start;
+        }
+      });
+      place.append(toggle);
+      group.append(place);
+    }
+    svg.append(group);
+    // The drawing replaced the button the keyboard was on.
+    if (pressed !== null && document.hasFocus()) {
+      group.querySelector(`[data-start="${pressed}"]`)?.focus();
+    }
+    pressed = null;
+  }
 
   /**
    * The hotspots a pointer event lands on, while the diagram on screen shows
@@ -517,8 +596,15 @@ export function start(root, host) {
 
   return (message) => {
     switch (message.type) {
-      case "document":
+      case "document": {
+        const cycles = collapsed.get(message.uri);
+        if (cycles !== undefined && cycles.text !== message.text) {
+          cycles.positions = carry(cycles.positions, cycles.text, message.text);
+          cycles.text = message.text;
+          if (cycles.positions.length === 0) collapsed.delete(message.uri);
+        }
         if (message.uri !== state.uri) {
+          collapseAll.disabled = expandAll.disabled = true;
           type = null;
           state.cfg = "";
           state.waitingForTarget = !!message.waitForTarget;
@@ -544,6 +630,7 @@ export function start(root, host) {
         state.cursor = message.cursor;
         schedule(PAUSE);
         break;
+      }
       case "target":
         if (message.id !== target) break;
         if (state.waitingForTarget || message.cfg !== state.cfg) {

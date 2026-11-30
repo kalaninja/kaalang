@@ -53,8 +53,8 @@
     <g class="node cycle" transform="translate(172 195)">
       <title xml:space="preserve">Run native Rust control flow once.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Run native Rust control flow </tspan><tspan x="-124" dy="18">once.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Run native Rust control flow </tspan><tspan x="-96" dy="18">once.</tspan></text>
     </g>
     <g class="node end" transform="translate(172 329)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>

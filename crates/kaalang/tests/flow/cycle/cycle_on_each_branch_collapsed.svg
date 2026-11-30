@@ -72,14 +72,14 @@
     <g class="node cycle" transform="translate(172 346)">
       <title xml:space="preserve">Count up to ten.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Count up to ten.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Count up to ten.</tspan></text>
     </g>
     <g class="node cycle" transform="translate(532 346)">
       <title xml:space="preserve">Count down to zero.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Count down to zero.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Count down to zero.</tspan></text>
     </g>
     <g class="node end" transform="translate(172 559)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>

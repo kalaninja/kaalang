@@ -37,7 +37,7 @@ const GENERATED_RENDER_BUDGET: Duration = Duration::from_secs(16);
 /// Reads the flow at `position` for the fixture target and renders it.
 fn draw(source: &str, position: usize, collapse_cycles: bool) -> Result<String, String> {
     let flow = SourceFile::parse(source, &corpus::TARGET)
-        .and_then(|file| file.flow(position, collapse_cycles))
+        .and_then(|file| file.flow(position, &|_| collapse_cycles))
         .map_err(|error| error.to_string())?;
     kaalang_svg::render_flow(flow)
         .map(|(svg, _)| svg)

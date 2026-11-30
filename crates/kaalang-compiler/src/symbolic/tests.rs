@@ -84,9 +84,23 @@ fn compare_flow(function: &syn::ItemFn, parsed: &Flow, existing: Option<&crate::
                 .to_string()
             };
             assert_eq!(tokens(&compact), tokens(&reference), "{ident}: Rust");
-            for collapsed in [false, true] {
-                let actual = crate::project(&compact, collapsed);
-                let expected = crate::project(&reference, collapsed);
+            let headers = (0..compact.flow.blocks.len())
+                .filter(|&block| compact.flow.blocks[block].kind == crate::BlockKind::Cycle)
+                .collect::<Vec<_>>();
+            // No cycle collapsed, every one, then each alone.
+            let views = [Vec::new(), headers.clone()]
+                .into_iter()
+                .chain(headers.iter().map(|&header| vec![header]));
+            for view in views {
+                let project = |analysis: &crate::Analysis| {
+                    crate::project(analysis, &|block| {
+                        view.iter().any(|&header| {
+                            std::ptr::eq(block, &raw const analysis.flow.blocks[header])
+                        })
+                    })
+                };
+                let actual = project(&compact);
+                let expected = project(&reference);
                 assert_eq!(
                     actual.connections, expected.connections,
                     "{ident}: connections"

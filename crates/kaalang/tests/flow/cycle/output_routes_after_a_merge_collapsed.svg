@@ -94,8 +94,8 @@
     <g class="node cycle" transform="translate(172 562)">
       <title xml:space="preserve">Grade the mode.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Grade the mode.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Grade the mode.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 698)">
       <title xml:space="preserve">Score the pass.</title>

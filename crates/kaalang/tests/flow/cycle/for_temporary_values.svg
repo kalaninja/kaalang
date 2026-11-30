@@ -64,7 +64,8 @@
     <g class="node for-entry" transform="translate(173 331)">
       <title xml:space="preserve">Add values borrowed from a temporary owner.</title>
       <polygon class="node-shape" points="-124,-33 124,-33 140,-17 140,33 -140,33 -140,-17"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Add values borrowed from a </tspan><tspan x="-124" dy="18">temporary owner.</tspan></text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Add values borrowed from a </tspan><tspan x="-96" dy="18">temporary owner.</tspan></text>
     </g>
     <g class="node action" transform="translate(173 468)">
       <title xml:space="preserve">Add the value.</title>

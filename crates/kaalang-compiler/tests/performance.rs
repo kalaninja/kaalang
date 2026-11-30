@@ -31,7 +31,7 @@ fn cost(function: &ItemFn) -> Option<Cost> {
     for part in
         std::iter::once(&analyzed).chain(analyzed.stages.iter().map(|stage| &*stage.analysis))
     {
-        let topology = kaalang_compiler::project(part, false);
+        let topology = kaalang_compiler::project(part, &|_| false);
         let built = kaalang_compiler::construct(part, &topology);
         if let Err(error) = &built {
             assert!(!error.to_string().contains("internal kaalang"), "{error}");

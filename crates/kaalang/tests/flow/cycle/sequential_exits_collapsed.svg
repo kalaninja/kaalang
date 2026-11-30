@@ -65,8 +65,8 @@
     <g class="node cycle" transform="translate(172 374)">
       <title xml:space="preserve">Run work between two stopping checks.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Run work between two </tspan><tspan x="-124" dy="18">stopping checks.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Run work between two </tspan><tspan x="-96" dy="18">stopping checks.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 511)">
       <title xml:space="preserve">Continue after the cycle.</title>

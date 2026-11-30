@@ -62,8 +62,8 @@
     <g class="node cycle" transform="translate(172 331)">
       <title xml:space="preserve">Use completion-like names inside a cycle.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Use completion-like names </tspan><tspan x="-124" dy="18">inside a cycle.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Use completion-like names </tspan><tspan x="-96" dy="18">inside a cycle.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 468)">
       <title xml:space="preserve">Produce a root result wire.</title>

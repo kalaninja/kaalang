@@ -66,8 +66,8 @@
     <g class="node cycle" transform="translate(172 356)">
       <title xml:space="preserve">Count three entries.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Count three entries.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Count three entries.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 493)">
       <title xml:space="preserve">Record work after the moved entry drops.</title>

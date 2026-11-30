@@ -138,6 +138,7 @@ fn bare(name: &str) -> &str {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Kind {
     Node,
+    Cycle { collapsed: bool },
     Call,
     Wire,
     Connection,
@@ -157,6 +158,8 @@ struct Located {
     source: Range<usize>,
     /// A ribbon: each wire's name, and the bytes where its producer binds it.
     ribbon: Vec<(String, Range<usize>)>,
+    /// A cycle node's loop marker centre.
+    marker: Option<(i32, i32)>,
 }
 
 /// Checks that every node but a merge, and every boundary, has one hotspot on
@@ -209,7 +212,7 @@ fn assert_ribbons_match_the_drawing(what: &str, source: &str, drawn: &Drawn, hot
         .partition(|hotspot| hotspot.kind == Kind::Merge);
     let nodes: Vec<_> = hotspots
         .iter()
-        .filter(|hotspot| matches!(hotspot.kind, Kind::Node | Kind::Call))
+        .filter(|hotspot| matches!(hotspot.kind, Kind::Node | Kind::Cycle { .. } | Kind::Call))
         .map(|hotspot| bounds(&hotspot))
         .filter(|node| !drawn.boundaries.contains(node))
         .collect();
@@ -378,7 +381,7 @@ fn draw(
 ) -> Result<(String, Vec<Located>), String> {
     let file = SourceFile::parse(source, &corpus::TARGET).map_err(|error| error.to_string())?;
     let flow = file
-        .flow(position, collapse_cycles)
+        .flow(position, &|_| collapse_cycles)
         .map_err(|error| error.to_string())?;
     let (svg, hotspots) = render_flow(flow).map_err(|error| error.to_string())?;
     let located = hotspots
@@ -386,6 +389,7 @@ fn draw(
         .map(|hotspot| Located {
             kind: match hotspot.kind {
                 HotspotKind::Node => Kind::Node,
+                HotspotKind::Cycle { collapsed, .. } => Kind::Cycle { collapsed },
                 HotspotKind::Call { .. } => Kind::Call,
                 HotspotKind::Wire => Kind::Wire,
                 HotspotKind::Connection { .. } => Kind::Connection,
@@ -396,6 +400,10 @@ fn draw(
             },
             callee: match hotspot.kind {
                 HotspotKind::Call { callee } => Some(file.range(callee)),
+                _ => None,
+            },
+            marker: match hotspot.kind {
+                HotspotKind::Cycle { marker, .. } => marker,
                 _ => None,
             },
             ribbon: match &hotspot.kind {
@@ -792,11 +800,11 @@ fn count_to(limit: usize) -> usize {
     );
 }
 
-/// The source under each node hotspot, in source order.
+/// The source under each node and cycle hotspot, in source order.
 fn code<'a>(source: &'a str, hotspots: &[Located]) -> Vec<&'a str> {
     let mut code: Vec<_> = hotspots
         .iter()
-        .filter(|hotspot| hotspot.kind == Kind::Node)
+        .filter(|hotspot| matches!(hotspot.kind, Kind::Node | Kind::Cycle { .. }))
         .map(|hotspot| hotspot.source.clone())
         .collect();
     code.sort_by_key(|range| range.start);
@@ -843,7 +851,10 @@ fn a_cycle_its_boundary_and_its_caps_lead_to_the_cycle() {
     let leads_to = |text: &str| {
         expanded
             .iter()
-            .find(|hotspot| hotspot.kind == Kind::Node && &looped[hotspot.source.clone()] == text)
+            .find(|hotspot| {
+                matches!(hotspot.kind, Kind::Node | Kind::Cycle { .. })
+                    && &looped[hotspot.source.clone()] == text
+            })
             .expect("a hotspot leads there")
     };
     let (boundary, inner) = (leads_to(cycle), leads_to(body[0]));
@@ -871,6 +882,58 @@ fn a_cycle_its_boundary_and_its_caps_lead_to_the_cycle() {
             "return total",
         ]
     );
+}
+
+#[test]
+fn a_cycle_hotspot_states_whether_its_cycle_is_collapsed() {
+    let cycles = |source: &str, collapse_cycles: bool| -> Vec<Kind> {
+        let (_, hotspots) = draw(source, 0, collapse_cycles).unwrap();
+        hotspots
+            .into_iter()
+            .map(|hotspot| hotspot.kind)
+            .filter(|kind| matches!(kind, Kind::Cycle { .. }))
+            .collect()
+    };
+    let looped = include_str!("../../kaalang/tests/flow/cycle/count_to.rs");
+    let iterated = include_str!("../../kaalang/tests/flow/cycle/for_each_value.rs");
+    // A boundary, a collapsed cycle, a for-entry, and that cycle collapsed.
+    assert_eq!(cycles(looped, false), [Kind::Cycle { collapsed: false }]);
+    assert_eq!(cycles(looped, true), [Kind::Cycle { collapsed: true }]);
+    assert_eq!(cycles(iterated, false), [Kind::Cycle { collapsed: false }]);
+    assert_eq!(cycles(iterated, true), [Kind::Cycle { collapsed: true }]);
+}
+
+#[test]
+fn a_cycle_node_hotspot_marks_where_its_loop_marker_stands() {
+    let looped = include_str!("../../kaalang/tests/flow/cycle/count_to.rs");
+    let iterated = include_str!("../../kaalang/tests/flow/cycle/for_each_value.rs");
+    for (source, collapse_cycles, class) in
+        [(looped, true, "cycle"), (iterated, false, "for-entry")]
+    {
+        let (svg, hotspots) = draw(source, 0, collapse_cycles).unwrap();
+        let node = svg
+            .split(&format!("<g class=\"node {class}\" transform=\"translate("))
+            .nth(1)
+            .unwrap();
+        let number = |text: &str| text.parse::<i32>().unwrap();
+        let (x, rest) = node.split_once(' ').unwrap();
+        let y = rest.split_once(')').unwrap().0;
+        let inset = node
+            .split("<text class=\"loop-marker\" x=\"")
+            .nth(1)
+            .unwrap()
+            .split_once('"')
+            .unwrap()
+            .0;
+        let markers: Vec<_> = hotspots
+            .iter()
+            .filter_map(|hotspot| hotspot.marker)
+            .collect();
+        assert_eq!(markers, [(number(x) + number(inset), number(y))], "{class}");
+    }
+    // A boundary draws no marker.
+    let (_, expanded) = draw(looped, 0, false).unwrap();
+    assert!(expanded.iter().all(|hotspot| hotspot.marker.is_none()));
 }
 
 #[test]

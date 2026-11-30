@@ -126,7 +126,7 @@ mod tests {
         assert!(
             matches!(&analysis.executions.storage, Storage::Symbolic { complete, .. } if complete.get().is_none())
         );
-        let _ = crate::project(&analysis, false);
+        let _ = crate::project(&analysis, &|_| false);
         assert!(
             matches!(&analysis.executions.storage, Storage::Symbolic { complete, .. } if complete.get().is_none())
         );
@@ -167,7 +167,7 @@ mod tests {
                     );
                     assert!(matches!(part.executions.len(), 60_466_176 | 120_932_353));
                     for collapsed in [false, true] {
-                        let _ = crate::project(part, collapsed);
+                        let _ = crate::project(part, &|_| collapsed);
                     }
                     assert!(
                         matches!(&part.executions.storage, Storage::Symbolic { complete, .. } if complete.get().is_none())

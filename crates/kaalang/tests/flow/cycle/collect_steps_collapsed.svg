@@ -80,14 +80,14 @@
     <g class="node cycle" transform="translate(172 482)">
       <title xml:space="preserve">Collect the first steps.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Collect the first steps.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Collect the first steps.</tspan></text>
     </g>
     <g class="node cycle" transform="translate(172 625)">
       <title xml:space="preserve">Collect the second steps.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Collect the second steps.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Collect the second steps.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 346)">
       <title xml:space="preserve">Return an empty log.</title>

@@ -6,7 +6,7 @@ export class Crash extends Error {}
 
 /**
  * @typedef {object} Hotspot
- * @property {'node' | 'call' | 'wire' | 'connection' | 'merge' | 'path' | 'target' | 'header'} kind
+ * @property {'node' | 'cycle' | 'call' | 'wire' | 'connection' | 'merge' | 'path' | 'target' | 'header'} kind
  * @property {number} left
  * @property {number} top
  * @property {number} right
@@ -15,6 +15,9 @@ export class Crash extends Error {}
  * @property {number} [end]
  * @property {number} [calleeStart]
  * @property {number} [calleeEnd]
+ * @property {boolean} [collapsed] Whether a cycle is drawn as one node.
+ * @property {[number, number]} [marker] A cycle node's loop marker centre.
+ * @property {string} [description] A cycle's description.
  * @property {number[]} [ribbon] A connection's or a merge's ribbon, as
  *   positions in the answer's `wires`.
  * @property {number[]} [captures] A wire name's captures, as a `Wire`'s.
@@ -163,10 +166,11 @@ export function createBindings(wasm) {
       );
     },
     /**
-     * @returns {Promise<{svg: string, hotspots: Hotspot[], wires: Wire[]} | null>}
+     * @param {number[]} collapsed Where the cycles drawn as one node start.
+     * @returns {Promise<{svg: string, hotspots: Hotspot[], wires: Wire[], cycles: number[]} | null>}
      */
-    drawFlow: (text, cfg, position, collapseCycles, path) =>
-      call("drawFlow", text, cfg, position, collapseCycles, path),
+    drawFlow: (text, cfg, position, collapsed, path) =>
+      call("drawFlow", text, cfg, position, collapsed, path),
     /**
      * @returns {Promise<{svg: string, hotspots: Hotspot[], cards: Card[]} | null>}
      */

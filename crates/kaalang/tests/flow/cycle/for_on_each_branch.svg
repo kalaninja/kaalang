@@ -90,7 +90,8 @@
     <g class="node for-entry" transform="translate(173 482)">
       <title xml:space="preserve">Add every value twice.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Add every value twice.</tspan></text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Add every value twice.</tspan></text>
     </g>
     <g class="node action" transform="translate(173 618)">
       <title xml:space="preserve">Add the value twice.</title>
@@ -105,7 +106,8 @@
     <g class="node for-entry" transform="translate(533 482)">
       <title xml:space="preserve">Add every value once.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Add every value once.</tspan></text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Add every value once.</tspan></text>
     </g>
     <g class="node action" transform="translate(533 618)">
       <title xml:space="preserve">Add the value.</title>

@@ -133,8 +133,8 @@
     <g class="node cycle" transform="translate(532 498)">
       <title xml:space="preserve">Add up the digits.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Add up the digits.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Add up the digits.</tspan></text>
     </g>
     <g class="node stage-transition" transform="translate(532 643)">
       <title xml:space="preserve">Reduce the number to one digit.</title>

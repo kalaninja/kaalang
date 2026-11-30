@@ -273,7 +273,7 @@ pub(super) fn precede_for_ends(flow: &Flow, topology: &mut Topology) {
 /// Whether an expanded for cycle begins at `block`. Its header draws nothing
 /// of its own: the route arriving there continues at its for-entry.
 pub(crate) fn opens_for_cycle(model: &Analyzed<'_>, block: usize) -> bool {
-    !model.collapse_cycles && model.flow.for_caps(block).is_some()
+    model.flow.for_caps(block).is_some() && model.expanded(block)
 }
 
 /// The exit of a for cycle's hidden choice: the item leaves the for-entry, the
@@ -290,7 +290,7 @@ pub(super) fn cap_exit(flow: &Flow, block: usize, output: usize) -> ExitId {
 /// for-end. Nothing is drawn for it, but reduction needs it: a capture that
 /// skips the cycle is redundant with the route through it.
 pub(crate) fn exhausted_hop(model: &Analyzed<'_>, block: usize) -> Option<Connection> {
-    if model.collapse_cycles || !model.flow.takes_next_item(block) {
+    if !super::represented_block(model, block) || !model.flow.takes_next_item(block) {
         return None;
     }
     Some(Connection {
@@ -414,6 +414,8 @@ fn replace_junctions(topology: &mut Topology, replacements: &BTreeMap<usize, Sou
     topology.index();
 }
 
+/// The first selection is the body's in source order, drawn or inside a
+/// collapsed cycle, so collapsing one cycle never moves another's back edge.
 pub(super) fn prefer_left(model: &Analyzed<'_>, header: usize) -> bool {
     if let Some(symbolic) = model.symbolic {
         return symbolic.clone().prefer_left(model.flow, header);

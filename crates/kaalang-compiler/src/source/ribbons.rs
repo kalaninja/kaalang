@@ -686,7 +686,7 @@ mod tests {
 
     #[test]
     fn a_collapsed_cycle_takes_the_wires_its_body_captures() {
-        let model = crate::build_with_options(&fixture(COLLECT_STEPS, "collect_steps"), true)
+        let model = crate::build_with_options(&fixture(COLLECT_STEPS, "collect_steps"), &|_| true)
             .expect("the fixture is valid");
         assert_carries(
             &model,
@@ -842,7 +842,7 @@ mod tests {
             let what = diagram.to_string();
             let file = SourceFile::parse(&diagram.source, &target).expect("the fixture parses");
             let flow = file
-                .flow(diagram.position, diagram.collapse_cycles)
+                .flow(diagram.position, &|_| diagram.collapse_cycles)
                 .expect("the fixture is valid");
             for model in std::iter::once(&flow.model).chain(&flow.model.stages) {
                 check(&what, model);

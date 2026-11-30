@@ -138,7 +138,8 @@
     <g class="node for-entry" transform="translate(173 218)">
       <title xml:space="preserve">Add every value.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
-      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Add every value.</tspan></text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Add every value.</tspan></text>
     </g>
     <g class="node action" transform="translate(173 354)">
       <title xml:space="preserve">Add the value.</title>

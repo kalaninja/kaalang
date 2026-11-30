@@ -412,7 +412,7 @@ pub fn expand(mut function: ItemFn) -> Result<ItemFn> {
     let (analysis, errors) = crate::conditional::analyze(&function)?;
     if analysis.stages.is_empty() {
         // Diagram realizability is required even when compilation discards the arrangement.
-        let topology = crate::project(&analysis, false);
+        let topology = crate::project(&analysis, &|_| false);
         crate::construct(&analysis, &topology)?;
 
         let bindings = Bindings::new(&analysis);

@@ -118,8 +118,8 @@
     <g class="node cycle" transform="translate(172 343)">
       <title xml:space="preserve">Choose whether to repeat the stage.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Choose whether to repeat the </tspan><tspan x="-124" dy="18">stage.</tspan></text>
-      <text class="loop-marker" x="122" y="7" aria-hidden="true">↻</text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Choose whether to repeat the </tspan><tspan x="-96" dy="18">stage.</tspan></text>
     </g>
     <g class="node stage-transition" transform="translate(172 483)">
       <title xml:space="preserve">Return the value.</title>

@@ -69,7 +69,8 @@
     <g class="node for-entry" transform="translate(173 331)">
       <title xml:space="preserve">Add the list&apos;s values to the total one by one.</title>
       <polygon class="node-shape" points="-124,-33 124,-33 140,-17 140,33 -140,33 -140,-17"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Add the list&apos;s values to the total </tspan><tspan x="-124" dy="18">one by one.</tspan></text>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Add the list&apos;s values to the </tspan><tspan x="-96" dy="18">total one by one.</tspan></text>
     </g>
     <g class="node action" transform="translate(173 469)">
       <title xml:space="preserve">➕ Add this value to the running total.</title>
@@ -79,7 +80,7 @@
     <g class="node for-end" transform="translate(173 607)">
       <title xml:space="preserve">Add the list&apos;s values to the total one by one.</title>
       <polygon class="node-shape" points="-140,-33 140,-33 140,17 124,33 -124,33 -140,17"/>
-      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Add the list&apos;s values to the total </tspan><tspan x="-124" dy="18">one by one.</tspan></text>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Add the list&apos;s values to the </tspan><tspan x="-124" dy="18">total one by one.</tspan></text>
     </g>
     <g class="node end" transform="translate(173 741)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>

@@ -15,7 +15,10 @@ const VERTICAL_PADDING: i32 = 35;
 const HORIZONTAL_PADDING: i32 = 28;
 /// How far each chamfer of a for cycle's caps cuts into it, at 45°.
 pub(crate) const CAP_CHAMFER: i32 = 16;
-const MARKER_SPACE: i32 = 28;
+/// What a loop marker takes from the start of its node's label.
+pub(crate) const MARKER_SPACE: i32 = 28;
+/// How far a loop marker's centre stands from its node's left edge.
+pub(crate) const MARKER_INSET_X: i32 = 18;
 const CAPTION_MAX_LINES: usize = 2;
 
 /// Nested boundaries ending on one row stack their padding. The usual row gap
