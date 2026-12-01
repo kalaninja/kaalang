@@ -7,10 +7,17 @@ export class TypeContext {
   #files = [];
   /** Where the focus's text stands in the workspace's module tree. */
   #place;
+  /** The latest request: the focus named at `offset` of `uri` while it holds `text`. */
   #referrers = null;
   #waiting = false;
   #refreshing = false;
+  /**
+   * Whether the text changed since the latest request: a host drops it then,
+   * or answers it for the edited text.
+   */
   #edited = false;
+  /** Whether a refresh passed over this request's text, which it still owes. */
+  #stale = false;
   version = 0;
 
   constructor(path) {
@@ -45,43 +52,47 @@ export class TypeContext {
     return true;
   }
 
-  /** Asks again, when the engine may have analyzed more. */
-  refresh(host) {
-    if (this.#referrers) {
-      this.#refreshing = true;
-      this.#request(host, this.#referrers.uri, this.#referrers.offset);
+  /**
+   * Asks again, when the engine may have analyzed more, if the latest request
+   * was for `text`: a drawing of another text asks for its own.
+   */
+  refresh(host, text) {
+    if (this.#referrers?.text !== text) {
+      this.#stale = this.#referrers !== null;
+      return;
     }
+    this.#refreshing = true;
+    this.#request(host, this.#referrers);
   }
 
-  /**
-   * The focus's text changed: the next drawing asks again, and shows the
-   * cards of the other files meanwhile.
-   */
+  /** The focus's text changed. */
   edited() {
     this.#edited = true;
-    this.#refreshing = false;
   }
 
   /**
    * The text is the drawn one again. A host may have dropped the request an
-   * edit overtook, so it asks again.
+   * edit overtook, or answered it for the edited text, so it asks again.
    */
   unchanged(host) {
-    if (this.#edited && this.#waiting) {
-      this.ask(host, this.#referrers.uri, this.#referrers.offset);
-    }
+    if (this.#edited || this.#stale) this.#request(host, this.#referrers);
   }
 
-  /** Asks for the references to the focus named at `offset` of `uri`, once per text. */
-  ask(host, uri, offset) {
-    if (this.#referrers && !this.#edited) return;
-    this.#edited = false;
-    this.#request(host, uri, offset);
+  /**
+   * Asks for the references to the focus named at `offset` of `uri` while it
+   * holds `text`, once per text.
+   */
+  ask(host, uri, offset, text) {
+    if (this.#referrers?.text === text && !this.#edited && !this.#stale) return;
+    this.#refreshing = false;
+    this.#request(host, { uri, offset, text });
   }
 
-  #request(host, uri, offset) {
-    this.#referrers = { id: ++next, uri, offset };
+  #request(host, { uri, offset, text }) {
+    this.#referrers = { id: ++next, uri, offset, text };
     this.#waiting = true;
+    this.#edited = false;
+    this.#stale = false;
     host.send({ type: "referrers", ...this.#referrers });
   }
 

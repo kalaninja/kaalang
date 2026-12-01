@@ -203,6 +203,13 @@ impl<'a> SourceFile<'a> {
         self.items
     }
 
+    /// The bytes before what was read of the text as given: a byte order mark
+    /// and a shebang line.
+    #[must_use]
+    pub fn prefix(&self) -> usize {
+        self.prefix
+    }
+
     /// The bytes under `span`, a span of what was read from this file,
     /// counted from the start of the text as given: a byte order mark and a
     /// shebang line count.

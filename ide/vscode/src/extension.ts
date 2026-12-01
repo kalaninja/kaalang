@@ -35,7 +35,13 @@ type Request =
   | Navigation
   | { type: "target"; id: number; uri: string }
   | { type: "types"; id: number; uri: string; offsets: number[] }
-  | { type: "referrers"; id: number; uri: string; offset: number }
+  | {
+      type: "referrers";
+      id: number;
+      uri: string;
+      offset: number;
+      text: string;
+    }
   | { type: "back" | "forward" }
   | { type: "view"; view: unknown }
   | { type: "session"; session: unknown };
@@ -58,6 +64,15 @@ export function activate(context: vscode.ExtensionContext): void {
   let navigation = 0;
   let following = 0;
   const edited = new WeakSet<vscode.TextDocument>();
+  /** Whether the page missed a `changed` while its panel was hidden. */
+  let missed = false;
+  /**
+   * How many pages have started: VS Code starts the page again inside the same
+   * panel when it moves it into another window.
+   */
+  let pages = 0;
+  /** The document and version whose text the page has. */
+  let sent: { document: vscode.TextDocument; version: number } | undefined;
   const log = vscode.window.createOutputChannel("kaalang");
 
   /** Follow Rust sources in an open folder or declared by one of its Cargo targets. */
@@ -99,10 +114,16 @@ export function activate(context: vscode.ExtensionContext): void {
     }
     const { document } = source;
     panel.title = `Diagram ${path.posix.basename(document.uri.path)}`;
+    // A hidden page would draw and search for nobody: it gets the document once shown.
+    if (!panel.visible) return;
+    // A cursor move sends only the cursor.
+    const known =
+      sent?.document === document && sent.version === document.version;
+    sent = { document, version: document.version };
     void panel.webview.postMessage({
       type: "document",
       uri: document.uri.toString(),
-      text: document.getText(),
+      ...(!known && { text: document.getText() }),
       waitForTarget:
         vscode.workspace.isTrusted &&
         document.uri.scheme === "file" &&
@@ -113,16 +134,20 @@ export function activate(context: vscode.ExtensionContext): void {
   }
 
   async function receive(request: Request): Promise<void> {
-    // An answer goes to the page that asked, not to one opened since, which
+    if (request.type === "ready") ++pages;
+    // An answer goes to the page that asked, not to one started since, which
     // numbers its requests anew.
     const asker = panel;
+    const page = pages;
     const reply = (message: object): void => {
-      if (panel === asker) {
+      if (panel === asker && pages === page) {
         void asker?.webview.postMessage(message);
       }
     };
     switch (request.type) {
       case "ready":
+        // A page started anew has no text.
+        sent = undefined;
         // Before the document, so that the first diagram shows in that view.
         reply({ type: "view", view: context.globalState.get(VIEW) });
         reply({ type: "session", session });
@@ -174,6 +199,7 @@ export function activate(context: vscode.ExtensionContext): void {
         const result = await referringFiles(
           request.uri,
           request.offset,
+          request.text,
           (line) => log.appendLine(line),
         ).catch((error: unknown) => {
           log.appendLine(`Could not find the referring types: ${error}`);
@@ -223,7 +249,15 @@ export function activate(context: vscode.ExtensionContext): void {
     panel.webview.html = html(panel.webview, out);
     if (editor && editor !== source) follow(editor);
     panel.webview.onDidReceiveMessage(receive);
+    panel.onDidChangeViewState(({ webviewPanel }) => {
+      if (!webviewPanel.visible) return;
+      if (missed) void webviewPanel.webview.postMessage({ type: "changed" });
+      missed = false;
+      send();
+    });
     panel.onDidDispose(() => {
+      missed = false;
+      sent = undefined;
       ++following;
       ++navigation;
       panel = undefined;
@@ -260,7 +294,8 @@ export function activate(context: vscode.ExtensionContext): void {
   function changed(): void {
     // The page forgets the set before it asks; the lenses have only this signal.
     forgetAnalyzedCfg();
-    void panel?.webview.postMessage({ type: "changed" });
+    if (panel?.visible) void panel.webview.postMessage({ type: "changed" });
+    else if (panel) missed = true;
     lensesChanged.fire();
   }
 
@@ -306,7 +341,7 @@ export function activate(context: vscode.ExtensionContext): void {
   }
 
   function sourcesChanged(source: vscode.Uri | string, page = true): void {
-    forgetReferences(source);
+    forgetReferences(source, page);
     if (page) changed();
   }
   /**
@@ -387,6 +422,8 @@ export function activate(context: vscode.ExtensionContext): void {
           sourcesChanged(document.uri, document !== source?.document);
         }
         if (document === source?.document) {
+          // A hidden page misses the edit, and with it any search it dropped.
+          if (panel && !panel.visible) missed = true;
           send();
         }
       }

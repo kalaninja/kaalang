@@ -24,6 +24,7 @@ const editor = (path) => ({
   document: {
     uri: uri(path),
     languageId: "rust",
+    version: 1,
     getText: () => path,
     offsetAt: () => 0,
     positionAt: (offset) => offset,
@@ -62,6 +63,7 @@ const lensApi = (lenses = {}) => ({
  */
 async function following(active, ...declared) {
   const commands = new Map(),
+    forgotten = [],
     ownership = new Map(),
     posted = [],
     saved = new Map(),
@@ -96,10 +98,17 @@ async function following(active, ...declared) {
       onDidChangeTextEditorSelection: (handle) =>
         (handlers.changeSelection = handle),
       createWebviewPanel: () =>
-        events({
+        (handlers.panel = events({
           webview,
+          visible: true,
+          onDidChangeViewState: (handle) => (handlers.viewState = handle),
           onDidDispose: (handle) => (handlers.dispose = handle),
-        }),
+        })),
+    }),
+    languages: events({
+      registerCodeLensProvider: (selector, provider) =>
+        Object.assign(lenses, { selector, provider }),
+      onDidChangeDiagnostics: (handle) => (handlers.diagnostics = handle),
     }),
     workspace: events({
       isTrusted: true,
@@ -107,6 +116,7 @@ async function following(active, ...declared) {
       getWorkspaceFolder: (uri) =>
         uri.path.startsWith("/workspace/") ? uri : undefined,
       createFileSystemWatcher: () => events(),
+      onDidChangeTextDocument: (handle) => (handlers.changeText = handle),
     }),
   };
   const modules = {
@@ -116,7 +126,10 @@ async function following(active, ...declared) {
       declaredRanges: async () => (declared.length ? declared.shift() : []),
       stopModuleWorker: ignore,
     },
-    "./references": { forgetReferences: ignore },
+    "./references": {
+      forgetReferences: (source, report = true) =>
+        forgotten.push([source?.toString(), report]),
+    },
     "./card-places": { watchModuleSources: ignore },
     "./target": {
       forgetAnalyzedCfg: ignore,
@@ -151,6 +164,7 @@ async function following(active, ...declared) {
     lenses,
     show: () => commands.get("kaalang.showDiagram")(),
     pending: (editor) => ownership.get(editor.document.uri),
+    forgotten,
     posted,
     shown,
     targets,
@@ -174,6 +188,18 @@ test("the diagram keeps a pending external Rust editor when its webview takes fo
   second.resolve(located);
   await second.promise;
   assert.deepEqual(host.shown, named([external, local]));
+});
+
+test("an answer to a page started again since is dropped", async () => {
+  const host = await following(editor("/workspace/lib.rs"));
+  const asked = host.receive({
+    type: "target",
+    id: 1,
+    uri: "file:///workspace/lib.rs",
+  });
+  host.receive({ type: "ready" });
+  await asked;
+  assert.deepEqual(host.targets, []);
 });
 
 test("a question for the cfg set is answered with its id", async () => {
@@ -258,6 +284,64 @@ test("the lenses stay while the text does not parse", async () => {
   const typing = await host.lenses.provider.provideCodeLenses(local.document);
   assert.equal(parsed.length, 1);
   assert.deepEqual(typing, parsed);
+});
+
+test("a hidden diagram gets the document and a change it missed once shown", async () => {
+  const local = editor("/workspace/lib.rs");
+  const host = await following(local);
+  const before = host.posted.length;
+  host.panel.visible = false;
+  host.changeSelection({ textEditor: local });
+  host.diagnostics({ uris: [uri("/workspace/lib.rs")] });
+  assert.equal(host.posted.length, before);
+  host.panel.visible = true;
+  host.viewState({ webviewPanel: host.panel });
+  assert.deepEqual(
+    host.posted.slice(before).map(({ type }) => type),
+    ["changed", "document"],
+  );
+});
+
+test("an edit of the followed document while hidden is a change the page gets once shown", async () => {
+  const local = editor("/workspace/lib.rs");
+  const host = await following(local);
+  const before = host.posted.length;
+  host.panel.visible = false;
+  local.document.version += 1;
+  host.changeText({ document: local.document, contentChanges: [{}] });
+  host.panel.visible = true;
+  host.viewState({ webviewPanel: host.panel });
+  assert.deepEqual(
+    host.posted.slice(before).map(({ type }) => type),
+    ["changed", "document"],
+  );
+});
+
+test("an edit of the followed document forgets the references unreported, another reported", async () => {
+  const local = editor("/workspace/lib.rs"),
+    other = editor("/workspace/other.rs");
+  const host = await following(local);
+  host.changeText({ document: local.document, contentChanges: [{}] });
+  host.changeText({ document: other.document, contentChanges: [{}] });
+  assert.deepEqual(host.forgotten.slice(-2), [
+    ["file:///workspace/lib.rs", false],
+    ["file:///workspace/other.rs", true],
+  ]);
+});
+
+test("a cursor move sends no text, an edit and a page started anew get it", async () => {
+  const local = editor("/workspace/lib.rs");
+  const host = await following(local);
+  const texts = () =>
+    host.posted
+      .filter(({ type }) => type === "document")
+      .map((message) => "text" in message);
+  host.changeSelection({ textEditor: local });
+  host.changeSelection({ textEditor: local });
+  local.document.version += 1;
+  host.changeSelection({ textEditor: local });
+  host.receive({ type: "ready" });
+  assert.deepEqual(texts(), [true, false, true, true]);
 });
 
 test("an edit in the source leaves a pending external Rust editor to follow", async () => {

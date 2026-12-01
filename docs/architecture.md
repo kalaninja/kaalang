@@ -242,10 +242,15 @@ values, and for the files that refer to a type, each with its references and its
 place in the module tree; a host gives the text, the cursor, the target's cfg
 set, and what the editor knows. The page decides when to ask: for the set on a
 new document and once changes pause, and for the references again after that
-pause when the host has reported a change the engine may answer otherwise. In
-both hosts a worker runs the bindings' module-tree jobs through
-[`module-jobs.mjs`](../ide/page/module-jobs.mjs); the bindings join a module's
-path themselves, on the host's system, and a host gives only file-system calls.
+pause when the host has reported a change the engine may answer otherwise.
+Between calls the bindings keep what the last type drawing's referring texts
+gave, and release the texts they read once the stale ones pass
+`STALE_TEXT_LIMIT`; since WebAssembly memory never shrinks, the page starts
+another worker once the module has held more than `WORKER_MEMORY_LIMIT` through
+a pause of `WORKER_IDLE`. In both hosts a worker runs the bindings' module-tree
+jobs through [`module-jobs.mjs`](../ide/page/module-jobs.mjs); the bindings join
+a module's path themselves, on the host's system, and a host gives only
+file-system calls.
 
 In VS Code, [`ide/vscode/`](../ide/vscode/src/target.ts) takes that set from
 rust-analyzer, whose status report gives the set of each crate a file belongs

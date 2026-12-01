@@ -3,24 +3,30 @@
 
 use std::ops::Range;
 
-/// The UTF-16 offset of every character boundary of a text, by its byte.
-pub(crate) struct Offsets(Vec<u32>);
+/// Where a text's bytes and its UTF-16 code units part: after each character
+/// that takes more bytes than units, the byte and how many more bytes than
+/// units precede it. An ASCII text has none.
+pub(crate) struct Offsets(Vec<(usize, usize)>);
 
 impl Offsets {
     pub(crate) fn new(text: &str) -> Self {
-        let mut offsets = vec![0; text.len() + 1];
-        let mut offset = 0;
+        let mut apart = 0;
+        let mut parts = Vec::new();
         for (byte, character) in text.char_indices() {
-            offsets[byte] = offset;
-            offset += character.len_utf16() as u32;
+            let wider = character.len_utf8() - character.len_utf16();
+            if wider > 0 {
+                apart += wider;
+                parts.push((byte + character.len_utf8(), apart));
+            }
         }
-        offsets[text.len()] = offset;
-        Self(offsets)
+        Self(parts)
     }
 
     /// The UTF-16 offset of `byte`, a character boundary.
     pub(crate) fn at(&self, byte: usize) -> u32 {
-        self.0[byte]
+        let before = self.0.partition_point(|&(part, _)| part <= byte);
+        let apart = before.checked_sub(1).map_or(0, |last| self.0[last].1);
+        (byte - apart) as u32
     }
 
     /// The UTF-16 range of `bytes`, which character boundaries bound.
@@ -70,6 +76,22 @@ mod tests {
             }
         }
         (units == offset).then_some(text.len())
+    }
+
+    #[test]
+    fn every_boundary_counts_the_units_before_it() {
+        let text = "aé€𐐀b\u{10FFFF}🦀 Пример\n";
+        let mut units = 0;
+        for (byte, character) in text.char_indices() {
+            assert_eq!(Offsets::new(text).at(byte), units, "at {byte}");
+            units += character.len_utf16() as u32;
+        }
+        assert_eq!(Offsets::new(text).at(text.len()), units);
+    }
+
+    #[test]
+    fn an_ascii_text_keeps_no_parts() {
+        assert_eq!(Offsets::new("plain").0, []);
     }
 
     #[test]

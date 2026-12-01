@@ -3,9 +3,13 @@
 //! Every offset and range that crosses to JavaScript counts UTF-16 code units
 //! of the text as given, as JavaScript strings and the editors' APIs do; the
 //! column an error's message gives counts characters. A call answers in JSON, a
-//! string JavaScript owns, and the module forgets the text it parsed.
+//! string JavaScript owns. The module forgets the texts it read after each
+//! call, unless a type diagram keeps what its referring texts gave: then once
+//! its stale texts grow past [`STALE_TEXT_LIMIT`].
 
-use kaalang_compiler::SourceFile;
+use std::cell::Cell;
+
+use kaalang_compiler::{CfgSet, SourceFile};
 use wasm_bindgen::{JsError, prelude::wasm_bindgen};
 
 mod declared;
@@ -16,9 +20,29 @@ mod modules;
 mod types;
 mod utf16;
 
+/// How many bytes of stale text the module holds before it releases every
+/// text it read, and with them what a type diagram keeps. A text is stale once
+/// nothing kept points into it, as an edited focus's old versions are:
+/// proc-macro2 holds every text it read while a span may point into it, and
+/// releases them only all at once. The referring texts a type diagram keeps do
+/// not count. Higher, a type diagram reads its referring texts again less
+/// often; lower, the module holds less memory.
+const STALE_TEXT_LIMIT: usize = 8 * 1024 * 1024;
+
+thread_local! {
+    /// The bytes read since the module last released them.
+    static READ: Cell<usize> = const { Cell::new(0) };
+}
+
 /// `text` as the target `cfg` compiles it, or why it cannot be read.
 fn parse<'a>(text: &'a str, cfg: &str) -> Result<SourceFile<'a>, String> {
-    SourceFile::parse(text, &cfg.parse()?).map_err(|error| error.to_string())
+    read(text, &cfg.parse()?).map_err(|error| error.to_string())
+}
+
+/// `text` as `cfg` compiles it, counted in [`READ`].
+fn read<'a>(text: &'a str, cfg: &CfgSet) -> Result<SourceFile<'a>, kaalang_compiler::SourceError> {
+    READ.with(|read| read.set(read.get() + text.len()));
+    SourceFile::parse(text, cfg)
 }
 
 /// Draws the flow at `position` among those that the target `cfg` compiles in
@@ -36,6 +60,8 @@ fn parse<'a>(text: &'a str, cfg: &str) -> Result<SourceFile<'a>, String> {
 /// cfg set as `rustc --print cfg` prints it, empty for none. The answer is
 /// `null` when the selected flow is absent. When given, `path` selects the
 /// flow previously returned by [`declared_ranges`], even after other flows move.
+/// With `declared`, an answer that draws also lists under `"declared"` what
+/// `text` declares, as [`declared_ranges`] does, from the same reading.
 ///
 /// # Errors
 ///
@@ -48,8 +74,9 @@ pub fn draw_flow(
     position: usize,
     collapsed: &[u32],
     path: Option<String>,
+    declared: bool,
 ) -> Result<String, JsError> {
-    answer(draw::flow(text, cfg, position, collapsed, path))
+    answer(draw::flow(text, cfg, position, collapsed, path, declared))
 }
 
 /// Draws the type at `path` within `text`, read for the target `cfg`, as the
@@ -73,15 +100,23 @@ pub fn draw_flow(
 /// through module declarations to the file. These determine card order, rows,
 /// and headers; without every place, a header is the path within its file. An
 /// unreadable incoming file draws no card. The answer is `null` when no type
-/// has `path`.
+/// has `path`. With `declared`, an answer that draws also lists under
+/// `"declared"` what `text` declares, as [`declared_ranges`] does, from the
+/// same reading.
 ///
 /// # Errors
 ///
 /// Throws why the type cannot be drawn: `cfg`, `text`, or `context` does not
 /// parse, or the type is not valid.
 #[wasm_bindgen(js_name = drawType)]
-pub fn draw_type(text: &str, cfg: &str, path: &str, context: &str) -> Result<String, JsError> {
-    answer(types::ty(text, cfg, path, context))
+pub fn draw_type(
+    text: &str,
+    cfg: &str,
+    path: &str,
+    context: &str,
+    declared: bool,
+) -> Result<String, JsError> {
+    answer(types::ty(text, cfg, path, context, declared))
 }
 
 /// The UTF-16 start of the final identifier in each active relationship target
@@ -142,9 +177,16 @@ pub fn declared_ranges(text: &str, cfg: &str) -> Result<String, JsError> {
     answer(declared::ranges(text, cfg))
 }
 
-/// No span outlives a call. Release its source text before returning to the worker.
+/// Releases every text read, and what kept spans into them, before returning
+/// to the worker, unless a type diagram keeps referring texts and the stale
+/// texts stay within [`STALE_TEXT_LIMIT`].
 fn answer<T>(result: Result<T, String>) -> Result<T, JsError> {
-    proc_macro2::extra::invalidate_current_thread_spans();
+    let kept = types::kept_text();
+    if kept == 0 || READ.with(Cell::get).saturating_sub(kept) > STALE_TEXT_LIMIT {
+        types::forget();
+        proc_macro2::extra::invalidate_current_thread_spans();
+        READ.with(|read| read.set(0));
+    }
     result.map_err(|message| JsError::new(&message))
 }
 

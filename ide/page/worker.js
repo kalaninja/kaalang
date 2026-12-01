@@ -12,11 +12,13 @@ console.error = (...parts) => {
 
 /** @type {Promise<Record<string, (...args: unknown[]) => string>>} */
 let bindings;
+/** The instance's memory, which a call's answer reports the size of. */
+let memory;
 
 self.onmessage = async ({ data }) => {
   if (data.module) {
     bindings = import(data.glue).then((glue) => {
-      glue.initSync({ module: data.module });
+      ({ memory } = glue.initSync({ module: data.module }));
       return glue;
     });
     return;
@@ -25,13 +27,18 @@ self.onmessage = async ({ data }) => {
   panic = null;
   try {
     const glue = await bindings;
-    self.postMessage({ id, value: JSON.parse(glue[name](...args)) });
+    const value = JSON.parse(glue[name](...args));
+    self.postMessage({ id, value, memory: memory.buffer.byteLength });
   } catch (error) {
     // The bindings throw a plain `Error` for text they cannot draw; anything
     // else is a failed load or a trap, a `RuntimeError` or a `RangeError` for
     // the stack.
     if (Object.getPrototypeOf(error) === Error.prototype) {
-      self.postMessage({ id, error: error.message });
+      self.postMessage({
+        id,
+        error: error.message,
+        memory: memory.buffer.byteLength,
+      });
     } else {
       // V8's stack runs out before the module's on a deeply nested text.
       const deep = /call stack/.test(error.message);

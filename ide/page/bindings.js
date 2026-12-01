@@ -1,8 +1,27 @@
-// The page's side of the bindings: calls into a worker, started again after a
-// trap from the module compiled once.
+// The page's side of the bindings: calls into a worker, started again from the
+// module compiled once after a trap, or after a pause once it holds too much
+// memory.
 
 /** The module trapped; the call's answer is lost, the next call starts anew. */
 export class Crash extends Error {}
+
+/**
+ * How many bytes of memory the bindings' instance may hold after a pause of
+ * [WORKER_IDLE] milliseconds before the page ends its worker, and the next
+ * call starts another. WebAssembly memory never shrinks, so one large drawing
+ * would keep its peak for the page's life. Higher, the page restarts the
+ * worker less often and keeps what the bindings keep between calls longer;
+ * lower, it holds less memory.
+ */
+const WORKER_MEMORY_LIMIT = 64 * 1024 * 1024;
+
+/**
+ * How many milliseconds without a call a worker past [WORKER_MEMORY_LIMIT]
+ * waits before the page ends it: while the reader edits a drawing that needs
+ * that much, the worker and what it keeps stay. Higher, an edit after a pause
+ * less often reads everything again; lower, memory comes back sooner.
+ */
+export const WORKER_IDLE = 10_000;
 
 /**
  * @typedef {object} Hotspot
@@ -63,6 +82,8 @@ export function createBindings(wasm) {
   let declarations;
   /** @type {Map<number, {resolve: (value: any) => void, reject: (error: Error) => void}>} */
   const pending = new Map();
+  /** Ends a worker past the memory limit once no call came for a while. */
+  let idle;
 
   /** Ends the worker and fails every call it still holds. */
   function end(error) {
@@ -89,6 +110,16 @@ export function createBindings(wasm) {
     } else {
       call.reject(new Error(data.error));
     }
+    if (data.memory > WORKER_MEMORY_LIMIT && pending.size === 0) {
+      const grown = worker;
+      clearTimeout(idle);
+      idle = setTimeout(() => {
+        // Not one started since, nor one a call waits on.
+        if (worker !== grown || pending.size > 0) return;
+        worker.terminate();
+        worker = null;
+      }, WORKER_IDLE);
+    }
   }
 
   /**
@@ -96,6 +127,7 @@ export function createBindings(wasm) {
    * @param {unknown[]} args
    */
   async function call(name, ...args) {
+    clearTimeout(idle);
     compiled ??= compile(wasm.module);
     let module;
     try {
@@ -134,7 +166,24 @@ export function createBindings(wasm) {
     }
   }
 
+  /** Whether the declarations of `text` under `cfg` are read, or being read. */
+  const knows = (text, cfg) =>
+    declarations?.text === text &&
+    declarations.cfg === cfg &&
+    declarations.ranges !== null;
+
+  /** Draws with `name`, reading the declarations from the same parse when none are known. */
+  async function draw(name, text, cfg, ...args) {
+    const unknown = !knows(text, cfg);
+    const drawn = await call(name, text, cfg, ...args, unknown);
+    if (drawn?.declared && !knows(text, cfg)) {
+      declarations = { text, cfg, ranges: Promise.resolve(drawn.declared) };
+    }
+    return drawn;
+  }
+
   return {
+    knows,
     /**
      * @returns {Promise<{flow: number, path: string} | {type: string, datatype: boolean} | null>}
      */
@@ -170,12 +219,12 @@ export function createBindings(wasm) {
      * @returns {Promise<{svg: string, hotspots: Hotspot[], wires: Wire[], cycles: number[]} | null>}
      */
     drawFlow: (text, cfg, position, collapsed, path) =>
-      call("drawFlow", text, cfg, position, collapsed, path),
+      draw("drawFlow", text, cfg, position, collapsed, path),
     /**
      * @returns {Promise<{svg: string, hotspots: Hotspot[], cards: Card[]} | null>}
      */
     drawType: (text, cfg, path, context) =>
-      call("drawType", text, cfg, path, context),
+      draw("drawType", text, cfg, path, context),
   };
 }
 

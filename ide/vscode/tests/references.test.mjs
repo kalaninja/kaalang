@@ -30,7 +30,7 @@ const place = (module) => ({
  * only `Author` in `review` names the focus.
  */
 async function host(texts, analyzedPath = (file) => file) {
-  const state = { references: [root], queries: 0 };
+  const state = { references: [root], queries: 0, parses: 0, version: 1 };
   const uri = (key) => ({
     toString: () => key,
     scheme: "file",
@@ -42,7 +42,7 @@ async function host(texts, analyzedPath = (file) => file) {
       workspace: { getWorkspaceFolder: () => ({}) },
       commands: {
         executeCommand: async () =>
-          state.references.map((key) => ({
+          (state.during?.(), state.references).map((key) => ({
             uri: uri(key),
             range: {
               start: { line: 0, character: texts.get(key).indexOf("Focus") },
@@ -61,7 +61,10 @@ async function host(texts, analyzedPath = (file) => file) {
     "./documents": {
       openDocument: async (key) => ({
         uri: uri(key),
-        version: 1,
+        get version() {
+          return state.version;
+        },
+        getText: () => texts.get(key),
         positionAt: (offset) => ({ line: 0, character: offset }),
       }),
       documentText: async (uri) => texts.get(uri.toString()),
@@ -75,7 +78,10 @@ async function host(texts, analyzedPath = (file) => file) {
       }),
     },
     "./module-sources": {
-      relationshipTargets: async (text) => [text.indexOf("Author")],
+      relationshipTargets: async (text) => (
+        ++state.parses,
+        state.unreadable ? null : [text.indexOf("Author")]
+      ),
     },
     "./analyzer": {
       analyzerClient: () => ({}),
@@ -93,11 +99,11 @@ async function host(texts, analyzedPath = (file) => file) {
   compileFunction(await readFile(file, "utf8"), ["exports", "require"], {
     filename: fileURLToPath(file),
   })(exports, (name) => modules[name] ?? require(name));
-  return { ...exports, state };
+  return { ...exports, state, texts };
 }
 
-const referring = ({ referringFiles }) =>
-  referringFiles(root, focus.offset, () => {});
+const referring = ({ referringFiles, texts }) =>
+  referringFiles(root, focus.offset, texts.get(root), () => {});
 
 test("a reference search without a renaming use asks no definition", async () => {
   const texts = new Map([
@@ -198,4 +204,86 @@ test("a source change asks the definitions again", async () => {
   loaded.forgetReferences();
   await referring(loaded);
   assert.equal(loaded.state.queries, 2);
+});
+
+test("a search for a text the document no longer holds is left unanswered", async () => {
+  const texts = new Map([
+    [root, "struct Focus;"],
+    [review, author],
+  ]);
+  const { referringFiles } = await host(texts);
+  const answer = await referringFiles(
+    root,
+    focus.offset,
+    "struct Other;",
+    () => {},
+  );
+  assert.equal(answer, undefined);
+});
+
+test("an edit during a search that changes the text leaves it unanswered", async () => {
+  const texts = new Map([
+    [root, "struct Focus;"],
+    [review, author],
+  ]);
+  const loaded = await host(texts);
+  loaded.state.during = () => texts.set(root, "struct Focus; struct Other;");
+  assert.equal(
+    await loaded.referringFiles(root, focus.offset, "struct Focus;", () => {}),
+    undefined,
+  );
+});
+
+test("an edit during a search that leaves the text as it was keeps the answer", async () => {
+  const texts = new Map([
+    [root, "struct Focus;"],
+    [review, author],
+  ]);
+  const loaded = await host(texts);
+  loaded.state.during = () => {
+    loaded.state.version += 1;
+    loaded.forgetReferences(root, false);
+  };
+  assert.notEqual(await referring(loaded), undefined);
+});
+
+test("a change the page hears of during a search leaves it unanswered", async () => {
+  const texts = new Map([
+    [root, "struct Focus;"],
+    [review, author],
+  ]);
+  const loaded = await host(texts);
+  loaded.state.during = () => loaded.forgetReferences(review);
+  assert.equal(await referring(loaded), undefined);
+});
+
+test("a search parses a referring file's targets again only after it changes", async () => {
+  const texts = new Map([
+    [root, "struct Focus;"],
+    [alias, "pub use crate::Focus as Author;"],
+    [review, author],
+  ]);
+  const loaded = await host(texts);
+  loaded.state.references = [root, alias];
+  await referring(loaded);
+  await referring(loaded);
+  const unchanged = loaded.state.parses;
+  texts.set(review, `${author}\n`);
+  await referring(loaded);
+  assert.deepEqual([unchanged, loaded.state.parses], [1, 2]);
+});
+
+test("a file whose targets could not be read is read again", async () => {
+  const texts = new Map([
+    [root, "struct Focus;"],
+    [alias, "pub use crate::Focus as Author;"],
+    [review, author],
+  ]);
+  const loaded = await host(texts);
+  loaded.state.references = [root, alias];
+  loaded.state.unreadable = true;
+  await referring(loaded);
+  loaded.state.unreadable = false;
+  await referring(loaded);
+  assert.equal(loaded.state.parses, 2);
 });

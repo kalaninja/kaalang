@@ -19,6 +19,11 @@ class Modules(private val post: (JsonNode) -> Unit) {
     @Volatile private var closed = false
     /** Every file the last module trees read, by real path. */
     @Volatile private var known = emptySet<String>()
+    /**
+     * Each referring file's relationship targets, with the text and cfg set they were read from: a
+     * search parses again only a file that changed.
+     */
+    private val read = ConcurrentHashMap<String, Triple<String, String, List<Int>>>()
 
     /**
      * The module trees of the Cargo targets `roots`, `null` when the worker failed or the page
@@ -34,6 +39,20 @@ class Modules(private val post: (JsonNode) -> Unit) {
      * edit of it changes the trees too.
      */
     fun knows(path: String): Boolean = canonical(path) in known
+
+    /**
+     * The relationship targets of `text` at `path` under `cfg`, read once while they stay; `null`
+     * when the worker failed or the page went.
+     */
+    fun relationshipTargets(path: String, text: String, cfg: String): List<Int>? {
+        read[path]?.let { (kept, keptCfg, targets) ->
+            if (kept == text && keptCfg == cfg) return targets
+        }
+        return call("relationshipTargets", text, cfg)
+            ?.let(json::readTree)
+            ?.map { it.asInt() }
+            ?.also { read[path] = Triple(text, cfg, it) }
+    }
 
     /**
      * The bindings' answer to `name` as text, or `null` when the worker failed or the page went.
@@ -65,7 +84,10 @@ class Modules(private val post: (JsonNode) -> Unit) {
     }
 
     /** Forgets what the trees read of `path`, or of every file. */
-    fun forget(path: String?) = post(job(0, "forget").apply { withArray("args").add(path) })
+    fun forget(path: String?) {
+        if (path == null) read.clear()
+        post(job(0, "forget").apply { withArray("args").add(path) })
+    }
 
     private fun job(id: Int, name: String) =
         message("modules").put("id", id).put("name", name).also { it.putArray("args") }

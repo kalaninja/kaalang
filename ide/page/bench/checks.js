@@ -1,6 +1,7 @@
 // Plays the page's races against the real worker, timing its answers through a
 // wrapped `Worker`.
 
+import { WORKER_IDLE } from "../bindings.js";
 import { SETTLE, start } from "../page.js";
 
 const built = new URL("/target/wasm/web/", location.href);
@@ -59,19 +60,29 @@ const deep = flow.replace(
   `return ${"(".repeat(nested)}first${")".repeat(nested)}`,
 );
 
-/** Each runs once with a call's name: as the page posts it, or before its answer lands. */
-const hooks = { posted: null, answering: null };
+/**
+ * Each runs once with a call's name: as the page posts it, or before its
+ * answer lands; `memory`, when set, stands for the size each answer reports.
+ */
+const hooks = { posted: null, answering: null, memory: null };
 let sent = 0;
 let answered = 0;
+/** How many workers pages have started. */
+let workers = 0;
 window.Worker = class extends Worker {
   #names = new Map();
+
+  constructor(...args) {
+    super(...args);
+    workers += 1;
+  }
 
   postMessage(message, ...rest) {
     super.postMessage(message, ...rest);
     if (message.name) {
       sent += 1;
       this.#names.set(message.id, message.name);
-      hooks.posted?.(message.name);
+      hooks.posted?.(message.name, message.args);
     }
   }
 
@@ -79,6 +90,7 @@ window.Worker = class extends Worker {
     super.onmessage = (event) => {
       answered += 1;
       hooks.answering?.(this.#names.get(event.data.id));
+      if (hooks.memory !== null) event.data.memory = hooks.memory;
       listener(event);
     };
   }
@@ -292,8 +304,9 @@ const checks = {
   async "cursor moves reuse one declaration index per source and cfg"() {
     const page = open();
     let indexes = 0;
-    hooks.posted = (name) => {
-      if (name === "declaredRanges") ++indexes;
+    // A drawing reads the declarations when it asks for them last.
+    hooks.posted = (name, args) => {
+      if (name === "declaredRanges" || args.at(-1) === true) ++indexes;
     };
     const source = two("alpha", "beta");
     page.show(source, source.indexOf("alpha"));
@@ -306,6 +319,38 @@ const checks = {
     page.show("// 🦀\n" + source, 0);
     await settled();
     return indexes === 3 && page.flow() === "beta";
+  },
+  async "a flow an edit breaks lets the cursor reach another flow"() {
+    const page = open();
+    const source = two("alpha", "beta");
+    page.show(source, source.indexOf("alpha"));
+    await settled();
+    const broken = source.replace(
+      "|first| return first;",
+      "|missing| return missing;",
+    );
+    page.show(broken, broken.indexOf("alpha"));
+    await settled();
+    const banner = page.banner();
+    page.show(broken, broken.indexOf("beta"));
+    await settled();
+    return banner !== null && page.banner() === null && page.flow() === "beta";
+  },
+  async "an edit reads its text once and draws what the cursor is in"() {
+    const page = open();
+    const source = two("alpha", "beta");
+    page.show(source, source.indexOf("alpha"));
+    await settled();
+    const reads = [];
+    hooks.posted = (name) => reads.push(name);
+    const edited = `// An edit.\n${source}`;
+    page.show(edited, edited.indexOf("alpha"));
+    await settled();
+    const once = String(reads) === "drawFlow" && page.flow() === "alpha";
+    const moved = `${edited}\n`;
+    page.show(moved, moved.indexOf("beta"));
+    await settled();
+    return once && page.flow() === "beta";
   },
   async "a click on a visible generic argument uses the browser's glyph geometry"() {
     const page = open();
@@ -325,6 +370,19 @@ const checks = {
       if (jump.type !== "definition" || jump.offset !== offset) return false;
     }
     return true;
+  },
+  async "a document without its text moves the cursor in the text the page has"() {
+    const page = open();
+    const source = two("alpha", "beta");
+    page.show(source, source.indexOf("alpha"));
+    await settled();
+    page.receive({
+      type: "document",
+      uri: "a",
+      cursor: source.indexOf("beta"),
+    });
+    await settled();
+    return page.flow() === "beta";
   },
   async "the last flow follows its path when another flow moves into its position"() {
     const page = open();
@@ -724,6 +782,40 @@ const checks = {
     return again.id !== asked.id && again.offset === asked.offset;
   },
 
+  async "a search names the text its offset counts in"() {
+    const page = open();
+    page.show(member, member.indexOf("Member"));
+    await settled();
+    const added = "// An edit above the type.\n";
+    page.show(added + member, 0);
+    await settled();
+    const [first, second] = page.requests;
+    return first.text === member && second.text === added + member;
+  },
+
+  async "a change before an edit's drawing asks nothing for the last text"() {
+    const page = open();
+    const cursor = types.indexOf("Member {");
+    page.show(types, cursor);
+    await settled();
+    page.refer(page.requests[0], types, [types.indexOf("Member, ")]);
+    await settled();
+    // A text that does not parse draws nothing until the next edit.
+    page.show(types.replace("id: u8,", "id: u8,,"), cursor);
+    page.receive({ type: "changed" });
+    await wait(SETTLE + 100);
+    await settled();
+    const fixed = types.replace("id: u8,", "id: u8,\n    rank: u8,");
+    page.show(fixed, cursor);
+    await settled();
+    const asked = page.requests.filter((r) => r.type === "referrers");
+    return (
+      asked.length === 2 &&
+      asked[1].text === fixed &&
+      page.fieldNames().includes("rank")
+    );
+  },
+
   async "an edit asks for the cfg set again once changes pause"() {
     const page = open();
     page.show(flow, inFlow);
@@ -784,6 +876,23 @@ const checks = {
     return end > 0 && Math.abs(under() - before) < 1;
   },
 
+  async "a worker grown past the memory limit gives way to a new one after a pause"() {
+    const page = open();
+    const before = workers;
+    hooks.memory = Infinity;
+    page.show(flow, inFlow);
+    await settled();
+    page.show(flow.replace("settle", "busy"), inFlow);
+    await settled();
+    // A worker in use keeps its memory.
+    const busy = workers - before;
+    hooks.memory = null;
+    await wait(WORKER_IDLE + 500);
+    page.show(flow.replace("settle", "again"), inFlow);
+    await settled();
+    return busy === 1 && workers - before === 2 && page.flow() === "again";
+  },
+
   async "after a trap, the next text draws"() {
     const page = open();
     page.show(deep, inFlow);
@@ -798,7 +907,7 @@ const checks = {
 const results = document.querySelector("#results");
 let failed = 0;
 for (const [name, check] of Object.entries(checks)) {
-  hooks.posted = hooks.answering = null;
+  hooks.posted = hooks.answering = hooks.memory = null;
   sent = answered = 0;
   let passed = false;
   try {

@@ -43,9 +43,11 @@ export const SETTLE = 1000;
  * Starts the page in `root`. Messages are plain objects; positions count
  * UTF-16 code units of the text.
  *
- * From the host:
- * - `{type: "document", uri, text, cursor, waitForTarget?}` on opening a
- *   document, on every edit, and on every cursor move. A host that will answer
+ * From the host, which holds a hidden page's `document` and `changed` until
+ * the page shows again, and then sends the latest of each:
+ * - `{type: "document", uri, text?, cursor, waitForTarget?}` on opening a
+ *   document, on every edit, and on every cursor move, `text` left out when
+ *   the page has it since `ready`. A host that will answer
  *   `target` with a set can defer the first type drawing until then;
  * - `{type: "target", id, cfg}` in answer to `target`;
  * - `{type: "types", id, types}` in answer to `types`, at once or in parts:
@@ -56,13 +58,15 @@ export const SETTLE = 1000;
  *   focus in, the focus's own included, read once, in the crate the engine
  *   reads it in, with the references' `offsets`. A `place` is where a text
  *   stands in the workspace's module tree, as `drawType` takes it. The focus
- *   draws in the cfg set of `target`. A host leaves a search it could not
- *   finish unanswered, as when the sources change during it: the page keeps
- *   the cards it has, and asks again after an edit of its own text and after
- *   `changed`;
+ *   draws in the cfg set of `target`. A host leaves a search unanswered only
+ *   when it could not finish it: when the document no longer holds the text
+ *   asked about, or another source changes during it, which it reports as
+ *   `changed`. The page keeps the cards it has, and asks again after an edit
+ *   of its own text and after `changed`;
  * - `{type: "changed"}` at once for any change but an edit of the document's
- *   own text, when the engine may answer `target` or `referrers` otherwise: it
- *   has analyzed more, or another source or a manifest changed;
+ *   own text the page sees, when the engine may answer `target` or `referrers`
+ *   otherwise: it has analyzed more, another source or a manifest changed, or
+ *   the document changed while the page was hidden;
  * - `{type: "view", view}` after `ready`: the view the page last sent, as
  *   sent, or nothing before it sent any;
  * - `{type: "session", session}` after `view`, before the document: the
@@ -86,8 +90,9 @@ export const SETTLE = 1000;
  * - `{type: "types", id, uri, offsets, captures}` for the types of the values
  *   bound at these offsets, as the editor's hover gives them, with each
  *   value's captures at the same position; each answer repeats `id`;
- * - `{type: "referrers", id, uri, offset}` for the references to the type
- *   named at this offset of that document, as the editor's engine finds them;
+ * - `{type: "referrers", id, uri, offset, text}` for the references to the
+ *   type named at this offset of that document while it holds `text`, as the
+ *   editor's engine finds them;
  * - `{type: "back"}` and `{type: "forward"}` for a mouse's back and forward
  *   buttons, which go through the editor's own history;
  * - `{type: "drawn"}` once the diagram's place holds other content, for a host
@@ -185,7 +190,7 @@ export function start(root, host) {
     clearTimeout(settling);
     settling = setTimeout(() => {
       askTarget();
-      if (refresh) type?.refresh(host);
+      if (refresh) type?.refresh(host, state.text);
       refresh = false;
     }, SETTLE);
   }
@@ -206,17 +211,43 @@ export function start(root, host) {
     const current = generation;
     const { text, cfg, cursor } = state;
     const cycles = folded();
-    try {
+    // After an edit the cursor is most likely in what it showed: the drawing
+    // reads the declarations from its own parse, and draws again if not.
+    const guessed =
+      state.declared !== null &&
+      !state.waitingForTarget &&
+      !bindings.knows(text, cfg);
+    let shown = state.declared;
+    /** Whether the cursor is elsewhere than the guess drew, which it follows. */
+    async function moved() {
       const declared = await bindings.declaredAt(text, cfg, cursor);
-      if (current !== generation) {
-        return;
+      if (current !== generation || declared === null) return false;
+      state.declared = declared;
+      // A repeated path draws the flow at its old position, so that must hold too.
+      if (
+        declared.type === shown.type &&
+        declared.path === shown.path &&
+        declared.flow === shown.flow
+      ) {
+        shown = declared;
+        return false;
       }
-      // The first target can uncover a type hidden in the default cfg.
-      if (state.waitingForTarget && declared?.flow === undefined) return;
-      if (declared !== null) {
-        state.declared = declared;
+      schedule(0);
+      return true;
+    }
+    try {
+      if (!guessed) {
+        const declared = await bindings.declaredAt(text, cfg, cursor);
+        if (current !== generation) {
+          return;
+        }
+        // The first target can uncover a type hidden in the default cfg.
+        if (state.waitingForTarget && declared?.flow === undefined) return;
+        if (declared !== null) {
+          state.declared = declared;
+        }
       }
-      const shown = state.declared ??
+      shown = state.declared ??
         (await bindings.first(text, cfg)) ?? { flow: 0 };
       if (current !== generation) {
         return;
@@ -270,8 +301,9 @@ export function start(root, host) {
         schedule(0);
         return;
       }
+      if (guessed && ((await moved()) || current !== generation)) return;
       if (result?.cards) {
-        type.ask(host, uris[0], result.cards[0].start);
+        type.ask(host, uris[0], result.cards[0].start, text);
         if (current !== generation || !type.canPublish()) return;
       }
       // A type's diagram has no cycle to collapse.
@@ -310,6 +342,12 @@ export function start(root, host) {
     } catch (error) {
       if (current !== generation) {
         return;
+      }
+      // A guess that does not draw leaves the text's declarations unread;
+      // their parse error, if any, is the one to show.
+      if (guessed && !(error instanceof Crash)) {
+        const elsewhere = await moved().catch(() => false);
+        if (elsewhere || current !== generation) return;
       }
       if (!drawn) redraw("");
       show(
@@ -712,10 +750,12 @@ export function start(root, host) {
   return (message) => {
     switch (message.type) {
       case "document": {
+        // A host leaves out the text the page has.
+        const text = message.text ?? state.text;
         const cycles = collapsed.get(message.uri);
-        if (cycles !== undefined && cycles.text !== message.text) {
-          cycles.positions = carry(cycles.positions, cycles.text, message.text);
-          cycles.text = message.text;
+        if (cycles !== undefined && cycles.text !== text) {
+          cycles.positions = carry(cycles.positions, cycles.text, text);
+          cycles.text = text;
           if (cycles.positions.length === 0) collapsed.delete(message.uri);
           remember();
         }
@@ -734,15 +774,15 @@ export function start(root, host) {
               : "",
           );
           askTarget();
-        } else if (message.text !== state.text) {
+        } else if (text !== state.text) {
           settle(false);
         }
-        if (message.text !== state.text) {
+        if (text !== state.text) {
           // A list's offsets count in the text it was opened on.
           close();
           type?.edited();
         }
-        state.text = message.text;
+        state.text = text;
         state.cursor = message.cursor;
         schedule(PAUSE);
         break;

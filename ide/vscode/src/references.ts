@@ -20,10 +20,33 @@ function sourceRevision() {
 }
 
 let current = sourceRevision();
+/**
+ * Each referring file's relationship targets, with the text and cfg set they
+ * were read from: a search parses again only a file that changed.
+ */
+const targetsRead = new Map<
+  string,
+  { text: string; cfg: string; targets: Promise<number[] | null> }
+>();
+/**
+ * Counts the source, configuration and workspace changes the host reports as
+ * `changed`, after which the page asks again: a search they overtake leaves
+ * its answer out.
+ */
+let reported = 0;
 
-/** A source, configuration or workspace change can move declarations and their references. */
-export function forgetReferences(source?: vscode.Uri | string): void {
+/**
+ * A source, configuration or workspace change can move declarations and their
+ * references. An edit of the text the page follows goes unreported: a search
+ * checks that text itself.
+ */
+export function forgetReferences(
+  source?: vscode.Uri | string,
+  report = true,
+): void {
   current = sourceRevision();
+  if (report) ++reported;
+  if (!source) targetsRead.clear();
   if (typeof source === "string") forgetModules(source);
   else if (!source || source.scheme === "file") forgetModules(source?.fsPath);
 }
@@ -47,20 +70,24 @@ async function batch<T, U>(
 
 /**
  * The texts of the workspace that refer to the type named at `offset` of
- * `source`, each read once, in the crate rust-analyzer reads it in, with the
- * offsets of the relationship targets that name the type, and where each
- * stands in the module tree. `undefined` when the source or the workspace
- * changed meanwhile.
+ * `source` while it holds `text`, each read once, in the crate rust-analyzer
+ * reads it in, with the offsets of the relationship targets that name the
+ * type, and where each stands in the module tree. `undefined` when `source`
+ * does not hold `text` before or after the search, or a reported change
+ * overtook it.
  */
 export async function referringFiles(
   source: string,
   offset: number,
+  text: string,
   log: (line: string) => void,
 ) {
   const revision = current;
+  const seen = reported;
   const document = await openDocument(source);
   if (document === undefined) return { files: [] };
-  const { version } = document;
+  const overtaken = () => document.getText() !== text || reported !== seen;
+  if (overtaken()) return undefined;
   const name = document.positionAt(offset);
   const [focus, references] = await Promise.all([
     located(document.uri, log, offset),
@@ -103,7 +130,7 @@ export async function referringFiles(
       if (!found.has(key)) found.set(key, []);
     }
   }
-  if (document.version !== version || revision !== current) return undefined;
+  if (overtaken()) return undefined;
   const files = await batch([...found], async ([key, positions]) => {
     try {
       const uri = vscode.Uri.parse(key);
@@ -133,7 +160,7 @@ export async function referringFiles(
       return [];
     }
   });
-  if (document.version !== version || revision !== current) return undefined;
+  if (overtaken()) return undefined;
   return {
     focus: { place: focus.place },
     files: files.flat(),
@@ -191,6 +218,20 @@ function afterGap(text: string, offset: number): number {
   return offset;
 }
 
+/** The relationship targets of `text` at `uri`, read once while it and `cfg` stay. */
+function targetsOf(uri: string, text: string, cfg: string) {
+  const kept = targetsRead.get(uri);
+  if (kept?.text === text && kept.cfg === cfg) return kept.targets;
+  const targets = relationshipTargets(text, cfg);
+  targetsRead.set(uri, { text, cfg, targets });
+  // A file that does not parse, or a failed worker, is read again.
+  void targets.then((found) => {
+    if (found === null && targetsRead.get(uri)?.targets === targets)
+      targetsRead.delete(uri);
+  });
+  return targets;
+}
+
 /** A reference and its definition can use a symlink and its real path. */
 function physical(uri: string): string {
   const file = vscode.Uri.parse(uri);
@@ -211,7 +252,7 @@ async function namingFocus(
   revision: typeof current,
 ): Promise<number[]> {
   const client = analyzerClient();
-  const targets = await relationshipTargets(text, cfg);
+  const targets = await targetsOf(uri, text, cfg);
   if (!client || !targets) return [];
   const focusPath = physical(focus.uri);
   const { resolved } = revision;

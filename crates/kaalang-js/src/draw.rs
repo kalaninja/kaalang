@@ -19,6 +19,9 @@ struct Drawn {
     /// Where each cycle of the flow starts, in source order, drawn or inside a
     /// collapsed one.
     cycles: Vec<u32>,
+    /// What the text declares, when asked.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    declared: Option<serde_json::Value>,
 }
 
 /// A [`kaalang_svg::Hotspot`] with its spans as UTF-16 ranges.
@@ -76,7 +79,10 @@ pub(crate) fn flow(
     position: usize,
     collapsed: &[u32],
     path: Option<String>,
+    declared: bool,
 ) -> Result<String, String> {
+    // A flow's diagram reads no referring text: their spans need not stay.
+    crate::types::forget();
     let file = crate::parse(text, cfg)?;
     let collapsed = utf16::bytes(text, collapsed);
     let collapsed = |start| collapsed.contains(&start);
@@ -91,6 +97,7 @@ pub(crate) fn flow(
         return Ok("null".into());
     };
     let offsets = utf16::Offsets::new(text);
+    let declared = declared.then(|| crate::declared::listed(&file, &offsets));
     let range = |span| offsets.range(&file.range(span));
     let by_binding = captures(&flow.model, range);
     let descriptions: BTreeMap<u32, String> = flow
@@ -167,6 +174,7 @@ pub(crate) fn flow(
         hotspots,
         wires,
         cycles,
+        declared,
     })
     .expect("a diagram serializes"))
 }
@@ -257,7 +265,7 @@ fn pick(condition: bool, first: u8) -> u8 {
 
     /// The diagram of the first flow in `source`, as JSON.
     fn drawn(source: &str) -> Value {
-        serde_json::from_str(&flow(source, "", 0, &[], None).unwrap()).unwrap()
+        serde_json::from_str(&flow(source, "", 0, &[], None, false).unwrap()).unwrap()
     }
 
     /// The ribbon of a hotspot of `drawn`, from the answer's table.
@@ -365,7 +373,7 @@ fn pick(condition: bool, first: u8) -> u8 {
 
     /// The diagram of [`NESTED`] with the cycles at `collapsed` as one node.
     fn nested(collapsed: &[u32]) -> Value {
-        serde_json::from_str(&flow(NESTED, "", 0, collapsed, None).unwrap()).unwrap()
+        serde_json::from_str(&flow(NESTED, "", 0, collapsed, None, false).unwrap()).unwrap()
     }
 
     /// Where each cycle hotspot of `drawn` starts, and whether it is collapsed.
@@ -430,21 +438,32 @@ fn pick(condition: bool, first: u8) -> u8 {
     #[test]
     fn text_that_does_not_parse_says_so() {
         assert!(
-            flow("fn", "", 0, &[], None)
+            flow("fn", "", 0, &[], None, false)
                 .unwrap_err()
                 .contains("could not parse")
         );
     }
 
     #[test]
+    fn a_drawing_lists_the_declarations_only_when_asked() {
+        let drawn = |declared| -> Value {
+            serde_json::from_str(&flow(SOURCE, "", 0, &[], None, declared).unwrap()).unwrap()
+        };
+        let listed: Value =
+            serde_json::from_str(&crate::declared::ranges(SOURCE, "").unwrap()).unwrap();
+        assert_eq!(drawn(true)["declared"], listed);
+        assert!(drawn(false).get("declared").is_none());
+    }
+
+    #[test]
     fn no_flow_at_a_position_draws_nothing() {
-        assert_eq!(flow(SOURCE, "", 1, &[], None), Ok("null".into()));
+        assert_eq!(flow(SOURCE, "", 1, &[], None, false), Ok("null".into()));
     }
 
     #[test]
     fn a_cfg_that_does_not_parse_says_so() {
         assert!(
-            flow(SOURCE, "not a cfg", 0, &[], None)
+            flow(SOURCE, "not a cfg", 0, &[], None, false)
                 .unwrap_err()
                 .contains("not a cfg")
         );

@@ -1,5 +1,10 @@
 //! What [`crate::draw_type`] answers: a type diagram's SVG and its hotspots.
 
+use std::{
+    cell::RefCell,
+    hash::{Hash, Hasher},
+};
+
 use kaalang_compiler::{SourceError, SourceFile, SourceType};
 use kaalang_render::CardPath;
 use kaalang_svg::{CardError, HotspotKind, TypeCard, TypeOptions};
@@ -51,22 +56,100 @@ struct File {
     references: References,
 }
 
-/// A text read for its target, with the references in it as bytes.
-struct Source<'a> {
-    file: SourceFile<'a>,
-    offsets: utf16::Offsets,
-    references: Vec<usize>,
-    editor: &'a References,
+thread_local! {
+    /// What each referring text of the last drawing gave, kept while a drawing
+    /// passes it again as it was: reading them all costs more than drawing.
+    static KEPT: RefCell<Vec<Kept>> = RefCell::default();
 }
 
-impl<'a> Source<'a> {
-    fn read(text: &'a str, cfg: &str, editor: &'a References) -> Result<Self, String> {
-        Ok(Self {
-            file: crate::parse(text, cfg)?,
+/// Forgets what the referring texts gave, as their spans are released.
+pub(crate) fn forget() {
+    KEPT.with(|kept| kept.borrow_mut().clear());
+}
+
+/// The bytes of the referring texts whose readings are kept: the texts the
+/// readings' spans need.
+pub(crate) fn kept_text() -> usize {
+    KEPT.with(|kept| {
+        kept.borrow()
+            .iter()
+            .filter(|kept| kept.reading.is_some())
+            .map(|kept| kept.text.0)
+            .sum()
+    })
+}
+
+/// What a referring text gave, nothing when it cannot be read, by the text's
+/// length and hash, its cfg set, and its references. The text's place changes
+/// what it gives nothing but the cards' places, which follow the latest.
+struct Kept {
+    text: (usize, u64),
+    cfg: String,
+    offsets: Vec<u32>,
+    reading: Option<Reading>,
+}
+
+impl Kept {
+    fn read(file: File, text: (usize, u64)) -> Self {
+        let reading = if file.references.offsets.is_empty() {
+            None
+        } else {
+            crate::parse(&file.text, &file.cfg)
+                .ok()
+                .map(|parsed| Reading::new(&parsed, &file.text, &file.references, None))
+        };
+        Self {
+            text,
+            cfg: file.cfg,
+            offsets: file.references.offsets,
+            reading,
+        }
+    }
+
+    fn is(&self, file: &File, text: (usize, u64)) -> bool {
+        self.cfg == file.cfg && self.offsets == file.references.offsets && self.text == text
+    }
+}
+
+/// A text's length and hash, which tell two texts apart without either.
+fn fingerprint(text: &str) -> (usize, u64) {
+    let mut hasher = std::hash::DefaultHasher::new();
+    text.hash(&mut hasher);
+    (text.len(), hasher.finish())
+}
+
+/// A text as a drawing reads it: how its spans become UTF-16 ranges, where it
+/// stands, and each type its references reach, with the positions of the
+/// relationships they reach; its type is `None` when not valid, and for the
+/// focus itself, which the drawing has.
+struct Reading {
+    offsets: utf16::Offsets,
+    /// What the reading skipped before the text: a byte order mark, a shebang.
+    prefix: usize,
+    place: Option<Place>,
+    reached: Vec<(String, Vec<usize>, Option<SourceType>)>,
+}
+
+impl Reading {
+    /// `file`, read from `text`; the type at `own` is the focus, which it
+    /// does not read again.
+    fn new(file: &SourceFile, text: &str, editor: &References, own: Option<&SourceType>) -> Self {
+        let reached: Vec<_> = file
+            .referring(&utf16::bytes(text, &editor.offsets))
+            .into_iter()
+            .map(|(path, relationships)| {
+                let ty = (own.map(|own| &own.path) != Some(&path))
+                    .then(|| file.ty(&path).ok())
+                    .flatten();
+                (path, relationships, ty)
+            })
+            .collect();
+        Self {
             offsets: utf16::Offsets::new(text),
-            references: utf16::bytes(text, &editor.offsets),
-            editor,
-        })
+            prefix: file.prefix(),
+            place: editor.place.clone(),
+            reached,
+        }
     }
 
     fn card(&self, number: usize, ty: &SourceType) -> Card {
@@ -82,15 +165,16 @@ impl<'a> Source<'a> {
     /// Where `ty` of this text stands, when the editor placed the text.
     fn place_of(&self, ty: &SourceType) -> Option<Place> {
         let offset = self.range(ty.name.span()).0;
-        self.editor
-            .place
+        self.place
             .as_ref()
             .map(|place| place.of_type(&ty.path, offset))
     }
 
     /// The UTF-16 range of `span`, a span of this text.
     fn range(&self, span: proc_macro2::Span) -> (u32, u32) {
-        self.offsets.range(&self.file.range(span))
+        let range = span.byte_range();
+        self.offsets
+            .range(&(self.prefix + range.start..self.prefix + range.end))
     }
 }
 
@@ -100,6 +184,9 @@ struct Drawn {
     hotspots: Vec<Spot>,
     /// Every card, the focus first, then the incoming ones in drawing order.
     cards: Vec<Card>,
+    /// What the focus's text declares, when asked.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    declared: Option<serde_json::Value>,
 }
 
 /// A [`kaalang_svg::Hotspot`] with its span as a UTF-16 range of its source.
@@ -129,42 +216,73 @@ struct Card {
 }
 
 /// One incoming card before it is drawn.
-struct Incoming {
+struct Incoming<'a> {
     source: usize,
-    ty: SourceType,
-    relationships: Vec<usize>,
+    ty: &'a SourceType,
+    relationships: &'a [usize],
     place: Option<Place>,
 }
 
 /// The answer as JSON, `null` when no type has `path` in `text`, or why the
 /// diagram cannot be drawn. A text of `context` that cannot be read, or a type
 /// of one that is not valid, draws no card.
-pub(crate) fn ty(text: &str, cfg: &str, path: &str, context: &str) -> Result<String, String> {
+pub(crate) fn ty(
+    text: &str,
+    cfg: &str,
+    path: &str,
+    context: &str,
+    declared: bool,
+) -> Result<String, String> {
     let context: Context = if context.is_empty() {
         Context::default()
     } else {
         serde_json::from_str(context).map_err(|error| error.to_string())?
     };
-    let focus_source = Source::read(text, cfg, &context.focus)?;
-    let focus = match focus_source.file.ty(path) {
+    let file = crate::parse(text, cfg)?;
+    let focus = match file.ty(path) {
         Err(SourceError::TypeNotFound(_)) => return Ok("null".into()),
         focus => focus.map_err(|error| error.to_string())?,
     };
-    // Each source by its number: the focus's text, then each file's.
-    let sources: Vec<Option<Source>> = std::iter::once(Some(focus_source))
-        .chain(context.files.iter().map(|file| {
-            if file.references.offsets.is_empty() {
-                return None;
-            }
-            Source::read(&file.text, &file.cfg, &file.references).ok()
-        }))
-        .collect();
+    let own = Reading::new(&file, text, &context.focus, Some(&focus));
+    let declared = declared.then(|| crate::declared::listed(&file, &own.offsets));
+    KEPT.with(|kept| {
+        let mut kept = kept.borrow_mut();
+        let mut last: Vec<Option<Kept>> = kept.drain(..).map(Some).collect();
+        for file in context.files {
+            let text = fingerprint(&file.text);
+            let again = last
+                .iter_mut()
+                .find(|other| other.as_ref().is_some_and(|other| other.is(&file, text)))
+                .and_then(Option::take);
+            kept.push(match again {
+                Some(mut again) => {
+                    if let Some(reading) = &mut again.reading {
+                        reading.place = file.references.place;
+                    }
+                    again
+                }
+                None => Kept::read(file, text),
+            });
+        }
+        // Each reading by its source's number: the focus's text, then each file's.
+        let readings: Vec<Option<&Reading>> = std::iter::once(Some(&own))
+            .chain(kept.iter().map(|kept| kept.reading.as_ref()))
+            .collect();
+        drawn(&focus, &readings, declared)
+    })
+}
 
-    let source = |number: usize| sources[number].as_ref().expect("a card's source is read");
-    let place = source(0).place_of(&focus);
-    let (own, mut incoming) = cards(&sources, &focus, place.as_ref());
+/// The answer for `focus` under what `readings` reach.
+fn drawn(
+    focus: &SourceType,
+    readings: &[Option<&Reading>],
+    declared: Option<serde_json::Value>,
+) -> Result<String, String> {
+    let reading = |number: usize| readings[number].expect("a card's source is read");
+    let place = reading(0).place_of(focus);
+    let (own, mut incoming) = cards(readings, focus, place.as_ref());
     let (svg, hotspots) = loop {
-        match draw(&focus, &own, &incoming, place.as_ref()) {
+        match draw(focus, &own, &incoming, place.as_ref()) {
             Ok(drawn) => break drawn,
             Err(CardError { card: 0, error }) => return Err(error.to_string()),
             Err(error) => {
@@ -194,7 +312,7 @@ pub(crate) fn ty(text: &str, cfg: &str, path: &str, context: &str) -> Result<Str
             };
             let number = card_source(card);
             let (start, end) =
-                source(number).range(hotspot.span.expect("a card's hotspot has a span"));
+                reading(number).range(hotspot.span.expect("a card's hotspot has a span"));
             Spot {
                 field_text: hotspot.field_text.as_ref().map(|field| {
                     let (start, end) = utf16::Offsets::new(&field.text).range(&field.range);
@@ -216,14 +334,15 @@ pub(crate) fn ty(text: &str, cfg: &str, path: &str, context: &str) -> Result<Str
             }
         })
         .collect();
-    let cards = std::iter::once((0, &focus))
-        .chain(incoming.iter().map(|card| (card.source, &card.ty)))
-        .map(|(number, ty)| source(number).card(number, ty))
+    let cards = std::iter::once((0, focus))
+        .chain(incoming.iter().map(|card| (card.source, card.ty)))
+        .map(|(number, ty)| reading(number).card(number, ty))
         .collect();
     Ok(serde_json::to_string(&Drawn {
         svg,
         hotspots,
         cards,
+        declared,
     })
     .expect("a diagram serializes"))
 }
@@ -245,9 +364,9 @@ fn draw(
         .iter()
         .zip(&headers)
         .map(|(card, header)| TypeCard {
-            ty: &card.ty,
+            ty: card.ty,
             header,
-            relationships: &card.relationships,
+            relationships: card.relationships,
         })
         .collect();
     let groups: Vec<_> = incoming
@@ -263,12 +382,12 @@ fn draw(
 }
 
 /// The relationships of `focus`, from source 0, to itself, and every incoming
-/// card the references in `sources` reach.
-fn cards(
-    sources: &[Option<Source<'_>>],
+/// card the references in `readings` reach.
+fn cards<'a>(
+    readings: &[Option<&'a Reading>],
     focus: &SourceType,
     place: Option<&Place>,
-) -> (Vec<usize>, Vec<Incoming>) {
+) -> (Vec<usize>, Vec<Incoming<'a>>) {
     // A `Self` target is always the focus's own.
     let mut own: Vec<usize> = (0..)
         .zip(&focus.relationships)
@@ -276,17 +395,17 @@ fn cards(
         .map(|(position, _)| position)
         .collect();
     let mut incoming = Vec::new();
-    for (number, source) in sources.iter().enumerate() {
-        let Some(source) = source else { continue };
-        for (referring, relationships) in source.file.referring(&source.references) {
-            if number == 0 && referring == focus.path {
+    for (number, reading) in readings.iter().enumerate() {
+        let Some(reading) = reading else { continue };
+        for (referring, relationships, ty) in &reading.reached {
+            if number == 0 && *referring == focus.path {
                 own.extend(relationships);
                 continue;
             }
-            if let Ok(ty) = source.file.ty(&referring) {
+            if let Some(ty) = ty {
                 incoming.push(Incoming {
                     source: number,
-                    place: source.place_of(&ty),
+                    place: reading.place_of(ty),
                     ty,
                     relationships,
                 });
@@ -329,7 +448,7 @@ fn headers(
             let paths: Vec<String> = incoming
                 .iter()
                 .zip(&placed)
-                .map(|(card, other)| rooted(&card.ty, other).1)
+                .map(|(card, other)| rooted(card.ty, other).1)
                 .collect();
             let cards: Vec<CardPath> = paths
                 .iter()
@@ -385,7 +504,8 @@ pub struct Review {
     }
 
     fn drawn(context: &Value) -> Value {
-        serde_json::from_str(&ty(MODEL, "", "Member", &context.to_string()).unwrap()).unwrap()
+        serde_json::from_str(&ty(MODEL, "", "Member", &context.to_string(), false).unwrap())
+            .unwrap()
     }
 
     /// The paths of the cards of `drawn`, the focus first.
@@ -400,7 +520,8 @@ pub struct Review {
 
     #[test]
     fn the_focus_draws_alone_without_references() {
-        let drawn: Value = serde_json::from_str(&ty(MODEL, "", "Member", "").unwrap()).unwrap();
+        let drawn: Value =
+            serde_json::from_str(&ty(MODEL, "", "Member", "", false).unwrap()).unwrap();
         assert!(drawn["svg"].as_str().unwrap().starts_with("<svg "));
         assert_eq!(cards(&drawn), ["Member"]);
         assert_eq!(drawn["cards"][0]["start"], unit(MODEL, "Member {"));
@@ -503,7 +624,118 @@ pub struct Review {
     }
 
     #[test]
+    fn a_type_drawing_lists_its_declarations_when_asked() {
+        let drawn: Value =
+            serde_json::from_str(&ty(MODEL, "", "Member", "", true).unwrap()).unwrap();
+        let listed: Value =
+            serde_json::from_str(&crate::declared::ranges(MODEL, "").unwrap()).unwrap();
+        assert_eq!(drawn["declared"], listed);
+    }
+
+    /// The bytes read while drawing with `context`.
+    fn read_drawing(context: &Value) -> (usize, Value) {
+        let before = crate::READ.with(std::cell::Cell::get);
+        let drawn = drawn(context);
+        (crate::READ.with(std::cell::Cell::get) - before, drawn)
+    }
+
+    fn reviewed(offset: &str) -> Value {
+        json!({
+            "offsets": [unit(MODEL, "Member, \"The lead")],
+            "files": [{"text": REVIEW, "cfg": "", "offsets": [unit(REVIEW, offset)]}],
+        })
+    }
+
+    #[test]
+    fn a_referring_text_passed_again_as_it_was_is_not_read_again() {
+        let (first, drawn) = read_drawing(&reviewed("Member as"));
+        let (again, kept) = read_drawing(&reviewed("Member as"));
+        assert_eq!((first, again), (MODEL.len() + REVIEW.len(), MODEL.len()));
+        assert_eq!(kept, drawn);
+    }
+
+    #[test]
+    fn a_referring_text_in_another_place_is_not_read_again_and_takes_its_place() {
+        let placed = |module: &str| {
+            json!({
+                "offsets": [unit(MODEL, "Member, \"The lead")],
+                "place": place("shop", ""),
+                "files": [{
+                    "text": REVIEW, "cfg": "", "offsets": [unit(REVIEW, "Member as")],
+                    "place": place("other", module),
+                }],
+            })
+        };
+        read_drawing(&placed("review"));
+        let (again, moved) = read_drawing(&placed("moved"));
+        assert_eq!(again, MODEL.len());
+        assert!(moved["svg"].as_str().unwrap().contains("moved::Review"));
+    }
+
+    #[test]
+    fn a_referring_text_with_other_references_is_read_again() {
+        read_drawing(&reviewed("Member as"));
+        let (again, _) = read_drawing(&reviewed("Person, "));
+        assert_eq!(again, MODEL.len() + REVIEW.len());
+    }
+
+    #[test]
+    fn released_texts_are_read_again_and_draw_the_same() {
+        let (_, drawn) = read_drawing(&reviewed("Member as"));
+        crate::READ.with(|read| read.set(REVIEW.len() + crate::STALE_TEXT_LIMIT + 1));
+        crate::answer(Ok(())).unwrap();
+        let (again, released) = read_drawing(&reviewed("Member as"));
+        assert_eq!(again, MODEL.len() + REVIEW.len());
+        assert_eq!(released, drawn);
+    }
+
+    #[test]
+    fn a_flow_drawing_forgets_the_referring_texts() {
+        read_drawing(&reviewed("Member as"));
+        assert_eq!(super::kept_text(), REVIEW.len());
+        crate::draw::flow(crate::fixture::SOURCE, "", 0, &[], None, false).unwrap();
+        assert_eq!(super::kept_text(), 0);
+    }
+
+    #[test]
+    fn the_texts_the_kept_readings_need_are_not_stale() {
+        let (_, drawn) = read_drawing(&reviewed("Member as"));
+        crate::READ.with(|read| read.set(REVIEW.len() + crate::STALE_TEXT_LIMIT));
+        crate::answer(Ok(())).unwrap();
+        let (again, kept) = read_drawing(&reviewed("Member as"));
+        assert_eq!(again, MODEL.len());
+        assert_eq!(kept, drawn);
+    }
+
+    #[test]
+    fn a_referring_text_changed_at_the_same_length_is_read_again() {
+        read_drawing(&reviewed("Member as"));
+        let edited = REVIEW.replace("author", "writer");
+        let context = json!({
+            "offsets": [unit(MODEL, "Member, \"The lead")],
+            "files": [{"text": edited, "cfg": "", "offsets": [unit(&edited, "Member as")]}],
+        });
+        let (again, _) = read_drawing(&context);
+        assert_eq!(again, MODEL.len() + edited.len());
+    }
+
+    #[test]
+    fn a_kept_reading_places_a_card_after_a_byte_order_mark_and_wide_characters() {
+        let text = format!("\u{feff}// Обзор 🦀\n{REVIEW}");
+        let context = json!({
+            "offsets": [unit(MODEL, "Member, \"The lead")],
+            "files": [{"text": text, "cfg": "", "offsets": [unit(&text, "Member as")]}],
+        });
+        let start = |drawn: &Value| drawn["cards"][2]["start"].clone();
+        let (_, first) = read_drawing(&context);
+        let (again, kept) = read_drawing(&context);
+        assert_eq!(again, MODEL.len());
+        assert_eq!(start(&first), unit(&text, "Review {"));
+        assert_eq!(start(&kept), start(&first));
+    }
+
+    #[test]
     fn no_type_at_the_path_draws_nothing() {
-        assert_eq!(ty(MODEL, "", "Missing", ""), Ok("null".into()));
+        assert_eq!(ty(MODEL, "", "Missing", "", false), Ok("null".into()));
     }
 }

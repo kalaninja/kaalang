@@ -20,6 +20,7 @@ import com.intellij.openapi.components.Storage
 import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.ControlFlowException
 import com.intellij.openapi.diagnostic.logger
+import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.editor.colors.EditorColorsListener
@@ -51,6 +52,8 @@ import com.intellij.ui.jcef.JBCefBrowser
 import com.intellij.ui.jcef.JBCefBrowserBase
 import com.intellij.ui.jcef.JBCefJSQuery
 import com.intellij.util.concurrency.AppExecutorUtil
+import com.intellij.util.ui.update.Activatable
+import com.intellij.util.ui.update.UiNotifyConnector
 import java.util.concurrent.Executor
 import javax.swing.JComponent
 import org.rust.cargo.project.model.CargoProject
@@ -105,7 +108,18 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
     private val query = JBCefJSQuery.create(browser as JBCefBrowserBase)
     private val modules = Modules(::post)
     private var ready = false
+    /**
+     * Whether the page shows: a tab under another one or in a hidden split would draw and search
+     * for nobody. A deselected editor can still show, in a split of its own.
+     */
+    private var visible = true
+    /** Whether the page missed a `changed` while hidden. */
+    private var missed = false
+    /** The URI, document, and stamp whose text the page has. */
+    private var sent: Triple<String, Document, Long>? = null
     private var source: Editor? = null
+    /** The followed file, its document and the caret last read, which outlive a closed editor. */
+    private var latest: Triple<VirtualFile, Document, Int>? = null
     /** A newer click, Back or Forward, or another document overtakes a pending go-to. */
     private var clicks = 0
     /** A newer search for referrers overtakes a running one. */
@@ -134,11 +148,32 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
             browser.cefBrowser,
         )
         browser.loadURL("$ORIGIN/index.html")
+        Disposer.register(
+            this,
+            UiNotifyConnector.installOn(
+                browser.component,
+                object : Activatable {
+                    override fun showNotify() = shown(true)
+
+                    override fun hideNotify() = shown(false)
+                },
+                true,
+            ),
+        )
         listen()
         follow(FileEditorManager.getInstance(project).selectedTextEditor)
     }
 
     override fun dispose() = modules.cancel()
+
+    /** Shows or hides the page; shown, it gets the document and a change it missed. */
+    private fun shown(showing: Boolean) {
+        if (showing == visible) return
+        visible = showing
+        if (!showing) return
+        if (missed) changed()
+        send()
+    }
 
     private fun post(message: JsonNode) {
         browser.cefBrowser.executeJavaScript("kaalangReceive($message)", ORIGIN, 0)
@@ -158,6 +193,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                             modules,
                             message.string("uri"),
                             message.int("offset"),
+                            message.string("text"),
                             current,
                         )
                         ?.let {
@@ -172,6 +208,8 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                             when (message.string("type")) {
                                 "ready" -> {
                                     ready = true
+                                    // A page started anew has no text.
+                                    sent = null
                                     // Before the document, so that the first diagram shows in it.
                                     val kept = service<KeptView>().state.view
                                     val view = kept?.let {
@@ -295,8 +333,8 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                     val own = event.document == source?.document
                     edited += file.path
                     later(send = own)
-                    // The page sees an edit of its own text.
-                    if (!own) changed()
+                    // The page sees an edit of its own text, unless it is hidden.
+                    if (!own || !visible) changed()
                 }
             },
             this,
@@ -344,14 +382,24 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
 
     /** Hands the page the document, as on every change. */
     private fun send() {
-        val editor = source?.takeUnless { it.isDisposed } ?: return
-        val file = editor.virtualFile ?: return
-        if (!ready) return
+        source
+            ?.takeUnless { it.isDisposed }
+            ?.let { editor ->
+                editor.virtualFile?.let {
+                    latest = Triple(it, editor.document, editor.caretModel.offset)
+                }
+            }
+        val (file, document, caret) = latest ?: return
+        if (!ready || !visible || !file.isValid) return
+        val shown = Triple(file.url, document, document.modificationStamp)
+        // A caret move sends only the caret.
+        val known = shown == sent
+        sent = shown
         post(
             message("document")
                 .put("uri", file.url)
-                .put("text", editor.document.text)
-                .put("cursor", editor.caretModel.offset)
+                .apply { if (!known) put("text", document.text) }
+                .put("cursor", caret)
                 .put("waitForTarget", analyzed(project, file)),
         )
     }
@@ -379,7 +427,8 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
      * pause, and sees an edit of the text it follows by itself.
      */
     private fun changed() {
-        if (ready) post(message("changed"))
+        missed = !visible
+        if (ready && visible) post(message("changed"))
     }
 
     private fun restyle() {

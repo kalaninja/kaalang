@@ -1,7 +1,7 @@
 //! What [`crate::declared_ranges`] answers: where a source text declares what
 //! kaalang draws.
 
-use kaalang_compiler::Declared;
+use kaalang_compiler::{Declared, SourceFile};
 use serde_json::{Value, json};
 
 use crate::utf16;
@@ -16,16 +16,18 @@ fn value(declared: Declared) -> Value {
 /// The answer as JSON, or why the text cannot be read.
 pub(crate) fn ranges(text: &str, cfg: &str) -> Result<String, String> {
     let file = crate::parse(text, cfg)?;
-    let offsets = utf16::Offsets::new(text);
-    let ranges: Vec<_> = file
-        .declared_ranges()
+    Ok(listed(&file, &utf16::Offsets::new(text)).to_string())
+}
+
+/// What `file` declares, its text's UTF-16 `offsets`, as the answer lists it.
+pub(crate) fn listed(file: &SourceFile, offsets: &utf16::Offsets) -> Value {
+    file.declared_ranges()
         .into_iter()
         .map(|(range, declared)| {
             let (start, end) = offsets.range(&range);
-            (start, end, value(declared))
+            json!([start, end, value(declared)])
         })
-        .collect();
-    serde_json::to_string(&ranges).map_err(|error| error.to_string())
+        .collect()
 }
 
 #[cfg(test)]

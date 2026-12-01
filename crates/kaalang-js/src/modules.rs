@@ -9,7 +9,7 @@ use std::{
     rc::Rc,
 };
 
-use kaalang_compiler::{CfgSet, SourceFile};
+use kaalang_compiler::CfgSet;
 use kaalang_workspace::{
     ExternalModule, Files, ModuleDirectory, ModuleFile, TreeFile, module_items, walk,
 };
@@ -258,7 +258,7 @@ pub(crate) fn tree(roots: &str, host: &ModuleHost) -> Result<String, String> {
 }
 
 fn declare(text: &str, cfg: &CfgSet, directory: &ModuleDirectory) -> io::Result<Declared> {
-    let file = SourceFile::parse(text, cfg).map_err(io::Error::other)?;
+    let file = crate::read(text, cfg).map_err(io::Error::other)?;
     let (modules, types) = module_items(&file, directory);
     let offsets = utf16::Offsets::new(text);
     let modules = modules
