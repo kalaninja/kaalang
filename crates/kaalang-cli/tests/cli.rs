@@ -373,6 +373,85 @@ fn a_failed_write_keeps_the_previous_export_and_removes_the_temporary_file() {
     }));
 }
 
+/// Runs `diagram --flow route -o drawings/route.svg` with `limit` before it,
+/// over a stale export in a directory the user cannot write, which `prepare`
+/// may add to first; the run's output, the export after it, and whether it is
+/// still the same file.
+#[cfg(unix)]
+fn export_into_an_unwritable_directory(
+    name: &str,
+    limit: &str,
+    prepare: impl FnOnce(&Path),
+) -> (Output, String, bool) {
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+
+    let directory = package(name, SOURCE);
+    let drawings = directory.join("drawings");
+    write(&directory, "drawings/route.svg", "stale diagram");
+    prepare(&drawings);
+    let file = || {
+        fs::metadata(drawings.join("route.svg"))
+            .expect("the export exists")
+            .ino()
+    };
+    let before = file();
+    fs::set_permissions(&drawings, fs::Permissions::from_mode(0o555))
+        .expect("the test directory is ours");
+    let result = Command::new("sh")
+        .args([
+            "-c",
+            &format!("{limit} exec \"$0\" diagram --flow route -o drawings/route.svg"),
+        ])
+        .arg(env!("CARGO_BIN_EXE_cargo-kaalang"))
+        .current_dir(&directory)
+        .output()
+        .expect("the shell runs");
+    fs::set_permissions(&drawings, fs::Permissions::from_mode(0o755))
+        .expect("the test directory is ours");
+    let export = fs::read_to_string(drawings.join("route.svg")).expect("the export stays readable");
+    (result, export, file() == before)
+}
+
+#[cfg(unix)]
+#[test]
+fn an_export_into_an_unwritable_directory_rewrites_the_file_in_place() {
+    let (result, export, same) =
+        export_into_an_unwritable_directory("cli-unwritable-output", "", |_| ());
+    assert!(result.status.success(), "{result:?}");
+    assert!(export.starts_with("<svg"), "{export}");
+    assert!(same);
+}
+
+#[cfg(unix)]
+#[test]
+fn an_export_with_another_name_is_not_rewritten_in_place() {
+    let (result, export, _) =
+        export_into_an_unwritable_directory("cli-unwritable-linked", "", |drawings| {
+            fs::hard_link(drawings.join("route.svg"), drawings.join("copy.svg"))
+                .expect("the test directory is ours");
+        });
+    assert!(!result.status.success());
+    assert_eq!(export, "stale diagram");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_failed_write_in_an_unwritable_directory_keeps_the_previous_export() {
+    let (result, export, _) = export_into_an_unwritable_directory(
+        "cli-unwritable-output-failure",
+        "ulimit -f 1 && trap '' XFSZ &&",
+        |_| (),
+    );
+    let stderr = String::from_utf8_lossy(&result.stderr);
+    assert!(!result.status.success());
+    // The rewrite in place ran out of room, not the lookup of a directory.
+    assert!(
+        stderr.contains("could not write") && !stderr.contains("Permission denied"),
+        "{result:?}"
+    );
+    assert_eq!(export, "stale diagram");
+}
+
 #[cfg(unix)]
 #[test]
 fn exporting_through_a_symlink_updates_its_target_and_keeps_its_permissions() {

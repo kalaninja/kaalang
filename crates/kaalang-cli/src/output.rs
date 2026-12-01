@@ -1,8 +1,9 @@
-//! Replaces a finished diagram without damaging its sources or the previous export.
+//! Replaces a finished diagram without damaging its sources or, unless it has
+//! to write in place, the previous export.
 
 use std::{
-    fs::{self, OpenOptions},
-    io::{self, ErrorKind, Write},
+    fs::{self, File, Metadata, OpenOptions},
+    io::{self, ErrorKind, Seek, SeekFrom, Write},
     path::{Path, PathBuf},
 };
 
@@ -15,7 +16,6 @@ pub(super) fn write<'a>(
 ) -> io::Result<()> {
     let path = destination(output)?;
     // Opening without truncating also checks the existing file's write permissions.
-    // The handle closes with the lookup: Windows may refuse to rename over an open file.
     let replaced = match OpenOptions::new().write(true).open(&path) {
         Ok(mut file) => {
             let metadata = file.metadata()?;
@@ -52,16 +52,31 @@ pub(super) fn write<'a>(
                     _ => {}
                 }
             }
-            Some(metadata.permissions())
+            Some((file, metadata))
         }
         Err(error) if error.kind() == ErrorKind::NotFound => None,
         Err(error) => return Err(error),
     };
     let replacing = replaced.is_some();
-    let mut file = create_sibling(&path, replacing)?;
-    // The replacement keeps the old file's mode, but not its owner or ACL.
-    if let Some(permissions) = replaced {
-        file.as_file().set_permissions(permissions)?;
+    let mut file = match create_sibling(&path, replacing) {
+        Ok(file) => file,
+        Err(error) => {
+            return match replaced {
+                // Without the directory's write permission only the file's contents can change.
+                Some((existing, metadata))
+                    if error.kind() == ErrorKind::PermissionDenied && single_name(&metadata) =>
+                {
+                    overwrite(existing, metadata.len(), svg.as_bytes())
+                }
+                _ => Err(error),
+            };
+        }
+    };
+    if let Some((existing, metadata)) = replaced {
+        // Windows may refuse to rename over an open file.
+        drop(existing);
+        // The replacement keeps the old file's mode, but not its owner or ACL.
+        file.as_file().set_permissions(metadata.permissions())?;
     }
     file.write_all(svg.as_bytes())?;
     file.as_file().sync_all()?;
@@ -76,6 +91,42 @@ fn publish(temporary: NamedTempFile, path: &Path, replacing: bool) -> io::Result
         // A file created since our lookup has its own contents and access controls.
         temporary.persist_noclobber(path).map_err(|err| err.error)
     }
+}
+
+/// Whether the file has no other name, which a rewrite in place would change
+/// too; Windows does not tell.
+fn single_name(metadata: &Metadata) -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        metadata.nlink() == 1
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = metadata;
+        true
+    }
+}
+
+/// Rewrites the export of `length` bytes through the handle its lookup checked.
+/// The part past the old end goes first, so on a file system that overwrites in
+/// place a full disk fails before any old byte changes; a crash while the old
+/// bytes are overwritten leaves a mix of both exports.
+fn overwrite(mut file: File, length: u64, svg: &[u8]) -> io::Result<()> {
+    let kept = svg.len().min(usize::try_from(length).unwrap_or(usize::MAX));
+    let (head, tail) = svg.split_at(kept);
+    if !tail.is_empty() {
+        file.seek(SeekFrom::Start(length))?;
+        if let Err(error) = file.write_all(tail).and_then(|()| file.sync_data()) {
+            // The old bytes are intact either way; this only drops the partial tail.
+            let _ = file.set_len(length);
+            return Err(error);
+        }
+    }
+    file.rewind()?;
+    file.write_all(head)?;
+    file.set_len(svg.len() as u64)?;
+    file.sync_all()
 }
 
 #[cfg(windows)]
