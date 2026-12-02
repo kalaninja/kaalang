@@ -21,6 +21,10 @@ repository = "https://github.com/kalaninja/kaalang"
 rust-version = "1.99"
 version = "0.3.0"
 
+[profile.release]
+lto = true
+codegen-units = 1
+
 [workspace.dependencies]
 kaalang-arrange = { version = "0.3.0", path = "crates/kaalang-arrange" }
 kaalang-compiler = { version = "0.3.0", path = "crates/kaalang-compiler" }
