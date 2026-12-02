@@ -375,6 +375,35 @@ impl Analysis {
         }
     }
 
+    /// What construction reads of this flow: the blocks' structure, without
+    /// the text [`Self::drawn`] names. Expansion arranges a flow it never draws.
+    pub(crate) fn arranged(&self) -> kaalang_model::Flow {
+        let flow = &self.flow;
+        kaalang_model::Flow {
+            blocks: flow
+                .blocks
+                .iter()
+                .enumerate()
+                .map(|(index, block)| kaalang_model::Block {
+                    kind: block.kind,
+                    description: None,
+                    callee: None,
+                    question_branches: Vec::new(),
+                    case_descriptions: Vec::new(),
+                    outputs: Vec::new(),
+                    unnamed_outputs: Vec::new(),
+                    inputs: Vec::new(),
+                    parent: block.parent,
+                    branches: block.branch_count(),
+                    draws_branches: flow.draws_branches(index),
+                    cycle_end: block.cycle_end,
+                    transition_target: block.transition_target,
+                })
+                .collect(),
+            ..kaalang_model::Flow::default()
+        }
+    }
+
     /// What this flow's `return` hands to end, operand by operand: the name each
     /// operand gives its wire, with the producer whose wire it is, or `None` for
     /// `()`. A tuple-valued wire is one operand.

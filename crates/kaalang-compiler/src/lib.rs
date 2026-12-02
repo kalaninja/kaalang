@@ -248,7 +248,7 @@ pub fn project(analysis: &Analysis, collapsed: &dyn Fn(&Block) -> bool) -> topol
 /// Returns a source-spanned error if no valid arrangement exists, or an
 /// internal error for inconsistent projection or failed sweep verification.
 pub fn construct(analysis: &Analysis, topology: &topology::Topology) -> Result<Arrangement> {
-    arrange(analysis, &analysis.drawn(), topology)
+    arrange(analysis, &analysis.arranged(), topology)
 }
 
 /// [`construct()`] with the flow as the diagram reads it, drawn once per flow.
