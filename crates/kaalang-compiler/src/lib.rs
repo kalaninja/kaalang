@@ -12,6 +12,8 @@ use syn::{Error, ItemFn, Result};
 
 #[cfg(feature = "cfg")]
 pub use self::cfg_set::CfgSet;
+#[cfg(feature = "cfg")]
+pub(crate) use self::configure::configure;
 #[cfg(any(feature = "source", test))]
 pub(crate) use self::model::Built;
 #[cfg(feature = "source")]
@@ -19,7 +21,6 @@ pub use self::source::{Declared, SourceError, SourceFile, line_and_column};
 pub use self::{
     attribute::expand_attribute,
     codegen::expand,
-    configure::configure,
     datatype::{Relationship, TypeDeclaration, type_declaration, type_items, type_name},
     flows::{Declarations, FlowItem, Impl, Owner, declarations, flows},
     model::{Analysis, Block, StageAnalysis},
