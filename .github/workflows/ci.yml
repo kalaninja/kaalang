@@ -96,3 +96,4 @@ jobs:
       # The compile-fail snapshots record the pinned toolchain's own diagnostics,
       # so the floor is type-checked rather than tested.
       - run: cargo check --workspace --all-targets --locked
+      - run: cargo check --workspace --test performance --locked
