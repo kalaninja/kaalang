@@ -128,7 +128,7 @@ pub enum HotspotKind {
     /// One path a tile's type names, on one line it is drawn on, of the type
     /// `card` draws: 0 for the focus, then the incoming cards in the order
     /// [`render_type`] takes them. Its range is the path's last segment, as
-    /// [`kaalang_model::SourceField::paths`] places it.
+    /// [`kaalang_model::Field::paths`] places it.
     Path { card: usize },
     /// A relationship's target, of the type `card` draws. Its range names the
     /// target's type, as [`kaalang_model::SourceRelationship::target_range`]

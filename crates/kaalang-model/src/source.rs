@@ -109,6 +109,7 @@ pub struct SourceType {
     pub position: Position,
     /// The description from `#[kaa("description")]`, if any.
     pub description: Option<String>,
+    /// Its form, with every field in source order.
     pub form: TypeForm,
     /// The generic parameters the target keeps, each as authored, between
     /// angle brackets, or nothing when it keeps none.
@@ -116,11 +117,24 @@ pub struct SourceType {
     /// The authored arguments of each `repr` attribute that has any, in source
     /// order. An alias has none.
     pub representations: Vec<String>,
-    /// Every field in the order `form` lists them, or an alias's right-hand
-    /// side alone.
-    pub fields: Vec<SourceField>,
     /// Every relationship, in the order its fields declare them.
     pub relationships: Vec<SourceRelationship>,
+}
+
+impl SourceType {
+    /// Every field in the order `form` lists them, or an alias's right-hand
+    /// side alone.
+    #[must_use]
+    pub fn fields(&self) -> Vec<&Field> {
+        match &self.form {
+            TypeForm::Struct(fields) | TypeForm::Union(fields) => fields.iter().collect(),
+            TypeForm::Enum(variants) => variants
+                .iter()
+                .flat_map(|variant| &variant.fields)
+                .collect(),
+            TypeForm::Alias(right) => vec![right],
+        }
+    }
 }
 
 /// A type's declaration form with its immediate structure.
@@ -129,8 +143,9 @@ pub enum TypeForm {
     Struct(Vec<Field>),
     Enum(Vec<Variant>),
     Union(Vec<Field>),
-    /// The description of the alias's own relationship, if it has one.
-    Alias(Option<String>),
+    /// The alias's right-hand side, as a field with no name, `Inherited`, and
+    /// described by the alias's own relationship, if it has one.
+    Alias(Field),
 }
 
 #[derive(Clone, Debug)]
@@ -151,6 +166,12 @@ pub struct Field {
     pub visibility: Visibility,
     /// The description of its annotation: the value's, or the relationship's.
     pub description: Option<String>,
+    /// Its authored type, each whitespace run one space.
+    pub ty: String,
+    /// The paths `ty` names.
+    pub paths: Vec<NamedPath>,
+    /// Its relationship's position among [`SourceType::relationships`].
+    pub relationship: Option<usize>,
 }
 
 /// A declaration's visibility.
@@ -162,17 +183,6 @@ pub enum Visibility {
     Restricted,
     /// None written.
     Inherited,
-}
-
-/// What a card quotes of one field.
-#[derive(Clone, Debug)]
-pub struct SourceField {
-    /// Its authored type, each whitespace run one space.
-    pub ty: String,
-    /// The paths `ty` names.
-    pub paths: Vec<NamedPath>,
-    /// Its relationship's position among [`SourceType::relationships`].
-    pub relationship: Option<usize>,
 }
 
 /// One path a type's text names, as a card quotes the text.

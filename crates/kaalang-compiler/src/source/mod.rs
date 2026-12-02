@@ -9,7 +9,7 @@
 use std::{cell::OnceCell, collections::BTreeMap, error::Error, fmt, ops::Range};
 
 use kaalang_model::{
-    Places, Position, ProducerId, SourceField, SourceFlow, SourceRelationship, SourceType,
+    Places, Position, ProducerId, SourceFlow, SourceRelationship, SourceType,
     topology::{Node, NodeId, NodeKind},
 };
 use proc_macro2::{Ident, Span};
@@ -423,25 +423,7 @@ impl<'a> SourceFile<'a> {
             });
             relationships.len() - 1
         };
-        let mut field = |ty: &syn::Type, refers: Option<&Relationship>| SourceField {
-            ty: self.collapsed(ty.span()),
-            paths: self.named_paths(ty),
-            relationship: refers.map(&mut relationship),
-        };
-        let fields = match &declaration.form {
-            TypeForm::Alias(ty, refers) => vec![field(ty, refers.as_ref())],
-            _ => declaration
-                .fields()
-                .into_iter()
-                .map(|declared| {
-                    let refers = match &declared.annotation {
-                        Some(Annotation::Refer(relationship)) => Some(relationship),
-                        _ => None,
-                    };
-                    field(&declared.ty, refers)
-                })
-                .collect(),
-        };
+        let form = self.form(&declaration.form, &mut relationship);
         Ok(SourceType {
             path: path.to_owned(),
             name: name.to_string(),
@@ -449,12 +431,80 @@ impl<'a> SourceFile<'a> {
             visibility: visibility_of(visibility),
             position: position(item.span()),
             description: declaration.description.clone(),
-            form: form(&declaration.form),
+            form,
             generics: self.generics(&declaration.generics),
             representations: self.representations(item),
-            fields,
             relationships,
         })
+    }
+
+    /// A form as a card reads it, `relationship` numbering each relationship
+    /// in the order the fields list them.
+    fn form(
+        &self,
+        form: &TypeForm,
+        relationship: &mut dyn FnMut(&Relationship) -> usize,
+    ) -> kaalang_model::TypeForm {
+        let mut field =
+            |name: Option<&Ident>,
+             visibility: &Visibility,
+             description: Option<&String>,
+             ty: &syn::Type,
+             refers: Option<&Relationship>| kaalang_model::Field {
+                name: name.map(|name| name.unraw().to_string()),
+                visibility: visibility_of(visibility),
+                description: description.cloned(),
+                ty: self.collapsed(ty.span()),
+                paths: self.named_paths(ty),
+                relationship: refers.map(&mut *relationship),
+            };
+        let mut fields = |declared: &[Field]| -> Vec<kaalang_model::Field> {
+            declared
+                .iter()
+                .map(|declared| {
+                    let (description, refers) = match &declared.annotation {
+                        None => (None, None),
+                        Some(Annotation::Value(description)) => (Some(description), None),
+                        Some(Annotation::Refer(relationship)) => {
+                            (Some(&relationship.description), Some(relationship))
+                        }
+                    };
+                    let name = declared.name.as_ref();
+                    field(
+                        name,
+                        &declared.visibility,
+                        description,
+                        &declared.ty,
+                        refers,
+                    )
+                })
+                .collect()
+        };
+        match form {
+            TypeForm::Struct(declared) => kaalang_model::TypeForm::Struct(fields(declared)),
+            TypeForm::Union(declared) => kaalang_model::TypeForm::Union(fields(declared)),
+            TypeForm::Enum(variants) => kaalang_model::TypeForm::Enum(
+                variants
+                    .iter()
+                    .map(|variant| kaalang_model::Variant {
+                        name: variant.name.unraw().to_string(),
+                        case: variant.case.clone(),
+                        fields: fields(&variant.fields),
+                    })
+                    .collect(),
+            ),
+            TypeForm::Alias(ty, refers) => {
+                let refers = refers.as_ref();
+                let description = refers.map(|relationship| &relationship.description);
+                kaalang_model::TypeForm::Alias(field(
+                    None,
+                    &Visibility::Inherited,
+                    description,
+                    ty,
+                    refers,
+                ))
+            }
+        }
     }
 
     fn type_items(&self) -> &[(String, Item)] {
@@ -644,43 +694,6 @@ pub fn line_and_column(span: Span) -> (usize, usize) {
     (start.line, start.column + 1)
 }
 
-/// A form as a card reads it.
-fn form(form: &TypeForm) -> kaalang_model::TypeForm {
-    let fields = |fields: &[Field]| {
-        fields
-            .iter()
-            .map(|field| kaalang_model::Field {
-                name: field.name.as_ref().map(|name| name.unraw().to_string()),
-                visibility: visibility_of(&field.visibility),
-                description: match &field.annotation {
-                    None => None,
-                    Some(Annotation::Value(description)) => Some(description.clone()),
-                    Some(Annotation::Refer(relationship)) => Some(relationship.description.clone()),
-                },
-            })
-            .collect()
-    };
-    match form {
-        TypeForm::Struct(declared) => kaalang_model::TypeForm::Struct(fields(declared)),
-        TypeForm::Union(declared) => kaalang_model::TypeForm::Union(fields(declared)),
-        TypeForm::Enum(variants) => kaalang_model::TypeForm::Enum(
-            variants
-                .iter()
-                .map(|variant| kaalang_model::Variant {
-                    name: variant.name.unraw().to_string(),
-                    case: variant.case.clone(),
-                    fields: fields(&variant.fields),
-                })
-                .collect(),
-        ),
-        TypeForm::Alias(_, relationship) => kaalang_model::TypeForm::Alias(
-            relationship
-                .as_ref()
-                .map(|relationship| relationship.description.clone()),
-        ),
-    }
-}
-
 fn visibility_of(visibility: &Visibility) -> kaalang_model::Visibility {
     match visibility {
         Visibility::Public(_) => kaalang_model::Visibility::Public,
@@ -744,7 +757,7 @@ mod tests {
             file.ty("model::Empty"),
             Err(SourceError::InvalidType { name, line: 1, .. }) if name == "model::Empty"
         ));
-        assert!(file.ty("Plain").is_ok_and(|ty| ty.fields[0].ty == "u32"));
+        assert!(file.ty("Plain").is_ok_and(|ty| ty.fields()[0].ty == "u32"));
     }
 
     #[test]
@@ -755,9 +768,9 @@ mod tests {
             let file = SourceFile::parse(source, target).unwrap();
             let ty = file.ty("Handle").ok()?;
             Some(
-                ty.fields
+                ty.fields()
                     .into_iter()
-                    .map(|field| field.ty)
+                    .map(|field| field.ty.clone())
                     .collect::<Vec<_>>(),
             )
         };
@@ -784,7 +797,7 @@ mod tests {
             .unwrap_or_else(|error| panic!("{error}"));
         let fields = |ty: &SourceType| -> Vec<(String, Option<String>)> {
             let target = |at: usize| ty.relationships[at].target.clone();
-            let fields = ty.fields.iter();
+            let fields = ty.fields().into_iter();
             fields
                 .map(|field| (field.ty.clone(), field.relationship.map(target)))
                 .collect()

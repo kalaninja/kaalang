@@ -145,8 +145,8 @@ fn every_card_names_its_paths_targets_and_header_where_it_draws_them() {
                     .collect();
                 spans.dedup();
                 let expected: Vec<String> = card
-                    .fields
-                    .iter()
+                    .fields()
+                    .into_iter()
                     .flat_map(|field| {
                         field.paths.iter().map(|name| {
                             let path = &field.ty[name.range.clone()];

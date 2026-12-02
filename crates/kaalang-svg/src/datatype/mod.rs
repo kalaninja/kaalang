@@ -1,6 +1,6 @@
 use std::{num::NonZeroUsize, ops::Range};
 
-use kaalang_model::{Field, NamedPath, Position, SourceField, SourceType, TypeForm};
+use kaalang_model::{Field, NamedPath, Position, SourceType, TypeForm};
 
 use crate::{
     CardError, Hotspot, RenderError, TypeCard, validate_description, validate_label,
@@ -124,14 +124,14 @@ fn read(card: &TypeCard<'_>) -> Result<Card, RenderError> {
 
 /// The card's structure: each tile with the field the compiler read for it.
 fn structure(ty: &SourceType, drawn: &[usize]) -> Structure {
-    let tile = |index, label, field: &SourceField, description| {
+    let tile = |index, label, field: &Field| {
         let relationship = field.relationship.map(|at| (at, &ty.relationships[at]));
         Tile {
             index,
             label,
             ty: field.ty.clone(),
             paths: field.paths.clone(),
-            description,
+            description: field.description.clone(),
             drawn: relationship.is_some_and(|(at, _)| drawn.contains(&at)),
             target: relationship.map(|(_, relationship)| {
                 (
@@ -141,13 +141,14 @@ fn structure(ty: &SourceType, drawn: &[usize]) -> Structure {
             }),
         }
     };
-    let mut read = ty.fields.iter().enumerate();
+    // A tile's index counts the fields before it in source order.
+    let mut index = 0..;
     let mut tiles = |fields: &[Field], in_variant: bool| -> Vec<Tile> {
         fields
             .iter()
             .enumerate()
             .map(|(position, field)| {
-                let (index, read) = read.next().expect("each field has its authored type");
+                let index = index.next().expect("the count is unbounded");
                 let name = field.name.clone().unwrap_or_else(|| position.to_string());
                 // A variant's fields take the enum's visibility.
                 let label = if in_variant {
@@ -155,7 +156,7 @@ fn structure(ty: &SourceType, drawn: &[usize]) -> Structure {
                 } else {
                     with_visibility(field.visibility, &name)
                 };
-                tile(index, Some(label), read, field.description.clone())
+                tile(index, Some(label), field)
             })
             .collect()
     };
@@ -174,9 +175,7 @@ fn structure(ty: &SourceType, drawn: &[usize]) -> Structure {
                 })
                 .collect(),
         ),
-        TypeForm::Alias(description) => {
-            Structure::Stack(vec![tile(0, None, &ty.fields[0], description.clone())])
-        }
+        TypeForm::Alias(right) => Structure::Stack(vec![tile(0, None, right)]),
     }
 }
 

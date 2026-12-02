@@ -10,8 +10,8 @@ pub use self::{
     arrangement::{Arrangement, Contour, Route, Run, RunLine, Side},
     flow::{Block, BlockKind, Flow, Input, Output, ProducerId, QuestionBranch, Stage},
     source::{
-        Field, NamedPath, Places, Position, Ribbons, SourceField, SourceFlow, SourceRelationship,
-        SourceType, TypeForm, Variant, Visibility,
+        Field, NamedPath, Places, Position, Ribbons, SourceFlow, SourceRelationship, SourceType,
+        TypeForm, Variant, Visibility,
     },
 };
 

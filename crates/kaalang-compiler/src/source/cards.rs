@@ -242,8 +242,8 @@ mod tests {
     fn names(source: &str, path: &str) -> Vec<Vec<(String, String)>> {
         let file = SourceFile::parse(source, CfgSet::EMPTY).unwrap();
         let ty = file.ty(path).unwrap();
-        ty.fields
-            .iter()
+        ty.fields()
+            .into_iter()
             .map(|field| {
                 field
                     .paths
