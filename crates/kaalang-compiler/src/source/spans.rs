@@ -1,7 +1,7 @@
 //! Where a flow's drawn elements stand in its source: facts a renderer reports
 //! beside its drawing, with no say in what a reader does with them.
 
-use proc_macro2::Span;
+use proc_macro2::{Ident, Span};
 use syn::spanned::Spanned;
 
 use crate::{
@@ -47,36 +47,44 @@ impl Analysis {
         }
     }
 
-    /// Where the expansion binds the wire `producer` binds, a producer of the
-    /// local flow `part`, to a block's own name for it: each capture the
-    /// expansion copies from the source, a borrow binding a reference to the
-    /// wire's value. A wire preparation shares with a stage counts the stage's
-    /// captures too.
-    ///
-    /// # Panics
-    ///
-    /// Panics unless `producer` is one of that local flow.
+    /// Where the expansion binds each wire of the local flow `part` to a
+    /// block's own name for it: each capture the expansion copies from the
+    /// source, a borrow binding a reference to the wire's value. A wire
+    /// preparation shares with a stage counts the stage's captures too.
     #[must_use]
-    pub(crate) fn captures(&self, part: Option<usize>, producer: ProducerId) -> Vec<Span> {
-        let local = self.part(part);
-        let wire = local.flow.wire(producer);
-        let sharing = self.stages.iter().filter(|stage| {
-            part.is_none() && stage.entry != *wire && stage.analysis.flow.flow_inputs.contains(wire)
-        });
-        std::iter::once(local)
-            .chain(sharing.map(|stage| &*stage.analysis))
-            .flat_map(|analysis| &analysis.flow.blocks)
+    pub(crate) fn captures(&self, part: Option<usize>) -> Vec<(&Ident, Vec<Span>)> {
+        let sharing = self.stages.iter().filter(|_| part.is_none());
+        let parts = std::iter::once((self.part(part), None))
+            .chain(sharing.map(|stage| (&*stage.analysis, Some(stage))));
+        // A list, not a map: hashing an `Ident` allocates its text, comparing
+        // does not.
+        let mut captures: Vec<(&Ident, Vec<Span>)> = Vec::new();
+        for (analysis, stage) in parts {
             // As the expansion binds them: a loop cycle binds no gate, and a
             // hidden export renames what it forwards.
-            .filter(|block| match block.kind {
-                BlockKind::Cycle => block.iteration.is_some(),
-                BlockKind::End | BlockKind::Export => false,
-                _ => true,
-            })
-            .flat_map(|block| &block.inputs)
-            .filter(|input| input.binds() && input.ident == *wire)
-            .map(|input| input.alias.span())
-            .collect()
+            let blocks = analysis
+                .flow
+                .blocks
+                .iter()
+                .filter(|block| match block.kind {
+                    BlockKind::Cycle => block.iteration.is_some(),
+                    BlockKind::End | BlockKind::Export => false,
+                    _ => true,
+                });
+            for input in blocks.flat_map(|block| &block.inputs) {
+                let shared = stage.is_none_or(|stage| {
+                    input.ident != stage.entry && analysis.flow.flow_inputs.contains(&input.ident)
+                });
+                if input.binds() && shared {
+                    let span = input.alias.span();
+                    match captures.iter_mut().find(|(wire, _)| **wire == input.ident) {
+                        Some((_, spans)) => spans.push(span),
+                        None => captures.push((&input.ident, vec![span])),
+                    }
+                }
+            }
+        }
+        captures
     }
 
     /// The source `node`, a node of the local flow `part`, draws: where its
@@ -125,6 +133,18 @@ impl Analysis {
 mod tests {
     use crate::{Analysis, ProducerId, tests::model};
 
+    /// The lines of the captures of the wire `producer` binds.
+    fn lines(analysis: &Analysis, producer: ProducerId) -> Vec<usize> {
+        let wire = analysis.flow.wire(producer);
+        let captures = analysis.captures(None);
+        let spans = captures.iter().find(|(captured, _)| *captured == wire);
+        spans
+            .into_iter()
+            .flat_map(|(_, spans)| spans)
+            .map(|span| span.start().line)
+            .collect()
+    }
+
     /// The lines of the captures of the output of the block `described`.
     fn capture_lines(analysis: &Analysis, described: &str) -> Vec<usize> {
         let block = analysis
@@ -133,11 +153,7 @@ mod tests {
             .iter()
             .position(|block| block.description.as_deref() == Some(described))
             .unwrap();
-        analysis
-            .captures(None, ProducerId::BlockOutput { block, output: 0 })
-            .iter()
-            .map(|span| span.start().line)
-            .collect()
+        lines(analysis, ProducerId::BlockOutput { block, output: 0 })
     }
 
     #[test]
@@ -157,13 +173,7 @@ mod tests {
                 |scaled| return scaled;
             }"#,
         );
-        let lines: Vec<usize> = model
-            .analysis
-            .captures(None, ProducerId::FlowInput(0))
-            .iter()
-            .map(|span| span.start().line)
-            .collect();
-        assert_eq!(lines, [4, 7, 10]);
+        assert_eq!(lines(&model.analysis, ProducerId::FlowInput(0)), [4, 7, 10]);
     }
 
     #[test]
@@ -225,11 +235,6 @@ mod tests {
                 |value| return value;
             }"#,
         );
-        assert!(
-            model
-                .analysis
-                .captures(None, ProducerId::FlowInput(0))
-                .is_empty()
-        );
+        assert_eq!(lines(&model.analysis, ProducerId::FlowInput(0)), []);
     }
 }
