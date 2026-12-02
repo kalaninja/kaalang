@@ -1,14 +1,14 @@
 use kaalang_arrange::ArrangementChecks;
 use kaalang_model::{RunLine, SemanticModel, topology::Vertex};
+use kaalang_testing::{corpus::flow_named, function, kaalang_compiler};
 
 fn model(source: &str) -> SemanticModel {
-    kaalang_compiler::build(&syn::parse_str(source).expect("the flow parses"))
+    kaalang_compiler::build(&function(source).expect("the flow parses"))
         .expect("the flow has an arrangement")
 }
 
 fn fixture(source: &str, name: &str) -> SemanticModel {
-    kaalang_compiler::build(&kaalang_testing::corpus::flow_named(source, name))
-        .expect("the fixture has an arrangement")
+    kaalang_compiler::build(&flow_named(source, name)).expect("the fixture has an arrangement")
 }
 
 #[test]
