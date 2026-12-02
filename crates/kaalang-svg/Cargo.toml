@@ -19,5 +19,10 @@ unicode-segmentation = { workspace = true }
 kaalang-compiler = { workspace = true, features = ["source"] }
 kaalang-testing = { workspace = true }
 
+# The budgets run under `just rust perf`, not `cargo test`.
+[[test]]
+name = "performance"
+test = false
+
 [lints]
 workspace = true

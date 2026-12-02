@@ -21,11 +21,12 @@ fmt-check: (tooling::build "fmt")
 check: (tooling::build "rust")
     ./scripts/docker/run-tooling.sh kaalang-rust cargo check --workspace
 
-# Lint the workspace with warnings denied.
+# Lint the workspace with warnings denied, the budgets too.
 clippy: (tooling::build "rust")
     ./scripts/docker/run-tooling.sh kaalang-rust cargo clippy --workspace --all-targets -- -D warnings
+    ./scripts/docker/run-tooling.sh kaalang-rust cargo clippy --workspace --test performance -- -D warnings
 
-# Run the workspace tests.
+# Run the workspace tests but the performance budgets.
 test: (tooling::build "rust")
     ./scripts/docker/run-tooling.sh kaalang-rust cargo test --workspace
 

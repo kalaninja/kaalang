@@ -29,5 +29,10 @@ features = ["source"]
 [dev-dependencies]
 kaalang-testing = { workspace = true }
 
+# The budgets run under `just rust perf`, not `cargo test`.
+[[test]]
+name = "performance"
+test = false
+
 [lints]
 workspace = true

@@ -67,9 +67,9 @@ For syntax or semantic changes:
 
 ## Validation
 
-Every commit passes `just fmt` and `just rust clippy`. Check a change once it is
-complete, not each of its commits; an intermediate commit may fail the checks
-below or run slower:
+Every commit passes `just ci quick`: formatting, clippy, and the tests but the
+performance budgets. Check a change once it is complete, not each of its
+commits; an intermediate commit may fail the checks below or run slower:
 
 - Run `just fmt`, then the full baseline, `just ci run`.
 - Review the diagram diff `just rust svg` shows; the baseline runs it. Never
@@ -146,10 +146,9 @@ loaded machine: they catch a large regression, not drift. Record the measured
 median beside any constant you change, and run the suite twice: a budget that
 only passes once is not a gate.
 
-`just rust perf` runs each crate's budgets serially and prints a table. Prefer
-its numbers to those of `cargo test`, which runs the budgets side by side and so
-measures contention as well as work. Each run prints the distribution behind its
-verdict; a p100 several times the p50 means the machine was busy, not that
+`just rust perf` runs each crate's budgets serially and prints a table; the
+baseline runs it, `cargo test` does not. Each run prints the distribution behind
+its verdict; a p100 several times the p50 means the machine was busy, not that
 something got slower.
 
 ### Refactoring against the budgets
