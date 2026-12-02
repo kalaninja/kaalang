@@ -357,10 +357,9 @@ impl<'a> SourceFile<'a> {
         let (mut bindings, mut captures) = (BTreeMap::new(), BTreeMap::new());
         for producer in producers {
             bindings.insert(producer, self.range(root.binding(part, producer)));
-            let wire = flow.wire(producer);
-            let found = by_wire.iter().find(|(listed, _)| *listed == wire);
-            let spans = found.into_iter().flat_map(|(_, spans)| spans);
-            captures.insert(producer, spans.map(|&span| self.range(span)).collect());
+            let spans = by_wire.get(&flow.wire(producer).to_string());
+            let ranges = spans.into_iter().flatten().map(|&span| self.range(span));
+            captures.insert(producer, ranges.collect());
         }
         Places {
             start: position(start),

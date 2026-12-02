@@ -1,7 +1,9 @@
 //! Where a flow's drawn elements stand in its source: facts a renderer reports
 //! beside its drawing, with no say in what a reader does with them.
 
-use proc_macro2::{Ident, Span};
+use std::collections::BTreeMap;
+
+use proc_macro2::Span;
 use syn::spanned::Spanned;
 
 use crate::{
@@ -52,13 +54,13 @@ impl Analysis {
     /// source, a borrow binding a reference to the wire's value. A wire
     /// preparation shares with a stage counts the stage's captures too.
     #[must_use]
-    pub(crate) fn captures(&self, part: Option<usize>) -> Vec<(&Ident, Vec<Span>)> {
+    pub(crate) fn captures(&self, part: Option<usize>) -> BTreeMap<String, Vec<Span>> {
         let sharing = self.stages.iter().filter(|_| part.is_none());
         let parts = std::iter::once((self.part(part), None))
             .chain(sharing.map(|stage| (&*stage.analysis, Some(stage))));
-        // A list, not a map: hashing an `Ident` allocates its text, comparing
-        // does not.
-        let mut captures: Vec<(&Ident, Vec<Span>)> = Vec::new();
+        // Keyed by the wire's text, written once an input: an `Ident` hashes and
+        // orders by allocating its text on every comparison.
+        let mut captures: BTreeMap<String, Vec<Span>> = BTreeMap::new();
         for (analysis, stage) in parts {
             // As the expansion binds them: a loop cycle binds no gate, and a
             // hidden export renames what it forwards.
@@ -76,11 +78,8 @@ impl Analysis {
                     input.ident != stage.entry && analysis.flow.flow_inputs.contains(&input.ident)
                 });
                 if input.binds() && shared {
-                    let span = input.alias.span();
-                    match captures.iter_mut().find(|(wire, _)| **wire == input.ident) {
-                        Some((_, spans)) => spans.push(span),
-                        None => captures.push((&input.ident, vec![span])),
-                    }
+                    let spans = captures.entry(input.ident.to_string()).or_default();
+                    spans.push(input.alias.span());
                 }
             }
         }
@@ -135,12 +134,12 @@ mod tests {
 
     /// The lines of the captures of the wire `producer` binds.
     fn lines(analysis: &Analysis, producer: ProducerId) -> Vec<usize> {
-        let wire = analysis.flow.wire(producer);
+        let wire = analysis.flow.wire(producer).to_string();
         let captures = analysis.captures(None);
-        let spans = captures.iter().find(|(captured, _)| *captured == wire);
-        spans
+        captures
+            .get(&wire)
             .into_iter()
-            .flat_map(|(_, spans)| spans)
+            .flatten()
             .map(|span| span.start().line)
             .collect()
     }
