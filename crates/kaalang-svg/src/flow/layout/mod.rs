@@ -548,7 +548,7 @@ fn attempt(
     slack: i32,
     narrow: bool,
 ) -> Result<Scene, Blocked> {
-    let (flow, topology) = (&model.analysis.flow, &model.topology);
+    let topology = &model.topology;
     let mut scene = Scene {
         slack,
         narrow,
@@ -566,13 +566,13 @@ fn attempt(
             .topology
             .cycles
             .iter()
-            .map(|cycle| topology.body_vertices(flow, cycle.header))
+            .map(|cycle| topology.body_vertices(cycle.header))
             .collect(),
         region_bodies: model
             .topology
             .cycle_boundaries
             .iter()
-            .map(|boundary| topology.boundary_vertices(flow, boundary))
+            .map(|boundary| topology.boundary_vertices(boundary))
             .collect(),
         arrangement: model.arrangement.clone(),
         topology: model.topology.clone(),

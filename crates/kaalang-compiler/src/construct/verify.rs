@@ -877,7 +877,7 @@ fn back_edges(
     let mut drawn: Vec<&Vec<Point>> = Vec::new();
     for (index, cycle) in topology.cycles.iter().enumerate() {
         let contour = arrangement.contours[index];
-        let body = super::cycle::body_columns(flow, topology, arrangement, cycle.header);
+        let body = super::cycle::body_columns(topology, arrangement, cycle.header);
         let end = flow.blocks[cycle.header]
             .cycle_end
             .expect("a cycle owns a body");

@@ -418,9 +418,7 @@ mod tests {
             compact_arrangement(&mut model);
             let built = &model.arrangement;
             let beside = model.topology.cycle_boundaries.iter().any(|boundary| {
-                let body = model
-                    .topology
-                    .body_vertices(&model.analysis.flow, boundary.header);
+                let body = model.topology.body_vertices(boundary.header);
                 let rows = body.iter().map(|vertex| built.rank[vertex]);
                 let columns = body.iter().map(|vertex| built.column[vertex]);
                 let (top, bottom) = (rows.clone().min(), rows.max());

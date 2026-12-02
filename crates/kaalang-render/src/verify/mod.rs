@@ -25,12 +25,12 @@ impl<'a> ArrangementVerifier<'a> {
         let body_vertices = topology
             .cycles
             .iter()
-            .map(|cycle| (cycle.header, topology.body_vertices(flow, cycle.header)))
+            .map(|cycle| (cycle.header, topology.body_vertices(cycle.header)))
             .collect();
         Self {
             checks: ArrangementChecks::new(flow, topology),
             topology,
-            bodies: cycle::Bodies::of(flow, topology),
+            bodies: cycle::Bodies::of(topology),
             body_vertices,
         }
     }

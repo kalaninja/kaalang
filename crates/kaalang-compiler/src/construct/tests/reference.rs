@@ -820,7 +820,7 @@ impl<'a> Reference<'a> {
         let end = self.flow.blocks[cycle.header].cycle_end.unwrap();
         let mut body = self
             .topology
-            .body_vertices(self.flow, cycle.header)
+            .body_vertices(cycle.header)
             .into_iter()
             .map(|v| self.vertices[&v])
             .collect::<Vec<_>>();

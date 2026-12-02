@@ -339,7 +339,7 @@ impl Columns {
                     .expect("projected topology contains the required vertex or cycle endpoint");
                 std::array::from_fn(|side| {
                     topology
-                        .body_vertices(flow, cycle.header)
+                        .body_vertices(cycle.header)
                         .into_iter()
                         .map(|vertex| groups[index(vertex)])
                         .chain(

@@ -192,8 +192,8 @@ impl Topology {
     ///
     /// Panics if `boundary` is not one of this topology's.
     #[must_use]
-    pub fn boundary_vertices(&self, flow: &Flow, boundary: &CycleBoundary) -> BTreeSet<Vertex> {
-        let mut vertices = self.body_vertices(flow, boundary.header);
+    pub fn boundary_vertices(&self, boundary: &CycleBoundary) -> BTreeSet<Vertex> {
+        let mut vertices = self.body_vertices(boundary.header);
         vertices.extend(boundary.results.iter().map(|&result| Vertex::from(result)));
         vertices
     }
@@ -204,17 +204,16 @@ impl Topology {
     ///
     /// # Panics
     ///
-    /// Panics if `header` is not a cycle header in the corresponding flow.
+    /// Panics if `header` heads no expanded cycle of this topology.
     #[must_use]
-    pub fn body_vertices(&self, flow: &Flow, header: usize) -> BTreeSet<Vertex> {
-        let end = flow.blocks[header].cycle_end.expect("a cycle owns a body");
-        let body = header + 1..end;
-        let results = self
+    pub fn body_vertices(&self, header: usize) -> BTreeSet<Vertex> {
+        let own = self
             .cycle_boundaries
             .iter()
             .find(|boundary| boundary.header == header)
-            .map(|boundary| boundary.results.as_slice())
-            .unwrap_or_default();
+            .expect("an expanded cycle has a boundary");
+        let body = header + 1..own.end;
+        let results = own.results.as_slice();
         let mut vertices = BTreeSet::new();
         for node in &self.nodes {
             let block = match node.id {
@@ -581,7 +580,7 @@ pub(crate) fn project(model: &Analyzed<'_>) -> Topology {
         close_cycles(&mut topology);
         cycle::order_boundaries(&mut topology);
         cycle::coalesce_boundaries(&mut topology);
-        cycle::precede_for_ends(model.flow, &mut topology);
+        cycle::precede_for_ends(&mut topology);
     }
     end::order(&mut topology);
     stage::order(&mut topology);

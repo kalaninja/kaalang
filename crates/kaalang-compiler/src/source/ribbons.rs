@@ -892,7 +892,7 @@ mod tests {
                     if matches!(topology.node(node).kind, NodeKind::End | NodeKind::StageTransition));
                 for boundary in &topology.cycle_boundaries {
                     let inside = topology
-                        .body_vertices(flow, boundary.header)
+                        .body_vertices(boundary.header)
                         .contains(&edge.destination)
                         || boundary
                             .results

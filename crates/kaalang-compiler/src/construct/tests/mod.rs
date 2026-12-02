@@ -776,10 +776,7 @@ fn body_columns_do_not_shrink_when_a_body_vertex_moves_below_the_tail() {
     placed
         .rank
         .insert(vertex, placed.rank[&Vertex::Junction(cycle.tail)] + 1);
-    assert!(
-        super::cycle::body_columns(&model.analysis.flow, &model.topology, &placed, cycle.header)
-            .contains(&column)
-    );
+    assert!(super::cycle::body_columns(&model.topology, &placed, cycle.header).contains(&column));
 }
 
 #[test]
@@ -803,9 +800,7 @@ fn reaching_an_enclosing_tail_does_not_make_it_part_of_the_inner_body() {
     let [outer, inner] = model.topology.cycles[..] else {
         panic!("the flow has two repeating cycles");
     };
-    let body = model
-        .topology
-        .body_vertices(&model.analysis.flow, inner.header);
+    let body = model.topology.body_vertices(inner.header);
     assert!(body.contains(&Vertex::Junction(inner.tail)));
     assert!(!body.contains(&Vertex::Junction(outer.tail)));
 }
@@ -824,9 +819,7 @@ fn a_nested_result_and_its_continuation_belong_to_the_outer_body() {
         panic!("the inner cycle completes with one output");
     };
     let result = Vertex::from(result);
-    let body = model
-        .topology
-        .body_vertices(&model.analysis.flow, outer.header);
+    let body = model.topology.body_vertices(outer.header);
     assert!(body.contains(&result));
     assert!(
         model

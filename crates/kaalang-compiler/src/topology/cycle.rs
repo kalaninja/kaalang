@@ -260,13 +260,13 @@ pub(super) fn project_for_end(
     });
 }
 
-pub(super) fn precede_for_ends(flow: &Flow, topology: &mut Topology) {
+pub(super) fn precede_for_ends(topology: &mut Topology) {
     for position in 0..topology.cycle_boundaries.len() {
         let boundary = &topology.cycle_boundaries[position];
         let Some(caps) = boundary.caps else {
             continue;
         };
-        precede_bottom_cap(flow, topology, boundary.header, Vertex::Node(caps.bottom));
+        precede_bottom_cap(topology, boundary.header, Vertex::Node(caps.bottom));
     }
 }
 
@@ -303,8 +303,8 @@ pub(crate) fn exhausted_hop(model: &Analyzed<'_>, block: usize) -> Option<Connec
 /// continues from: precedence leaving the body passes through it, and a route
 /// that never ends its iteration, such as one inside an endless loop cycle,
 /// still sits above it.
-fn precede_bottom_cap(flow: &Flow, topology: &mut Topology, header: usize, bottom: Vertex) {
-    let body = topology.body_vertices(flow, header);
+fn precede_bottom_cap(topology: &mut Topology, header: usize, bottom: Vertex) {
+    let body = topology.body_vertices(header);
     for edge in &mut topology.order {
         let source = Vertex::from(edge.source);
         if source != bottom && body.contains(&source) && !body.contains(&edge.destination) {
