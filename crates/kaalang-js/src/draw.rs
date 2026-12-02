@@ -81,8 +81,6 @@ pub(crate) fn flow(
     path: Option<String>,
     declared: bool,
 ) -> Result<String, String> {
-    // A flow's diagram reads no referring text: their spans need not stay.
-    crate::types::forget();
     let file = crate::parse(text, cfg)?;
     let collapsed = utf16::bytes(text, collapsed);
     let collapsed = |start| collapsed.contains(&start);

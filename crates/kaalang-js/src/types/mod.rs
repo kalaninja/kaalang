@@ -63,23 +63,6 @@ thread_local! {
     static KEPT: RefCell<Vec<Kept>> = RefCell::default();
 }
 
-/// Forgets what the referring texts gave, as their spans are released.
-pub(crate) fn forget() {
-    KEPT.with(|kept| kept.borrow_mut().clear());
-}
-
-/// The bytes of the referring texts whose readings are kept: the texts the
-/// readings' spans need.
-pub(crate) fn kept_text() -> usize {
-    KEPT.with(|kept| {
-        kept.borrow()
-            .iter()
-            .filter(|kept| kept.reading.is_some())
-            .map(|kept| kept.text.0)
-            .sum()
-    })
-}
-
 /// What a referring text gave, nothing when it cannot be read, by the text's
 /// length and hash, its cfg set, and its references. The text's place changes
 /// what it gives nothing but the cards' places, which follow the latest.
@@ -675,31 +658,20 @@ pub struct Review {
     }
 
     #[test]
-    fn released_texts_are_read_again_and_draw_the_same() {
+    fn a_kept_reading_outlives_the_texts_it_was_read_from() {
         let (_, drawn) = read_drawing(&reviewed("Member as"));
-        crate::READ.with(|read| read.set(REVIEW.len() + crate::STALE_TEXT_LIMIT + 1));
-        crate::answer(Ok(())).unwrap();
-        let (again, released) = read_drawing(&reviewed("Member as"));
-        assert_eq!(again, MODEL.len() + REVIEW.len());
-        assert_eq!(released, drawn);
-    }
-
-    #[test]
-    fn a_flow_drawing_forgets_the_referring_texts() {
-        read_drawing(&reviewed("Member as"));
-        assert_eq!(super::kept_text(), REVIEW.len());
-        crate::draw::flow(crate::fixture::SOURCE, "", 0, &[], None, false).unwrap();
-        assert_eq!(super::kept_text(), 0);
-    }
-
-    #[test]
-    fn the_texts_the_kept_readings_need_are_not_stale() {
-        let (_, drawn) = read_drawing(&reviewed("Member as"));
-        crate::READ.with(|read| read.set(REVIEW.len() + crate::STALE_TEXT_LIMIT));
         crate::answer(Ok(())).unwrap();
         let (again, kept) = read_drawing(&reviewed("Member as"));
         assert_eq!(again, MODEL.len());
         assert_eq!(kept, drawn);
+    }
+
+    #[test]
+    fn a_flow_drawing_keeps_the_referring_texts() {
+        read_drawing(&reviewed("Member as"));
+        crate::draw::flow(crate::fixture::SOURCE, "", 0, &[], None, false).unwrap();
+        let (again, _) = read_drawing(&reviewed("Member as"));
+        assert_eq!(again, MODEL.len());
     }
 
     #[test]

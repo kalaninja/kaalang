@@ -3,10 +3,10 @@
 //! Every offset and range that crosses to JavaScript counts UTF-16 code units
 //! of the text as given, as JavaScript strings and the editors' APIs do; the
 //! column an error's message gives counts characters. A call answers in JSON, a
-//! string JavaScript owns. The module forgets the texts it read after each
-//! call, unless a type diagram keeps what its referring texts gave: then once
-//! its stale texts grow past [`STALE_TEXT_LIMIT`].
+//! string JavaScript owns. The module releases every text it read after each
+//! call.
 
+#[cfg(test)]
 use std::cell::Cell;
 
 use kaalang_compiler::{CfgSet, SourceFile};
@@ -20,17 +20,9 @@ mod modules;
 mod types;
 mod utf16;
 
-/// How many bytes of stale text the module holds before it releases every
-/// text it read, and with them what a type diagram keeps. A text is stale once
-/// nothing kept points into it, as an edited focus's old versions are:
-/// proc-macro2 holds every text it read while a span may point into it, and
-/// releases them only all at once. The referring texts a type diagram keeps do
-/// not count. Higher, a type diagram reads its referring texts again less
-/// often; lower, the module holds less memory.
-const STALE_TEXT_LIMIT: usize = 8 * 1024 * 1024;
-
+#[cfg(test)]
 thread_local! {
-    /// The bytes read since the module last released them.
+    /// The bytes read, which tests count to tell what a call read again.
     static READ: Cell<usize> = const { Cell::new(0) };
 }
 
@@ -39,8 +31,9 @@ fn parse<'a>(text: &'a str, cfg: &str) -> Result<SourceFile<'a>, String> {
     read(text, &cfg.parse()?).map_err(|error| error.to_string())
 }
 
-/// `text` as `cfg` compiles it, counted in [`READ`].
+/// `text` as `cfg` compiles it.
 fn read<'a>(text: &'a str, cfg: &CfgSet) -> Result<SourceFile<'a>, kaalang_compiler::SourceError> {
+    #[cfg(test)]
     READ.with(|read| read.set(read.get() + text.len()));
     SourceFile::parse(text, cfg)
 }
@@ -177,16 +170,10 @@ pub fn declared_ranges(text: &str, cfg: &str) -> Result<String, JsError> {
     answer(declared::ranges(text, cfg))
 }
 
-/// Releases every text read, and what kept spans into them, before returning
-/// to the worker, unless a type diagram keeps referring texts and the stale
-/// texts stay within [`STALE_TEXT_LIMIT`].
+/// Releases every text read before returning to the worker: nothing the
+/// module keeps between calls points into one.
 fn answer<T>(result: Result<T, String>) -> Result<T, JsError> {
-    let kept = types::kept_text();
-    if kept == 0 || READ.with(Cell::get).saturating_sub(kept) > STALE_TEXT_LIMIT {
-        types::forget();
-        proc_macro2::extra::invalidate_current_thread_spans();
-        READ.with(|read| read.set(0));
-    }
+    proc_macro2::extra::invalidate_current_thread_spans();
     result.map_err(|message| JsError::new(&message))
 }
 

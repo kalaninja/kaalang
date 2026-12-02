@@ -113,7 +113,7 @@ pub struct Exit {
 /// junctions merge no wires.
 #[derive(Clone, Default)]
 pub struct Junction {
-    /// The `Analysis::merges` entries that meet here, in model order.
+    /// The positions in `Flow::merges` of the merges that meet here.
     pub merges: Vec<usize>,
     pub is_cycle_entry: bool,
     pub is_cycle_result: bool,
