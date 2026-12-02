@@ -7,7 +7,8 @@ use std::{error::Error, fmt, num::NonZeroUsize};
 
 #[cfg(doc)]
 use kaalang_compiler::{Analysis, SemanticModel, SourceFile};
-use kaalang_compiler::{SourceFlow, SourceType, line_and_column};
+use kaalang_compiler::{SourceFlow, SourceType};
+use kaalang_model::Position;
 use proc_macro2::Span;
 use syn::Visibility;
 
@@ -309,28 +310,31 @@ fn with_visibility(visibility: &Visibility, text: &str) -> String {
 
 fn validate_description(
     label: &str,
-    span: Span,
+    at: Position,
     context: impl Into<String>,
 ) -> Result<(), RenderError> {
     let context = context.into();
     // Character references decode before serialization, so check both the
     // authored description and the characters a reader sees.
-    validate_label(label, span, context.clone())?;
-    validate_label(text::RichText::markdown_text(label).as_ref(), span, context)
+    validate_label(label, at, context.clone())?;
+    validate_label(text::RichText::markdown_text(label).as_ref(), at, context)
 }
 
-fn validate_label(label: &str, span: Span, context: impl Into<String>) -> Result<(), RenderError> {
+fn validate_label(
+    label: &str,
+    at: Position,
+    context: impl Into<String>,
+) -> Result<(), RenderError> {
     let Some(character) = label
         .chars()
         .find(|character| !valid_xml_character(*character))
     else {
         return Ok(());
     };
-    let (line, column) = line_and_column(span);
     Err(RenderError::InvalidLabelCharacter {
         character,
-        line,
-        column,
+        line: at.line,
+        column: at.column,
         context: context.into(),
     })
 }

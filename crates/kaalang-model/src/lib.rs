@@ -7,9 +7,11 @@
 pub use self::{
     arrangement::{Arrangement, Contour, Route, Run, RunLine, Side},
     flow::{Block, BlockKind, Flow, Input, Output, ProducerId, QuestionBranch, Stage},
+    source::{Places, Position},
 };
 
 mod arrangement;
 mod flow;
 pub mod geometry;
+mod source;
 pub mod topology;

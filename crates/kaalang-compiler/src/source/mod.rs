@@ -8,6 +8,7 @@
 
 use std::{cell::OnceCell, collections::BTreeMap, error::Error, fmt, ops::Range};
 
+use kaalang_model::{Places, Position};
 use proc_macro2::{Ident, Span};
 use syn::{
     Attribute, Fields, Generics, ImplItem, Item, Meta, ReturnType, Signature, TraitItem,
@@ -288,8 +289,35 @@ impl<'a> SourceFile<'a> {
             .collect();
         cycles.sort_unstable();
         let signature = &item.function.sig;
+        let places = std::iter::once((analysis, signature.span()))
+            .chain(
+                analysis
+                    .stages
+                    .iter()
+                    .map(|stage| (&*stage.analysis, stage.entry.span())),
+            )
+            .map(|(part, start)| Places {
+                start: position(start),
+                labels: part
+                    .flow
+                    .blocks
+                    .iter()
+                    .map(|block| position(block.span))
+                    .collect(),
+            })
+            .collect();
         Ok(SourceFlow {
             cycles,
+            places,
+            parameter_positions: signature
+                .inputs
+                .iter()
+                .map(|parameter| position(parameter.span()))
+                .collect(),
+            return_type_position: match &signature.output {
+                ReturnType::Default => None,
+                ReturnType::Type(_, ty) => Some(position(ty.span())),
+            },
             header: self.header(signature),
             parameters: signature
                 .inputs
@@ -372,6 +400,7 @@ impl<'a> SourceFile<'a> {
             name,
             visibility: visibility.clone(),
             span: item.span(),
+            position: position(item.span()),
             generics: self.generics(&declaration.generics),
             representations: self.representations(item),
             fields,
@@ -579,6 +608,13 @@ pub struct SourceFlow {
     pub parameters: Vec<String>,
     /// The authored return type, or `()` when the signature has none.
     pub return_type: String,
+    /// Where each local flow's drawn parts stand: the flow itself or its
+    /// preparation, then each stage.
+    pub places: Vec<Places>,
+    /// Where each parameter of the signature starts, in order.
+    pub parameter_positions: Vec<Position>,
+    /// Where the authored return type starts, when the signature has one.
+    pub return_type_position: Option<Position>,
 }
 
 /// One type of a source file, with the text its card quotes from the
@@ -592,6 +628,9 @@ pub struct SourceType {
     pub visibility: Visibility,
     /// The whole declaration, its attributes included.
     pub span: Span,
+    /// Where the declaration starts, which a label of its card reports an
+    /// invalid character at.
+    pub position: Position,
     pub declaration: TypeDeclaration,
     /// The generic parameters the target keeps, each as authored, between
     /// angle brackets, or nothing when it keeps none.
@@ -636,6 +675,11 @@ pub struct SourceRelationship {
 pub fn line_and_column(span: Span) -> (usize, usize) {
     let start = span.start();
     (start.line, start.column + 1)
+}
+
+fn position(span: Span) -> Position {
+    let (line, column) = line_and_column(span);
+    Position { line, column }
 }
 
 fn invalid_flow(name: &str, error: &syn::Error) -> SourceError {

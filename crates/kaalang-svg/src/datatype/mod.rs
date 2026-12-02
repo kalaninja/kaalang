@@ -1,6 +1,7 @@
 use std::num::NonZeroUsize;
 
 use kaalang_compiler::{Annotation, Field, NamedPath, SourceField, SourceType, TypeForm};
+use kaalang_model::Position;
 use proc_macro2::Span;
 use syn::ext::IdentExt;
 
@@ -120,7 +121,7 @@ fn read(card: &TypeCard<'_>) -> Result<Card, RenderError> {
         description: ty.declaration.description.clone(),
         structure,
     };
-    validate(&read, &ty.path, ty.span)?;
+    validate(&read, &ty.path, ty.position)?;
     Ok(read)
 }
 
@@ -203,7 +204,7 @@ fn kind(ty: &SourceType) -> String {
 }
 
 /// Checks every text the card shows for characters XML 1.0 cannot represent.
-fn validate(card: &Card, path: &str, span: Span) -> Result<(), RenderError> {
+fn validate(card: &Card, path: &str, at: Position) -> Result<(), RenderError> {
     let tiles = card.structure.tiles();
     let variants: &[VariantTile] = match &card.structure {
         Structure::Variants(variants) => variants,
@@ -218,7 +219,7 @@ fn validate(card: &Card, path: &str, span: Span) -> Result<(), RenderError> {
             tile.label.iter().chain([&tile.ty]).chain(target)
         }));
     for label in labels {
-        validate_label(label, span, format!("label of type `{path}`"))?;
+        validate_label(label, at, format!("label of type `{path}`"))?;
     }
     let descriptions = card
         .description
@@ -226,7 +227,7 @@ fn validate(card: &Card, path: &str, span: Span) -> Result<(), RenderError> {
         .chain(variants.iter().flat_map(|variant| &variant.case))
         .chain(tiles.iter().flat_map(|tile| &tile.description));
     for description in descriptions {
-        validate_description(description, span, format!("description of type `{path}`"))?;
+        validate_description(description, at, format!("description of type `{path}`"))?;
     }
     Ok(())
 }

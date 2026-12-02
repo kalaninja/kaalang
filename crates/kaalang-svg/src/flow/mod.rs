@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
 use kaalang_compiler::{FlowItem, SourceFlow};
-use syn::{ReturnType, Signature, spanned::Spanned};
+use kaalang_model::{BlockKind, Flow, Places};
 
 use crate::{Hotspot, RenderError, validate_description, validate_label, with_visibility};
 
@@ -17,9 +17,11 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
         header,
         parameters,
         return_type,
+        places,
+        parameter_positions,
+        return_type_position,
         ..
     } = flow;
-    let signature = &item.function.sig;
     kaalang_render::compact_arrangement(&mut model);
     for stage in &mut model.stages {
         kaalang_render::compact_arrangement(stage);
@@ -27,16 +29,23 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
     let direct_entry = kaalang_render::keep_header(&mut model);
     let mut hotspots = Vec::new();
     let start = start_text(&item, &header);
-    validate_labels(&model, signature, &start, &parameters, &return_type)?;
+    validate_labels(&model.flow, &places[0])?;
+    validate_label(&start, places[0].start, "flow header")?;
+    for (index, (text, &at)) in parameters.iter().zip(&parameter_positions).enumerate() {
+        validate_label(text, at, format!("parameter {}", index + 1))?;
+    }
+    if let Some(at) = return_type_position {
+        validate_label(&return_type, at, "return type")?;
+    }
     let unroutable = |reason| RenderError::UnroutableTopology {
         name: item.path.clone(),
         reason,
     };
     if !model.stages.is_empty() {
-        for (stage, analysis) in model.stages.iter().zip(&model.analysis.stages) {
-            let span = analysis.entry.span();
-            validate_description(&analysis.description, span, "stage description")?;
-            validate_labels(stage, signature, &start, &[], &return_type)?;
+        let headers = model.flow.stages.iter().zip(&model.stages);
+        for ((header, stage), places) in headers.zip(&places[1..]) {
+            validate_description(&header.description, places.start, "stage description")?;
+            validate_labels(&stage.flow, places)?;
         }
         let scene = layout::layout_staged(&model, direct_entry, &start, &parameters, &return_type)
             .map_err(unroutable)?;
@@ -71,17 +80,13 @@ pub(crate) fn start_text(item: &FlowItem, header: &str) -> String {
     }
 }
 
-/// Checks authored descriptions and source-derived labels for invalid XML characters.
-fn validate_labels(
-    model: &kaalang_compiler::SemanticModel,
-    signature: &Signature,
-    start: &str,
-    parameters: &[String],
-    return_type: &str,
-) -> Result<(), RenderError> {
-    for block in &model.analysis.flow.blocks {
-        if block.kind == kaalang_model::BlockKind::Call && block.description.is_none() {
-            validate_label(&block.callee(), block.span, "call label")?;
+/// Checks a local flow's authored descriptions and call labels for invalid XML
+/// characters.
+fn validate_labels(flow: &Flow, places: &Places) -> Result<(), RenderError> {
+    for (block, &at) in flow.blocks.iter().zip(&places.labels) {
+        if block.kind == BlockKind::Call && block.description.is_none() {
+            let callee = block.callee.as_deref().expect("a call names its callee");
+            validate_label(callee, at, "call label")?;
         }
         let description = block
             .description
@@ -103,16 +108,8 @@ fn validate_labels(
                     .map(|text| (text, format!("question branch {} description", branch + 1)))
             });
         for (label, context) in description.into_iter().chain(cases).chain(branches) {
-            validate_description(label, block.span, context)?;
+            validate_description(label, at, context)?;
         }
     }
-    validate_label(start, signature.span(), "flow header")?;
-    for (index, (parameter, text)) in signature.inputs.iter().zip(parameters).enumerate() {
-        validate_label(text, parameter.span(), format!("parameter {}", index + 1))?;
-    }
-    if let ReturnType::Type(_, ty) = &signature.output {
-        validate_label(return_type, ty.span(), "return type")?;
-    }
-
     Ok(())
 }
