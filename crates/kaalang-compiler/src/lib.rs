@@ -352,6 +352,26 @@ mod tests {
         }
     }
 
+    /// Expansion arranges a flow without its text, a diagram with it: every
+    /// search and check must decide alike on both.
+    #[test]
+    fn expansion_arranges_every_corpus_flow_as_its_diagram_does() {
+        use kaalang_testing::corpus::{Suite, corpus};
+
+        for (name, function, _) in corpus(Suite::Ordinary) {
+            let Ok(analysis) = crate::analyze(&function) else {
+                continue;
+            };
+            let stages = analysis.stages.iter().map(|stage| &*stage.analysis);
+            for part in std::iter::once(&analysis).chain(stages) {
+                let topology = crate::project(part, &|_| false);
+                let arranged = kaalang_arrange::construct(&part.arranged(), &topology);
+                let drawn = kaalang_arrange::construct(&part.drawn(), &topology);
+                assert_eq!(format!("{arranged:?}"), format!("{drawn:?}"), "{name}");
+            }
+        }
+    }
+
     #[test]
     fn cycle_examples_have_one_verified_body_per_authored_block() {
         for function in [
