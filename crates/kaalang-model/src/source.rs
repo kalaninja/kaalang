@@ -1,6 +1,7 @@
 //! Where the parts of a flow or a type stand in the text they were read from,
 //! and what a drawing reports beside them. Ranges are bytes of the text as
-//! given, a byte order mark and a shebang line included.
+//! given, a byte order mark and a shebang line included, unless a field names
+//! another text.
 
 use std::{collections::BTreeMap, ops::Range};
 
