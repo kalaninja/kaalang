@@ -872,6 +872,29 @@ mod tests {
     }
 
     #[test]
+    fn a_flows_ranges_count_the_byte_order_mark_and_the_shebang() {
+        let source = "\u{feff}#!/usr/bin/env rustx\n#[kaa] fn run(value: u8) -> u8 {
+            #[kaa::call]
+            let end = |value| math::twice(value);
+            |end| return end;
+        }";
+        let flow = SourceFile::parse(source, CfgSet::EMPTY)
+            .unwrap()
+            .flow(0, &|_| false)
+            .unwrap_or_else(|error| panic!("{error}"));
+        let places = &flow.places[0];
+        let text = |range: &std::ops::Range<usize>| &source[range.clone()];
+        let input = crate::ProducerId::FlowInput(0);
+        assert_eq!(text(&places.nodes[&crate::topology::NodeId::Start]), "run");
+        assert_eq!(text(&places.callees[&0]), "twice");
+        assert_eq!(text(&places.bindings[&input]), "value");
+        assert_eq!(
+            places.captures[&input].iter().map(text).collect::<Vec<_>>(),
+            ["value"]
+        );
+    }
+
+    #[test]
     fn a_cycle_collapses_by_where_its_attribute_starts_in_the_text() {
         let source = format!(
             "\u{feff}{}",
