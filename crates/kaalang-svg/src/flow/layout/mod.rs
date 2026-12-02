@@ -318,7 +318,7 @@ fn contour_reaches(model: &SemanticModel) -> BTreeMap<i32, (i32, i32)> {
     let mut reach = vec![0; cycles.len()];
     // Innermost first: `topology.cycles` runs outermost first.
     for index in (0..cycles.len()).rev() {
-        let end = model.analysis.flow.blocks[cycles[index].header]
+        let end = model.flow.blocks[cycles[index].header]
             .cycle_end
             .expect("a cycle owns a body");
         let body = cycles[index].header + 1..end;

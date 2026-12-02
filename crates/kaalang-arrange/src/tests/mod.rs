@@ -89,7 +89,7 @@ pub(super) fn parts_from(function: &syn::ItemFn) -> Option<Parts> {
     let analysis = compiler::analyze(function).ok()?;
     let topology = compiler::project(&analysis, &|_| false);
     Some(Parts {
-        flow: analysis.flow.drawn(),
+        flow: analysis.drawn(),
         topology,
     })
 }

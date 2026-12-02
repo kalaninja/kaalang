@@ -6,7 +6,7 @@
 
 pub use self::{
     arrangement::{Arrangement, Contour, Route, Run, RunLine, Side},
-    flow::{Block, BlockKind, Flow, ProducerId},
+    flow::{Block, BlockKind, Flow, Input, Output, ProducerId, QuestionBranch, Stage},
 };
 
 mod arrangement;

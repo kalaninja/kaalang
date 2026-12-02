@@ -47,7 +47,7 @@ pub(crate) fn layout_staged(
         .map(|(part, model)| {
             Rc::new(captions::derive_stage(
                 model,
-                &models[0].analysis,
+                models[0],
                 part.checked_sub(1),
                 start,
                 return_type,
@@ -400,10 +400,10 @@ mod tests {
                         .iter()
                         .any(|(part, _)| transitions(part).next().is_some())
                 );
-                let svg = crate::flow::svg::serialize_staged(&diagram, &model.analysis);
+                let svg = crate::flow::svg::serialize_staged(&diagram, &model);
                 assert!(svg.contains(&format!(
                     "The flow starts directly at stage {}.",
-                    model.analysis.stages[0].entry_alias
+                    model.flow.stages[0].alias
                 )));
             }
         }

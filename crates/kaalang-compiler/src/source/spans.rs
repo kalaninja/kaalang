@@ -1,11 +1,11 @@
 //! Where a flow's drawn elements stand in its source: facts a renderer reports
 //! beside its drawing, with no say in what a reader does with them.
 
-use proc_macro2::{Ident, Span};
-use syn::{Expr, spanned::Spanned};
+use proc_macro2::Span;
+use syn::spanned::Spanned;
 
 use crate::{
-    Analysis, Block, BlockKind, ProducerId, choice_match,
+    Analysis, BlockKind, ProducerId, choice_match,
     topology::{Node, NodeId, NodeKind},
 };
 
@@ -118,50 +118,6 @@ impl Analysis {
             }
             _ => block.span,
         })
-    }
-
-    /// What this local flow's `return` hands to end, operand by operand: the
-    /// name each operand gives its wire, with the producer whose wire it is, or
-    /// `None` for `()`. A tuple-valued wire is one operand.
-    #[must_use]
-    pub fn returned(&self) -> Vec<Option<(&Ident, Option<ProducerId>)>> {
-        let Some(block) = self.returning() else {
-            return Vec::new();
-        };
-        operands(&block.body)
-            .into_iter()
-            .map(|operand| {
-                operand.map(|operand| {
-                    let producer = crate::parse::capture(&block.inputs, operand)
-                        .and_then(|input| self.flow.producer(&input.ident));
-                    (operand, producer)
-                })
-            })
-            .collect()
-    }
-
-    /// The authored `return`, not a stage's transition.
-    fn returning(&self) -> Option<&Block> {
-        self.flow
-            .blocks
-            .iter()
-            .find(|block| block.kind == BlockKind::Return && block.transition_target.is_none())
-    }
-}
-
-/// A return value's operands in order, `None` for the empty tuple.
-fn operands(value: &Expr) -> Vec<Option<&Ident>> {
-    match value {
-        Expr::Group(group) => operands(&group.expr),
-        Expr::Paren(parenthesized) => operands(&parenthesized.expr),
-        Expr::Path(path) => vec![Some(
-            path.path
-                .get_ident()
-                .expect("a return value is one captured input"),
-        )],
-        Expr::Tuple(tuple) if tuple.elems.is_empty() => vec![None],
-        Expr::Tuple(tuple) => tuple.elems.iter().flat_map(operands).collect(),
-        _ => unreachable!("a return value is validated as captured inputs"),
     }
 }
 

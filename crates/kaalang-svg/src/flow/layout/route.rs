@@ -158,7 +158,7 @@ pub(super) fn contour_x(
     // one lane past it is enough: the arrangement put this contour outside
     // that one, so the lane step above is measured from the body and this only
     // holds the two apart.
-    let body = model.analysis.flow.blocks[cycle.header]
+    let body = model.flow.blocks[cycle.header]
         .cycle_end
         .expect("a cycle owns a body");
     let nested = drawn

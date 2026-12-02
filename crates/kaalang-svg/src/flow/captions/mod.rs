@@ -2,13 +2,12 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use kaalang_compiler::{Analysis, Flow, Input, SemanticModel};
+use kaalang_compiler::{Analysis, SemanticModel};
 use kaalang_model::{
-    ProducerId,
+    Flow, Input, ProducerId,
     topology::{Connection, Destination, Exit, ExitId, Node, NodeId, NodeKind, Source, Topology},
 };
 use proc_macro2::Span;
-use syn::{PatIdent, ext::IdentExt};
 
 pub(crate) use self::stage::derive_stage;
 use crate::text::RichText;
@@ -193,7 +192,7 @@ pub(crate) fn derive(model: &SemanticModel, start: &str, return_type: &str) -> C
         None,
         start,
         return_type,
-        &named_parameters(&model.analysis),
+        &model.flow.parameters,
     )
 }
 
@@ -210,32 +209,35 @@ fn derive_with_parameters(
     parameters: &[String],
 ) -> Captions {
     let topology = &model.topology;
-    let flow = &model.analysis.flow;
+    let flow = &model.flow;
     let binding = |producer| root.binding(part, producer);
     let produced = |producer| -> Wire {
         (
-            provided(&model.analysis, parameters, producer),
+            provided(flow, parameters, producer),
             Some(binding(producer)),
         )
     };
-    let end_input = end_input(model, binding);
+    let end_input = end_input(flow, binding);
     let mut captions = Captions::default();
     let captured_wire =
-        |input: &Input| -> Wire { (captured(input), flow.producer(&input.ident).map(binding)) };
+        |input: &Input| -> Wire { (captured(input), flow.producer(&input.wire).map(binding)) };
 
     for node in &topology.nodes {
         let label = match node.id {
             NodeId::Start => RichText::marked_code(start),
             NodeId::Block(_) if node.kind == NodeKind::End => RichText::code(return_type),
-            NodeId::Block(block) => match &model.analysis.flow.blocks[block].description {
+            NodeId::Block(block) => match &flow.blocks[block].description {
                 Some(text) => RichText::markdown(text),
-                None if node.kind == NodeKind::Call => {
-                    RichText::code(model.analysis.flow.blocks[block].callee())
-                }
+                None if node.kind == NodeKind::Call => RichText::code(
+                    flow.blocks[block]
+                        .callee
+                        .as_deref()
+                        .expect("a call names its callee"),
+                ),
                 None => RichText::default(),
             },
             NodeId::Case { choice, branch } => {
-                RichText::markdown(&model.analysis.flow.blocks[choice].case_descriptions[branch])
+                RichText::markdown(&flow.blocks[choice].case_descriptions[branch])
             }
         };
         captions.label.insert(node.id, label);
@@ -245,21 +247,21 @@ fn derive_with_parameters(
         let capture = match node.id {
             NodeId::Block(_) if node.kind == NodeKind::End => end_input.clone(),
             NodeId::Block(block) if node.kind == NodeKind::Cycle => {
-                cycle_inputs(model, block, produced)
+                cycle_inputs(flow, block, produced)
             }
             // The for-entry captures what the for cycle's header does.
             NodeId::Block(block) if node.kind == NodeKind::ForEntry => {
-                let header = model.analysis.flow.blocks[block]
+                let header = flow.blocks[block]
                     .parent
                     .expect("a for-entry opens a for cycle");
-                model.analysis.flow.blocks[header]
+                flow.blocks[header]
                     .inputs
                     .iter()
                     .filter(|input| !input.derived)
                     .map(captured_wire)
                     .collect()
             }
-            NodeId::Block(block) => model.analysis.flow.blocks[block]
+            NodeId::Block(block) => flow.blocks[block]
                 .inputs
                 .iter()
                 .map(captured_wire)
@@ -289,7 +291,7 @@ fn derive_with_parameters(
     }
 
     for boundary in &topology.cycle_boundaries {
-        let block = &model.analysis.flow.blocks[boundary.header];
+        let block = &flow.blocks[boundary.header];
         let label = block
             .description
             .as_deref()
@@ -299,7 +301,7 @@ fn derive_with_parameters(
             captions.label.insert(caps.bottom, label.clone());
         }
         captions.label.insert(NodeId::Block(boundary.header), label);
-        let inputs = cycle_inputs(model, boundary.header, produced);
+        let inputs = cycle_inputs(flow, boundary.header, produced);
         if !inputs.is_empty() {
             let names: Vec<String> = inputs.into_iter().map(|(name, _)| name).collect();
             captions
@@ -309,14 +311,16 @@ fn derive_with_parameters(
     }
     // Every view names a cycle's outputs: an expanded cycle's results and a
     // collapsed node's exits.
-    for (header, block) in model.analysis.flow.blocks.iter().enumerate() {
+    for (header, block) in flow.blocks.iter().enumerate() {
         if block.cycle_end.is_some() {
             captions.cycle_outputs.insert(
                 header,
-                (0..block.outputs.len())
-                    .filter(|output| !block.unnamed_outputs.contains(output))
-                    .map(|output| block.output_binding(output))
-                    .map(|binding| (binding_label(binding), binding.ident.unraw().to_string()))
+                block
+                    .outputs
+                    .iter()
+                    .enumerate()
+                    .filter(|(output, _)| !block.unnamed_outputs.contains(output))
+                    .map(|(_, output)| (output.label(), output.name.clone()))
                     .collect(),
             );
         }
@@ -326,7 +330,7 @@ fn derive_with_parameters(
         let wires = handed_over(flow, exit).map(produced).collect();
         captions.handover.insert(exit.id, wires);
         if let (NodeId::Block(block), Some(branch)) = (exit.id.node, exit.id.branch)
-            && let Some(description) = model.analysis.flow.blocks[block]
+            && let Some(description) = flow.blocks[block]
                 .question_branches
                 .get(branch)
                 .and_then(|answer| answer.description.clone())
@@ -344,7 +348,7 @@ fn derive_with_parameters(
             junction
                 .merges
                 .iter()
-                .map(|&merge| produced(model.analysis.merges[merge].producers[0]))
+                .map(|&merge| produced(flow.merges[merge]))
                 .collect()
         })
         .collect();
@@ -367,62 +371,36 @@ fn handed_over<'a>(flow: &'a Flow, exit: &'a Exit) -> impl Iterator<Item = Produ
 }
 
 /// The value transferred into end, each wire with where its producer binds it.
-fn end_input(model: &SemanticModel, binding: impl Fn(ProducerId) -> Span) -> Vec<Wire> {
-    model
-        .analysis
-        .returned()
-        .into_iter()
+fn end_input(flow: &Flow, binding: impl Fn(ProducerId) -> Span) -> Vec<Wire> {
+    flow.returned
+        .iter()
         .map(|operand| match operand {
-            Some((name, producer)) => (name.unraw().to_string(), producer.map(&binding)),
+            Some((name, producer)) => (name.clone(), producer.map(&binding)),
             None => ("()".to_owned(), None),
         })
         .collect()
 }
 
-/// The named flow parameters, in flow-input order, as the start node's
-/// hand-over addresses them. A receiver is one of them, under the one name
-/// Rust gives it.
-fn named_parameters(analysis: &Analysis) -> Vec<String> {
-    analysis
-        .flow_input_bindings()
-        .into_iter()
-        .map(|binding| binding.map_or_else(|| "self".to_owned(), binding_label))
-        .collect()
-}
-
-/// One binding as a caption: its authored spelling, with a permitted `mut`.
-fn binding_label(binding: &PatIdent) -> String {
-    let mutable = binding.mutability.map_or("", |_| "mut ");
-    format!("{mutable}{}", binding.ident.unraw())
-}
-
 /// The label one producer occurrence carries at the exit providing it.
-fn provided(analysis: &Analysis, parameters: &[String], producer: ProducerId) -> String {
+fn provided(flow: &Flow, parameters: &[String], producer: ProducerId) -> String {
     match producer {
         ProducerId::FlowInput(input) => parameters
             .get(input)
             .expect("a flow input caption names a declared parameter")
             .clone(),
-        ProducerId::BlockOutput { block, output } => {
-            binding_label(analysis.flow.blocks[block].output_binding(output))
-        }
+        ProducerId::BlockOutput { block, output } => flow.blocks[block].outputs[output].label(),
     }
 }
 
 /// A cycle's gate and the outer wires its body captures, each with its
 /// producer's `mut` rather than a capture form.
-fn cycle_inputs(
-    model: &SemanticModel,
-    block: usize,
-    wire: impl Fn(ProducerId) -> Wire,
-) -> Vec<Wire> {
-    let flow = &model.analysis.flow;
+fn cycle_inputs(flow: &Flow, block: usize, wire: impl Fn(ProducerId) -> Wire) -> Vec<Wire> {
     flow.blocks[block]
         .inputs
         .iter()
         .map(|input| {
             wire(
-                flow.producer(&input.ident)
+                flow.producer(&input.wire)
                     .expect("a cycle input names a produced wire"),
             )
         })
@@ -433,7 +411,7 @@ fn cycle_inputs(
 fn captured(input: &Input) -> String {
     let borrow = if input.borrowed { "&" } else { "" };
     let mutable = if input.mutable { "mut " } else { "" };
-    format!("{borrow}{mutable}{}", input.alias.unraw())
+    format!("{borrow}{mutable}{}", input.alias)
 }
 
 #[cfg(test)]

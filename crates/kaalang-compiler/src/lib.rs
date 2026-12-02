@@ -29,7 +29,7 @@ pub use self::{
     model::{
         Analysis, Block, Branch, BranchSelection, CaptureDependency, CaptureId, ConvergenceGroup,
         Execution, ExecutionOutcome, ExecutionPlan, Flow, FlowKind, Input, Iteration, Join,
-        JoinTarget, QuestionBranch, SemanticModel, StageAnalysis, WireMerge,
+        JoinTarget, SemanticModel, StageAnalysis, WireMerge,
     },
 };
 pub(crate) use self::{attribute::is_kaalang_attribute, choice::choice_match};
@@ -89,7 +89,7 @@ pub fn build_with_options(
 }
 
 fn build_analysis(analysis: Analysis, collapsed: &dyn Fn(&Block) -> bool) -> Result<SemanticModel> {
-    let flow = analysis.flow.drawn();
+    let flow = analysis.drawn();
     let expanded = project(&analysis, &|_| false);
     let expanded_arrangement = arrange(&analysis, &flow, &expanded)?;
     let blocks = &analysis.flow.blocks;
@@ -210,7 +210,7 @@ pub fn project(analysis: &Analysis, collapsed: &dyn Fn(&Block) -> bool) -> topol
 /// Returns a source-spanned error if no valid arrangement exists, or an
 /// internal error for inconsistent projection or failed sweep verification.
 pub fn construct(analysis: &Analysis, topology: &topology::Topology) -> Result<Arrangement> {
-    arrange(analysis, &analysis.flow.drawn(), topology)
+    arrange(analysis, &analysis.drawn(), topology)
 }
 
 /// [`construct()`] with the flow as the diagram reads it, drawn once per flow.

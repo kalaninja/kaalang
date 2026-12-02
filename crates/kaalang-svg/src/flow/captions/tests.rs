@@ -69,13 +69,8 @@ fn stage_cycle_inputs_keep_outer_mutability_but_not_the_initial_entry_mutability
     };
     for collapsed in [false, true] {
         let model = kaalang_compiler::build_with_options(&function, &|_| collapsed).unwrap();
-        let captions = super::derive_stage(
-            &model.stages[0],
-            &model.analysis,
-            Some(0),
-            "example",
-            "(u8, u8)",
-        );
+        let captions =
+            super::derive_stage(&model.stages[0], &model, Some(0), "example", "(u8, u8)");
         if collapsed {
             assert_eq!(
                 captions.capture(NodeId::Block(0)),

@@ -44,7 +44,7 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
         for ((local, placement), part) in scene.parts.iter().zip(parts) {
             navigation::collect(local, &model, part, *placement, &mut hotspots);
         }
-        return Ok((svg::serialize_staged(&scene, &model.analysis), hotspots));
+        return Ok((svg::serialize_staged(&scene, &model), hotspots));
     }
     // Each formula is laid out once, here rather than per layout attempt.
     // Validation above has already parsed the same descriptions, without their
