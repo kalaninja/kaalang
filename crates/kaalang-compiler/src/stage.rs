@@ -313,9 +313,9 @@ mod tests {
             }
         };
         let model = crate::tests::build(&function).expect("the divergent stage has a diagram");
-        assert_eq!(model.stages.len(), 1);
+        assert_eq!(model.model.stages.len(), 1);
         assert!(
-            model.stages[0]
+            model.model.stages[0]
                 .topology
                 .nodes
                 .iter()

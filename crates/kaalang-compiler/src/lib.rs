@@ -11,6 +11,8 @@ use syn::{Error, ItemFn, Result};
 
 #[cfg(feature = "cfg")]
 pub use self::cfg_set::CfgSet;
+#[cfg(any(feature = "source", test))]
+pub(crate) use self::model::Built;
 #[cfg(feature = "source")]
 pub use self::source::{Declared, SourceError, SourceFile, line_and_column};
 pub use self::{
@@ -29,7 +31,7 @@ pub use self::{
         JoinTarget, StageAnalysis, WireMerge,
     },
 };
-pub(crate) use self::{attribute::is_kaalang_attribute, choice::choice_match, model::Built};
+pub(crate) use self::{attribute::is_kaalang_attribute, choice::choice_match};
 
 mod analyze;
 mod attribute;
@@ -74,40 +76,50 @@ pub fn build_with_options(
     function: &ItemFn,
     collapsed: &dyn Fn(&Block) -> bool,
 ) -> Result<SemanticModel> {
-    built(function, collapsed).map(Built::into_model)
+    semantic_model(&analyze(function)?, collapsed)
 }
 
 /// [`build_with_options()`], keeping the analysis.
+#[cfg(any(feature = "source", test))]
 pub(crate) fn built(function: &ItemFn, collapsed: &dyn Fn(&Block) -> bool) -> Result<Built> {
     let analysis = analyze(function)?;
+    let model = semantic_model(&analysis, collapsed)?;
+    Ok(Built { analysis, model })
+}
+
+/// The model of an analyzed flow and of each of its stages.
+fn semantic_model(
+    analysis: &Analysis,
+    collapsed: &dyn Fn(&Block) -> bool,
+) -> Result<SemanticModel> {
     let stages = analysis
         .stages
         .iter()
-        .map(|stage| build_analysis((*stage.analysis).clone(), collapsed))
+        .map(|stage| local_model(&stage.analysis, collapsed))
         .collect::<Result<Vec<_>>>()?;
-    let mut model = build_analysis(analysis, collapsed)?;
-    model.stages = stages;
-    Ok(model)
+    Ok(SemanticModel {
+        stages,
+        ..local_model(analysis, collapsed)?
+    })
 }
 
-fn build_analysis(analysis: Analysis, collapsed: &dyn Fn(&Block) -> bool) -> Result<Built> {
+fn local_model(analysis: &Analysis, collapsed: &dyn Fn(&Block) -> bool) -> Result<SemanticModel> {
     let flow = analysis.drawn();
-    let expanded = project(&analysis, &|_| false);
-    let expanded_arrangement = arrange(&analysis, &flow, &expanded)?;
+    let expanded = project(analysis, &|_| false);
+    let expanded_arrangement = arrange(analysis, &flow, &expanded)?;
     let blocks = &analysis.flow.blocks;
     let (topology, arrangement) = if blocks
         .iter()
         .any(|block| block.kind == BlockKind::Cycle && collapsed(block))
     {
-        let topology = project(&analysis, collapsed);
-        let arrangement = arrange(&analysis, &flow, &topology)?;
+        let topology = project(analysis, collapsed);
+        let arrangement = arrange(analysis, &flow, &topology)?;
         (topology, arrangement)
     } else {
         (expanded, expanded_arrangement)
     };
 
-    Ok(Built {
-        analysis,
+    Ok(SemanticModel {
         flow,
         topology,
         arrangement,

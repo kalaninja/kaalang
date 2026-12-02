@@ -1,6 +1,5 @@
 //! Flow models, execution summaries, convergence, and lowering plans.
 
-use kaalang_model::{Arrangement, topology::Topology};
 pub(crate) use kaalang_model::{BlockKind, QuestionBranch};
 use proc_macro2::{Delimiter, Ident, Span, TokenStream, TokenTree};
 use quote::ToTokens;
@@ -39,32 +38,36 @@ pub struct StageAnalysis {
 }
 
 /// A semantic model with the analysis it was decided from, which the
-/// compiler's own readers need: what [`crate::build`] hands out, before it
-/// lets the analysis go.
+/// compiler's own readers need.
+#[cfg(any(feature = "source", test))]
 pub(crate) struct Built {
-    #[cfg_attr(
-        not(any(feature = "source", test)),
-        expect(dead_code, reason = "only the source readers and tests read it")
-    )]
     pub(crate) analysis: Analysis,
-    /// What the diagram reads of `analysis.flow`.
-    pub(crate) flow: kaalang_model::Flow,
-    pub(crate) topology: Topology,
-    /// Verified arrangement for the renderer to realize.
-    pub(crate) arrangement: Arrangement,
-    /// Locally checked stage diagrams, in declaration order.
-    pub(crate) stages: Vec<Built>,
+    pub(crate) model: kaalang_model::SemanticModel,
 }
 
+#[cfg(any(feature = "source", test))]
 impl Built {
-    pub(crate) fn into_model(self) -> kaalang_model::SemanticModel {
-        kaalang_model::SemanticModel {
-            flow: self.flow,
-            topology: self.topology,
-            arrangement: self.arrangement,
-            stages: self.stages.into_iter().map(Self::into_model).collect(),
+    /// One local flow: the flow itself or its preparation, or a stage.
+    pub(crate) fn part(&self, part: Option<usize>) -> Part<'_> {
+        match part {
+            None => Part {
+                analysis: &self.analysis,
+                topology: &self.model.topology,
+            },
+            Some(stage) => Part {
+                analysis: &self.analysis.stages[stage].analysis,
+                topology: &self.model.stages[stage].topology,
+            },
         }
     }
+}
+
+/// One local flow of a [`Built`]: its analysis and its topology.
+#[cfg(any(feature = "source", test))]
+#[derive(Clone, Copy)]
+pub(crate) struct Part<'a> {
+    pub(crate) analysis: &'a Analysis,
+    pub(crate) topology: &'a kaalang_model::topology::Topology,
 }
 
 /// One kaalang block: an authored statement, the implicit end block, or a block

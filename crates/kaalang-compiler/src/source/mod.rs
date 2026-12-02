@@ -319,7 +319,7 @@ impl<'a> SourceFile<'a> {
                 ReturnType::Default => "()".to_owned(),
                 ReturnType::Type(_, ty) => self.collapsed(ty.span()),
             },
-            model: model.into_model(),
+            model: model.model,
         })
     }
 
@@ -327,7 +327,7 @@ impl<'a> SourceFile<'a> {
     /// start node's label at `start`.
     fn places(&self, model: &Built, part: Option<usize>, start: Span) -> Places {
         let root = &model.analysis;
-        let local = part.map_or(model, |stage| &model.stages[stage]);
+        let local = model.part(part);
         let flow = &local.analysis.flow;
         let headers = local.topology.cycle_boundaries.iter().map(|boundary| Node {
             id: NodeId::Block(boundary.header),

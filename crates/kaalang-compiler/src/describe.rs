@@ -194,17 +194,23 @@ mod tests {
         "#;
         let model = crate::tests::model(source);
         let name = |predicate: fn(&crate::topology::Junction) -> bool| {
-            let index = model.topology.junctions.iter().position(predicate).unwrap();
+            let index = model
+                .model
+                .topology
+                .junctions
+                .iter()
+                .position(predicate)
+                .unwrap();
             junction_name(
                 &model.analysis.flow,
                 &model.analysis.merges,
-                &model.topology,
+                &model.model.topology,
                 index,
             )
         };
         assert_eq!(name(|junction| junction.is_cycle_result), "a cycle result");
 
-        let mut topology = model.topology.clone();
+        let mut topology = model.model.topology.clone();
         topology
             .junctions
             .push(crate::topology::Junction::default());
@@ -254,11 +260,11 @@ mod tests {
             vertex(
                 &model.analysis.flow,
                 &model.analysis.merges,
-                &model.topology,
+                &model.model.topology,
                 part,
             )
         };
-        let caps = model.topology.cycle_boundaries[0]
+        let caps = model.model.topology.cycle_boundaries[0]
             .caps
             .expect("a for cycle draws caps");
         let (entry, end) = (caps.top, caps.bottom);
@@ -271,6 +277,7 @@ mod tests {
             "the for-end `Add the even values.`"
         );
         let tail = model
+            .model
             .topology
             .incoming(Vertex::Node(end))
             .find_map(|edge| match edge.source {
@@ -301,12 +308,12 @@ mod tests {
                 };
             }",
         );
-        let stage = &model.stages[0];
+        let stage = model.part(Some(0));
         let name = |part| {
             vertex(
                 &stage.analysis.flow,
                 &stage.analysis.merges,
-                &stage.topology,
+                stage.topology,
                 part,
             )
         };
