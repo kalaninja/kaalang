@@ -1061,12 +1061,12 @@ mod tests {
         };
         let edited = format!("#[kaa] fn start() {{ || return; }}\n{source}");
         let file = SourceFile::parse(&edited, CfgSet::EMPTY).unwrap();
-        assert_eq!(path, "b::Owner::run");
-        assert!(
-            file.flow_named(&path, position, &|_| false)
-                .unwrap()
-                .is_some()
-        );
+        let method = file
+            .flow_named(&path, position, &|_| false)
+            .unwrap()
+            .unwrap();
+        // The edit put `mod b` on the third line.
+        assert_eq!(method.places[0].start.line, 3);
         assert!(
             file.flow_named("b::Owner::gone", position, &|_| false)
                 .unwrap()
