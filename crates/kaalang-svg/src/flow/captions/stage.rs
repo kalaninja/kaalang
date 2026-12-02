@@ -1,9 +1,7 @@
 use std::collections::BTreeSet;
 
-use kaalang_compiler::{
-    Analysis, SemanticModel,
-    topology::{ExitId, NodeId},
-};
+use kaalang_compiler::{Analysis, SemanticModel};
+use kaalang_model::topology::{ExitId, NodeId};
 
 use super::{
     Captions, NamedWires, derive_with_parameters, handed_over, named_parameters, provided,

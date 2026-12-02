@@ -10,6 +10,7 @@ repository.workspace = true
 
 [dependencies]
 kaalang-compiler = { workspace = true, features = ["source"] }
+kaalang-model = { workspace = true }
 kaalang-render = { workspace = true }
 latex-rust = { workspace = true }
 proc-macro2 = { workspace = true }

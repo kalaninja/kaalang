@@ -2,10 +2,8 @@
 
 use std::fmt::Write;
 
-use kaalang_compiler::{
-    Analysis,
-    topology::{NodeId, NodeKind},
-};
+use kaalang_compiler::Analysis;
+use kaalang_model::topology::{NodeId, NodeKind};
 
 use super::{STROKE_WIDTH, describe, escape, serialize};
 use crate::{

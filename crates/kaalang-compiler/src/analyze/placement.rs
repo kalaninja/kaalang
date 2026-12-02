@@ -10,7 +10,10 @@ use std::{
 use proc_macro2::Ident;
 use syn::{Error, Result};
 
-use crate::model::{BlockKind, BranchSelection, Execution, Flow, ProducerId, WireMerge};
+use crate::{
+    ProducerId,
+    model::{BlockKind, BranchSelection, Execution, Flow, WireMerge},
+};
 
 /// The selections one producer occurrence sits inside: what its block inherited
 /// by capture, plus the branch it selects when the block is a selector.

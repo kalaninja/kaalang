@@ -5,6 +5,8 @@
 //! any minor release. Its `source` feature reads flows and types from the text
 //! of a source file for the renderers.
 
+use kaalang_model::Arrangement;
+pub(crate) use kaalang_model::ProducerId;
 use syn::{Error, ItemFn, Result};
 
 #[cfg(feature = "cfg")]
@@ -18,9 +20,7 @@ pub use self::{
     attribute::expand_attribute,
     codegen::expand,
     configure::configure,
-    construct::{
-        Arrangement, ArrangementChecks, ArrangementGeometry, Contour, Route, Run, RunLine, Side,
-    },
+    construct::{ArrangementChecks, ArrangementGeometry},
     datatype::{
         Annotation, Field, Relationship, TypeDeclaration, TypeForm, Variant, type_declaration,
         type_items, type_name,
@@ -30,8 +30,7 @@ pub use self::{
     model::{
         Analysis, Block, BlockKind, Branch, BranchSelection, CaptureDependency, CaptureId,
         ConvergenceGroup, Execution, ExecutionOutcome, ExecutionPlan, Flow, FlowKind, Input,
-        Iteration, Join, JoinTarget, ProducerId, QuestionBranch, SemanticModel, StageAnalysis,
-        WireMerge,
+        Iteration, Join, JoinTarget, QuestionBranch, SemanticModel, StageAnalysis, WireMerge,
     },
 };
 pub(crate) use self::{attribute::is_kaalang_attribute, choice::choice_match};
@@ -49,7 +48,6 @@ mod datatype;
 mod describe;
 mod executions;
 mod flows;
-pub mod geometry;
 mod model;
 mod parse;
 mod plan;
@@ -59,7 +57,7 @@ mod scope;
 mod source;
 mod stage;
 mod symbolic;
-pub mod topology;
+mod topology;
 
 /// Builds the validated semantic model for one kaalang flow function.
 ///
@@ -220,12 +218,13 @@ pub fn construct(analysis: &Analysis, topology: &topology::Topology) -> Result<A
 mod tests {
     use std::collections::BTreeSet;
 
+    use kaalang_model::ProducerId;
     pub(crate) use kaalang_testing::corpus::flow_named as fixture;
     use syn::{FnArg, ItemFn, Pat, ReturnType, Type, parse_quote};
 
     use super::{
         BlockKind, BranchSelection, CaptureDependency, CaptureId, ConvergenceGroup,
-        ExecutionOutcome, ExecutionPlan, ProducerId, SemanticModel, build,
+        ExecutionOutcome, ExecutionPlan, SemanticModel, build,
     };
 
     /// The flow declared by `crates/kaalang/tests/<dir>/<stem>.rs`, named after the file.

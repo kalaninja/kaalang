@@ -121,7 +121,7 @@ the stress tier of the corpus budgets.
    publishing recipes refuse an uncommitted tree.
 3. Run `just release publish-dry-run`, then `just release publish`.
 4. To resume a partial release, publish one crate at a time with
-   `just release publish-crate <crate>`, in dependency order:
+   `just release publish-crate <crate>`, in dependency order: `kaalang-model`,
    `kaalang-compiler`, `kaalang-macros`, `kaalang-render`, `kaalang-svg`,
    `kaalang-workspace`, `kaalang`, then `kaalang-cli`.
 5. Tag the released commit and push the tag:

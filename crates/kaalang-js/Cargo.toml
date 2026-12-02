@@ -12,6 +12,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 kaalang-compiler = { workspace = true, features = ["source"] }
+kaalang-model = { workspace = true }
 kaalang-render = { workspace = true }
 kaalang-svg = { workspace = true }
 kaalang-workspace = { workspace = true }

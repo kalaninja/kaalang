@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use kaalang_compiler::{
+use kaalang_model::{
     geometry::overlaps,
     topology::{Destination, ExitId, NodeId, NodeKind, Source, Vertex},
 };
@@ -448,7 +448,7 @@ fn label_width(lines: &[RichText], font_size: i32) -> i32 {
 
 #[cfg(test)]
 mod tests {
-    use kaalang_compiler::topology::NodeId;
+    use kaalang_model::topology::NodeId;
 
     use super::*;
 

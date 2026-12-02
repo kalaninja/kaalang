@@ -2,7 +2,7 @@
 
 use std::num::NonZeroUsize;
 
-use kaalang_compiler::geometry::Point;
+use kaalang_model::geometry::Point;
 
 use super::{Card, Structure, Tile};
 use crate::{
@@ -1055,7 +1055,7 @@ impl Built {
 mod tests {
     use std::num::NonZeroUsize;
 
-    use kaalang_compiler::geometry::{Point, bundle_meetings, compatible, enters, overlaps};
+    use kaalang_model::geometry::{Point, bundle_meetings, compatible, enters, overlaps};
 
     use super::{ROW_WIDTH, TILE_TEXT_MAX, Text, TypeScene, layout};
     use crate::{

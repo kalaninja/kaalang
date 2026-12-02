@@ -10,6 +10,7 @@ repository.workspace = true
 
 [dependencies]
 kaalang-compiler = { workspace = true }
+kaalang-model = { workspace = true }
 
 [dev-dependencies]
 kaalang-testing = { workspace = true }

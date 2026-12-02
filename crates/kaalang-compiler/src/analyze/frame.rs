@@ -6,7 +6,10 @@
 
 use std::{borrow::Cow, collections::BTreeMap};
 
-use crate::model::{BranchSelection, Execution, Flow, Passes, ProducerId, WireMerge};
+use crate::{
+    ProducerId,
+    model::{BranchSelection, Execution, Flow, Passes, WireMerge},
+};
 
 /// The executions as each frame of the flow sees them. Only a cycle with
 /// several outputs hides selections, so every frame shares the view of the

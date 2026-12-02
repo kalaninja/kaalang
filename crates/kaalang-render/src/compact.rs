@@ -1,5 +1,6 @@
-use kaalang_compiler::{
-    Arrangement, Run, RunLine, SemanticModel, Side,
+use kaalang_compiler::SemanticModel;
+use kaalang_model::{
+    Arrangement, Run, RunLine, Side,
     topology::{Source, Topology, Vertex},
 };
 
@@ -304,7 +305,7 @@ fn map_columns(built: &mut Arrangement, map: impl Fn(i32) -> i32) {
 
 #[cfg(test)]
 mod tests {
-    use kaalang_compiler::topology::NodeKind;
+    use kaalang_model::topology::NodeKind;
     use kaalang_testing::corpus::flow_named as fixture;
 
     use super::*;

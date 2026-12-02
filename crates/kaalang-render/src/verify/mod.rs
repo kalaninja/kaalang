@@ -1,7 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use kaalang_compiler::{
-    Arrangement, ArrangementChecks, Flow,
+use kaalang_compiler::{ArrangementChecks, Flow};
+use kaalang_model::{
+    Arrangement,
     topology::{Connection, Topology, Vertex},
 };
 

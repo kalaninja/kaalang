@@ -78,8 +78,8 @@ fn message(flow: &Flow, merges: &[WireMerge], topology: &Topology, reason: Reaso
         }
         Reason::BackEdge { cycle, side, climb } => {
             let side = match side {
-                crate::Side::Left => "left",
-                crate::Side::Right => "right",
+                kaalang_model::Side::Left => "left",
+                kaalang_model::Side::Right => "right",
             };
             let blocked = match climb {
                 Climb::Inside => "it would climb inside the body it leaves".to_owned(),

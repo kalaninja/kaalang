@@ -2,7 +2,8 @@
 
 use std::collections::BTreeMap;
 
-use kaalang_compiler::{ProducerId, SemanticModel, SourceError};
+use kaalang_compiler::{SemanticModel, SourceError};
+use kaalang_model::ProducerId;
 use kaalang_svg::{HotspotKind, RibbonWire};
 use proc_macro2::Span;
 use serde::Serialize;

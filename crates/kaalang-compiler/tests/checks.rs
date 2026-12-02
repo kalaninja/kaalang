@@ -1,4 +1,5 @@
-use kaalang_compiler::{ArrangementChecks, RunLine, SemanticModel, topology::Vertex};
+use kaalang_compiler::{ArrangementChecks, SemanticModel};
+use kaalang_model::{RunLine, topology::Vertex};
 
 fn model(source: &str) -> SemanticModel {
     kaalang_compiler::build(&syn::parse_str(source).expect("the flow parses"))

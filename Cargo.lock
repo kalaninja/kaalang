@@ -283,6 +283,7 @@ name = "kaalang-compiler"
 version = "0.3.0"
 dependencies = [
  "cargo-platform",
+ "kaalang-model",
  "kaalang-testing",
  "proc-macro2",
  "quote",
@@ -294,6 +295,7 @@ name = "kaalang-js"
 version = "0.3.0"
 dependencies = [
  "kaalang-compiler",
+ "kaalang-model",
  "kaalang-render",
  "kaalang-svg",
  "kaalang-workspace",
@@ -312,10 +314,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "kaalang-model"
+version = "0.3.0"
+
+[[package]]
 name = "kaalang-render"
 version = "0.3.0"
 dependencies = [
  "kaalang-compiler",
+ "kaalang-model",
  "kaalang-testing",
  "syn",
 ]
@@ -325,6 +332,7 @@ name = "kaalang-svg"
 version = "0.3.0"
 dependencies = [
  "kaalang-compiler",
+ "kaalang-model",
  "kaalang-render",
  "kaalang-testing",
  "latex-rust",

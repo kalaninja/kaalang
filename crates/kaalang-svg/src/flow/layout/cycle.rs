@@ -1,6 +1,6 @@
 //! Measures and verifies expanded cycle boundaries around their arranged bodies.
 
-use kaalang_compiler::{
+use kaalang_model::{
     geometry::{contains, overlaps},
     topology::{NodeId, Source, Vertex},
 };

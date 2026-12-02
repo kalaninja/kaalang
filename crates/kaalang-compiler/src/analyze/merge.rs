@@ -10,8 +10,9 @@ use proc_macro2::Ident;
 use syn::{Error, Result};
 
 use super::{comparison, frame::Frames};
-use crate::model::{
-    BlockKind, BranchSelection, Execution, ExecutionOutcome, Flow, Passes, ProducerId, WireMerge,
+use crate::{
+    ProducerId,
+    model::{BlockKind, BranchSelection, Execution, ExecutionOutcome, Flow, Passes, WireMerge},
 };
 
 pub(super) fn flow(

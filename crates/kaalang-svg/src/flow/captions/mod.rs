@@ -2,8 +2,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use kaalang_compiler::{
-    Analysis, Flow, Input, ProducerId, SemanticModel,
+use kaalang_compiler::{Analysis, Flow, Input, SemanticModel};
+use kaalang_model::{
+    ProducerId,
     topology::{Connection, Destination, Exit, ExitId, Node, NodeId, NodeKind, Source, Topology},
 };
 use proc_macro2::Span;

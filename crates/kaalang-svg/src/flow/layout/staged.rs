@@ -2,10 +2,8 @@
 
 use std::rc::Rc;
 
-use kaalang_compiler::{
-    SemanticModel,
-    topology::{NodeId, NodeKind, Vertex},
-};
+use kaalang_compiler::SemanticModel;
+use kaalang_model::topology::{NodeId, NodeKind, Vertex};
 
 use super::{CONNECTION_LABEL_HALO, Point, Scene, label_rect, layout_with_stage_rows, route};
 use crate::flow::captions;

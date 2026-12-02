@@ -9,9 +9,12 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use proc_macro2::Ident;
 
-use crate::model::{
-    BlockKind, Branch, BranchSelection, Execution, ExecutionPlan, Flow, Join, JoinTarget, Passes,
-    ProducerId, WireMerge,
+use crate::{
+    ProducerId,
+    model::{
+        BlockKind, Branch, BranchSelection, Execution, ExecutionPlan, Flow, Join, JoinTarget,
+        Passes, WireMerge,
+    },
 };
 
 pub(crate) mod choice;

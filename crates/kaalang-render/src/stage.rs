@@ -1,7 +1,8 @@
 //! What a staged flow draws of an empty preparation.
 
-use kaalang_compiler::{
-    Arrangement, SemanticModel,
+use kaalang_compiler::SemanticModel;
+use kaalang_model::{
+    Arrangement,
     topology::{ExitId, NodeId, Topology, Vertex},
 };
 

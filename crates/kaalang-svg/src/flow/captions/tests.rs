@@ -1,7 +1,5 @@
-use kaalang_compiler::{
-    SemanticModel,
-    topology::{Connection, Destination, ExitId, NodeId, Source, Vertex},
-};
+use kaalang_compiler::SemanticModel;
+use kaalang_model::topology::{Connection, Destination, ExitId, NodeId, Source, Vertex};
 
 use super::{Captions, derive};
 use crate::text::RichText;
@@ -208,7 +206,7 @@ fn end_names_the_transferred_value_instead_of_all_return_captures() {
             .topology
             .nodes
             .iter()
-            .find(|node| node.kind == kaalang_compiler::topology::NodeKind::End)
+            .find(|node| node.kind == kaalang_model::topology::NodeKind::End)
             .expect("the flow returns")
             .id;
         assert_eq!(captions.capture(end), expected);

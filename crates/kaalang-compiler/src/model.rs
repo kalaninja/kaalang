@@ -1,12 +1,11 @@
 //! Flow models, execution summaries, convergence, and lowering plans.
 
+use kaalang_model::{Arrangement, topology::Topology};
 use proc_macro2::{Delimiter, Ident, Span, TokenStream, TokenTree};
 use quote::ToTokens;
 use syn::{Expr, ExprPath, FnArg, Pat, PatIdent, ReturnType, ext::IdentExt};
 
-use crate::{
-    construct::Arrangement, executions::Executions, parse::is_flow_input, topology::Topology,
-};
+use crate::{ProducerId, executions::Executions, parse::is_flow_input};
 
 /// Semantic analysis and lowering plan, before diagram construction.
 #[derive(Clone)]
@@ -524,12 +523,6 @@ impl Flow {
             _ => wire.unraw().to_string(),
         }
     }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum ProducerId {
-    FlowInput(usize),
-    BlockOutput { block: usize, output: usize },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]

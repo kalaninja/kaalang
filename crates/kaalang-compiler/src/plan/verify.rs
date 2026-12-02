@@ -4,9 +4,12 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use proc_macro2::Ident;
 
-use crate::model::{
-    BlockKind, Branch, CaptureDependency, CaptureId, Execution, ExecutionOutcome, ExecutionPlan,
-    Flow, Join, JoinTarget, ProducerId, WireMerge,
+use crate::{
+    ProducerId,
+    model::{
+        BlockKind, Branch, CaptureDependency, CaptureId, Execution, ExecutionOutcome,
+        ExecutionPlan, Flow, Join, JoinTarget, WireMerge,
+    },
 };
 
 pub(super) fn plan(

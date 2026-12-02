@@ -1,6 +1,6 @@
 //! Keeps end below the rest of the diagram, including iteration back edges.
 
-use kaalang_compiler::topology::NodeKind;
+use kaalang_model::topology::NodeKind;
 
 use super::Scene;
 

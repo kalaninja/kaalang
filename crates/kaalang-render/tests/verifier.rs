@@ -1,4 +1,5 @@
-use kaalang_compiler::{Arrangement, ArrangementChecks, RunLine, SemanticModel, topology::Vertex};
+use kaalang_compiler::{ArrangementChecks, SemanticModel};
+use kaalang_model::{Arrangement, RunLine, topology::Vertex};
 use kaalang_render::ArrangementVerifier;
 
 /// One action between the flow's start and end: the smallest arrangement a
@@ -56,7 +57,7 @@ fn the_public_verifier_rejects_overflowing_coordinates() {
     let model = model(SERIAL_PROBE);
     let verifier = ArrangementVerifier::new(&model.analysis.flow, &model.topology);
     let mut broken = model.arrangement.clone();
-    let start = Vertex::Node(kaalang_compiler::topology::NodeId::Start);
+    let start = Vertex::Node(kaalang_model::topology::NodeId::Start);
     broken.column.insert(start, 1);
     *broken.exit_offset.values_mut().next().unwrap() = i32::MAX;
     assert!(

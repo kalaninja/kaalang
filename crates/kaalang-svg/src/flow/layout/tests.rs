@@ -527,14 +527,14 @@ fn a_branch_effect_reaches_the_merge_before_common_work() {
     assert_eq!(captions.handover(effect), Vec::<String>::new());
     assert_eq!(
         topology.leaving(effect).copied().collect::<Vec<_>>(),
-        [kaalang_compiler::topology::Connection {
+        [kaalang_model::topology::Connection {
             source: Source::Exit(effect),
             destination: Destination::Junction(0),
         }]
     );
     assert_eq!(
         topology.incoming(stamp).copied().collect::<Vec<_>>(),
-        [kaalang_compiler::topology::Connection {
+        [kaalang_model::topology::Connection {
             source: Source::Junction(0),
             destination: stamp,
         }]
@@ -736,7 +736,7 @@ fn math_branch_descriptions_clear_their_nodes_and_connections() {
         assert!(rect.3 - rect.1 > 2 * LINE_HEIGHT, "{rect:?}");
         for node in &scene.nodes {
             assert!(
-                !kaalang_compiler::geometry::overlaps(rect, Scene::bounds(node)),
+                !kaalang_model::geometry::overlaps(rect, Scene::bounds(node)),
                 "{rect:?} meets the node at {},{}",
                 node.x,
                 node.y
@@ -772,7 +772,7 @@ fn separate_roots_and_their_consumer_share_the_main_column() {
         scene
             .topology
             .connections
-            .contains(&kaalang_compiler::topology::Connection {
+            .contains(&kaalang_model::topology::Connection {
                 source: Source::Exit(ExitId::of(NodeId::Block(1))),
                 destination: Destination::Node(end.id),
             })

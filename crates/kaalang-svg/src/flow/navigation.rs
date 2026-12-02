@@ -4,8 +4,9 @@
 
 use std::collections::BTreeMap;
 
-use kaalang_compiler::{
-    Analysis, ProducerId, SemanticModel,
+use kaalang_compiler::{Analysis, SemanticModel};
+use kaalang_model::{
+    ProducerId,
     topology::{Node, NodeId, NodeKind, Source, Vertex},
 };
 use proc_macro2::Span;

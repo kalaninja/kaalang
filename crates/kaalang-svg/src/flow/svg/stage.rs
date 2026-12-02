@@ -2,7 +2,7 @@
 
 use std::fmt::Write;
 
-use kaalang_compiler::topology::NodeKind;
+use kaalang_model::topology::NodeKind;
 
 use super::{Node, TextAnchor, write_label};
 use crate::flow::layout::CASE_TIP_HEIGHT;

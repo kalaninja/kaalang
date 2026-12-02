@@ -9,6 +9,9 @@
   the text of a file for the renderers, which read no source themselves, says
   what each drawn element of a flow or a type stands for there, and lists where
   each flow and type is declared.
+- `crates/kaalang-model/` holds the plain data, with no syntax trees or spans,
+  the compiler hands the renderers: the topology a flow projects to, its
+  arrangement, and the geometry both are checked with.
 - `crates/kaalang-workspace/` reads a Cargo workspace for the diagrams: its
   targets in the order their cards stand, which file a module declaration loads,
   each target's module tree, and how Rust paths resolve across those trees. The

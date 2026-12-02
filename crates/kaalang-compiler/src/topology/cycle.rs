@@ -7,7 +7,10 @@ use super::{
     Analyzed, Connection, Destination, Exit, ExitId, Node, NodeId, NodeKind, Source, Topology,
     Vertex, block_node, branch_exits, destination, represented, sequential_exit, sole,
 };
-use crate::model::{Block, ExecutionOutcome, Flow, ProducerId};
+use crate::{
+    ProducerId,
+    model::{Block, ExecutionOutcome, Flow},
+};
 
 pub(super) fn project_collapsed(
     index: usize,
@@ -54,7 +57,11 @@ pub(super) fn order_exits(
             let end = model.flow.blocks[target]
                 .cycle_end
                 .expect("a cycle owns a body");
-            topology.order_iteration_ends(target..end, destination(model, structural, next));
+            super::order_iteration_ends(
+                topology,
+                target..end,
+                destination(model, structural, next),
+            );
         }
     }
 }
@@ -69,8 +76,7 @@ pub(super) fn order_boundaries(topology: &mut Topology) {
         // cycle from its for-end.
         let targets = match boundary.caps {
             Some(caps) => vec![Destination::Node(caps.bottom)],
-            None => boundary
-                .result_junctions()
+            None => super::result_junctions(boundary)
                 .map(Destination::Junction)
                 .collect(),
         };
@@ -168,9 +174,7 @@ pub(super) fn coalesce_boundaries(topology: &mut Topology) {
         .filter(|boundary| boundary.caps.is_none())
         .flat_map(|boundary| {
             let exits = boundary.results.len() < 2;
-            boundary
-                .result_junctions()
-                .filter_map(move |result| reuse(result, exits))
+            super::result_junctions(boundary).filter_map(move |result| reuse(result, exits))
         })
         .collect::<BTreeMap<_, _>>();
     for &merge in replacements.values() {
@@ -199,7 +203,7 @@ pub(super) fn coalesce_boundaries(topology: &mut Topology) {
             })
         {
             replacements.insert(
-                boundary.entry_junction(),
+                super::entry_junction(boundary),
                 Source::Exit(ExitId::of(NodeId::Block(block))),
             );
         }

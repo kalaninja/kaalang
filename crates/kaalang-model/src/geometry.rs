@@ -61,7 +61,7 @@ pub const fn contains(outer: (i32, i32, i32, i32), inner: (i32, i32, i32, i32)) 
 }
 
 #[must_use]
-pub(crate) fn on_segment(point: Point, segment: &[Point]) -> bool {
+pub fn on_segment(point: Point, segment: &[Point]) -> bool {
     point.x >= segment[0].x.min(segment[1].x)
         && point.x <= segment[0].x.max(segment[1].x)
         && point.y >= segment[0].y.min(segment[1].y)

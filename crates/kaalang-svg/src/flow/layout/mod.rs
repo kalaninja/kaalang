@@ -3,12 +3,13 @@ use std::{
     rc::Rc,
 };
 
+use kaalang_compiler::SemanticModel;
 /// One point of the diagram, in pixels. The model's own check reads the same
 /// type over its abstract grid, so the crossing rules of `geometry` decide for
 /// both.
-pub(crate) use kaalang_compiler::geometry::Point;
-use kaalang_compiler::{
-    Arrangement, RunLine, SemanticModel, Side,
+pub(crate) use kaalang_model::geometry::Point;
+use kaalang_model::{
+    Arrangement, RunLine, Side,
     topology::{Destination, ExitId, NodeId, NodeKind, Source, Topology, Vertex},
 };
 

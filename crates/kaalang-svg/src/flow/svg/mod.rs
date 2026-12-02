@@ -1,6 +1,6 @@
 use std::fmt::Write;
 
-use kaalang_compiler::topology::{Destination, ExitId, NodeId, NodeKind, Source};
+use kaalang_model::topology::{Destination, ExitId, NodeId, NodeKind, Source};
 
 pub(crate) use self::staged::serialize_staged;
 use crate::{

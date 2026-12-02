@@ -3,12 +3,13 @@
 
 use std::collections::BTreeSet;
 
+use kaalang_model::geometry::{Point, compatible};
+
 use super::{
     Arrangement, Climb, Contour, Reason, Side,
     verify::{Grid, back_edge_polyline, ends, meetings},
 };
 use crate::{
-    geometry::{Point, compatible},
     model::Flow,
     topology::{Destination, Source, Topology, Vertex},
 };

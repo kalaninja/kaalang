@@ -1,11 +1,12 @@
 //! Converts the verified arrangement's corridors into pixels and checks
 //! the diagram geometry. A failed realization is a renderer defect.
 
+use kaalang_compiler::SemanticModel;
 /// Whether a segment passes through a rectangle rather than merely touching it.
 /// The model checks its own boundaries with this same definition.
-pub(super) use kaalang_compiler::geometry::enters;
-use kaalang_compiler::{
-    SemanticModel, Side,
+pub(super) use kaalang_model::geometry::enters;
+use kaalang_model::{
+    Side,
     geometry::{bundle_meetings, compatible, overlaps_itself, straighten, turns_downward},
     topology::{Destination, ExitId, NodeId, Source, Vertex, may_share_run},
 };
@@ -199,7 +200,7 @@ pub(super) fn junction_point(scene: &Scene, rows: &Rows, junction: usize) -> Poi
     let row = scene.rank(Vertex::Junction(junction));
     Point {
         x: scene.column_x(scene.column(Vertex::Junction(junction))),
-        y: rows.line_y(kaalang_compiler::RunLine::Rank(row)),
+        y: rows.line_y(kaalang_model::RunLine::Rank(row)),
     }
 }
 
@@ -439,7 +440,7 @@ pub(super) fn crosses(points: &[Point], bounds: (i32, i32, i32, i32)) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use kaalang_compiler::topology::ExitId;
+    use kaalang_model::topology::ExitId;
 
     use super::*;
 

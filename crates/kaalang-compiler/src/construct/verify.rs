@@ -4,11 +4,12 @@
 
 use std::collections::BTreeSet;
 
+use kaalang_model::geometry::{
+    Point, bundle_meetings, compatible, on_segment, overlaps_itself, straighten, turns_downward,
+};
+
 use super::{Arrangement, RunLine, Side};
 use crate::{
-    geometry::{
-        Point, bundle_meetings, compatible, on_segment, overlaps_itself, straighten, turns_downward,
-    },
     model::Flow,
     topology::{
         Connection, Cycle, Destination, ExitId, NodeId, Source, Topology, Vertex, may_share_run,
