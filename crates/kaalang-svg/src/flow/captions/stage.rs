@@ -1,7 +1,9 @@
 use std::collections::BTreeSet;
 
-use kaalang_compiler::SemanticModel;
-use kaalang_model::topology::{ExitId, NodeId};
+use kaalang_model::{
+    SemanticModel,
+    topology::{ExitId, NodeId},
+};
 
 use super::{Captions, NamedWires, derive_with_parameters, handed_over, provided};
 use crate::text::RichText;

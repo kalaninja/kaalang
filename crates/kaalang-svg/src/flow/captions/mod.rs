@@ -2,9 +2,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use kaalang_compiler::SemanticModel;
 use kaalang_model::{
-    Flow, Input, ProducerId,
+    Flow, Input, ProducerId, SemanticModel,
     topology::{Connection, Destination, Exit, ExitId, Node, NodeId, NodeKind, Source, Topology},
 };
 

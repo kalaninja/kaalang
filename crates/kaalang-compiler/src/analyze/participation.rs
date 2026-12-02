@@ -104,7 +104,7 @@ pub(crate) fn violation(flow: &Flow, block: usize) -> Error {
 #[cfg(test)]
 mod tests {
     use super::deciders;
-    use crate::{analyze::frame::Frames, build};
+    use crate::{analyze::frame::Frames, tests::build};
 
     #[test]
     fn participation_and_branch_order_match_the_pairwise_reference() {

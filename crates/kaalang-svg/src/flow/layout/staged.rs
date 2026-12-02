@@ -2,8 +2,10 @@
 
 use std::rc::Rc;
 
-use kaalang_compiler::SemanticModel;
-use kaalang_model::topology::{NodeId, NodeKind, Vertex};
+use kaalang_model::{
+    SemanticModel,
+    topology::{NodeId, NodeKind, Vertex},
+};
 
 use super::{CONNECTION_LABEL_HALO, Point, Scene, label_rect, layout_with_stage_rows, route};
 use crate::flow::captions;
@@ -319,7 +321,7 @@ mod tests {
     }
 
     /// The first flow of `source`, read for no target.
-    fn first_flow(source: &str, collapsed: bool) -> kaalang_compiler::SourceFlow {
+    fn first_flow(source: &str, collapsed: bool) -> kaalang_model::SourceFlow {
         kaalang_compiler::SourceFile::parse(source, kaalang_compiler::CfgSet::EMPTY)
             .unwrap()
             .flow(0, &|_| collapsed)
@@ -330,7 +332,7 @@ mod tests {
     /// compacted, the stage an empty preparation enters, and the parameter
     /// captions.
     fn compacted(source: &str, collapsed: bool) -> (SemanticModel, Option<usize>, Vec<String>) {
-        let kaalang_compiler::SourceFlow {
+        let kaalang_model::SourceFlow {
             mut model,
             parameters,
             ..
@@ -400,7 +402,7 @@ mod tests {
                         .iter()
                         .any(|(part, _)| transitions(part).next().is_some())
                 );
-                let svg = crate::flow::svg::serialize_staged(&diagram, &model);
+                let svg = crate::flow::svg::serialize_staged(&diagram, &model, "example");
                 assert!(svg.contains(&format!(
                     "The flow starts directly at stage {}.",
                     model.flow.stages[0].alias
@@ -438,7 +440,7 @@ mod tests {
                 include_str!("../../../../kaalang/tests/flow/stage/prepared_cycle.rs"),
             ),
         ] {
-            let kaalang_compiler::SourceFlow {
+            let kaalang_model::SourceFlow {
                 mut model,
                 parameters,
                 ..

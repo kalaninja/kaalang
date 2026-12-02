@@ -6,7 +6,39 @@ use std::{collections::BTreeMap, ops::Range};
 
 #[cfg(doc)]
 use crate::topology::Topology;
-use crate::{ProducerId, topology::NodeId};
+use crate::{ProducerId, SemanticModel, topology::NodeId};
+
+/// One flow of a source file, validated, with the text its diagram quotes from
+/// its signature.
+pub struct SourceFlow {
+    /// The flow's path within the file.
+    pub path: String,
+    /// The function's name.
+    pub name: String,
+    /// The function's own visibility, or none for a trait's method.
+    pub visibility: Option<Visibility>,
+    /// Its model, with each cycle the caller collapsed as one node.
+    pub model: SemanticModel,
+    /// Each of its cycles, those inside a collapsed one too, in source order:
+    /// where its attribute starts, in bytes of the text as given, which is how
+    /// the caller names the cycles to collapse, and its description.
+    pub cycles: Vec<(usize, String)>,
+    /// The authored header without its parameters and return type: the
+    /// qualifiers and the name, then the generic parameters the target keeps
+    /// and the where clause.
+    pub header: String,
+    /// The authored parameters the target keeps, in order.
+    pub parameters: Vec<String>,
+    /// The authored return type, or `()` when the signature has none.
+    pub return_type: String,
+    /// Where each local flow's drawn parts stand: the flow itself or its
+    /// preparation, then each stage.
+    pub places: Vec<Places>,
+    /// Where each parameter of the signature starts, in order.
+    pub parameter_positions: Vec<Position>,
+    /// Where the authored return type starts, when the signature has one.
+    pub return_type_position: Option<Position>,
+}
 
 /// Where a construct starts: a 1-based line, and a 1-based column counted in
 /// characters.

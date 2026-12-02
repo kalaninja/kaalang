@@ -504,8 +504,9 @@ mod tests {
 
     use super::{collect, completion, completion_at};
     use crate::{
-        Execution, Flow, ProducerId, WireMerge, analyze::only_difference, build,
-        tests::message as error,
+        Execution, Flow, ProducerId, WireMerge,
+        analyze::only_difference,
+        tests::{build, message as error},
     };
 
     fn merge(function: &ItemFn, wire: &str) -> WireMerge {

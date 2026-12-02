@@ -5,10 +5,9 @@
 
 use std::{error::Error, fmt, num::NonZeroUsize, ops::Range};
 
-use kaalang_compiler::SourceFlow;
 #[cfg(doc)]
 use kaalang_model::Places;
-use kaalang_model::{Position, SourceType, Visibility};
+use kaalang_model::{Position, SourceFlow, SourceType, Visibility};
 
 macro_rules! emit {
     ($svg:expr, $($argument:tt)*) => {
@@ -41,7 +40,7 @@ pub struct TypeOptions {
 pub enum RenderError {
     /// A verified arrangement could not be realized in pixels. This is a
     /// renderer defect; impossible authored topologies are rejected earlier,
-    /// when the flow is read, as [`kaalang_compiler::SourceError::InvalidFlow`].
+    /// when the flow is read.
     UnroutableTopology {
         name: String,
         /// The spatial rule the realized geometry could not meet, naming the

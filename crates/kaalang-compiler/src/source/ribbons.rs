@@ -7,11 +7,11 @@ use kaalang_model::Ribbons;
 use proc_macro2::Ident;
 
 use crate::{
-    BlockKind, ProducerId, SemanticModel,
+    BlockKind, Built, ProducerId,
     topology::{Connection, ExitId, NodeId, NodeKind, Source, Vertex},
 };
 
-impl SemanticModel {
+impl Built {
     /// A wire rides from the exit that provides it towards every block that
     /// captures it, as far as the last such capture; a borrow does not end it.
     /// So one provided before a split reaches every branch that captures it,
@@ -126,7 +126,7 @@ struct Numbered {
 }
 
 impl Numbered {
-    fn new(model: &SemanticModel, edges: &[&Connection]) -> Self {
+    fn new(model: &Built, edges: &[&Connection]) -> Self {
         let flow = &model.analysis.flow;
         let topology = &model.topology;
         let connections = topology.connections.len();
@@ -304,7 +304,7 @@ type Captures<'a> = BTreeMap<Vertex, BTreeSet<&'a Ident>>;
 /// transfers draws a node of its own. A collapsed cycle's block lists the wires
 /// its body captures. An expanded cycle captures its gate, or a for cycle its
 /// header captures, once, as the sequence enters it.
-fn captured(model: &SemanticModel) -> (Captures<'_>, Captures<'_>) {
+fn captured(model: &Built) -> (Captures<'_>, Captures<'_>) {
     let flow = &model.analysis.flow;
     let topology = &model.topology;
     let mut captured = Captures::new();
@@ -424,7 +424,7 @@ mod tests {
 
     use super::Ribbons;
     use crate::{
-        CfgSet, Flow, ProducerId, SemanticModel, SourceFile,
+        Built, CfgSet, Flow, ProducerId, SourceFile,
         tests::{fixture, model},
         topology::{Connection, NodeId, NodeKind, Vertex},
     };
@@ -439,12 +439,12 @@ mod tests {
 
     /// Each connection's ribbon as `from -> to: wires`, a node named by its
     /// description or its kind, and a wire by its displayed name.
-    fn ribbons(model: &SemanticModel) -> Vec<String> {
+    fn ribbons(model: &Built) -> Vec<String> {
         lines(model, &model.ribbons())
     }
 
     /// [`ribbons`], of ribbons already found: connections, then back edges.
-    fn lines(model: &SemanticModel, ribbons: &Ribbons) -> Vec<String> {
+    fn lines(model: &Built, ribbons: &Ribbons) -> Vec<String> {
         let flow = &model.analysis.flow;
         let name = |vertex: Vertex| match vertex {
             Vertex::Junction(_) => "junction".to_owned(),
@@ -474,7 +474,7 @@ mod tests {
             .collect()
     }
 
-    fn assert_carries(model: &SemanticModel, expected: &[&str]) {
+    fn assert_carries(model: &Built, expected: &[&str]) {
         let ribbons = ribbons(model);
         for line in expected {
             assert!(
@@ -612,8 +612,8 @@ mod tests {
 
     #[test]
     fn a_back_edge_carries_the_outer_wires_the_next_iteration_captures() {
-        let model =
-            crate::build(&fixture(COLLECT_STEPS, "collect_steps")).expect("the fixture is valid");
+        let model = crate::tests::build(&fixture(COLLECT_STEPS, "collect_steps"))
+            .expect("the fixture is valid");
         let flow = &model.analysis.flow;
         let back_edges: Vec<Vec<String>> = model
             .ribbons()
@@ -671,7 +671,7 @@ mod tests {
 
     #[test]
     fn a_collapsed_cycle_takes_the_wires_its_body_captures() {
-        let model = crate::build_with_options(&fixture(COLLECT_STEPS, "collect_steps"), &|_| true)
+        let model = crate::built(&fixture(COLLECT_STEPS, "collect_steps"), &|_| true)
             .expect("the fixture is valid");
         assert_carries(
             &model,
@@ -681,7 +681,7 @@ mod tests {
 
     #[test]
     fn a_stage_part_carries_the_wires_it_shares_with_preparation() {
-        let model = crate::build(&fixture(
+        let model = crate::tests::build(&fixture(
             include_str!("../../../kaalang/tests/flow/stage/count_to.rs"),
             "count_to",
         ))
@@ -819,17 +819,17 @@ mod tests {
 
     /// Calls `check` with every local flow the ordinary fixtures draw, in each
     /// view, and its diagram's name.
-    fn each_fixture_model(check: impl Fn(&str, &SemanticModel)) {
+    fn each_fixture_model(check: impl Fn(&str, &Built)) {
         let target: CfgSet = corpus::TARGET_CFG
             .parse()
             .expect("the fixture target is a cfg set");
         for diagram in corpus::diagrams(Suite::Ordinary) {
             let what = diagram.to_string();
             let file = SourceFile::parse(&diagram.source, &target).expect("the fixture parses");
-            let flow = file
-                .flow(diagram.position, &|_| diagram.collapse_cycles)
+            let item = crate::flows(file.items()).swap_remove(diagram.position);
+            let model = crate::built(&item.function, &|_| diagram.collapse_cycles)
                 .expect("the fixture is valid");
-            for model in std::iter::once(&flow.model).chain(&flow.model.stages) {
+            for model in std::iter::once(&model).chain(&model.stages) {
                 check(&what, model);
             }
         }

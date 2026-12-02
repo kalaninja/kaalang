@@ -9,7 +9,7 @@
 use std::{cell::OnceCell, collections::BTreeMap, error::Error, fmt, ops::Range};
 
 use kaalang_model::{
-    Places, Position, ProducerId, SourceField, SourceRelationship, SourceType,
+    Places, Position, ProducerId, SourceField, SourceFlow, SourceRelationship, SourceType,
     topology::{Node, NodeId, NodeKind},
 };
 use proc_macro2::{Ident, Span};
@@ -19,8 +19,8 @@ use syn::{
 };
 
 use crate::{
-    Annotation, BlockKind, CfgSet, Field, FlowItem, Owner, Relationship, SemanticModel, TypeForm,
-    build_with_options, datatype::parts, flows, is_kaalang_attribute, type_declaration, type_items,
+    Annotation, BlockKind, Built, CfgSet, Field, FlowItem, Owner, Relationship, TypeForm, built,
+    datatype::parts, flows, is_kaalang_attribute, type_declaration, type_items,
 };
 
 mod cards;
@@ -267,7 +267,7 @@ impl<'a> SourceFile<'a> {
         item: FlowItem,
         collapsed: &dyn Fn(usize) -> bool,
     ) -> Result<SourceFlow, SourceError> {
-        let model = build_with_options(&item.function, &|block| {
+        let model = built(&item.function, &|block| {
             collapsed(self.range(block.span).start)
         })
         .map_err(|error| invalid_flow(&item.path, &error))?;
@@ -294,6 +294,8 @@ impl<'a> SourceFile<'a> {
             .map(|(part, start)| self.places(&model, part, start))
             .collect();
         Ok(SourceFlow {
+            path: item.path,
+            name: signature.ident.to_string(),
             cycles,
             places,
             // A trait's method has its trait's, which the file may not tell.
@@ -317,14 +319,13 @@ impl<'a> SourceFile<'a> {
                 ReturnType::Default => "()".to_owned(),
                 ReturnType::Type(_, ty) => self.collapsed(ty.span()),
             },
-            model,
-            item,
+            model: model.into_model(),
         })
     }
 
     /// Where the drawn parts of the local flow `part` of `model` stand, its
     /// start node's label at `start`.
-    fn places(&self, model: &SemanticModel, part: Option<usize>, start: Span) -> Places {
+    fn places(&self, model: &Built, part: Option<usize>, start: Span) -> Places {
         let root = &model.analysis;
         let local = part.map_or(model, |stage| &model.stages[stage]);
         let flow = &local.analysis.flow;
@@ -634,37 +635,6 @@ fn record(attributes: &[Attribute], name: &Ident, starts: &mut BTreeMap<usize, u
     }
 }
 
-/// One flow of a source file, validated, with the text its diagram quotes from
-/// its signature. Only [`SourceFile::flow`] and [`SourceFile::flow_named`] make
-/// one.
-#[non_exhaustive]
-pub struct SourceFlow {
-    pub item: FlowItem,
-    /// Its model, with each cycle the caller collapsed as one node.
-    pub model: SemanticModel,
-    /// Each of its cycles, those inside a collapsed one too, in source order:
-    /// where its attribute starts, in bytes of the text as given, which is how
-    /// the caller names the cycles to collapse, and its description.
-    pub cycles: Vec<(usize, String)>,
-    /// The authored header without its parameters and return type: the
-    /// qualifiers and the name, then the generic parameters the target keeps
-    /// and the where clause.
-    pub header: String,
-    /// The authored parameters the target keeps, in order.
-    pub parameters: Vec<String>,
-    /// The authored return type, or `()` when the signature has none.
-    pub return_type: String,
-    /// The function's own visibility, or none for a trait's method.
-    pub visibility: Option<kaalang_model::Visibility>,
-    /// Where each local flow's drawn parts stand: the flow itself or its
-    /// preparation, then each stage.
-    pub places: Vec<Places>,
-    /// Where each parameter of the signature starts, in order.
-    pub parameter_positions: Vec<Position>,
-    /// Where the authored return type starts, when the signature has one.
-    pub return_type_position: Option<Position>,
-}
-
 /// The 1-based line and column where `span` starts in the text its file was
 /// parsed from.
 #[must_use]
@@ -913,7 +883,7 @@ mod tests {
             .unwrap()
             .flow(0, &|start| start == inner)
             .unwrap_or_else(|error| panic!("{error}"));
-        let blocks = &flow.model.analysis.flow.blocks;
+        let blocks = &flow.model.flow.blocks;
         let collapsed = flow
             .model
             .topology
@@ -1091,11 +1061,12 @@ mod tests {
         };
         let edited = format!("#[kaa] fn start() {{ || return; }}\n{source}");
         let file = SourceFile::parse(&edited, CfgSet::EMPTY).unwrap();
-        let method = file
-            .flow_named(&path, position, &|_| false)
-            .unwrap()
-            .unwrap();
-        assert_eq!(method.item.module, "b::");
+        assert_eq!(path, "b::Owner::run");
+        assert!(
+            file.flow_named(&path, position, &|_| false)
+                .unwrap()
+                .is_some()
+        );
         assert!(
             file.flow_named("b::Owner::gone", position, &|_| false)
                 .unwrap()

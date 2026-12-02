@@ -1,12 +1,12 @@
 use std::collections::BTreeSet;
 
 use kaalang_model::{
-    Flow,
+    Flow, SemanticModel,
     topology::{Connection, Destination, ExitId, NodeId, Source, Topology, Vertex},
 };
 pub(super) use kaalang_testing::{corpus::flow_named as fixture, shapes::cycle_routes};
 use kaalang_testing::{
-    kaalang_compiler::{self as compiler, SemanticModel},
+    kaalang_compiler as compiler,
     shapes::{
         alternative_bodies, cycle_shapes, declared_domain, flat_bodies, nested, question_shapes,
         staged_shapes,

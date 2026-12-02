@@ -1,5 +1,7 @@
-use kaalang_compiler::SemanticModel;
-use kaalang_model::topology::{Connection, Destination, ExitId, NodeId, Source, Vertex};
+use kaalang_model::{
+    SemanticModel,
+    topology::{Connection, Destination, ExitId, NodeId, Source, Vertex},
+};
 
 use super::{Captions, derive};
 use crate::text::RichText;

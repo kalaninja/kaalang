@@ -38,15 +38,33 @@ pub struct StageAnalysis {
     pub span: Span,
 }
 
-pub struct SemanticModel {
-    pub analysis: Analysis,
+/// A semantic model with the analysis it was decided from, which the
+/// compiler's own readers need: what [`crate::build`] hands out, before it
+/// lets the analysis go.
+pub(crate) struct Built {
+    #[cfg_attr(
+        not(any(feature = "source", test)),
+        expect(dead_code, reason = "only the source readers and tests read it")
+    )]
+    pub(crate) analysis: Analysis,
     /// What the diagram reads of `analysis.flow`.
-    pub flow: kaalang_model::Flow,
-    pub topology: Topology,
+    pub(crate) flow: kaalang_model::Flow,
+    pub(crate) topology: Topology,
     /// Verified arrangement for the renderer to realize.
-    pub arrangement: Arrangement,
+    pub(crate) arrangement: Arrangement,
     /// Locally checked stage diagrams, in declaration order.
-    pub stages: Vec<SemanticModel>,
+    pub(crate) stages: Vec<Built>,
+}
+
+impl Built {
+    pub(crate) fn into_model(self) -> kaalang_model::SemanticModel {
+        kaalang_model::SemanticModel {
+            flow: self.flow,
+            topology: self.topology,
+            arrangement: self.arrangement,
+            stages: self.stages.into_iter().map(Self::into_model).collect(),
+        }
+    }
 }
 
 /// One kaalang block: an authored statement, the implicit end block, or a block

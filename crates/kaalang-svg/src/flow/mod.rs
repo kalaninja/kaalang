@@ -1,7 +1,6 @@
 use std::rc::Rc;
 
-use kaalang_compiler::SourceFlow;
-use kaalang_model::{BlockKind, Flow, Places, Visibility};
+use kaalang_model::{BlockKind, Flow, Places, SourceFlow, Visibility};
 
 use crate::{Hotspot, RenderError, validate_description, validate_label, with_visibility};
 
@@ -12,7 +11,8 @@ mod svg;
 
 pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderError> {
     let SourceFlow {
-        item,
+        path,
+        name,
         mut model,
         header,
         parameters,
@@ -39,7 +39,7 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
         validate_label(&return_type, at, "return type")?;
     }
     let unroutable = |reason| RenderError::UnroutableTopology {
-        name: item.path.clone(),
+        name: path.clone(),
         reason,
     };
     if !model.stages.is_empty() {
@@ -54,7 +54,7 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
         for ((local, placement), (part, places)) in scene.parts.iter().zip(parts) {
             navigation::collect(local, part, places, *placement, &mut hotspots);
         }
-        return Ok((svg::serialize_staged(&scene, &model), hotspots));
+        return Ok((svg::serialize_staged(&scene, &model, &name), hotspots));
     }
     // Each formula is laid out once, here rather than per layout attempt.
     // Validation above has already parsed the same descriptions, without their
@@ -64,10 +64,7 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
     let origin = layout::Point { x: 0, y: 0 };
     navigation::collect(&scene, &model, &places[0], origin, &mut hotspots);
 
-    Ok((
-        svg::serialize(&scene, &model.analysis.name.to_string(), None),
-        hotspots,
-    ))
+    Ok((svg::serialize(&scene, &name, None), hotspots))
 }
 
 /// The start node's text: the authored header, behind its marker when the

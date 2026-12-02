@@ -329,7 +329,7 @@ mod tests {
 
     #[test]
     fn diagnostics_name_a_for_cycles_entry_end_and_tail() {
-        let model = crate::build(&crate::tests::fixture(
+        let model = crate::tests::build(&crate::tests::fixture(
             include_str!("../../kaalang/tests/flow/cycle/for_merged_question.rs"),
             "for_merged_question",
         ))

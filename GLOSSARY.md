@@ -151,8 +151,8 @@
   branches; it is distinct from a convergence group.
 - **analysis**: the flow, its plan, executions, merges, convergence groups, and
   stage analyses (`Analysis`).
-- **semantic model**: an analysis with its topology and verified arrangement,
-  plus one model per stage (`SemanticModel`).
+- **semantic model**: a flow as its diagram reads it, with its topology and
+  verified arrangement, plus one model per stage (`SemanticModel`).
 - **projection**: building a topology from an analysis; it draws an **expanded**
   cycle as a region and a **collapsed** one as one node.
 

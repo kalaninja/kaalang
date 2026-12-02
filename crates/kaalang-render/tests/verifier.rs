@@ -1,6 +1,5 @@
 use kaalang_arrange::ArrangementChecks;
-use kaalang_compiler::SemanticModel;
-use kaalang_model::{Arrangement, RunLine, topology::Vertex};
+use kaalang_model::{Arrangement, RunLine, SemanticModel, topology::Vertex};
 use kaalang_render::ArrangementVerifier;
 
 /// One action between the flow's start and end: the smallest arrangement a

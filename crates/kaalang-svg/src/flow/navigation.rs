@@ -4,9 +4,8 @@
 
 use std::{collections::BTreeMap, ops::Range};
 
-use kaalang_compiler::SemanticModel;
 use kaalang_model::{
-    Places, ProducerId,
+    Places, ProducerId, SemanticModel,
     topology::{NodeId, NodeKind, Source, Vertex},
 };
 

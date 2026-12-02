@@ -371,7 +371,7 @@ fn drawn((source, flow): (&str, &str)) -> Scene {
 /// model's own check still accepts is a witness, so a test using this says
 /// which one it made and why it conforms.
 fn drawn_with((source, flow): (&str, &str), change: impl FnOnce(&mut Arrangement)) -> Scene {
-    let kaalang_compiler::SourceFlow {
+    let kaalang_model::SourceFlow {
         visibility,
         mut model,
         header,

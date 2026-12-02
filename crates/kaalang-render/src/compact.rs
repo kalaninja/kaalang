@@ -1,6 +1,5 @@
-use kaalang_compiler::SemanticModel;
 use kaalang_model::{
-    Arrangement, Run, RunLine, Side,
+    Arrangement, Run, RunLine, SemanticModel, Side,
     topology::{Source, Topology, Vertex},
 };
 

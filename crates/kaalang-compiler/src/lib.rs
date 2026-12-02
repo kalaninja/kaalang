@@ -5,14 +5,14 @@
 //! any minor release. Its `source` feature reads flows and types from the text
 //! of a source file for the renderers.
 
-use kaalang_model::Arrangement;
+use kaalang_model::{Arrangement, SemanticModel};
 pub(crate) use kaalang_model::{BlockKind, ProducerId};
 use syn::{Error, ItemFn, Result};
 
 #[cfg(feature = "cfg")]
 pub use self::cfg_set::CfgSet;
 #[cfg(feature = "source")]
-pub use self::source::{Declared, SourceError, SourceFile, SourceFlow, line_and_column};
+pub use self::source::{Declared, SourceError, SourceFile, line_and_column};
 pub use self::{
     attribute::expand_attribute,
     codegen::expand,
@@ -26,10 +26,10 @@ pub use self::{
     model::{
         Analysis, Block, Branch, BranchSelection, CaptureDependency, CaptureId, ConvergenceGroup,
         Execution, ExecutionOutcome, ExecutionPlan, Flow, FlowKind, Input, Iteration, Join,
-        JoinTarget, SemanticModel, StageAnalysis, WireMerge,
+        JoinTarget, StageAnalysis, WireMerge,
     },
 };
-pub(crate) use self::{attribute::is_kaalang_attribute, choice::choice_match};
+pub(crate) use self::{attribute::is_kaalang_attribute, choice::choice_match, model::Built};
 
 mod analyze;
 mod attribute;
@@ -74,6 +74,11 @@ pub fn build_with_options(
     function: &ItemFn,
     collapsed: &dyn Fn(&Block) -> bool,
 ) -> Result<SemanticModel> {
+    built(function, collapsed).map(Built::into_model)
+}
+
+/// [`build_with_options()`], keeping the analysis.
+pub(crate) fn built(function: &ItemFn, collapsed: &dyn Fn(&Block) -> bool) -> Result<Built> {
     let analysis = analyze(function)?;
     let stages = analysis
         .stages
@@ -85,7 +90,7 @@ pub fn build_with_options(
     Ok(model)
 }
 
-fn build_analysis(analysis: Analysis, collapsed: &dyn Fn(&Block) -> bool) -> Result<SemanticModel> {
+fn build_analysis(analysis: Analysis, collapsed: &dyn Fn(&Block) -> bool) -> Result<Built> {
     let flow = analysis.drawn();
     let expanded = project(&analysis, &|_| false);
     let expanded_arrangement = arrange(&analysis, &flow, &expanded)?;
@@ -101,7 +106,7 @@ fn build_analysis(analysis: Analysis, collapsed: &dyn Fn(&Block) -> bool) -> Res
         (expanded, expanded_arrangement)
     };
 
-    Ok(SemanticModel {
+    Ok(Built {
         analysis,
         flow,
         topology,
@@ -229,8 +234,8 @@ mod tests {
     use syn::{FnArg, ItemFn, Pat, ReturnType, Type, parse_quote};
 
     use super::{
-        BlockKind, BranchSelection, CaptureDependency, CaptureId, ConvergenceGroup,
-        ExecutionOutcome, ExecutionPlan, SemanticModel, build,
+        BlockKind, BranchSelection, Built, CaptureDependency, CaptureId, ConvergenceGroup,
+        ExecutionOutcome, ExecutionPlan,
     };
 
     /// The flow declared by `crates/kaalang/tests/<dir>/<stem>.rs`, named after the file.
@@ -245,7 +250,7 @@ mod tests {
 
     /// How many times the plan emits one block. The end block is emitted once
     /// when the plan is rooted at it.
-    fn count_block(model: &SemanticModel, target: usize) -> usize {
+    fn count_block(model: &Built, target: usize) -> usize {
         crate::plan::verify::emitted(&model.analysis.execution_plan)
             .iter()
             .filter(|&&block| block == target)
@@ -253,9 +258,14 @@ mod tests {
     }
 
     /// The validated model of one inline flow.
-    pub(crate) fn model(source: &str) -> SemanticModel {
+    pub(crate) fn model(source: &str) -> Built {
         let function = syn::parse_str(source).expect("the flow parses");
         build(&function).expect("the flow is valid")
+    }
+
+    /// [`super::build()`], keeping the analysis.
+    pub(crate) fn build(function: &ItemFn) -> syn::Result<Built> {
+        super::built(function, &|_| false)
     }
 
     fn end_body(plan: &ExecutionPlan) -> &ExecutionPlan {

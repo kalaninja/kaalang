@@ -9,7 +9,6 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-kaalang-compiler = { workspace = true, features = ["source"] }
 kaalang-model = { workspace = true }
 kaalang-render = { workspace = true }
 latex-rust = { workspace = true }
@@ -17,6 +16,7 @@ pulldown-cmark = { workspace = true }
 unicode-segmentation = { workspace = true }
 
 [dev-dependencies]
+kaalang-compiler = { workspace = true, features = ["source"] }
 kaalang-testing = { workspace = true }
 proc-macro2 = { workspace = true }
 syn = { workspace = true }

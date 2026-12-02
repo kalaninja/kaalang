@@ -326,6 +326,6 @@ mod tests {
             branch_placement("question", "Choose the value.")
         );
         function.block.stmts.swap(3, 4);
-        crate::build(&function).expect("common work may follow the completed merge");
+        crate::tests::build(&function).expect("common work may follow the completed merge");
     }
 }

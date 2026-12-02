@@ -1,4 +1,5 @@
-use kaalang_compiler::{CfgSet, SourceError, SourceFile, SourceFlow};
+use kaalang_compiler::{CfgSet, SourceError, SourceFile};
+use kaalang_model::SourceFlow;
 use kaalang_svg::{RenderError, TypeCard, TypeOptions, render_flow, render_type};
 use kaalang_testing::corpus::{self, Suite};
 

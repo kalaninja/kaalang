@@ -312,7 +312,7 @@ mod tests {
                 };
             }
         };
-        let model = crate::build(&function).expect("the divergent stage has a diagram");
+        let model = crate::tests::build(&function).expect("the divergent stage has a diagram");
         assert_eq!(model.stages.len(), 1);
         assert!(
             model.stages[0]
