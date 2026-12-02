@@ -300,7 +300,8 @@ impl Analysis {
             .collect()
     }
 
-    /// What the diagram reads of this flow.
+    /// What the diagram reads of this flow. A stage's `parameters` are the
+    /// function's own here; the model a build returns names the stage's.
     #[must_use]
     pub fn drawn(&self) -> kaalang_model::Flow {
         let flow = &self.flow;
