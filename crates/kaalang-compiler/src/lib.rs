@@ -92,15 +92,37 @@ fn semantic_model(
     analysis: &Analysis,
     collapsed: &dyn Fn(&Block) -> bool,
 ) -> Result<SemanticModel> {
-    let stages = analysis
+    let mut stages = analysis
         .stages
         .iter()
         .map(|stage| local_model(&stage.analysis, collapsed))
         .collect::<Result<Vec<_>>>()?;
-    Ok(SemanticModel {
-        stages,
-        ..local_model(analysis, collapsed)?
-    })
+    let model = local_model(analysis, collapsed)?;
+    // A stage's start hands over its entry by its wire, and each wire it
+    // shares with preparation as preparation provides it.
+    for (stage, declared) in stages.iter_mut().zip(&model.flow.stages) {
+        stage.flow.parameters = stage
+            .flow
+            .flow_inputs
+            .iter()
+            .map(|wire| {
+                if *wire == declared.entry {
+                    return wire.clone();
+                }
+                let flow = &model.flow;
+                match flow
+                    .producer(wire)
+                    .expect("a stage's outer wire has a preparation producer")
+                {
+                    ProducerId::FlowInput(input) => flow.parameters[input].clone(),
+                    ProducerId::BlockOutput { block, output } => {
+                        flow.blocks[block].outputs[output].label()
+                    }
+                }
+            })
+            .collect();
+    }
+    Ok(SemanticModel { stages, ..model })
 }
 
 fn local_model(analysis: &Analysis, collapsed: &dyn Fn(&Block) -> bool) -> Result<SemanticModel> {

@@ -32,7 +32,9 @@ pub struct Flow {
     /// The logical wire of each flow input.
     pub flow_inputs: Vec<String>,
     /// Each flow input as the start node hands it over: its binding with a
-    /// permitted `mut`, or `self` for a receiver.
+    /// permitted `mut`, or `self` for a receiver. A stage hands over its entry
+    /// by its wire, and each wire it shares with preparation as preparation
+    /// provides it.
     pub parameters: Vec<String>,
     /// The first producer of each merged wire, in the analysis's merge order.
     pub merges: Vec<ProducerId>,

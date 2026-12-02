@@ -183,21 +183,11 @@ impl Captions {
 
 /// Reads every caption of one flow's topology. `start` labels the start node and
 /// `return_type` captions end, both taken from the authored source text.
-pub(crate) fn derive(model: &SemanticModel, start: &str, return_type: &str) -> Captions {
-    derive_with_parameters(model, start, return_type, &model.flow.parameters)
-}
-
-/// `parameters` captions the inputs of the local flow `model` draws.
 #[allow(clippy::too_many_lines)] // One cohesive pass derives every displayed caption.
-fn derive_with_parameters(
-    model: &SemanticModel,
-    start: &str,
-    return_type: &str,
-    parameters: &[String],
-) -> Captions {
+pub(crate) fn derive(model: &SemanticModel, start: &str, return_type: &str) -> Captions {
     let topology = &model.topology;
     let flow = &model.flow;
-    let produced = |producer| -> Wire { (provided(flow, parameters, producer), Some(producer)) };
+    let produced = |producer| -> Wire { (provided(flow, producer), Some(producer)) };
     let end_input = end_input(flow);
     let mut captions = Captions::default();
     let captured_wire = |input: &Input| -> Wire { (captured(input), flow.producer(&input.wire)) };
@@ -362,9 +352,10 @@ fn end_input(flow: &Flow) -> Vec<Wire> {
 }
 
 /// The label one producer occurrence carries at the exit providing it.
-fn provided(flow: &Flow, parameters: &[String], producer: ProducerId) -> String {
+fn provided(flow: &Flow, producer: ProducerId) -> String {
     match producer {
-        ProducerId::FlowInput(input) => parameters
+        ProducerId::FlowInput(input) => flow
+            .parameters
             .get(input)
             .expect("a flow input caption names a declared parameter")
             .clone(),

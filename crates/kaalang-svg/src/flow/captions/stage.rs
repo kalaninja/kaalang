@@ -5,7 +5,7 @@ use kaalang_model::{
     topology::{ExitId, NodeId},
 };
 
-use super::{Captions, NamedWires, derive_with_parameters, handed_over, provided};
+use super::{Captions, NamedWires, derive, handed_over};
 use crate::text::RichText;
 
 /// Reuses ordinary captions, then resolves stage labels from their destinations.
@@ -18,28 +18,7 @@ pub(crate) fn derive_stage(
     return_type: &str,
 ) -> Captions {
     let stages = &root.flow.stages;
-    let mut parameters = root.flow.parameters.clone();
-    if let Some(index) = part {
-        parameters = model
-            .flow
-            .flow_inputs
-            .iter()
-            .map(|wire| {
-                if *wire == stages[index].entry {
-                    wire.clone()
-                } else {
-                    provided(
-                        &root.flow,
-                        &parameters,
-                        root.flow
-                            .producer(wire)
-                            .expect("a stage's outer wire has a preparation producer"),
-                    )
-                }
-            })
-            .collect();
-    }
-    let mut captions = derive_with_parameters(model, start, return_type, &parameters);
+    let mut captions = derive(model, start, return_type);
     if let Some(index) = part {
         captions.label.insert(
             NodeId::Start,
