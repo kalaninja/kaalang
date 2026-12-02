@@ -4,22 +4,22 @@ use kaalang_model::{
     Flow, SemanticModel,
     topology::{Connection, Destination, ExitId, NodeId, Source, Topology, Vertex},
 };
-pub(super) use kaalang_testing::{corpus::flow_named as fixture, shapes::cycle_routes};
 use kaalang_testing::{
-    kaalang_compiler as compiler,
+    ItemFn, first_flow, function, kaalang_compiler as compiler,
     shapes::{
         alternative_bodies, cycle_shapes, declared_domain, flat_bodies, nested, question_shapes,
         staged_shapes,
     },
 };
+pub(super) use kaalang_testing::{corpus::flow_named as fixture, shapes::cycle_routes};
 
 use super::{Arrangement, Contour, Reason, Refusal, Side, place, verify};
 
 /// The compiler's model of one flow, each part's arrangement constructed again
 /// by this test build: its preferred search fails on a disagreement with the
 /// checks, where the compiler's falls back to the sweep.
-pub(super) fn build(function: &syn::ItemFn) -> syn::Result<SemanticModel> {
-    let model = compiler::build(function)?;
+pub(super) fn build(function: &ItemFn) -> Result<SemanticModel, String> {
+    let model = compiler::build(function).map_err(|error| error.to_string())?;
     for part in std::iter::once(&model).chain(&model.stages) {
         let arrangement = super::construct(&part.flow, &part.topology)
             .expect("the compiler's build constructed it");
@@ -33,7 +33,7 @@ pub(super) fn build(function: &syn::ItemFn) -> syn::Result<SemanticModel> {
 
 /// The validated model of one inline flow.
 pub(super) fn model(source: &str) -> SemanticModel {
-    build(&syn::parse_str(source).expect("the flow parses")).expect("the flow is valid")
+    build(&function(source).expect("the flow parses")).expect("the flow is valid")
 }
 
 /// A topology of block nodes joined by one connection per pair, indexed like a
@@ -82,10 +82,10 @@ pub(super) struct Parts {
 /// construction refuses — which is the set a decision test has to see.
 /// `None` means a rule other than realizability rejected the flow.
 pub(super) fn parts_of(source: &str) -> Option<Parts> {
-    parts_from(&syn::parse_str(source).ok()?)
+    parts_from(&function(source).ok()?)
 }
 
-pub(super) fn parts_from(function: &syn::ItemFn) -> Option<Parts> {
+pub(super) fn parts_from(function: &ItemFn) -> Option<Parts> {
     let analysis = compiler::analyze(function).ok()?;
     let topology = compiler::project(&analysis, &|_| false);
     Some(Parts {
@@ -114,8 +114,7 @@ fn every_three_case_cycle_body_settles_the_same_way() {
         for second in ["repeat", "leave", "finish"] {
             for third in ["repeat", "leave", "finish"] {
                 let routes = [first, second, third];
-                let function: syn::ItemFn =
-                    syn::parse_str(&cycle_routes(&routes)).expect("the probe parses");
+                let function = function(&cycle_routes(&routes)).expect("the probe parses");
                 let drawn = build(&function).is_ok();
                 assert_eq!(
                     drawn,
@@ -146,13 +145,13 @@ fn semantic_restrictions_keep_their_specific_diagnostics() {
         ),
     ] {
         let source = cycle_routes(&routes);
-        let function = syn::parse_str(&source).expect("the probe parses");
+        let function = function(&source).expect("the probe parses");
         let built = build(&function);
         assert!(
             built.is_err(),
             "{routes:?} should have no conforming diagram"
         );
-        let message = built.err().expect("the flow is rejected").to_string();
+        let message = built.err().expect("the flow is rejected");
         assert!(
             message.contains(expected),
             "{routes:?}: expected {expected}, got {message}"
@@ -169,7 +168,7 @@ fn a_cycle_takes_the_clear_contour_whatever_the_preference() {
         (["repeat", "repeat", "leave"], Side::Left),
     ] {
         let source = cycle_routes(&routes);
-        let function = syn::parse_str(&source).expect("the probe parses");
+        let function = function(&source).expect("the probe parses");
         let model = build(&function).expect("the probe has a conforming diagram");
         assert_eq!(model.arrangement.contours[0].side, side, "{routes:?}");
     }
@@ -414,11 +413,11 @@ fn the_sweep_alone_draws_every_executable_fixture() {
 fn generated_alternative_outputs_draw_in_order_or_are_rejected_early() {
     let (mut drawn, mut rejected_earlier) = (0, 0);
     for source in alternative_bodies(2..=4) {
-        let function: syn::ItemFn = syn::parse_str(&source).expect("the probe parses");
+        let function = function(&source).expect("the probe parses");
         match build(&function) {
             Ok(_) => drawn += 1,
             Err(error) => {
-                let message = error.to_string();
+                let message = error;
                 assert!(
                     !message.contains("internal kaalang")
                         && !message.contains("could not construct"),
@@ -435,13 +434,11 @@ fn generated_alternative_outputs_draw_in_order_or_are_rejected_early() {
 fn every_accepted_staged_shape_constructs_each_part() {
     let mut accepted = 0;
     for source in staged_shapes() {
-        let file = syn::parse_file(&source).expect("the staged shape parses");
-        let function = compiler::flows(&file.items).remove(0).function;
+        let function = first_flow(&source);
         match build(&function) {
             Ok(_) => accepted += 1,
             Err(error) => assert!(
-                !error.to_string().contains("internal kaalang")
-                    && !error.to_string().contains("could not construct"),
+                !error.contains("internal kaalang") && !error.contains("could not construct"),
                 "{source}\n{error}"
             ),
         }
@@ -454,13 +451,10 @@ fn no_generated_cycle_shape_reaches_an_internal_error() {
     let shapes = cycle_shapes();
     let mut drawn = 0;
     for source in &shapes {
-        let function: syn::ItemFn = syn::parse_str(source).expect("the probe parses");
+        let function = function(source).expect("the probe parses");
         match build(&function) {
             Ok(_) => drawn += 1,
-            Err(error) => assert!(
-                !error.to_string().contains("internal kaalang"),
-                "{source}\n{error}"
-            ),
+            Err(error) => assert!(!error.contains("internal kaalang"), "{source}\n{error}"),
         }
     }
     assert!(drawn > 100, "too few of the generated shapes were drawn");
@@ -472,7 +466,7 @@ fn no_generated_cycle_shape_reaches_an_internal_error() {
 fn the_sweep_alone_draws_every_generated_shape_the_model_accepts() {
     let mut checked = 0;
     for source in &cycle_shapes() {
-        let function: syn::ItemFn = syn::parse_str(source).expect("the probe parses");
+        let function = function(source).expect("the probe parses");
         let Ok(model) = build(&function) else {
             continue;
         };
@@ -561,12 +555,9 @@ fn exits_between_repeating_cases_separate_their_merge() {
     ] {
         let source = cycle_routes(routes);
         assert!(parts_of(&source).is_none(), "{routes:?}");
-        let function = syn::parse_str(&source).unwrap();
+        let function = function(&source).unwrap();
         let error = build(&function).err().expect("the merge is split");
-        assert!(
-            error.to_string().contains("must be adjacent"),
-            "{routes:?}: {error}"
-        );
+        assert!(error.contains("must be adjacent"), "{routes:?}: {error}");
     }
 }
 
@@ -887,7 +878,7 @@ fn junction_arrivals_record_their_rank() {
     for (function, minimum) in [
         (merge, 2),
         (
-            syn::parse_str(&cycle_routes(&["repeat", "repeat", "leave"])).unwrap(),
+            function(&cycle_routes(&["repeat", "repeat", "leave"])).unwrap(),
             1,
         ),
     ] {

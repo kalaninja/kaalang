@@ -323,25 +323,28 @@ fn a_merge_side_route_cannot_join_above_its_marker() {
 #[test]
 fn merge_labels_preserve_borrows_and_different_handovers() {
     for extra_output in [false, true] {
-        let outputs: proc_macro2::TokenStream = if extra_output {
-            syn::parse_quote!((value, _note))
+        let outputs = if extra_output {
+            "(value, _note)"
         } else {
-            syn::parse_quote!(value)
+            "value"
         };
-        let function = syn::parse_quote! {
-            fn borrowed_merge(condition: bool) -> usize {
+        let function = kaalang_testing::function(&format!(
+            r#"
+            fn borrowed_merge(condition: bool) -> usize {{
                 #[kaa::question("Choose a value.")]
-                let (yes, no) = |condition| { condition };
+                let (yes, no) = |condition| {{ condition }};
                 #[kaa::action("Build the yes value.")]
-                let #outputs = |yes| { todo!() };
+                let {outputs} = |yes| {{ todo!() }};
                 #[kaa::action("Build the no value.")]
-                let value = |no| { String::new() };
+                let value = |no| {{ String::new() }};
                 #[kaa::action("Measure the value.")]
-                let end = |&value| { value.len() };
+                let end = |&value| {{ value.len() }};
 
                 |end| return end;
-            }
-        };
+            }}
+            "#
+        ))
+        .unwrap();
         let model = kaalang_compiler::build(&function).unwrap();
         let captions = captions_of(&model, "example", "usize");
         let scene = layout(&model, &captions, &[]).unwrap();

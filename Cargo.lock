@@ -269,7 +269,6 @@ version = "0.3.0"
 dependencies = [
  "kaalang-model",
  "kaalang-testing",
- "syn",
 ]
 
 [[package]]
@@ -337,7 +336,6 @@ dependencies = [
  "kaalang-compiler",
  "kaalang-model",
  "kaalang-testing",
- "syn",
 ]
 
 [[package]]
@@ -349,9 +347,7 @@ dependencies = [
  "kaalang-render",
  "kaalang-testing",
  "latex-rust",
- "proc-macro2",
  "pulldown-cmark",
- "syn",
  "unicode-segmentation",
 ]
 

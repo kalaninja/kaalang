@@ -94,7 +94,8 @@ mod tests {
             assert!(verify(topology, &broken).is_err());
         }
 
-        let function = syn::parse_quote! {
+        let function = kaalang_testing::function(
+            r#"
             fn diverging_branch(repeat: bool) {
                 #[kaa::question("Repeat forever?")]
                 let (again, finish) = |repeat| repeat;
@@ -107,7 +108,9 @@ mod tests {
                 #[kaa::stage("Finish.")]
                 |finish| { return; };
             }
-        };
+            "#,
+        )
+        .unwrap();
         let model = crate::tests::build(&function).unwrap();
         let transition = model
             .topology

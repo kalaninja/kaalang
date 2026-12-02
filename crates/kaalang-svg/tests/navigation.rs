@@ -298,7 +298,7 @@ fn assert_hotspots_match_the_drawing(what: &str, source: &str, svg: &str, hotspo
         let callee = hotspot.callee.clone().expect("a call names its callee");
         let name = &source[callee.clone()];
         assert!(
-            syn::parse_str::<syn::Ident>(name).is_ok(),
+            kaalang_testing::is_identifier(name),
             "{what}: `{name}` names a callee"
         );
         assert!(

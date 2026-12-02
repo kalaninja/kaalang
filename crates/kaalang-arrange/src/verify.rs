@@ -954,7 +954,7 @@ mod tests {
     #[test]
     fn a_sibling_inside_a_reserved_footprint_is_caught() {
         let source = super::super::tests::cycle_routes(&["repeat", "repeat", "leave", "leave"]);
-        let model = crate::tests::build(&syn::parse_str(&source).unwrap()).unwrap();
+        let model = crate::tests::build(&kaalang_testing::function(&source).unwrap()).unwrap();
         let reachable = super::super::regions::reachable(&model.topology);
         let block = super::super::regions::branchers(&model.flow, &model.topology)[0];
         let regions =

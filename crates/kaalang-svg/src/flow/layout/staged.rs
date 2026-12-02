@@ -314,7 +314,7 @@ mod tests {
     use super::*;
 
     fn drawn(source: &str, name: &str, return_type: &str) -> StagedScene {
-        let function = syn::parse_str(source).unwrap();
+        let function = kaalang_testing::function(source).unwrap();
         let mut model = kaalang_compiler::build(&function).unwrap();
         let direct_entry = kaalang_render::keep_header(&mut model);
         layout_staged(&model, direct_entry, name, &[], return_type).unwrap()

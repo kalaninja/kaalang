@@ -11,7 +11,7 @@ const SERIAL_PROBE: &str = "fn probe(value: u8) -> u8 {
 }";
 
 fn model(source: &str) -> SemanticModel {
-    kaalang_compiler::build(&syn::parse_str(source).expect("the flow parses"))
+    kaalang_compiler::build(&kaalang_testing::function(source).expect("the flow parses"))
         .expect("the flow has an arrangement")
 }
 

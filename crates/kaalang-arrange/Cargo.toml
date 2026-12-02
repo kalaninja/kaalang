@@ -13,7 +13,6 @@ kaalang-model = { workspace = true }
 
 [dev-dependencies]
 kaalang-testing = { workspace = true }
-syn = { workspace = true }
 
 [lints]
 workspace = true
