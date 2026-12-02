@@ -67,7 +67,9 @@ For syntax or semantic changes:
 
 ## Validation
 
-Before committing:
+Every commit passes `just fmt` and `just rust clippy`. Check a change once it is
+complete, not each of its commits; an intermediate commit may fail the checks
+below or run slower:
 
 - Run `just fmt`, then the full baseline, `just ci run`.
 - Review the diagram diff `just rust svg` shows; the baseline runs it. Never
@@ -158,7 +160,7 @@ lets a change halve the margin and still pass. When a refactoring touches a hot
 path, compare both sides:
 
 1. Record `just rust perf` twice on the unchanged tree.
-2. Apply the change and record it twice again.
+2. Complete the change and record it twice again.
 3. Compare the same named lines, heaviest shapes first: the largest generated
    probes and the stress fixtures separate two implementations long before the
    corpus medians do.
