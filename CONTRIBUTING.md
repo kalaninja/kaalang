@@ -74,10 +74,6 @@ commits; an intermediate commit may fail the checks below or run slower:
 - Run `just fmt`, then the full baseline, `just ci run`.
 - Review the diagram diff `just rust svg` shows; the baseline runs it. Never
   edit a generated `.svg` by hand.
-- After a change to `kaalang-arrange`, `analyze/`, `symbolic/`, the shapes in
-  `kaalang-testing`, or any rule those answers rest on, run
-  `just rust test-exhaustive`. It takes about half a minute and stays out of the
-  baseline; no other check reaches the nested cycle shapes in bulk.
 - After a change to the IDE page, try it with `just ide page-open`; every check
   on its `checks.html` must pass.
 - After a change under `ide/`, `crates/kaalang-js/`, or

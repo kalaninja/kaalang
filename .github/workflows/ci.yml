@@ -52,7 +52,7 @@ jobs:
             ide/sample/target
           key: cargo-${{ hashFiles('Cargo.lock', 'mise/config.toml') }}
       - uses: extractions/setup-just@v3
-      - run: just rust::clippy rust::test ide::test wasm::test rust::perf rust::svg
+      - run: just rust::clippy test rust::test-exhaustive rust::perf rust::svg
       - run: git diff --check
       - run: git add -A && git diff --cached --exit-code
 
