@@ -48,9 +48,23 @@ impl<'a> ArrangementVerifier<'a> {
     pub fn normalize(&self, arrangement: Arrangement) -> Result<Arrangement, String> {
         self.checks
             .verify_placement(&arrangement, |edge| self.bodies.completes_a_boundary(edge))?;
+        self.normalize_placed(arrangement)
+    }
+
+    /// [`Self::normalize`] for a candidate [`Self::places`] has accepted.
+    pub(crate) fn normalize_placed(&self, arrangement: Arrangement) -> Result<Arrangement, String> {
         self.checks.normalize_geometry(arrangement, |geometry| {
             self.bodies.verify(self.topology, geometry)
         })
+    }
+
+    /// Whether `arrangement` keeps the placement rules [`Self::normalize`]
+    /// checks first. They read ranks, columns and branch offsets, never routes
+    /// or lanes.
+    pub(crate) fn places(&self, arrangement: &Arrangement) -> bool {
+        self.checks
+            .verify_placement(arrangement, |edge| self.bodies.completes_a_boundary(edge))
+            .is_ok()
     }
 
     /// Whether this relation may rise beside a cycle whose boundary it leaves.

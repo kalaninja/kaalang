@@ -200,6 +200,16 @@ fn lift(verifier: &ArrangementVerifier<'_>, topology: &Topology, built: &mut Arr
             .map(|edge| built.rank[&Vertex::from(edge.source)])
             .fold(1, usize::max);
         'earlier: for rank in first..built.rank[&vertex] {
+            // Placement reads no lane, so one check rules a rank out for all.
+            let current = built
+                .rank
+                .insert(vertex, rank)
+                .expect("every vertex has a rank");
+            let placed = verifier.places(built);
+            built.rank.insert(vertex, current);
+            if !placed {
+                continue;
+            }
             let gap = rank - 1;
             for lane in 0..=built.gap_lanes[gap] {
                 let mut candidate = built.clone();
@@ -230,7 +240,7 @@ fn lift(verifier: &ArrangementVerifier<'_>, topology: &Topology, built: &mut Arr
                         });
                     }
                 }
-                if keep(verifier, built, candidate) {
+                if adopt(built, verifier.normalize_placed(candidate)) {
                     changed = true;
                     break 'earlier;
                 }
@@ -274,7 +284,11 @@ fn keep(
     built: &mut Arrangement,
     candidate: Arrangement,
 ) -> bool {
-    let Ok(candidate) = verifier.normalize(candidate) else {
+    adopt(built, verifier.normalize(candidate))
+}
+
+fn adopt(built: &mut Arrangement, normalized: Result<Arrangement, String>) -> bool {
+    let Ok(candidate) = normalized else {
         return false;
     };
     *built = candidate;

@@ -355,9 +355,10 @@ pub(super) fn placement(
     arrangement: &Arrangement,
     allow_order_exception: impl FnMut(&Connection) -> bool,
 ) -> Result<(), String> {
+    // Precedence first: most compaction candidates break it and nothing else.
+    order(topology, arrangement, allow_order_exception)?;
     super::end::verify(topology, arrangement)?;
     super::stage::verify(topology, arrangement)?;
-    order(topology, arrangement, allow_order_exception)?;
     serial_columns(topology, arrangement)?;
     result_order(topology, arrangement)
 }
