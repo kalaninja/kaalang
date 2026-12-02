@@ -79,7 +79,8 @@ Before committing:
 - After a change to the IDE page, try it with `just ide page-open`; every check
   on its `checks.html` must pass.
 - After a change under `ide/`, `crates/kaalang-js/`, or
-  `crates/kaalang-compiler/src/source/`, check the cases of
+  `crates/kaalang-compiler/src/source/`, or to
+  `crates/kaalang-model/src/source.rs`, check the cases of
   `ide/sample/README.md` in every supported IDE: `just ide vscode-open`, then
   **Show Diagram to the Side** in the editor title; `just ide rustrover-open`,
   then **Show Diagram** in the editor's tab bar.

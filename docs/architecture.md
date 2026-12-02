@@ -309,10 +309,10 @@ built against, which `just ide rustrover-test` checks, and CI does not build it.
 ## Performance budgets
 
 Each crate bounds the stages it owns: `kaalang-compiler` analysis, topology
-construction, and lowering to Rust; `kaalang-render` structural compaction; and
-`kaalang-svg` measurement and serialization. The compiler and SVG corpus budgets
-share one harness for warm-up, measurement, statistics, and the aggregate and
-per-item checks.
+projection, the arrangement search it runs from `kaalang-arrange`, and lowering
+to Rust; `kaalang-render` structural compaction; and `kaalang-svg` measurement
+and serialization. The compiler and SVG corpus budgets share one harness for
+warm-up, measurement, statistics, and the aggregate and per-item checks.
 
 The fixture corpus is read from the checked-in test fixtures, so it grows with
 the language. Ordinary and stress fixtures run in separate corpus tests, each

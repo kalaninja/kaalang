@@ -24,7 +24,7 @@ struct Drawn {
     declared: Option<serde_json::Value>,
 }
 
-/// A [`kaalang_svg::Hotspot`] with its spans as UTF-16 ranges.
+/// A [`kaalang_svg::Hotspot`] with its ranges in UTF-16 code units.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Spot {
@@ -130,7 +130,7 @@ pub(crate) fn flow(
     let hotspots = hotspots
         .iter()
         .map(|hotspot| {
-            let span = hotspot.range.as_ref().map(range);
+            let extent = hotspot.range.as_ref().map(range);
             let wire = matches!(hotspot.kind, HotspotKind::Wire);
             let (collapsed, marker) = match hotspot.kind {
                 HotspotKind::Cycle { collapsed, marker } => (Some(collapsed), marker),
@@ -153,17 +153,17 @@ pub(crate) fn flow(
                 top: hotspot.top,
                 right: hotspot.right,
                 bottom: hotspot.bottom,
-                start: span.map(|(start, _)| start),
-                end: span.map(|(_, end)| end),
+                start: extent.map(|(start, _)| start),
+                end: extent.map(|(_, end)| end),
                 callee_start: callee.map(|(start, _)| start),
                 callee_end: callee.map(|(_, end)| end),
                 collapsed,
                 marker,
                 description: collapsed
-                    .and(span)
+                    .and(extent)
                     .and_then(|(start, _)| descriptions.get(&start).cloned()),
                 ribbon,
-                captures: span.filter(|_| wire).map(captured),
+                captures: extent.filter(|_| wire).map(captured),
             }
         })
         .collect();

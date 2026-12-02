@@ -7,6 +7,8 @@
 //! realizability. Only sweep exhaustion proves the topology impossible.
 //!
 //! `kaalang-render` may compact the verified arrangement; macro compilation skips it.
+//!
+//! Its API may change in any minor release.
 
 use std::collections::{BTreeMap, BTreeSet};
 

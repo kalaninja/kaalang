@@ -1,6 +1,7 @@
-//! The dev-dependency cycle with `kaalang-compiler` gives its unit tests a
-//! separate compiler-crate instance. What those tests call uses `syn`/`std` types
-//! to avoid mismatches.
+//! The dev-dependency cycles with `kaalang-compiler` and `kaalang-arrange` give
+//! their unit tests a separate instance of the crate under test. What those
+//! tests call takes and returns `syn`, `std` and `kaalang-model` types, which
+//! exist once.
 
 pub use kaalang_compiler;
 pub use syn::ItemFn;

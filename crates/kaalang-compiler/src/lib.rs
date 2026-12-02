@@ -1,5 +1,6 @@
-//! Parses and validates kaalang flows and datatypes, decides flow
-//! diagram arrangements, and lowers flows to Rust.
+//! Parses and validates kaalang flows and datatypes, builds the semantic model
+//! a flow's diagram draws, with the arrangement `kaalang-arrange` finds, and
+//! lowers flows to Rust.
 //!
 //! It serves the `kaalang` macro and the renderers, and its API may change in
 //! any minor release. Its `source` feature reads flows and types from the text
