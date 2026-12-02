@@ -888,6 +888,42 @@ mod tests {
     }
 
     #[test]
+    fn a_stages_ranges_count_the_byte_order_mark_and_the_shebang() {
+        let source = "\u{feff}#!/usr/bin/env rustx\n#[kaa] fn settle(flag: bool) -> u8 {
+            #[kaa::question(\"Big?\")]
+            let (yes, no) = |flag| flag;
+            #[kaa::action(\"Take one.\")]
+            let base = |yes| 1u8;
+            #[kaa::action(\"Take two.\")]
+            let base = |no| 2u8;
+            #[kaa::action(\"Begin.\")]
+            let go = |&base| ();
+            #[kaa::stage(\"Return it.\")]
+            |go| {
+                |base| return base;
+            };
+        }";
+        let flow = SourceFile::parse(source, CfgSet::EMPTY)
+            .unwrap()
+            .flow(0, &|_| false)
+            .unwrap_or_else(|error| panic!("{error}"));
+        let stage = &flow.places[1];
+        // The bytes of `word` where `context` first stands in the source.
+        let at = |context: &str, word: &str| {
+            let start = source.find(context).unwrap() + context.find(word).unwrap();
+            start..start + word.len()
+        };
+        let shared = crate::ProducerId::FlowInput(0);
+        let entry = crate::ProducerId::FlowInput(2);
+        let start = &stage.nodes[&crate::topology::NodeId::Start];
+        assert_eq!(start.start, at("#[kaa::stage", "#").start);
+        // A wire the stage shares binds where preparation first binds it.
+        assert_eq!(stage.bindings[&shared], at("let base", "base"));
+        assert_eq!(stage.bindings[&entry], at("|go| {", "go"));
+        assert_eq!(stage.captures[&shared], [at("|base| return", "base")]);
+    }
+
+    #[test]
     fn a_flows_ranges_count_the_byte_order_mark_and_the_shebang() {
         let source = "\u{feff}#!/usr/bin/env rustx\n#[kaa] fn run(value: u8) -> u8 {
             #[kaa::call]
