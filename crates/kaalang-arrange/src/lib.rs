@@ -130,6 +130,8 @@ impl<'a> ArrangementChecks<'a> {
     }
 
     /// Checks terminal rows, precedence and serial columns before normalization.
+    /// It reads ranks, columns and branch offsets, never routes or lanes:
+    /// compaction checks a rank once for every lane it could take.
     ///
     /// `allow_order_exception` is consulted only for placement-only edges in
     /// [`Topology::order`], never for drawn connections. This is a partial
