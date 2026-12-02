@@ -5,8 +5,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use kaalang_model::topology::{Destination, NodeId, Source, Topology, Vertex};
+
 use super::{Reason, Run, RunLine, Shape, place::Placement};
-use crate::topology::{Destination, NodeId, Source, Topology, Vertex};
 
 /// What one connection does in one rank gap: it enters from above at `enter`,
 /// leaves downward at `exit`, and needs a lane when those differ.

@@ -1,4 +1,5 @@
-use kaalang_compiler::{ArrangementChecks, SemanticModel};
+use kaalang_arrange::ArrangementChecks;
+use kaalang_compiler::SemanticModel;
 use kaalang_model::{RunLine, topology::Vertex};
 
 fn model(source: &str) -> SemanticModel {

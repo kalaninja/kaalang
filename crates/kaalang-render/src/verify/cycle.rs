@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use kaalang_compiler::ArrangementGeometry;
+use kaalang_arrange::ArrangementGeometry;
 use kaalang_model::{
     Arrangement,
     geometry::{Point, contains, enters, inside, overlaps},

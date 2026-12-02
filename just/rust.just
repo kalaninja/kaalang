@@ -40,7 +40,7 @@ svg: gallery
 
 # Run the exhaustive comparisons the baseline leaves out.
 test-exhaustive: (tooling::build "rust")
-    ./scripts/docker/run-tooling.sh kaalang-rust cargo test --release -p kaalang-compiler --lib -- --ignored --nocapture
+    ./scripts/docker/run-tooling.sh kaalang-rust cargo test --release -p kaalang-compiler -p kaalang-arrange --lib -- --ignored --nocapture
 
 # Measure the performance budgets and print what they found.
 perf: (tooling::build "rust")

@@ -6,13 +6,13 @@ use std::collections::BTreeSet;
 use kaalang_model::{
     Flow,
     geometry::{Point, compatible},
+    topology::{Destination, Source, Topology, Vertex},
 };
 
 use super::{
     Arrangement, Climb, Contour, Reason, Side,
     verify::{Grid, back_edge_polyline, ends, meetings},
 };
-use crate::topology::{Destination, Source, Topology, Vertex};
 
 /// Body columns, independent of ranks: vertices below the tail still count.
 /// Nested back edges occupy lanes, checked separately by `nested_back_edges`.

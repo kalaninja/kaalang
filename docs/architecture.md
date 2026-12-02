@@ -3,15 +3,17 @@
 ## Repository
 
 - `crates/kaalang-compiler/` parses and resolves flows into the shared validated
-  semantic model, decides the diagram, exposes its common arrangement checks,
-  and lowers the verified plan to Rust. It also parses type declarations and
-  expands datatypes. Behind its `source` feature it reads flows and types from
-  the text of a file for the renderers, which read no source themselves, says
-  what each drawn element of a flow or a type stands for there, and lists where
-  each flow and type is declared.
+  semantic model, projects its topology, has `kaalang-arrange` decide the
+  diagram, and lowers the verified plan to Rust. It also parses type
+  declarations and expands datatypes. Behind its `source` feature it reads flows
+  and types from the text of a file for the renderers, which read no source
+  themselves, says what each drawn element of a flow or a type stands for there,
+  and lists where each flow and type is declared.
 - `crates/kaalang-model/` holds the plain data, with no syntax trees or spans,
   the compiler hands the renderers: a flow as its diagram reads it, the topology
   it projects to, its arrangement, and the geometry both are checked with.
+- `crates/kaalang-arrange/` decides a topology's arrangement and exposes the
+  arrangement checks every renderer shares.
 - `crates/kaalang-workspace/` reads a Cargo workspace for the diagrams: its
   targets in the order their cards stand, which file a module declaration loads,
   each target's module tree, and how Rust paths resolve across those trees. The
@@ -72,7 +74,7 @@ stay in the ignored `.cache/`, and the VS Code extension's dependencies in
 | Analyze | [`analyze/`](../crates/kaalang-compiler/src/analyze/mod.rs), [`symbolic/validate.rs`](../crates/kaalang-compiler/src/symbolic/validate.rs)       | Validate reachability, captures, branch participation, placement, merges, and convergence over enumerated histories or exact execution conditions.                                                           | `Executions`, `Vec<WireMerge>`, and `Vec<ConvergenceGroup>`.                                     |
 | Plan    | [`plan/`](../crates/kaalang-compiler/src/plan/mod.rs), [`symbolic/plan/`](../crates/kaalang-compiler/src/symbolic/plan/mod.rs)                   | Build a nested branch/join plan; independently replay it over the complete execution domain using the selected representation.                                                                               | `ExecutionPlan`, packaged with preceding artifacts as `Analysis`.                                |
 | Project | [`topology/`](../crates/kaalang-compiler/src/topology/mod.rs), [`symbolic/projection.rs`](../crates/kaalang-compiler/src/symbolic/projection.rs) | Build nodes, exits, junctions, cycle boundaries, for-entry and for-end nodes, connections, back edges, and placement-only order. Preserve per-history transitive reduction when taking the connection union. | `Topology`.                                                                                      |
-| Arrange | [`construct/`](../crates/kaalang-compiler/src/construct/mod.rs)                                                                                  | Find abstract ranks, columns, corridors, lanes, and cycle contours; independently verify the witness.                                                                                                        | Verified `Arrangement`; `build` packages it with `Analysis` and `Topology` as a `SemanticModel`. |
+| Arrange | [`kaalang-arrange`](../crates/kaalang-arrange/src/lib.rs)                                                                                        | Find abstract ranks, columns, corridors, lanes, and cycle contours; independently verify the witness.                                                                                                        | Verified `Arrangement`; `build` packages it with `Analysis` and `Topology` as a `SemanticModel`. |
 | Lower   | [`codegen/`](../crates/kaalang-compiler/src/codegen/mod.rs)                                                                                      | Emit hygienic Rust from the verified execution plan.                                                                                                                                                         | Lowered `ItemFn`.                                                                                |
 
 [`analyze`](../crates/kaalang-compiler/src/lib.rs) returns an `Analysis` with a
@@ -122,14 +124,14 @@ preparation's transitions before the final pass checks usage.
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Split   | [`parse/stage.rs`](../crates/kaalang-compiler/src/parse/stage.rs)                                                                                                                  | [RFC 0006 §2](rfcs/0006-stages.md#2-preparation-and-stage-declarations)                                                              |
 | Analyze | [`stage.rs`](../crates/kaalang-compiler/src/stage.rs)                                                                                                                              | [RFC 0006 §6.1](rfcs/0006-stages.md#61-finite-analysis), [RFC 0007 §5.1](rfcs/0007-language-refinements.md#51-finite-cycle-analysis) |
-| Arrange | [`topology/stage.rs`](../crates/kaalang-compiler/src/topology/stage.rs), [`construct/stage.rs`](../crates/kaalang-compiler/src/construct/stage.rs)                                 | [RFC 0006 §7.4](rfcs/0006-stages.md#74-composition-and-completion)                                                                   |
+| Arrange | [`topology/stage.rs`](../crates/kaalang-compiler/src/topology/stage.rs), [`stage.rs`](../crates/kaalang-arrange/src/stage.rs)                                                      | [RFC 0006 §7.4](rfcs/0006-stages.md#74-composition-and-completion)                                                                   |
 | Lower   | [`codegen/stage.rs`](../crates/kaalang-compiler/src/codegen/stage.rs)                                                                                                              | [RFC 0006 §6.2](rfcs/0006-stages.md#62-rust-lowering)                                                                                |
 | Compose | [`flow/layout/staged.rs`](../crates/kaalang-svg/src/flow/layout/staged.rs), after [`kaalang-render`](../crates/kaalang-render/src/stage.rs) cuts an empty preparation to its start | [RFC 0006 §7](rfcs/0006-stages.md#7-visual-representation)                                                                           |
 
 ## Arrangement search
 
-[`construct/`](../crates/kaalang-compiler/src/construct/mod.rs) runs the
-decision procedure of
+[`kaalang-arrange`](../crates/kaalang-arrange/src/lib.rs) runs the decision
+procedure of
 [RFC 0003 §2.1](rfcs/0003-svg-renderer.md#21-the-decision-procedure) under the
 placement rules of
 [§2.2](rfcs/0003-svg-renderer.md#22-branch-and-case-placement), trying the
@@ -141,8 +143,8 @@ and the for cycle placement of
 constraint contradictions can reject a topology before the sweep.
 
 The separate exhaustive procedure under
-[`construct/tests/reference.rs`](../crates/kaalang-compiler/src/construct/tests/reference.rs)
-is a test oracle, not a runtime fallback. It shares topology facts and the
+[`tests/reference.rs`](../crates/kaalang-arrange/src/tests/reference.rs) is a
+test oracle, not a runtime fallback. It shares topology facts and the
 independent verifier with production, not transitions, pruning, column solver or
 reconstruction. Positive-only preliminary attempts speed up witness discovery;
 their exhaustion always falls through to the full enumeration. A bound on the
@@ -169,8 +171,8 @@ optimization, not the search: a state it does not hold is explored again.
 
 `kaalang-render`'s
 [`ArrangementVerifier`](../crates/kaalang-render/src/verify/mod.rs) checks each
-compaction candidate with the compiler's shared arrangement checks and the
-cycle-boundary checks.
+compaction candidate with the shared arrangement checks of `kaalang-arrange` and
+the cycle-boundary checks.
 
 | Step                | Implementation                                                                                                     | Artifact                           | Specified by                                                                                                                                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

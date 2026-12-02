@@ -9,6 +9,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+kaalang-arrange = { workspace = true }
 kaalang-compiler = { workspace = true }
 kaalang-model = { workspace = true }
 

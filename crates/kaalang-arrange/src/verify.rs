@@ -9,12 +9,12 @@ use kaalang_model::{
     geometry::{
         Point, bundle_meetings, compatible, on_segment, overlaps_itself, straighten, turns_downward,
     },
+    topology::{
+        Connection, Cycle, Destination, ExitId, NodeId, Source, Topology, Vertex, may_share_run,
+    },
 };
 
 use super::{Arrangement, RunLine, Side};
-use crate::topology::{
-    Connection, Cycle, Destination, ExitId, NodeId, Source, Topology, Vertex, may_share_run,
-};
 
 /// Abstract coordinates with separate lines for ranks and gap lanes, and space
 /// beside columns for contours. Gap lanes stay above the next occupied rank;
@@ -945,15 +945,16 @@ fn back_edges(
 
 #[cfg(test)]
 mod tests {
+    use kaalang_model::topology::Connection;
+
     use super::*;
-    use crate::topology::Connection;
 
     /// Check reserved columns directly: moving the sibling also breaks its
     /// serial column, which the complete verifier may reject first.
     #[test]
     fn a_sibling_inside_a_reserved_footprint_is_caught() {
         let source = super::super::tests::cycle_routes(&["repeat", "repeat", "leave", "leave"]);
-        let model = crate::build(&syn::parse_str(&source).unwrap()).unwrap();
+        let model = crate::tests::build(&syn::parse_str(&source).unwrap()).unwrap();
         let reachable = super::super::regions::reachable(&model.topology);
         let block = super::super::regions::branchers(&model.flow, &model.topology)[0];
         let regions =
@@ -1048,29 +1049,27 @@ mod tests {
     fn shared_entries_keep_the_first_branch_approach_column() {
         for (source, name, entries) in [
             (
-                include_str!("../../../kaalang/tests/flow/wire/independent_entry_blocks.rs"),
+                include_str!("../../kaalang/tests/flow/wire/independent_entry_blocks.rs"),
                 "independent_entry_blocks",
                 vec![3, 4],
             ),
             (
-                include_str!("../../../kaalang/tests/flow/wire/question_after_a_partial_merge.rs"),
+                include_str!("../../kaalang/tests/flow/wire/question_after_a_partial_merge.rs"),
                 "question_after_a_partial_merge",
                 vec![3, 5],
             ),
             (
-                include_str!("../../../kaalang/tests/flow/wire/blocked_terminal_crossing.rs"),
+                include_str!("../../kaalang/tests/flow/wire/blocked_terminal_crossing.rs"),
                 "blocked_terminal_crossing",
                 vec![7],
             ),
             (
-                include_str!(
-                    "../../../kaalang/tests/flow/wire/a_branch_captures_a_merged_value.rs"
-                ),
+                include_str!("../../kaalang/tests/flow/wire/a_branch_captures_a_merged_value.rs"),
                 "a_branch_captures_a_merged_value",
                 vec![3],
             ),
         ] {
-            let model = crate::build(&crate::tests::fixture(source, name)).unwrap();
+            let model = crate::tests::build(&crate::tests::fixture(source, name)).unwrap();
             let valid = model.arrangement.clone();
             for entry in entries {
                 let mut moved = valid.clone();

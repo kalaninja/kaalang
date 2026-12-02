@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(crate) use cycle::{exhausted_hop, opens_for_cycle};
 pub(crate) use kaalang_model::topology::{
     Caps, Connection, Cycle, CycleBoundary, Destination, Exit, ExitId, Junction, Node, NodeId,
-    NodeKind, Source, Topology, Vertex, may_share_run,
+    NodeKind, Source, Topology, Vertex,
 };
 use proc_macro2::Ident;
 
@@ -28,30 +28,6 @@ mod end;
 mod export;
 mod question;
 mod stage;
-
-/// A topology of block nodes joined by one connection per pair, indexed like a
-/// projected one. Only tests need it: they check what happens to shapes the
-/// projection never produces, such as a cycle.
-#[cfg(test)]
-pub(crate) fn linked(pairs: &[(usize, usize)]) -> Topology {
-    let mut topology = Topology::default();
-    topology.connections = pairs
-        .iter()
-        .map(|&(from, to)| Connection {
-            source: Source::Exit(ExitId::of(NodeId::Block(from))),
-            destination: Destination::Node(NodeId::Block(to)),
-        })
-        .collect();
-    topology.vertices = pairs
-        .iter()
-        .flat_map(|&(from, to)| [from, to])
-        .map(|block| Vertex::Node(NodeId::Block(block)))
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .collect();
-    topology.index();
-    topology
-}
 
 /// Analysis inputs available before a `SemanticModel` has been assembled.
 pub(crate) struct Analyzed<'a> {

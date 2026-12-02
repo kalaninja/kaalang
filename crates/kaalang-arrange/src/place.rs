@@ -3,9 +3,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use kaalang_model::Flow;
-
-use crate::topology::{Connection, ExitId, NodeId, Source, Topology, Vertex};
+use kaalang_model::{
+    Flow,
+    topology::{Connection, ExitId, NodeId, Source, Topology, Vertex},
+};
 
 #[derive(Clone)]
 pub(super) struct Placement {

@@ -397,7 +397,8 @@ impl Flow {
     }
 
     /// What the diagram reads of this flow.
-    pub(crate) fn drawn(&self) -> kaalang_model::Flow {
+    #[must_use]
+    pub fn drawn(&self) -> kaalang_model::Flow {
         kaalang_model::Flow {
             blocks: self
                 .blocks

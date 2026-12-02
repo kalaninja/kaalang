@@ -1,0 +1,19 @@
+[package]
+name = "kaalang-arrange"
+description = "Arrangement search and checks for kaalang diagrams"
+documentation = "https://docs.rs/kaalang-arrange"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+kaalang-model = { workspace = true }
+
+[dev-dependencies]
+kaalang-testing = { workspace = true }
+syn = { workspace = true }
+
+[lints]
+workspace = true

@@ -263,6 +263,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "kaalang-arrange"
+version = "0.3.0"
+dependencies = [
+ "kaalang-model",
+ "kaalang-testing",
+ "syn",
+]
+
+[[package]]
 name = "kaalang-cli"
 version = "0.3.0"
 dependencies = [
@@ -283,6 +292,7 @@ name = "kaalang-compiler"
 version = "0.3.0"
 dependencies = [
  "cargo-platform",
+ "kaalang-arrange",
  "kaalang-model",
  "kaalang-testing",
  "proc-macro2",
@@ -321,6 +331,7 @@ version = "0.3.0"
 name = "kaalang-render"
 version = "0.3.0"
 dependencies = [
+ "kaalang-arrange",
  "kaalang-compiler",
  "kaalang-model",
  "kaalang-testing",

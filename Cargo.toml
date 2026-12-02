@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "crates/kaalang",
+    "crates/kaalang-arrange",
     "crates/kaalang-cli",
     "crates/kaalang-compiler",
     "crates/kaalang-macros",
@@ -21,6 +22,7 @@ rust-version = "1.99"
 version = "0.3.0"
 
 [workspace.dependencies]
+kaalang-arrange = { version = "0.3.0", path = "crates/kaalang-arrange" }
 kaalang-compiler = { version = "0.3.0", path = "crates/kaalang-compiler" }
 kaalang-macros = { version = "0.3.0", path = "crates/kaalang-macros" }
 kaalang-model = { version = "0.3.0", path = "crates/kaalang-model" }

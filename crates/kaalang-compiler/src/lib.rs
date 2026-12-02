@@ -20,7 +20,6 @@ pub use self::{
     attribute::expand_attribute,
     codegen::expand,
     configure::configure,
-    construct::{ArrangementChecks, ArrangementGeometry},
     datatype::{
         Annotation, Field, Relationship, TypeDeclaration, TypeForm, Variant, type_declaration,
         type_items, type_name,
@@ -43,7 +42,6 @@ mod choice;
 mod codegen;
 mod conditional;
 mod configure;
-mod construct;
 mod datatype;
 mod describe;
 mod executions;
@@ -221,7 +219,7 @@ fn arrange(
     flow: &kaalang_model::Flow,
     topology: &topology::Topology,
 ) -> Result<Arrangement> {
-    construct::construct(flow, topology)
+    kaalang_arrange::construct(flow, topology)
         .map_err(|refusal| describe::refusal(&analysis.flow, &analysis.merges, topology, refusal))
 }
 

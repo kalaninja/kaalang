@@ -10,14 +10,15 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use kaalang_model::Flow;
-pub(crate) use kaalang_model::{Arrangement, Contour, Route, Run, RunLine, Side};
+use kaalang_model::{
+    Arrangement, Contour, Flow, Route, Run, RunLine, Side,
+    topology::{Connection, Destination, NodeId, Topology, Vertex},
+};
 
 pub use self::verify::ArrangementGeometry;
-use crate::topology::{Connection, Destination, NodeId, Topology, Vertex};
 
 mod choice;
-pub(crate) mod cycle;
+mod cycle;
 mod end;
 mod normalize;
 mod place;
@@ -41,7 +42,9 @@ fn serial_arrival(topology: &Topology, vertex: Vertex) -> Option<&Connection> {
     {
         return None;
     }
-    crate::topology::sole(topology.incoming(vertex))
+    let mut arrivals = topology.incoming(vertex);
+    let first = arrivals.next()?;
+    arrivals.next().is_none().then_some(first)
 }
 
 /// The index of one vertex in `Topology::vertices`.
@@ -94,7 +97,7 @@ fn close_paths(paths: &mut [Vec<bool>]) {
 
 /// Reusable checks for arrangements of one analyzed and projected flow.
 ///
-/// The flow and topology must come from the same [`crate::Analysis`] and
+/// The flow and topology must come from the same compiler analysis and
 /// projection. Construction caches the topology facts shared by every check.
 pub struct ArrangementChecks<'a> {
     flow: &'a Flow,
@@ -205,7 +208,7 @@ fn normalize(topology: &Topology, shapes: &mut [Shape]) {
 
 /// Why construction returned no arrangement.
 #[derive(Debug)]
-pub(crate) enum Refusal {
+pub enum Refusal {
     /// No arrangement of the topology conforms.
     Impossible(Reason),
     /// The topology contradicts itself, or the sweep's arrangement fails its
@@ -217,7 +220,7 @@ pub(crate) enum Refusal {
 /// position, connections in `Topology::connections` order and cycles in
 /// `Topology::cycles` order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Reason {
+pub enum Reason {
     /// The results of the cycle `header` heads cannot leave it in declaration
     /// order.
     OutputsOutOfOrder { header: usize },
@@ -245,7 +248,7 @@ pub(crate) enum Reason {
 
 /// Why the outermost lane a back edge tried is taken.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Climb {
+pub enum Climb {
     /// It would climb inside the body it leaves.
     Inside,
     /// It would cross this connection, which the preferred search gives a
@@ -274,7 +277,7 @@ enum Preferred {
 ///
 /// May panic if the inputs are not corresponding analyzed parts of one valid
 /// flow, for example if the implicit end block or referenced vertices are absent.
-pub(crate) fn construct(flow: &Flow, topology: &Topology) -> Result<Arrangement, Refusal> {
+pub fn construct(flow: &Flow, topology: &Topology) -> Result<Arrangement, Refusal> {
     match preferred(flow, topology) {
         Ok(arrangement) => match ArrangementChecks::new(flow, topology).verify(&arrangement) {
             Ok(()) => return Ok(arrangement),

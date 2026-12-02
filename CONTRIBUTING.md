@@ -72,7 +72,7 @@ Before committing:
 - Run `just fmt`, then the full baseline, `just ci run`.
 - Review the diagram diff `just rust svg` shows; the baseline runs it. Never
   edit a generated `.svg` by hand.
-- After a change to `construct/`, `analyze/`, `symbolic/`, the shapes in
+- After a change to `kaalang-arrange`, `analyze/`, `symbolic/`, the shapes in
   `kaalang-testing`, or any rule those answers rest on, run
   `just rust test-exhaustive`. It takes about half a minute and stays out of the
   baseline; no other check reaches the nested cycle shapes in bulk.
@@ -122,8 +122,8 @@ the stress tier of the corpus budgets.
 3. Run `just release publish-dry-run`, then `just release publish`.
 4. To resume a partial release, publish one crate at a time with
    `just release publish-crate <crate>`, in dependency order: `kaalang-model`,
-   `kaalang-compiler`, `kaalang-macros`, `kaalang-render`, `kaalang-svg`,
-   `kaalang-workspace`, `kaalang`, then `kaalang-cli`.
+   `kaalang-arrange`, `kaalang-compiler`, `kaalang-macros`, `kaalang-render`,
+   `kaalang-svg`, `kaalang-workspace`, `kaalang`, then `kaalang-cli`.
 5. Tag the released commit and push the tag:
 
    ```sh

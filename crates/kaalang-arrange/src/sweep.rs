@@ -7,12 +7,14 @@ use std::{
     collections::{BTreeMap, BTreeSet},
 };
 
-use kaalang_model::{BlockKind, Flow};
+use kaalang_model::{
+    BlockKind, Flow,
+    topology::{Connection, ExitId, NodeId, Source, Topology, Vertex},
+};
 
 use super::{
     Arrangement, Contour, Reason, Refusal, Route, Run, RunLine, Side, close_paths, index_of,
 };
-use crate::topology::{Connection, ExitId, NodeId, Source, Topology, Vertex};
 
 const MEMO_CACHE_BYTES: usize = 64 * 1024 * 1024;
 /// Estimated tree-node and allocation overhead beyond the key payload.

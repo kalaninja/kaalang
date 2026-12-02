@@ -2,12 +2,12 @@
 //! author wrote them, so a diagnostic points at a block description or a cycle
 //! rather than at an internal identifier.
 
+use kaalang_arrange::{Climb, Reason, Refusal};
 use proc_macro2::Span;
 use syn::Error;
 
 use crate::{
     BlockKind,
-    construct::{Climb, Reason, Refusal},
     model::{Flow, FlowKind, WireMerge},
     topology::{ExitId, NodeId, Source, Topology, Vertex},
 };

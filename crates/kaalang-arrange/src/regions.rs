@@ -5,9 +5,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use kaalang_model::{BlockKind, Flow};
-
-use crate::topology::{ExitId, NodeId, Source, Topology, Vertex};
+use kaalang_model::{
+    BlockKind, Flow,
+    topology::{ExitId, NodeId, Source, Topology, Vertex},
+};
 
 /// Every drawn question, choice and collapsed cycle with several outputs, in
 /// authored order. A for cycle's for-entry takes the next item without drawing
