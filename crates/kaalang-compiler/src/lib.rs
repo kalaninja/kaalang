@@ -20,19 +20,20 @@ pub use self::{
     attribute::expand_attribute,
     codegen::expand,
     configure::configure,
-    datatype::{
-        Annotation, Field, Relationship, TypeDeclaration, TypeForm, Variant, type_declaration,
-        type_items, type_name,
-    },
-    executions::Executions,
+    datatype::{Relationship, TypeDeclaration, type_declaration, type_items, type_name},
     flows::{Declarations, FlowItem, Impl, Owner, declarations, flows},
+    model::{Analysis, Block, StageAnalysis},
+};
+pub(crate) use self::{
+    attribute::is_kaalang_attribute,
+    choice::choice_match,
+    executions::Executions,
     model::{
-        Analysis, Block, Branch, BranchSelection, CaptureDependency, CaptureId, ConvergenceGroup,
-        Execution, ExecutionOutcome, ExecutionPlan, Flow, FlowKind, Input, Iteration, Join,
-        JoinTarget, StageAnalysis, WireMerge,
+        Branch, BranchSelection, CaptureDependency, CaptureId, ConvergenceGroup, Execution,
+        ExecutionOutcome, ExecutionPlan, Flow, FlowKind, Input, Iteration, Join, JoinTarget,
+        WireMerge,
     },
 };
-pub(crate) use self::{attribute::is_kaalang_attribute, choice::choice_match};
 
 mod analyze;
 mod attribute;

@@ -19,8 +19,9 @@ use syn::{
 };
 
 use crate::{
-    Annotation, BlockKind, Built, CfgSet, Field, FlowItem, Owner, Relationship, TypeForm, built,
-    datatype::parts, flows, is_kaalang_attribute, type_declaration, type_items,
+    BlockKind, Built, CfgSet, FlowItem, Owner, Relationship, built,
+    datatype::{Annotation, Field, TypeForm, parts},
+    flows, is_kaalang_attribute, type_declaration, type_items,
 };
 
 mod cards;
