@@ -142,6 +142,35 @@ pub struct Topology {
 }
 
 impl Topology {
+    /// A topology of these parts with no placement-only precedence and no back
+    /// edges yet, its connections indexed.
+    #[must_use]
+    pub fn new(
+        nodes: Vec<Node>,
+        exits: Vec<Exit>,
+        junctions: Vec<Junction>,
+        connections: Vec<Connection>,
+        vertices: Vec<Vertex>,
+        cycle_boundaries: Vec<CycleBoundary>,
+        cycles: Vec<Cycle>,
+    ) -> Self {
+        let mut topology = Self {
+            nodes,
+            exits,
+            junctions,
+            connections,
+            vertices,
+            order: Vec::new(),
+            back_edges: Vec::new(),
+            cycle_boundaries,
+            cycles,
+            arrivals: BTreeMap::new(),
+            departures: BTreeMap::new(),
+        };
+        topology.index();
+        topology
+    }
+
     /// Every vertex a cycle boundary holds: its body's, the cycles nested in
     /// it included, its entry, and its results.
     ///

@@ -157,14 +157,7 @@ pub(crate) fn project(model: &Analyzed<'_>) -> Topology {
         })
     }));
     connections.sort_unstable();
-    // The connection index is private to the model, so the parts go in one by one.
-    let mut topology = Topology::default();
-    topology.cycle_boundaries = cycle_boundaries;
-    topology.cycles = cycles;
-    topology.nodes = nodes;
-    topology.exits = exits;
-    topology.connections = connections;
-    topology.junctions = merges
+    let junctions = merges
         .iter()
         .map(|group| Junction {
             merges: group.clone(),
@@ -172,8 +165,15 @@ pub(crate) fn project(model: &Analyzed<'_>) -> Topology {
         })
         .chain((merges.len()..count).map(|_| Junction::default()))
         .collect();
-    topology.vertices = vertices;
-    topology.index();
+    let mut topology = Topology::new(
+        nodes,
+        exits,
+        junctions,
+        connections,
+        vertices,
+        cycle_boundaries,
+        cycles,
+    );
     for boundary in &topology.cycle_boundaries {
         if boundary.caps.is_some() {
             continue;
