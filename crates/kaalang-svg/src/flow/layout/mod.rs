@@ -250,24 +250,22 @@ fn clear_labels(scene: &mut Scene) -> i32 {
             .iter()
             .find(|boundary| boundary.header == scene.topology.cycles[index].header)
             .expect("a repeating cycle has a boundary");
-        let boundary = boundary.clone();
-        let obstructions = |scene: &Scene| {
-            let mut bounds = scene.labels.iter().map(label_rect).collect::<Vec<_>>();
-            bounds.extend(
-                scene
-                    .topology
-                    .cycle_boundaries
-                    .iter()
-                    .zip(cycle::regions(scene))
-                    .filter(|(nested, _)| boundary.encloses(nested.header))
-                    .map(|(_, region)| region.padded(LANE)),
-            );
-            bounds
-        };
+        // Computed once: shifting the chain moves no label and nothing inside a
+        // nested boundary.
+        let mut obstructions = scene.labels.iter().map(label_rect).collect::<Vec<_>>();
+        obstructions.extend(
+            scene
+                .topology
+                .cycle_boundaries
+                .iter()
+                .zip(cycle::regions(scene))
+                .filter(|(nested, _)| boundary.encloses(nested.header))
+                .map(|(_, region)| region.padded(LANE)),
+        );
         let struck = |scene: &Scene| {
-            let hits = obstructions(scene)
-                .into_iter()
-                .filter(|rect| route::crosses(&scene.connections[back].points, *rect));
+            let hits = obstructions
+                .iter()
+                .filter(|rect| route::crosses(&scene.connections[back].points, **rect));
             match side {
                 Side::Left => hits.map(|rect| rect.0).min(),
                 Side::Right => hits.map(|rect| rect.2).max(),
@@ -284,9 +282,9 @@ fn clear_labels(scene: &mut Scene) -> i32 {
         // outermost obstruction the climb is clear; a collision left there is
         // on a horizontal run, which stepping farther out cannot clear.
         let rail = scene.connections[back].points[1].x;
-        let outermost = obstructions(scene)
-            .into_iter()
-            .fold(rail, |outer, (left, _, right, _)| match side {
+        let outermost = obstructions
+            .iter()
+            .fold(rail, |outer, &(left, _, right, _)| match side {
                 Side::Left => outer.min(left),
                 Side::Right => outer.max(right),
             });
