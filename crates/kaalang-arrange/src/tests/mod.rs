@@ -15,12 +15,16 @@ pub(super) use kaalang_testing::{corpus::flow_named as fixture, shapes::cycle_ro
 
 use super::{Arrangement, Contour, Refusal, Side, place, verify};
 
-/// The compiler's model of one flow, each part's arrangement constructed again
-/// by this test build: its preferred search fails on a disagreement with the
-/// checks, where the compiler's falls back to the sweep.
+/// The compiler's model of one flow, each part's arrangement, expanded and with
+/// every cycle collapsed, constructed again by this test build: its preferred
+/// search fails on a disagreement with the checks, where the compiler's falls
+/// back to the sweep.
 pub(super) fn build(function: &ItemFn) -> Result<SemanticModel, String> {
     let model = compiler::build(function).map_err(|error| error.to_string())?;
-    for part in std::iter::once(&model).chain(&model.stages) {
+    let collapsed =
+        compiler::build_with_options(function, &|_| true).map_err(|error| error.to_string())?;
+    let parts = std::iter::once(&model).chain(&model.stages);
+    for part in parts.chain(std::iter::once(&collapsed).chain(&collapsed.stages)) {
         let arrangement = super::construct(&part.flow, &part.topology)
             .expect("the compiler's build constructed it");
         assert!(
