@@ -13,7 +13,7 @@ use kaalang_testing::{
 };
 pub(super) use kaalang_testing::{corpus::flow_named as fixture, shapes::cycle_routes};
 
-use super::{Arrangement, Contour, Reason, Refusal, Side, place, verify};
+use super::{Arrangement, Contour, Refusal, Side, place, verify};
 
 /// The compiler's model of one flow, each part's arrangement constructed again
 /// by this test build: its preferred search fails on a disagreement with the
@@ -59,13 +59,14 @@ pub(super) fn linked(pairs: &[(usize, usize)]) -> Topology {
     topology
 }
 
-/// The deciding sweep's checked arrangement for one flow, or the reason it
-/// refuses the topology. An internal refusal, which includes an arrangement
-/// the sweep's own check rejects, is a defect and panics with `label`.
-fn swept(label: &str, flow: &Flow, topology: &Topology) -> Result<Arrangement, Reason> {
+/// The deciding sweep's checked arrangement for one flow, or the deepest vertex
+/// it placed before refusing the topology. An internal refusal, which includes
+/// an arrangement the sweep's own check rejects, is a defect and panics with
+/// `label`.
+fn swept(label: &str, flow: &Flow, topology: &Topology) -> Result<Arrangement, Option<Vertex>> {
     match super::sweep::search(flow, topology) {
         Ok(built) => Ok(built),
-        Err(Refusal::Impossible(reason)) => Err(reason),
+        Err(Refusal::Impossible { deepest }) => Err(deepest),
         Err(Refusal::Internal(reason)) => panic!("{label}\n{reason}"),
     }
 }
@@ -652,7 +653,7 @@ fn agree(cases: &[String]) -> Counted {
         let drawn = swept(source, &parts.flow, &parts.topology).is_ok();
         let flexible = match super::sweep::search_shape(&parts.flow, &parts.topology, true) {
             Ok(_) => true,
-            Err(Refusal::Impossible(_)) => false,
+            Err(Refusal::Impossible { .. }) => false,
             Err(Refusal::Internal(reason)) => {
                 panic!("{source}\nflexible back edges: {reason}")
             }

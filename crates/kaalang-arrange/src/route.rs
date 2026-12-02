@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use kaalang_model::topology::{Destination, NodeId, Source, Topology, Vertex};
 
-use super::{Reason, Run, RunLine, Shape, place::Placement};
+use super::{Run, RunLine, Shape, place::Placement};
 
 /// What one connection does in one rank gap: it enters from above at `enter`,
 /// leaves downward at `exit`, and needs a lane when those differ.
@@ -49,8 +49,6 @@ pub(super) struct Plan {
 /// crossing-free arrangement.
 pub(super) struct Blocked {
     pub(super) connection: usize,
-    /// What could not be drawn, for the diagnostic when nothing fits.
-    pub(super) reason: Reason,
 }
 
 /// Plans the rank gaps every connection crosses and the lane each sideways run
@@ -282,10 +280,6 @@ fn requirements(
                 if over_descent || over_arrival {
                     return Err(Blocked {
                         connection: mover(topology, other.connection, run.connection),
-                        reason: Reason::RunsAcross {
-                            connection: run.connection,
-                            other: other.connection,
-                        },
                     });
                 }
                 continue;
@@ -296,10 +290,6 @@ fn requirements(
             if over_descent && over_arrival {
                 return Err(Blocked {
                     connection: mover(topology, other.connection, run.connection),
-                    reason: Reason::RunsAcrossBothEnds {
-                        connection: run.connection,
-                        other: other.connection,
-                    },
                 });
             }
             if over_descent {
@@ -327,9 +317,6 @@ fn assign_gap(
         order(above, &|run| movable(topology, sideways[run].connection)).map_err(|run| {
             Blocked {
                 connection: sideways[run].connection,
-                reason: Reason::SharesRow {
-                    connection: sideways[run].connection,
-                },
             }
         })?;
     let mut lanes = BTreeMap::new();

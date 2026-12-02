@@ -209,53 +209,25 @@ fn normalize(topology: &Topology, shapes: &mut [Shape]) {
 /// Why construction returned no arrangement.
 #[derive(Debug)]
 pub enum Refusal {
-    /// No arrangement of the topology conforms.
-    Impossible(Reason),
+    /// No arrangement of the topology conforms. `deepest` is the deepest
+    /// vertex the sweep placed before it ran out of alternatives, if any.
+    Impossible { deepest: Option<Vertex> },
     /// The topology contradicts itself, or the sweep's arrangement fails its
     /// own check: a compiler defect.
     Internal(String),
 }
 
-/// What keeps a topology from being drawn, by the parts in the way: blocks by
-/// position, connections in `Topology::connections` order and cycles in
-/// `Topology::cycles` order.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Reason {
-    /// The results of the cycle `header` heads cannot leave it in declaration
-    /// order.
-    OutputsOutOfOrder { header: usize },
-    /// A sideways run of `connection` crosses `other`, which passes straight
-    /// through the same row gap.
-    RunsAcross { connection: usize, other: usize },
-    /// A sideways run of `connection` covers both ends of one of `other`'s.
-    RunsAcrossBothEnds { connection: usize, other: usize },
-    /// `connection` cannot share a row gap with the routes it meets there.
-    SharesRow { connection: usize },
-    /// `connection` crosses `other`.
-    Crosses { connection: usize, other: usize },
-    /// The back edge of `cycle` cannot climb `side` of its body. The preferred
-    /// search changes that cycle's rank or contour next.
-    BackEdge {
-        cycle: usize,
-        side: Side,
-        climb: Climb,
-    },
-    /// The sweep ran out of alternatives; `vertex` is the deepest it placed.
-    Exhausted { vertex: Vertex },
-    /// No conforming arrangement, and no part to blame.
-    Unarrangeable,
-}
-
-/// Why the outermost lane a back edge tried is taken.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Climb {
-    /// It would climb inside the body it leaves.
-    Inside,
-    /// It would cross this connection, which the preferred search gives a
-    /// longer corridor next.
-    Crosses(usize),
-    /// It would cross the back edge of a nested cycle.
-    CrossesNested,
+/// Why one try of the preferred search drew nothing.
+enum Obstruction {
+    /// The back edge of this cycle, by position in `Topology::cycles`, cannot
+    /// climb the side of its body it was given, so the search changes that
+    /// cycle's rank or contour next.
+    BackEdge(usize),
+    /// A route no wider corridor frees, or a cycle's results out of
+    /// declaration order.
+    Other,
+    /// The topology contradicts itself.
+    Inconsistent(String),
 }
 
 /// Why the preferred search returned no arrangement.
@@ -329,12 +301,12 @@ fn preferred(flow: &Flow, topology: &Topology) -> Result<Arrangement, Preferred>
         }
         match corridors(flow, topology, &footprints, &sunk, &sides) {
             Ok(arrangement) => return Ok(arrangement),
-            Err(Refusal::Internal(reason)) => return Err(Preferred::Inconsistent(reason)),
-            Err(Refusal::Impossible(reason)) => {
+            Err(Obstruction::Inconsistent(reason)) => return Err(Preferred::Inconsistent(reason)),
+            Err(blocked) => {
                 // Lowering every tail is the last resort, blamed or not: a
                 // route crossing a nested body can pass below it instead.
                 pending.push((every_tail.clone(), sides.clone()));
-                if let Reason::BackEdge { cycle: index, .. } = reason {
+                if let Obstruction::BackEdge(index) = blocked {
                     // Pushed in reverse order of preference: flipping one
                     // contour is tried before lowering one tail.
                     let mut lowered = sunk.clone();
@@ -374,18 +346,17 @@ fn corridors(
     footprints: &place::Footprints,
     sunk: &BTreeSet<Vertex>,
     sides: &[Side],
-) -> Result<Arrangement, Refusal> {
-    let placement = place::place(topology, footprints, sunk, sides).map_err(Refusal::Internal)?;
+) -> Result<Arrangement, Obstruction> {
+    let placement =
+        place::place(topology, footprints, sunk, sides).map_err(Obstruction::Inconsistent)?;
     // No corridor shape moves a column, so results placed out of declaration
     // order leave nothing to try here.
-    if let Some(boundary) = topology.cycle_boundaries.iter().find(|boundary| {
+    if topology.cycle_boundaries.iter().any(|boundary| {
         !boundary.results.windows(2).all(|pair| {
             placement.column[&Vertex::from(pair[0])] < placement.column[&Vertex::from(pair[1])]
         })
     }) {
-        return Err(Refusal::Impossible(Reason::OutputsOutOfOrder {
-            header: boundary.header,
-        }));
+        return Err(Obstruction::Other);
     }
     let count = topology.connections.len();
     let mut pending = vec![vec![Shape::default(); count]];
@@ -398,8 +369,8 @@ fn corridors(
         }
         let plan = match route::plan(topology, &placement, &shapes) {
             Ok(plan) => plan,
-            Err(route::Blocked { connection, reason }) => {
-                blocked.get_or_insert(reason);
+            Err(route::Blocked { connection }) => {
+                blocked.get_or_insert(Obstruction::Other);
                 widen(&mut pending, &shapes, connection);
                 continue;
             }
@@ -410,10 +381,7 @@ fn corridors(
         // destinations allow collinear bundles, not arbitrary crossings.
         let (_, lines) = verify::drawing(topology, &arrangement);
         if let Some((left, right)) = verify::crossing(topology, &lines) {
-            blocked.get_or_insert(Reason::Crosses {
-                connection: left,
-                other: right,
-            });
+            blocked.get_or_insert(Obstruction::Other);
             // Either participant may move.
             for connection in [right, left] {
                 widen(&mut pending, &shapes, connection);
@@ -425,23 +393,17 @@ fn corridors(
                 arrangement.contours = contours;
                 return Ok(arrangement);
             }
-            Err(reason) => {
+            Err((cycle, crossed)) => {
                 // Widening the blocking route may free the contour.
-                if let Reason::BackEdge {
-                    climb: Climb::Crosses(connection),
-                    ..
-                } = reason
-                {
+                if let Some(connection) = crossed {
                     widen(&mut pending, &shapes, connection);
                 }
-                blocked.get_or_insert(reason);
+                blocked.get_or_insert(Obstruction::BackEdge(cycle));
             }
         }
     }
 
-    Err(Refusal::Impossible(
-        blocked.unwrap_or(Reason::Unarrangeable),
-    ))
+    Err(blocked.unwrap_or(Obstruction::Other))
 }
 
 /// Collects the chosen placement and corridors into one record. The contours

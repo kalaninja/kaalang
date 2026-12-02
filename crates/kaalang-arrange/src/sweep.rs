@@ -12,9 +12,7 @@ use kaalang_model::{
     topology::{Connection, ExitId, NodeId, Source, Topology, Vertex},
 };
 
-use super::{
-    Arrangement, Contour, Reason, Refusal, Route, Run, RunLine, Side, close_paths, index_of,
-};
+use super::{Arrangement, Contour, Refusal, Route, Run, RunLine, Side, close_paths, index_of};
 
 const MEMO_CACHE_BYTES: usize = 64 * 1024 * 1024;
 /// Estimated tree-node and allocation overhead beyond the key payload.
@@ -416,10 +414,10 @@ type Key = (Vec<bool>, Vec<Lifeline>, Vec<Option<Side>>, Order);
 
 pub(super) fn search(flow: &Flow, topology: &Topology) -> Result<Arrangement, Refusal> {
     let Some(mut sweep) = Sweep::of(flow, topology, false) else {
-        return Err(Refusal::Impossible(Reason::Unarrangeable));
+        return Err(Refusal::Impossible { deepest: None });
     };
     match decide(&sweep) {
-        Err(Refusal::Impossible(_)) => {
+        Err(Refusal::Impossible { .. }) => {
             sweep.columns = Columns::of(flow, topology, true)
                 .expect("separating back edge bounds cannot contradict the static constraints");
             decide(&sweep)
@@ -435,7 +433,7 @@ pub(super) fn search_shape(
     flexible: bool,
 ) -> Result<Arrangement, Refusal> {
     let Some(sweep) = Sweep::of(flow, topology, flexible) else {
-        return Err(Refusal::Impossible(Reason::Unarrangeable));
+        return Err(Refusal::Impossible { deepest: None });
     };
     decide(&sweep)
 }
@@ -452,12 +450,9 @@ fn decide(sweep: &Sweep<'_>) -> Result<Arrangement, Refusal> {
     )? {
         Ok(arrangement)
     } else {
-        Err(Refusal::Impossible(deepest.1.map_or(
-            Reason::Unarrangeable,
-            |i| Reason::Exhausted {
-                vertex: sweep.topology.vertices[i],
-            },
-        )))
+        Err(Refusal::Impossible {
+            deepest: deepest.1.map(|i| sweep.topology.vertices[i]),
+        })
     }
 }
 
@@ -1447,7 +1442,7 @@ mod tests {
                     match result {
                         Ok(found) => found.is_some(),
                         Err(Refusal::Internal(reason)) => panic!("{source}\n{reason}"),
-                        Err(Refusal::Impossible(_)) => unreachable!(),
+                        Err(Refusal::Impossible { .. }) => unreachable!(),
                     }
                 });
                 assert_eq!(outcomes[0], outcomes[1], "flexible={flexible}\n{source}");

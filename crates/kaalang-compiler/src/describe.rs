@@ -2,17 +2,18 @@
 //! author wrote them, so a diagnostic points at a block description or a cycle
 //! rather than at an internal identifier.
 
-use kaalang_arrange::{Climb, Reason, Refusal};
+use kaalang_arrange::Refusal;
 use proc_macro2::Span;
 use syn::Error;
 
 use crate::{
     BlockKind,
     model::{Flow, FlowKind, WireMerge},
-    topology::{ExitId, NodeId, Source, Topology, Vertex},
+    topology::{NodeId, Topology, Vertex},
 };
 
-/// The error one refused construction reports.
+/// The error one refused construction reports: at the deepest vertex the sweep
+/// reached, or at the end of the flow.
 pub(crate) fn refusal(
     flow: &Flow,
     merges: &[WireMerge],
@@ -24,81 +25,19 @@ pub(crate) fn refusal(
             flow.end_span(),
             format!("internal kaalang construction error: {reason}"),
         ),
-        Refusal::Impossible(reason) => Error::new(
-            reason_span(flow, topology, reason),
+        Refusal::Impossible {
+            deepest: Some(deepest),
+        } => Error::new(
+            vertex_span(flow, topology, deepest),
             format!(
-                "could not construct a diagram: {}",
-                message(flow, merges, topology, reason)
+                "could not construct a diagram: its routes and column constraints have no conforming arrangement; the exhaustive search reached {} before exhausting its alternatives",
+                vertex(flow, merges, topology, deepest)
             ),
         ),
-    }
-}
-
-/// The span to report one reason at: the block the blamed route leaves, the
-/// cycle to blame, or the deepest vertex the sweep reached.
-fn reason_span(flow: &Flow, topology: &Topology, reason: Reason) -> Span {
-    match reason {
-        Reason::OutputsOutOfOrder { header } => flow.blocks[header].span,
-        Reason::RunsAcross { connection, .. }
-        | Reason::RunsAcrossBothEnds { connection, .. }
-        | Reason::SharesRow { connection }
-        | Reason::Crosses { connection, .. } => vertex_span(
-            flow,
-            topology,
-            Vertex::from(topology.connections[connection].source),
+        Refusal::Impossible { deepest: None } => Error::new(
+            flow.end_span(),
+            "could not construct a diagram: its connections cannot be arranged without a crossing",
         ),
-        Reason::BackEdge { cycle, .. } => flow.blocks[topology.cycles[cycle].header].span,
-        Reason::Exhausted { vertex } => vertex_span(flow, topology, vertex),
-        Reason::Unarrangeable => flow.end_span(),
-    }
-}
-
-fn message(flow: &Flow, merges: &[WireMerge], topology: &Topology, reason: Reason) -> String {
-    let route = |index| connection(flow, merges, topology, index);
-    match reason {
-        Reason::OutputsOutOfOrder { header } => format!(
-            "the outputs of {} cannot leave it in declaration order",
-            cycle_name(flow, header)
-        ),
-        Reason::RunsAcross { connection, other } => format!(
-            "{} runs across {}, which passes through the same row",
-            route(connection),
-            route(other)
-        ),
-        Reason::RunsAcrossBothEnds { connection, other } => format!(
-            "{} runs across both ends of {} in one row",
-            route(connection),
-            route(other)
-        ),
-        Reason::SharesRow { connection } => format!(
-            "{} cannot share a row with the routes it meets there",
-            route(connection)
-        ),
-        Reason::Crosses { connection, other } => {
-            format!("{} crosses {}", route(connection), route(other))
-        }
-        Reason::BackEdge { cycle, side, climb } => {
-            let side = match side {
-                kaalang_model::Side::Left => "left",
-                kaalang_model::Side::Right => "right",
-            };
-            let blocked = match climb {
-                Climb::Inside => "it would climb inside the body it leaves".to_owned(),
-                Climb::Crosses(other) => format!("it would cross {}", route(other)),
-                Climb::CrossesNested => {
-                    "it would cross the iteration back edge of a nested cycle".to_owned()
-                }
-            };
-            format!(
-                "the iteration back edge of {} cannot climb the {side} side of its body: {blocked}; reorder the branches so the routes that repeat the body sit at one edge",
-                cycle_name(flow, topology.cycles[cycle].header)
-            )
-        }
-        Reason::Exhausted { vertex } => format!(
-            "its routes and column constraints have no conforming arrangement; the exhaustive search reached {} before exhausting its alternatives",
-            self::vertex(flow, merges, topology, vertex)
-        ),
-        Reason::Unarrangeable => "its connections cannot be arranged without a crossing".to_owned(),
     }
 }
 
@@ -116,30 +55,6 @@ fn vertex_span(flow: &Flow, topology: &Topology, vertex: Vertex) -> Span {
             .map_or_else(|| flow.end_span(), |cycle| flow.blocks[cycle.header].span),
         Vertex::Node(NodeId::Start) => flow.end_span(),
     }
-}
-
-/// One connection, named by the ends it joins.
-fn connection(flow: &Flow, merges: &[WireMerge], topology: &Topology, connection: usize) -> String {
-    let wire = topology.connections[connection];
-    let branch = match wire.source {
-        Source::Exit(ExitId {
-            node: NodeId::Block(block),
-            branch: Some(branch),
-        }) => flow.blocks[block]
-            .question_branches
-            .get(branch)
-            .and_then(|answer| answer.description.clone())
-            .map_or_else(
-                || format!(" answer {}", branch + 1),
-                |text| format!(" `{text}`"),
-            ),
-        _ => String::new(),
-    };
-    format!(
-        "the route from {from}{branch} to {to}",
-        from = vertex(flow, merges, topology, Vertex::from(wire.source)),
-        to = vertex(flow, merges, topology, wire.destination),
-    )
 }
 
 /// One vertex, named by the block or the structure it draws.
@@ -259,6 +174,7 @@ fn junction_name(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::topology::Source;
 
     #[test]
     fn structural_junctions_use_their_authored_roles() {

@@ -10,7 +10,7 @@ use kaalang_model::{
 };
 
 use super::{
-    Arrangement, Climb, Contour, Reason, Side,
+    Arrangement, Contour, Side,
     verify::{Grid, back_edge_polyline, ends, meetings},
 };
 
@@ -65,8 +65,8 @@ pub(super) fn outside(
 }
 
 /// Tries lanes beside `edge`, the body's outermost column on `side`, nearest
-/// first. On failure, reports the outermost lane's obstruction and any
-/// blocking connection.
+/// first. On failure, reports the connection the outermost lane crosses, if a
+/// route is what takes it.
 #[allow(clippy::too_many_arguments)]
 fn climb(
     topology: &Topology,
@@ -79,14 +79,13 @@ fn climb(
     index: usize,
     side: Side,
     edge: i32,
-) -> Result<(Contour, Vec<Point>), Climb> {
+) -> Result<(Contour, Vec<Point>), Option<usize>> {
     let cycle = topology.cycles[index];
     let back = (
         Source::Junction(cycle.tail),
         Destination::Junction(cycle.entry),
     );
-    // Every cycle has two lanes, so the loop runs and overwrites this.
-    let mut blocked = Climb::Inside;
+    let mut blocked = None;
     for lane in 0..super::verify::contour_lanes(topology) {
         let contour = Contour {
             side,
@@ -94,7 +93,7 @@ fn climb(
             lane,
         };
         if !outside(grid, side, grid.contour(contour), body, nested) {
-            blocked = Climb::Inside;
+            blocked = None;
             continue;
         }
         let line = back_edge_polyline(topology, arrangement, grid, index, contour);
@@ -102,14 +101,14 @@ fn climb(
             let (shared, meet) = meetings(back, &line, ends(topology, other), points);
             !compatible(&line, points, shared, &meet)
         }) {
-            blocked = Climb::Crosses(other);
+            blocked = Some(other);
             continue;
         }
         if !drawn
             .iter()
             .all(|earlier| compatible(&line, earlier, false, &[]))
         {
-            blocked = Climb::CrossesNested;
+            blocked = None;
             continue;
         }
         return Ok((contour, line));
@@ -117,8 +116,8 @@ fn climb(
     Err(blocked)
 }
 
-/// Chooses a contour for every cycle, or reports that one of them has none on
-/// the side it was given.
+/// Chooses a contour for every cycle, or reports one that has none on the side
+/// it was given, with the connection its outermost lane crosses.
 ///
 /// A contour is searched outward from the body's own edge, lane by lane.
 /// Moving out lengthens the two horizontal runs, so a nearer lane is
@@ -128,7 +127,7 @@ pub(super) fn contours(
     topology: &Topology,
     arrangement: &Arrangement,
     sides: &[Side],
-) -> Result<Vec<Contour>, Reason> {
+) -> Result<Vec<Contour>, (usize, Option<usize>)> {
     let (grid, lines) = super::verify::drawing(topology, arrangement);
     let mut chosen: Vec<Option<Contour>> = vec![None; topology.cycles.len()];
     let mut drawn: Vec<Vec<Point>> = Vec::new();
@@ -171,11 +170,7 @@ pub(super) fn contours(
             }
             from(outermost(&routed)).map_err(|_| blocked)
         });
-        let (contour, line) = climbed.map_err(|climb| Reason::BackEdge {
-            cycle: index,
-            side,
-            climb,
-        })?;
+        let (contour, line) = climbed.map_err(|crossed| (index, crossed))?;
         chosen[index] = Some(contour);
         drawn.push(line);
     }
