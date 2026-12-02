@@ -1,8 +1,6 @@
 use std::{num::NonZeroUsize, ops::Range};
 
-use kaalang_compiler::{Annotation, Field, NamedPath, SourceField, SourceType, TypeForm};
-use kaalang_model::Position;
-use syn::ext::IdentExt;
+use kaalang_model::{Field, NamedPath, Position, SourceField, SourceType, TypeForm};
 
 use crate::{
     CardError, Hotspot, RenderError, TypeCard, validate_description, validate_label,
@@ -115,9 +113,9 @@ fn read(card: &TypeCard<'_>) -> Result<Card, RenderError> {
     let read = Card {
         name: format!("{}{}", card.header, ty.generics),
         name_range: ty.name_range.clone(),
-        marker: visibility_marker(&ty.visibility),
+        marker: visibility_marker(ty.visibility),
         kind: kind(ty),
-        description: ty.declaration.description.clone(),
+        description: ty.description.clone(),
         structure,
     };
     validate(&read, &ty.path, ty.position)?;
@@ -150,26 +148,18 @@ fn structure(ty: &SourceType, drawn: &[usize]) -> Structure {
             .enumerate()
             .map(|(position, field)| {
                 let (index, read) = read.next().expect("each field has its authored type");
-                let description = match &field.annotation {
-                    None => None,
-                    Some(Annotation::Value(description)) => Some(description.clone()),
-                    Some(Annotation::Refer(relationship)) => Some(relationship.description.clone()),
-                };
-                let name = field
-                    .name
-                    .as_ref()
-                    .map_or_else(|| position.to_string(), |name| name.unraw().to_string());
+                let name = field.name.clone().unwrap_or_else(|| position.to_string());
                 // A variant's fields take the enum's visibility.
                 let label = if in_variant {
                     name
                 } else {
-                    with_visibility(&field.visibility, &name)
+                    with_visibility(field.visibility, &name)
                 };
-                tile(index, Some(label), read, description)
+                tile(index, Some(label), read, field.description.clone())
             })
             .collect()
     };
-    match &ty.declaration.form {
+    match &ty.form {
         TypeForm::Struct(fields) | TypeForm::Union(fields) if fields.is_empty() => Structure::Empty,
         TypeForm::Struct(fields) => Structure::Row(tiles(fields, false)),
         TypeForm::Union(fields) => Structure::Stack(tiles(fields, false)),
@@ -178,15 +168,14 @@ fn structure(ty: &SourceType, drawn: &[usize]) -> Structure {
             variants
                 .iter()
                 .map(|variant| VariantTile {
-                    name: variant.name.unraw().to_string(),
+                    name: variant.name.clone(),
                     case: variant.case.clone(),
                     tiles: tiles(&variant.fields, true),
                 })
                 .collect(),
         ),
-        TypeForm::Alias(_, relationship) => {
-            let description = relationship.as_ref().map(|it| it.description.clone());
-            Structure::Stack(vec![tile(0, None, &ty.fields[0], description)])
+        TypeForm::Alias(description) => {
+            Structure::Stack(vec![tile(0, None, &ty.fields[0], description.clone())])
         }
     }
 }
@@ -194,11 +183,11 @@ fn structure(ty: &SourceType, drawn: &[usize]) -> Structure {
 /// `struct · repr(C)`: the form, and the representation Rust's `repr`
 /// attributes give it, or the form alone for the default.
 fn kind(ty: &SourceType) -> String {
-    let form = match &ty.declaration.form {
+    let form = match &ty.form {
         TypeForm::Struct(_) => "struct",
         TypeForm::Enum(_) => "enum",
         TypeForm::Union(_) => "union",
-        TypeForm::Alias(..) => return "type alias".to_owned(),
+        TypeForm::Alias(_) => return "type alias".to_owned(),
     };
     if ty.representations.is_empty() {
         return form.to_owned();

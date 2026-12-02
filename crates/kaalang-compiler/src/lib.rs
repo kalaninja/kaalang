@@ -12,10 +12,7 @@ use syn::{Error, ItemFn, Result};
 #[cfg(feature = "cfg")]
 pub use self::cfg_set::CfgSet;
 #[cfg(feature = "source")]
-pub use self::source::{
-    Declared, NamedPath, SourceError, SourceField, SourceFile, SourceFlow, SourceRelationship,
-    SourceType, line_and_column,
-};
+pub use self::source::{Declared, SourceError, SourceFile, SourceFlow, line_and_column};
 pub use self::{
     attribute::expand_attribute,
     codegen::expand,

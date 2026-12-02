@@ -10,7 +10,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use kaalang_compiler::{SourceFile, SourceType};
+use kaalang_compiler::SourceFile;
+use kaalang_model::SourceType;
 use kaalang_testing::corpus::TARGET;
 
 #[test]
@@ -154,7 +155,7 @@ fn type_diagrams(file: &SourceFile<'_>, fixture: &Path, case: &str) -> Vec<(Stri
             let name = last_segment(&focus.path);
             let drawn: Vec<(&SourceType, Vec<usize>)> = types
                 .iter()
-                .map(|ty| (ty, kaalang_testing::corpus::naming(&ty.declaration, name)))
+                .map(|ty| (ty, kaalang_testing::corpus::naming(ty, name)))
                 .collect();
             let incoming: Vec<_> = drawn
                 .iter()

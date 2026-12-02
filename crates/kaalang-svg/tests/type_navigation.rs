@@ -4,7 +4,8 @@
 //! Hotspots are checked against the SVG they describe: each sits on a line of
 //! text the diagram draws, so a hotspot that drifts from the drawing fails.
 
-use kaalang_compiler::{CfgSet, SourceFile, SourceType};
+use kaalang_compiler::{CfgSet, SourceFile};
+use kaalang_model::SourceType;
 use kaalang_svg::{Hotspot, HotspotKind, TypeCard, TypeOptions, render_type};
 use kaalang_testing::corpus::{self, Suite};
 
@@ -85,9 +86,9 @@ fn each_diagram(file: &SourceFile<'_>, mut check: impl FnMut(&[&SourceType], &st
         .iter()
         .map(|(path, _)| file.ty(path).unwrap_or_else(|error| panic!("{error}")))
         .collect();
-    let naming = |ty: &SourceType, name: &str| corpus::naming(&ty.declaration, name);
+    let naming = |ty: &SourceType, name: &str| corpus::naming(ty, name);
     for focus in &types {
-        let name = focus.name.to_string();
+        let name = focus.name.clone();
         let incoming: Vec<&SourceType> = types
             .iter()
             .filter(|ty| ty.path != focus.path && !naming(ty, &name).is_empty())
@@ -196,7 +197,7 @@ fn every_card_names_its_paths_targets_and_header_where_it_draws_them() {
                 for hotspot in &headers {
                     assert_eq!(
                         &source[hotspot.range.clone().unwrap()],
-                        card.name.to_string(),
+                        card.name.clone(),
                         "{what}"
                     );
                 }

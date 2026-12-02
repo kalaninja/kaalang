@@ -60,3 +60,106 @@ pub struct Ribbons {
     /// reaches it and is captured there or further along.
     pub junctions: Vec<Vec<ProducerId>>,
 }
+
+/// One type of a source file, with the text its card quotes from the
+/// declaration.
+#[derive(Clone, Debug)]
+pub struct SourceType {
+    /// The type's path within the file.
+    pub path: String,
+    /// Its name in its declaration.
+    pub name: String,
+    /// Where the name stands.
+    pub name_range: Range<usize>,
+    pub visibility: Visibility,
+    /// Where the declaration starts, which a label of its card reports an
+    /// invalid character at.
+    pub position: Position,
+    /// The description from `#[kaa("description")]`, if any.
+    pub description: Option<String>,
+    pub form: TypeForm,
+    /// The generic parameters the target keeps, each as authored, between
+    /// angle brackets, or nothing when it keeps none.
+    pub generics: String,
+    /// The authored arguments of each `repr` attribute that has any, in source
+    /// order. An alias has none.
+    pub representations: Vec<String>,
+    /// Every field in the order `form` lists them, or an alias's right-hand
+    /// side alone.
+    pub fields: Vec<SourceField>,
+    /// Every relationship, in the order its fields declare them.
+    pub relationships: Vec<SourceRelationship>,
+}
+
+/// A type's declaration form with its immediate structure.
+#[derive(Clone, Debug)]
+pub enum TypeForm {
+    Struct(Vec<Field>),
+    Enum(Vec<Variant>),
+    Union(Vec<Field>),
+    /// The description of the alias's own relationship, if it has one.
+    Alias(Option<String>),
+}
+
+#[derive(Clone, Debug)]
+pub struct Variant {
+    /// Without a raw prefix.
+    pub name: String,
+    /// The description from `#[kaa::case("description")]`, if any.
+    pub case: Option<String>,
+    pub fields: Vec<Field>,
+}
+
+#[derive(Clone, Debug)]
+pub struct Field {
+    /// Without a raw prefix; `None` for a tuple field, which is named by its
+    /// position.
+    pub name: Option<String>,
+    /// As declared; `Inherited` on every enum-variant field.
+    pub visibility: Visibility,
+    /// The description of its annotation: the value's, or the relationship's.
+    pub description: Option<String>,
+}
+
+/// A declaration's visibility.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Visibility {
+    /// `pub`.
+    Public,
+    /// `pub(crate)`, `pub(super)`, `pub(self)` or `pub(in path)`.
+    Restricted,
+    /// None written.
+    Inherited,
+}
+
+/// What a card quotes of one field.
+#[derive(Clone, Debug)]
+pub struct SourceField {
+    /// Its authored type, each whitespace run one space.
+    pub ty: String,
+    /// The paths `ty` names.
+    pub paths: Vec<NamedPath>,
+    /// Its relationship's position among [`SourceType::relationships`].
+    pub relationship: Option<usize>,
+}
+
+/// One path a type's text names, as a card quotes the text.
+#[derive(Clone, Debug)]
+pub struct NamedPath {
+    /// Where the path stands in the collapsed text, without generic arguments.
+    pub range: Range<usize>,
+    /// Its last segment, where an engine resolves the path.
+    pub segment: Range<usize>,
+}
+
+/// A relationship's target as a card quotes it.
+#[derive(Clone, Debug)]
+pub struct SourceRelationship {
+    /// As authored.
+    pub target: String,
+    /// Where it names its type, for an engine to resolve: its last segment, or
+    /// the declaring type's name for `Self`.
+    pub target_range: Range<usize>,
+    /// Whether it is `Self`, the declaring type.
+    pub to_self: bool,
+}

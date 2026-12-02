@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
-use kaalang_compiler::{FlowItem, SourceFlow};
-use kaalang_model::{BlockKind, Flow, Places};
+use kaalang_compiler::SourceFlow;
+use kaalang_model::{BlockKind, Flow, Places, Visibility};
 
 use crate::{Hotspot, RenderError, validate_description, validate_label, with_visibility};
 
@@ -20,6 +20,7 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
         places,
         parameter_positions,
         return_type_position,
+        visibility,
         ..
     } = flow;
     kaalang_render::compact_arrangement(&mut model);
@@ -28,7 +29,7 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
     }
     let direct_entry = kaalang_render::keep_header(&mut model);
     let mut hotspots = Vec::new();
-    let start = start_text(&item, &header);
+    let start = start_text(visibility, &header);
     validate_labels(&model.flow, &places[0])?;
     validate_label(&start, places[0].start, "flow header")?;
     for (index, (text, &at)) in parameters.iter().zip(&parameter_positions).enumerate() {
@@ -70,14 +71,12 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
 }
 
 /// The start node's text: the authored header, behind its marker when the
-/// function has a visibility of its own. A trait's method has its trait's,
-/// which the file may not tell.
-pub(crate) fn start_text(item: &FlowItem, header: &str) -> String {
-    if item.trait_method {
-        header.to_owned()
-    } else {
-        with_visibility(&item.function.vis, header)
-    }
+/// function has a visibility of its own.
+pub(crate) fn start_text(visibility: Option<Visibility>, header: &str) -> String {
+    visibility.map_or_else(
+        || header.to_owned(),
+        |visibility| with_visibility(visibility, header),
+    )
 }
 
 /// Checks a local flow's authored descriptions and call labels for invalid XML

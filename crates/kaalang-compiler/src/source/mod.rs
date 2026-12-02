@@ -9,20 +9,18 @@
 use std::{cell::OnceCell, collections::BTreeMap, error::Error, fmt, ops::Range};
 
 use kaalang_model::{
-    Places, Position, ProducerId,
+    Places, Position, ProducerId, SourceField, SourceRelationship, SourceType,
     topology::{Node, NodeId, NodeKind},
 };
 use proc_macro2::{Ident, Span};
 use syn::{
     Attribute, Fields, Generics, ImplItem, Item, Meta, ReturnType, Signature, TraitItem,
-    Visibility, spanned::Spanned,
+    Visibility, ext::IdentExt, spanned::Spanned,
 };
 
-pub use self::cards::NamedPath;
 use crate::{
-    Annotation, BlockKind, CfgSet, FlowItem, Owner, Relationship, SemanticModel, TypeDeclaration,
-    TypeForm, build_with_options, datatype::parts, flows, is_kaalang_attribute, type_declaration,
-    type_items,
+    Annotation, BlockKind, CfgSet, Field, FlowItem, Owner, Relationship, SemanticModel, TypeForm,
+    build_with_options, datatype::parts, flows, is_kaalang_attribute, type_declaration, type_items,
 };
 
 mod cards;
@@ -298,6 +296,8 @@ impl<'a> SourceFile<'a> {
         Ok(SourceFlow {
             cycles,
             places,
+            // A trait's method has its trait's, which the file may not tell.
+            visibility: (!item.trait_method).then(|| visibility_of(&item.function.vis)),
             parameter_positions: signature
                 .inputs
                 .iter()
@@ -442,16 +442,16 @@ impl<'a> SourceFile<'a> {
         };
         Ok(SourceType {
             path: path.to_owned(),
+            name: name.to_string(),
             name_range: self.range(name.span()),
-            name,
-            visibility: visibility.clone(),
-            span: item.span(),
+            visibility: visibility_of(visibility),
             position: position(item.span()),
+            description: declaration.description.clone(),
+            form: form(&declaration.form),
             generics: self.generics(&declaration.generics),
             representations: self.representations(item),
             fields,
             relationships,
-            declaration,
         })
     }
 
@@ -654,6 +654,8 @@ pub struct SourceFlow {
     pub parameters: Vec<String>,
     /// The authored return type, or `()` when the signature has none.
     pub return_type: String,
+    /// The function's own visibility, or none for a trait's method.
+    pub visibility: Option<kaalang_model::Visibility>,
     /// Where each local flow's drawn parts stand: the flow itself or its
     /// preparation, then each stage.
     pub places: Vec<Places>,
@@ -663,66 +665,57 @@ pub struct SourceFlow {
     pub return_type_position: Option<Position>,
 }
 
-/// One type of a source file, with the text its card quotes from the
-/// declaration. Only [`SourceFile::ty`] makes one.
-#[non_exhaustive]
-pub struct SourceType {
-    /// The type's path within the file.
-    pub path: String,
-    /// Its name in its declaration.
-    pub name: Ident,
-    /// Where the name stands, in bytes of the text as given.
-    pub name_range: Range<usize>,
-    pub visibility: Visibility,
-    /// The whole declaration, its attributes included.
-    pub span: Span,
-    /// Where the declaration starts, which a label of its card reports an
-    /// invalid character at.
-    pub position: Position,
-    pub declaration: TypeDeclaration,
-    /// The generic parameters the target keeps, each as authored, between
-    /// angle brackets, or nothing when it keeps none.
-    pub generics: String,
-    /// The authored arguments of each `repr` attribute that has any, in source
-    /// order. An alias has none.
-    pub representations: Vec<String>,
-    /// Every field as [`TypeDeclaration::fields`] lists them, or an alias's
-    /// right-hand side alone.
-    pub fields: Vec<SourceField>,
-    /// Every relationship, in the order [`TypeDeclaration::relationships`]
-    /// lists them.
-    pub relationships: Vec<SourceRelationship>,
-}
-
-/// What a card quotes of one field.
-#[non_exhaustive]
-pub struct SourceField {
-    /// Its authored type, each whitespace run one space.
-    pub ty: String,
-    /// The paths `ty` names.
-    pub paths: Vec<NamedPath>,
-    /// Its relationship's position among [`SourceType::relationships`].
-    pub relationship: Option<usize>,
-}
-
-/// A relationship's target as a card quotes it.
-#[non_exhaustive]
-pub struct SourceRelationship {
-    /// As authored.
-    pub target: String,
-    /// Where it names its type, for an engine to resolve: its last segment, or
-    /// the declaring type's name for `Self`, in bytes of the text as given.
-    pub target_range: Range<usize>,
-    /// Whether it is `Self`, the declaring type.
-    pub to_self: bool,
-}
-
 /// The 1-based line and column where `span` starts in the text its file was
 /// parsed from.
 #[must_use]
 pub fn line_and_column(span: Span) -> (usize, usize) {
     let start = span.start();
     (start.line, start.column + 1)
+}
+
+/// A form as a card reads it.
+fn form(form: &TypeForm) -> kaalang_model::TypeForm {
+    let fields = |fields: &[Field]| {
+        fields
+            .iter()
+            .map(|field| kaalang_model::Field {
+                name: field.name.as_ref().map(|name| name.unraw().to_string()),
+                visibility: visibility_of(&field.visibility),
+                description: match &field.annotation {
+                    None => None,
+                    Some(Annotation::Value(description)) => Some(description.clone()),
+                    Some(Annotation::Refer(relationship)) => Some(relationship.description.clone()),
+                },
+            })
+            .collect()
+    };
+    match form {
+        TypeForm::Struct(declared) => kaalang_model::TypeForm::Struct(fields(declared)),
+        TypeForm::Union(declared) => kaalang_model::TypeForm::Union(fields(declared)),
+        TypeForm::Enum(variants) => kaalang_model::TypeForm::Enum(
+            variants
+                .iter()
+                .map(|variant| kaalang_model::Variant {
+                    name: variant.name.unraw().to_string(),
+                    case: variant.case.clone(),
+                    fields: fields(&variant.fields),
+                })
+                .collect(),
+        ),
+        TypeForm::Alias(_, relationship) => kaalang_model::TypeForm::Alias(
+            relationship
+                .as_ref()
+                .map(|relationship| relationship.description.clone()),
+        ),
+    }
+}
+
+fn visibility_of(visibility: &Visibility) -> kaalang_model::Visibility {
+    match visibility {
+        Visibility::Public(_) => kaalang_model::Visibility::Public,
+        Visibility::Restricted(_) => kaalang_model::Visibility::Restricted,
+        Visibility::Inherited => kaalang_model::Visibility::Inherited,
+    }
 }
 
 fn position(span: Span) -> Position {
@@ -1179,8 +1172,8 @@ mod tests {
             ["value: u8"]
         );
         let owner = source.ty("sample::Owner").unwrap();
-        assert_eq!(owner.declaration.description.as_deref(), Some("The owner."));
-        assert_eq!(owner.declaration.relationships().len(), 1);
+        assert_eq!(owner.description.as_deref(), Some("The owner."));
+        assert_eq!(owner.relationships.len(), 1);
     }
 
     #[test]

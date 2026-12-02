@@ -11,7 +11,8 @@
   and lists where each flow and type is declared.
 - `crates/kaalang-model/` holds the plain data, with no syntax trees or spans,
   the compiler hands the renderers: a flow as its diagram reads it, the topology
-  it projects to, its arrangement, and the geometry both are checked with.
+  it projects to, its arrangement, and the geometry both are checked with, where
+  its parts stand in its source, and a type as its card reads it.
 - `crates/kaalang-arrange/` decides a topology's arrangement and exposes the
   arrangement checks every renderer shares.
 - `crates/kaalang-workspace/` reads a Cargo workspace for the diagrams: its

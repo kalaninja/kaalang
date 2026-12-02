@@ -5,11 +5,10 @@
 
 use std::{error::Error, fmt, num::NonZeroUsize, ops::Range};
 
-use kaalang_compiler::{SourceFlow, SourceType};
+use kaalang_compiler::SourceFlow;
 #[cfg(doc)]
 use kaalang_model::Places;
-use kaalang_model::Position;
-use syn::Visibility;
+use kaalang_model::{Position, SourceType, Visibility};
 
 macro_rules! emit {
     ($svg:expr, $($argument:tt)*) => {
@@ -130,10 +129,10 @@ pub enum HotspotKind {
     /// One path a tile's type names, on one line it is drawn on, of the type
     /// `card` draws: 0 for the focus, then the incoming cards in the order
     /// [`render_type`] takes them. Its range is the path's last segment, as
-    /// [`kaalang_compiler::SourceField::paths`] places it.
+    /// [`kaalang_model::SourceField::paths`] places it.
     Path { card: usize },
     /// A relationship's target, of the type `card` draws. Its range names the
-    /// target's type, as [`kaalang_compiler::SourceRelationship::target_range`]
+    /// target's type, as [`kaalang_model::SourceRelationship::target_range`]
     /// places it. `focus` marks
     /// a tile whose relationship line reaches the focus.
     Target { card: usize, focus: bool },
@@ -291,16 +290,16 @@ pub fn scale_svg(svg: &str, scale: f64) -> Option<String> {
 }
 
 /// The UML visibility marker.
-fn visibility_marker(visibility: &Visibility) -> char {
+fn visibility_marker(visibility: Visibility) -> char {
     match visibility {
-        Visibility::Public(_) => '+',
-        Visibility::Restricted(_) => '~',
+        Visibility::Public => '+',
+        Visibility::Restricted => '~',
         Visibility::Inherited => '-',
     }
 }
 
 /// `text` after its visibility marker, as `RichText::marked` reads it.
-fn with_visibility(visibility: &Visibility, text: &str) -> String {
+fn with_visibility(visibility: Visibility, text: &str) -> String {
     format!("{} {text}", visibility_marker(visibility))
 }
 

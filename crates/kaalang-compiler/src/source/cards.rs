@@ -4,6 +4,7 @@
 
 use std::{collections::BTreeSet, ops::Range};
 
+use kaalang_model::NamedPath;
 use proc_macro2::Span;
 use syn::{
     Item, Path, PathSegment, QSelf, Type, UseTree, ext::IdentExt, spanned::Spanned, visit::Visit,
@@ -11,16 +12,6 @@ use syn::{
 
 use super::SourceFile;
 use crate::{TypeDeclaration, type_declaration};
-
-/// One path a type's text names, as a card quotes the text.
-#[derive(Clone, Debug)]
-pub struct NamedPath {
-    /// Where the path stands in the collapsed text, without generic arguments.
-    pub range: Range<usize>,
-    /// Its last segment, where an engine resolves the path, in bytes of the
-    /// text as given.
-    pub segment: Range<usize>,
-}
 
 impl SourceFile<'_> {
     /// Every path `ty` names, in the order it writes them: an outer path before

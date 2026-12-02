@@ -5,7 +5,8 @@ use std::{
     hash::{Hash, Hasher},
 };
 
-use kaalang_compiler::{SourceError, SourceFile, SourceType};
+use kaalang_compiler::{SourceError, SourceFile};
+use kaalang_model::SourceType;
 use kaalang_render::CardPath;
 use kaalang_svg::{CardError, HotspotKind, TypeCard, TypeOptions};
 use serde::{Deserialize, Serialize};

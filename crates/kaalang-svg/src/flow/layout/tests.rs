@@ -372,7 +372,7 @@ fn drawn((source, flow): (&str, &str)) -> Scene {
 /// which one it made and why it conforms.
 fn drawn_with((source, flow): (&str, &str), change: impl FnOnce(&mut Arrangement)) -> Scene {
     let kaalang_compiler::SourceFlow {
-        item,
+        visibility,
         mut model,
         header,
         parameters,
@@ -382,7 +382,7 @@ fn drawn_with((source, flow): (&str, &str), change: impl FnOnce(&mut Arrangement
     kaalang_render::compact_arrangement(&mut model);
     change(&mut model.arrangement);
     let model = model;
-    let start = crate::flow::start_text(&item, &header);
+    let start = crate::flow::start_text(visibility, &header);
     let captions = captions_of(&model, &start, &return_type);
     let scene =
         layout(&model, &captions, &parameters).expect("the fixture has a conforming diagram");
