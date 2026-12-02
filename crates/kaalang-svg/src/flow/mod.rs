@@ -80,7 +80,7 @@ fn validate_labels(
     return_type: &str,
 ) -> Result<(), RenderError> {
     for block in &model.analysis.flow.blocks {
-        if block.kind == kaalang_compiler::BlockKind::Call && block.description.is_none() {
+        if block.kind == kaalang_model::BlockKind::Call && block.description.is_none() {
             validate_label(&block.callee(), block.span, "call label")?;
         }
         let description = block

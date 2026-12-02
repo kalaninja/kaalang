@@ -16,8 +16,8 @@ use syn::{
 
 pub(crate) use self::stage::{ParsedStaged, staged};
 use crate::{
-    conditional,
-    model::{Block, BlockKind, Flow, FlowKind, Input},
+    BlockKind, conditional,
+    model::{Block, Flow, FlowKind, Input},
 };
 
 mod action;
@@ -1011,7 +1011,7 @@ mod tests {
     use syn::{ItemFn, parse_quote};
 
     use super::{block_input, block_outputs, flow, literal_text, reject_control_transfers};
-    use crate::model::BlockKind;
+    use crate::BlockKind;
 
     #[test]
     fn a_literal_reads_a_crlf_in_the_file_as_a_line_feed() {

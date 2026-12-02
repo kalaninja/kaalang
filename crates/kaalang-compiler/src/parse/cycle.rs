@@ -11,7 +11,10 @@ use super::{
     BlockSyntax, block_outputs, decorated_body, description, forward, reject_control_transfers,
     structural_block, structural_expression,
 };
-use crate::model::{Block, BlockKind, Iteration};
+use crate::{
+    BlockKind,
+    model::{Block, Iteration},
+};
 
 pub(super) fn parse(mut syntax: BlockSyntax<'_>) -> Result<Block> {
     let iteration = match structural_expression(&syntax.body).clone() {

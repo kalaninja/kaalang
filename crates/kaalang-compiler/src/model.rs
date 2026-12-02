@@ -1,5 +1,6 @@
 //! Flow models, execution summaries, convergence, and lowering plans.
 
+pub(crate) use kaalang_model::BlockKind;
 use kaalang_model::{Arrangement, topology::Topology};
 use proc_macro2::{Delimiter, Ident, Span, TokenStream, TokenTree};
 use quote::ToTokens;
@@ -39,27 +40,13 @@ pub struct StageAnalysis {
 
 pub struct SemanticModel {
     pub analysis: Analysis,
+    /// What the diagram reads of `analysis.flow`.
+    pub flow: kaalang_model::Flow,
     pub topology: Topology,
     /// Verified arrangement for the renderer to realize.
     pub arrangement: Arrangement,
     /// Locally checked stage diagrams, in declaration order.
     pub stages: Vec<SemanticModel>,
-}
-
-/// The semantic role of one block. Every kind but `End` and `Export` is authored.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum BlockKind {
-    Action,
-    Call,
-    Question,
-    Cycle,
-    /// The boundary consumer of one declared cycle output, closing the body in
-    /// declaration order. It lowers to a Rust `break`.
-    Export,
-    Continue,
-    Return,
-    Choice,
-    End,
 }
 
 /// One kaalang block: an authored statement, the implicit end block, or a block
@@ -407,6 +394,24 @@ impl Flow {
     pub(crate) fn may_never_run(&self, block: usize) -> bool {
         matches!(self.kind, FlowKind::Preparation) && self.blocks[block].transition_target.is_some()
             || self.ends_iteration(block)
+    }
+
+    /// What the diagram reads of this flow.
+    pub(crate) fn drawn(&self) -> kaalang_model::Flow {
+        kaalang_model::Flow {
+            blocks: self
+                .blocks
+                .iter()
+                .enumerate()
+                .map(|(index, block)| kaalang_model::Block {
+                    kind: block.kind,
+                    branches: block.branch_count(),
+                    draws_branches: self.draws_branches(index),
+                    cycle_end: block.cycle_end,
+                    transition_target: block.transition_target,
+                })
+                .collect(),
+        }
     }
 
     /// Whether `block` draws its branches: a question, a choice or a cycle with

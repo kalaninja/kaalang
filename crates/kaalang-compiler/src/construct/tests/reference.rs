@@ -7,10 +7,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use kaalang_model::{BlockKind, Flow};
+
 use super::verify;
 use crate::{
     construct::{Arrangement, Contour, Route, Run, RunLine, Side},
-    model::{BlockKind, Flow},
     topology::{Connection, ExitId, NodeId, Source, Topology, Vertex},
 };
 
@@ -288,7 +289,7 @@ impl<'a> Reference<'a> {
         let reachable = crate::construct::regions::reachable(topology);
         for block in crate::construct::regions::branchers(flow, topology) {
             let regions = crate::construct::regions::regions(flow, topology, &reachable, block);
-            let branch_columns = (0..flow.blocks[block].branch_count())
+            let branch_columns = (0..flow.blocks[block].branches)
                 .map(|branch| match flow.blocks[block].kind {
                     BlockKind::Choice => {
                         vertices[&Vertex::Node(NodeId::Case {

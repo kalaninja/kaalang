@@ -7,13 +7,12 @@ use std::{
     collections::{BTreeMap, BTreeSet},
 };
 
+use kaalang_model::{BlockKind, Flow};
+
 use super::{
     Arrangement, Contour, Reason, Refusal, Route, Run, RunLine, Side, close_paths, index_of,
 };
-use crate::{
-    model::Flow,
-    topology::{Connection, ExitId, NodeId, Source, Topology, Vertex},
-};
+use crate::topology::{Connection, ExitId, NodeId, Source, Topology, Vertex};
 
 const MEMO_CACHE_BYTES: usize = 64 * 1024 * 1024;
 /// Estimated tree-node and allocation overhead beyond the key payload.
@@ -199,9 +198,9 @@ fn branch_rules(
     let mut minima = Vec::new();
     for block in super::regions::branchers(flow, topology) {
         let regions = super::regions::regions(flow, topology, &reachable, block);
-        let starts = (0..flow.blocks[block].branch_count())
+        let starts = (0..flow.blocks[block].branches)
             .map(|branch| {
-                if flow.blocks[block].kind == crate::model::BlockKind::Choice {
+                if flow.blocks[block].kind == BlockKind::Choice {
                     index(Vertex::Node(NodeId::Case {
                         choice: block,
                         branch,

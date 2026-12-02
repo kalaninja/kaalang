@@ -9,7 +9,10 @@ use super::{
     block_closure, block_outputs, block_statement, body_captures, description, end, flow_inputs,
     forward, statements, ungrouped,
 };
-use crate::model::{Block, BlockKind, Flow, FlowKind};
+use crate::{
+    BlockKind,
+    model::{Block, Flow, FlowKind},
+};
 
 pub(crate) struct ParsedStaged {
     pub(crate) preparation: Flow,

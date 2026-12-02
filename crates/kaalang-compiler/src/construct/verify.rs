@@ -4,16 +4,16 @@
 
 use std::collections::BTreeSet;
 
-use kaalang_model::geometry::{
-    Point, bundle_meetings, compatible, on_segment, overlaps_itself, straighten, turns_downward,
+use kaalang_model::{
+    Flow,
+    geometry::{
+        Point, bundle_meetings, compatible, on_segment, overlaps_itself, straighten, turns_downward,
+    },
 };
 
 use super::{Arrangement, RunLine, Side};
-use crate::{
-    model::Flow,
-    topology::{
-        Connection, Cycle, Destination, ExitId, NodeId, Source, Topology, Vertex, may_share_run,
-    },
+use crate::topology::{
+    Connection, Cycle, Destination, ExitId, NodeId, Source, Topology, Vertex, may_share_run,
 };
 
 /// Abstract coordinates with separate lines for ranks and gap lanes, and space
@@ -678,7 +678,7 @@ pub(super) fn serial_columns(topology: &Topology, arrangement: &Arrangement) -> 
 fn branch_columns(flow: &Flow, arrangement: &Arrangement, shape: &Shape) -> Result<(), String> {
     for brancher in &shape.branchers {
         let block = brancher.block;
-        let count = flow.blocks[block].branch_count();
+        let count = flow.blocks[block].branches;
         let starts = (0..count)
             .map(|branch| {
                 super::regions::branch_column(arrangement, flow, block, branch).ok_or_else(|| {
@@ -955,13 +955,9 @@ mod tests {
         let source = super::super::tests::cycle_routes(&["repeat", "repeat", "leave", "leave"]);
         let model = crate::build(&syn::parse_str(&source).unwrap()).unwrap();
         let reachable = super::super::regions::reachable(&model.topology);
-        let block = super::super::regions::branchers(&model.analysis.flow, &model.topology)[0];
-        let regions = super::super::regions::regions(
-            &model.analysis.flow,
-            &model.topology,
-            &reachable,
-            block,
-        );
+        let block = super::super::regions::branchers(&model.flow, &model.topology)[0];
+        let regions =
+            super::super::regions::regions(&model.flow, &model.topology, &reachable, block);
         let group = regions
             .groups
             .iter()
@@ -993,9 +989,9 @@ mod tests {
             broken.column.insert(vertex, inside);
         }
         let reason = branch_columns(
-            &model.analysis.flow,
+            &model.flow,
             &broken,
-            &Shape::of(&model.analysis.flow, &model.topology),
+            &Shape::of(&model.flow, &model.topology),
         )
         .expect_err("a sibling inside the reserved columns does not conform");
         assert!(
@@ -1083,9 +1079,9 @@ mod tests {
                     .get_mut(&Vertex::Node(NodeId::Block(entry)))
                     .unwrap() += 1;
                 let error = branch_columns(
-                    &model.analysis.flow,
+                    &model.flow,
                     &moved,
-                    &Shape::of(&model.analysis.flow, &model.topology),
+                    &Shape::of(&model.flow, &model.topology),
                 )
                 .unwrap_err();
                 assert!(

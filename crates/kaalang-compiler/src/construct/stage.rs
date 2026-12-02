@@ -76,7 +76,7 @@ mod tests {
             .map(|node| Vertex::Node(node.id))
             .collect::<Vec<_>>();
         assert_eq!(transitions.len(), 2);
-        let swept = super::super::sweep::search(&stage.analysis.flow, topology)
+        let swept = super::super::sweep::search(&stage.flow, topology)
             .unwrap_or_else(|refusal| panic!("{refusal:?}"));
         for arrangement in [&stage.arrangement, &swept] {
             assert_eq!(

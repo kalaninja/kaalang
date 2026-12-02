@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use super::{Destination, Node, NodeId, NodeKind, Topology, Vertex, block_node};
-use crate::model::{BlockKind, Flow};
+use crate::{BlockKind, model::Flow};
 
 /// End has no exits and no description of its own: its caption is the flow's
 /// return type, which a presentation derives from the authored source.

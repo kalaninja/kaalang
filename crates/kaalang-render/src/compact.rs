@@ -24,7 +24,7 @@ pub fn compact_arrangement(model: &mut SemanticModel) {
     {
         return;
     }
-    let verifier = ArrangementVerifier::new(&model.analysis.flow, &model.topology);
+    let verifier = ArrangementVerifier::new(&model.flow, &model.topology);
     arrangement(&verifier, &model.topology, &mut model.arrangement);
 }
 
@@ -356,7 +356,7 @@ mod tests {
             let mut broken = part.arrangement.clone();
             *broken.rank.get_mut(first).unwrap() -= 1;
             assert!(
-                ArrangementVerifier::new(&part.analysis.flow, &part.topology)
+                ArrangementVerifier::new(&part.flow, &part.topology)
                     .normalize(broken)
                     .is_err()
             );
@@ -372,7 +372,7 @@ mod tests {
         let transitions = transitions(&stage.topology);
         assert!(transitions.len() >= 2);
         compact_arrangement(stage);
-        ArrangementVerifier::new(&stage.analysis.flow, &stage.topology)
+        ArrangementVerifier::new(&stage.flow, &stage.topology)
             .normalize(stage.arrangement.clone())
             .unwrap();
         let row = stage.arrangement.rank[&transitions[0]];
@@ -394,7 +394,7 @@ mod tests {
         let column = model.arrangement.column[&tail];
         let mut candidate = model.arrangement.clone();
         map_columns(&mut candidate, |x| x - i32::from(x >= column));
-        let verifier = ArrangementVerifier::new(&model.analysis.flow, &model.topology);
+        let verifier = ArrangementVerifier::new(&model.flow, &model.topology);
         let original = model.arrangement.clone();
         let refused = verifier
             .normalize(candidate.clone())
@@ -478,10 +478,10 @@ mod tests {
         for lanes in &mut model.arrangement.gap_lanes {
             *lanes += 4;
         }
-        let verifier = ArrangementVerifier::new(&model.analysis.flow, &model.topology);
+        let verifier = ArrangementVerifier::new(&model.flow, &model.topology);
         verifier.normalize(model.arrangement.clone()).unwrap();
         compact_arrangement(&mut model);
-        ArrangementVerifier::new(&model.analysis.flow, &model.topology)
+        ArrangementVerifier::new(&model.flow, &model.topology)
             .normalize(model.arrangement.clone())
             .unwrap();
     }
@@ -506,7 +506,7 @@ mod tests {
         let function = fixture!("flow/wire", "two_merges_reach_one_consumer");
         let mut model = kaalang_compiler::build(&function).unwrap();
         compact_arrangement(&mut model);
-        ArrangementVerifier::new(&model.analysis.flow, &model.topology)
+        ArrangementVerifier::new(&model.flow, &model.topology)
             .normalize(model.arrangement.clone())
             .unwrap();
 

@@ -1,5 +1,6 @@
 use std::collections::BTreeSet;
 
+use kaalang_model::Flow;
 pub(super) use kaalang_testing::shapes::cycle_routes;
 use kaalang_testing::shapes::{
     alternative_bodies, cycle_shapes, declared_domain, flat_bodies, nested, question_shapes,
@@ -8,7 +9,6 @@ use kaalang_testing::shapes::{
 
 use super::{Arrangement, Contour, Reason, Refusal, Side, place, verify};
 use crate::{
-    model::Flow,
     tests::model,
     topology::{ExitId, NodeId, Source, Topology, Vertex, linked},
 };
@@ -43,7 +43,7 @@ pub(super) fn parts_from(function: &syn::ItemFn) -> Option<Parts> {
     let analysis = crate::analyze(function).ok()?;
     let topology = crate::project(&analysis, &|_| false);
     Some(Parts {
-        flow: analysis.flow,
+        flow: analysis.flow.drawn(),
         topology,
     })
 }
@@ -279,7 +279,7 @@ fn the_verifier_rejects_every_mutation() {
         ["repeat", "repeat", "finish", "finish"].as_slice(),
     ] {
         let model = model(&cycle_routes(routes));
-        let flow = &model.analysis.flow;
+        let flow = &model.flow;
         let topology = &model.topology;
         let valid = &model.arrangement;
         verify::arrangement(flow, topology, valid).expect("the arrangement conforms");
@@ -356,7 +356,7 @@ fn the_sweep_alone_draws_every_executable_fixture() {
     for (name, function, _) in corpus {
         let model = crate::build(&function)
             .unwrap_or_else(|error| panic!("{name}: executable fixture was rejected: {error}"));
-        swept(&name, &model.analysis.flow, &model.topology).unwrap_or_else(|blocked| {
+        swept(&name, &model.flow, &model.topology).unwrap_or_else(|blocked| {
             panic!("{name}: the sweep refuses a drawable flow: {blocked:?}")
         });
     }
@@ -431,7 +431,7 @@ fn the_sweep_alone_draws_every_generated_shape_the_model_accepts() {
             continue;
         };
         checked += 1;
-        swept(source, &model.analysis.flow, &model.topology).unwrap_or_else(|blocked| {
+        swept(source, &model.flow, &model.topology).unwrap_or_else(|blocked| {
             panic!("{source}\nthe sweep refuses a drawable flow: {blocked:?}")
         });
     }
@@ -494,7 +494,7 @@ fn a_back_edge_clears_a_nested_back_edge_it_cannot_cross() {
         column: outer.column,
         lane: outer.lane + 1,
     };
-    let error = verify::arrangement(&model.analysis.flow, topology, &broken)
+    let error = verify::arrangement(&model.flow, topology, &broken)
         .expect_err("the outer back edge no longer clears the nested one");
     assert!(error.contains("climbs inside its body"), "{error}");
 }
@@ -645,7 +645,7 @@ fn the_verifier_rejects_a_case_on_a_different_row() {
         branch: 2,
     });
     *broken.rank.get_mut(&case).unwrap() += 1;
-    let error = verify::arrangement(&model.analysis.flow, &model.topology, &broken).unwrap_err();
+    let error = verify::arrangement(&model.flow, &model.topology, &broken).unwrap_err();
     assert_eq!(error, "choice 2 draws its cases on different rows");
 }
 
@@ -769,7 +769,7 @@ fn a_back_edge_may_stand_beyond_the_body_it_clears() {
         column: beyond,
         ..contour
     };
-    verify::arrangement(&model.analysis.flow, &model.topology, &far)
+    verify::arrangement(&model.flow, &model.topology, &far)
         .expect("a back edge standing further out than its body still conforms");
 }
 
@@ -784,7 +784,7 @@ fn a_back_edge_with_one_arrival_may_stand_beyond_its_body() {
     let mut model = crate::build(&function).expect("the fixture is valid");
     assert_eq!(model.arrangement.contours[0].side, Side::Right);
     model.arrangement.contours[0].column = model.arrangement.column.values().max().unwrap() + 2;
-    verify::arrangement(&model.analysis.flow, &model.topology, &model.arrangement)
+    verify::arrangement(&model.flow, &model.topology, &model.arrangement)
         .expect("the farther contour is a valid witness for SVG");
 }
 
@@ -801,7 +801,7 @@ fn four_nested_back_edges_climb_four_lanes_on_one_side() {
         contour.side = side;
         contour.lane = deep_lane(index);
     }
-    verify::arrangement(&model.analysis.flow, &model.topology, &deep)
+    verify::arrangement(&model.flow, &model.topology, &deep)
         .expect("four back edges in four lanes on one side conform");
     assert_eq!(
         deep.contours[0].lane, 3,
@@ -844,7 +844,7 @@ fn junction_arrivals_record_their_rank() {
         ),
     ] {
         let model = crate::build(&function).unwrap();
-        let swept = super::sweep::search(&model.analysis.flow, &model.topology)
+        let swept = super::sweep::search(&model.flow, &model.topology)
             .expect("the sweep can draw the junction arrivals");
         for built in [model.arrangement.clone(), swept] {
             let mut arrivals = 0;
@@ -864,8 +864,7 @@ fn junction_arrivals_record_their_rank() {
                         broken.routes[index].runs.last_mut().unwrap().line =
                             super::RunLine::Rank(rank);
                         assert!(
-                            verify::arrangement(&model.analysis.flow, &model.topology, &broken)
-                                .is_err()
+                            verify::arrangement(&model.flow, &model.topology, &broken).is_err()
                         );
                     }
                     arrivals += 1;
@@ -906,11 +905,11 @@ fn a_back_edge_can_bend_outside_its_body() {
             }],
         },
     );
-    verify::arrangement(&model.analysis.flow, &model.topology, &bent).unwrap();
+    verify::arrangement(&model.flow, &model.topology, &bent).unwrap();
     let mut wrong_entry = bent.clone();
     wrong_entry.contours[0].column += 1;
     assert!(
-        verify::arrangement(&model.analysis.flow, &model.topology, &wrong_entry)
+        verify::arrangement(&model.flow, &model.topology, &wrong_entry)
             .unwrap_err()
             .contains("recorded entry column")
     );
@@ -919,7 +918,7 @@ fn a_back_edge_can_bend_outside_its_body() {
         lane: lane + 1,
     };
     assert!(
-        verify::arrangement(&model.analysis.flow, &model.topology, &bent)
+        verify::arrangement(&model.flow, &model.topology, &bent)
             .unwrap_err()
             .contains("takes lane")
     );

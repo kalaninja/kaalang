@@ -10,13 +10,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use kaalang_model::Flow;
 pub(crate) use kaalang_model::{Arrangement, Contour, Route, Run, RunLine, Side};
 
 pub use self::verify::ArrangementGeometry;
-use crate::{
-    model::Flow,
-    topology::{Connection, Destination, NodeId, Topology, Vertex},
-};
+use crate::topology::{Connection, Destination, NodeId, Topology, Vertex};
 
 mod choice;
 pub(crate) mod cycle;

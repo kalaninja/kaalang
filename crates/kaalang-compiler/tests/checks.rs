@@ -20,7 +20,7 @@ fn the_public_checks_reject_broken_placement_and_references() {
             |kept| return kept;
         }",
     );
-    let checks = ArrangementChecks::new(&model.analysis.flow, &model.topology);
+    let checks = ArrangementChecks::new(&model.flow, &model.topology);
     checks.verify(&model.arrangement).unwrap();
 
     let vertex = model.topology.vertices[0];
@@ -51,7 +51,7 @@ fn the_public_geometry_check_rejects_a_crossed_corridor() {
         include_str!("../../kaalang/tests/flow/wire/blocked_terminal_crossing.rs"),
         "blocked_terminal_crossing",
     );
-    let checks = ArrangementChecks::new(&model.analysis.flow, &model.topology);
+    let checks = ArrangementChecks::new(&model.flow, &model.topology);
     checks
         .normalize_geometry(model.arrangement.clone(), |geometry| {
             assert_eq!(

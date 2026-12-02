@@ -6,8 +6,9 @@ use proc_macro2::Span;
 use syn::Error;
 
 use crate::{
+    BlockKind,
     construct::{Climb, Reason, Refusal},
-    model::{BlockKind, Flow, FlowKind, WireMerge},
+    model::{Flow, FlowKind, WireMerge},
     topology::{ExitId, NodeId, Source, Topology, Vertex},
 };
 

@@ -3,7 +3,10 @@
 use syn::{Error, ExprContinue, Result, spanned::Spanned};
 
 use super::structural_block;
-use crate::model::{Block, BlockKind, Input};
+use crate::{
+    BlockKind,
+    model::{Block, Input},
+};
 
 pub(super) fn parse(
     expression: &ExprContinue,

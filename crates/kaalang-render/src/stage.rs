@@ -13,7 +13,7 @@ use kaalang_model::{
 #[must_use]
 pub fn keep_header(model: &mut SemanticModel) -> Option<usize> {
     // An empty preparation holds only its transition and its end.
-    let [transition, _] = model.analysis.flow.blocks.as_slice() else {
+    let [transition, _] = model.flow.blocks.as_slice() else {
         return None;
     };
     if model.stages.is_empty() {

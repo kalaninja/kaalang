@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use syn::{Error, Result};
 
 use super::{comparison, frame::Frames};
-use crate::model::{BlockKind, Flow};
+use crate::{BlockKind, model::Flow};
 
 /// For every block but the end, the selectors that decide it, as RFC 0001 §2
 /// defines deciding and RFC 0007 §4.1 refines it. Each block compares the

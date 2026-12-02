@@ -6,7 +6,7 @@
 //! of a source file for the renderers.
 
 use kaalang_model::Arrangement;
-pub(crate) use kaalang_model::ProducerId;
+pub(crate) use kaalang_model::{BlockKind, ProducerId};
 use syn::{Error, ItemFn, Result};
 
 #[cfg(feature = "cfg")]
@@ -28,9 +28,9 @@ pub use self::{
     executions::Executions,
     flows::{Declarations, FlowItem, Impl, Owner, declarations, flows},
     model::{
-        Analysis, Block, BlockKind, Branch, BranchSelection, CaptureDependency, CaptureId,
-        ConvergenceGroup, Execution, ExecutionOutcome, ExecutionPlan, Flow, FlowKind, Input,
-        Iteration, Join, JoinTarget, QuestionBranch, SemanticModel, StageAnalysis, WireMerge,
+        Analysis, Block, Branch, BranchSelection, CaptureDependency, CaptureId, ConvergenceGroup,
+        Execution, ExecutionOutcome, ExecutionPlan, Flow, FlowKind, Input, Iteration, Join,
+        JoinTarget, QuestionBranch, SemanticModel, StageAnalysis, WireMerge,
     },
 };
 pub(crate) use self::{attribute::is_kaalang_attribute, choice::choice_match};
@@ -91,15 +91,16 @@ pub fn build_with_options(
 }
 
 fn build_analysis(analysis: Analysis, collapsed: &dyn Fn(&Block) -> bool) -> Result<SemanticModel> {
+    let flow = analysis.flow.drawn();
     let expanded = project(&analysis, &|_| false);
-    let expanded_arrangement = construct(&analysis, &expanded)?;
+    let expanded_arrangement = arrange(&analysis, &flow, &expanded)?;
     let blocks = &analysis.flow.blocks;
     let (topology, arrangement) = if blocks
         .iter()
         .any(|block| block.kind == BlockKind::Cycle && collapsed(block))
     {
         let topology = project(&analysis, collapsed);
-        let arrangement = construct(&analysis, &topology)?;
+        let arrangement = arrange(&analysis, &flow, &topology)?;
         (topology, arrangement)
     } else {
         (expanded, expanded_arrangement)
@@ -107,6 +108,7 @@ fn build_analysis(analysis: Analysis, collapsed: &dyn Fn(&Block) -> bool) -> Res
 
     Ok(SemanticModel {
         analysis,
+        flow,
         topology,
         arrangement,
         stages: Vec::new(),
@@ -210,7 +212,16 @@ pub fn project(analysis: &Analysis, collapsed: &dyn Fn(&Block) -> bool) -> topol
 /// Returns a source-spanned error if no valid arrangement exists, or an
 /// internal error for inconsistent projection or failed sweep verification.
 pub fn construct(analysis: &Analysis, topology: &topology::Topology) -> Result<Arrangement> {
-    construct::construct(&analysis.flow, topology)
+    arrange(analysis, &analysis.flow.drawn(), topology)
+}
+
+/// [`construct()`] with the flow as the diagram reads it, drawn once per flow.
+fn arrange(
+    analysis: &Analysis,
+    flow: &kaalang_model::Flow,
+    topology: &topology::Topology,
+) -> Result<Arrangement> {
+    construct::construct(flow, topology)
         .map_err(|refusal| describe::refusal(&analysis.flow, &analysis.merges, topology, refusal))
 }
 

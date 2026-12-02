@@ -11,8 +11,8 @@ use syn::{Error, Result};
 
 use super::{comparison, frame::Frames};
 use crate::{
-    ProducerId,
-    model::{BlockKind, BranchSelection, Execution, ExecutionOutcome, Flow, Passes, WireMerge},
+    BlockKind, ProducerId,
+    model::{BranchSelection, Execution, ExecutionOutcome, Flow, Passes, WireMerge},
 };
 
 pub(super) fn flow(

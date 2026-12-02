@@ -4,7 +4,10 @@ use proc_macro2::Span;
 use syn::{Error, Expr, ExprReturn, Result, parse_quote_spanned, spanned::Spanned};
 
 use super::{captured, structural_block};
-use crate::model::{Block, BlockKind, Input};
+use crate::{
+    BlockKind,
+    model::{Block, Input},
+};
 
 pub(super) fn parse(
     expression: &ExprReturn,

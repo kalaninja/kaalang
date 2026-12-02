@@ -11,8 +11,8 @@ use proc_macro2::Ident;
 use syn::{Error, Result};
 
 use crate::{
-    ProducerId,
-    model::{BlockKind, BranchSelection, Execution, Flow, WireMerge},
+    BlockKind, ProducerId,
+    model::{BranchSelection, Execution, Flow, WireMerge},
 };
 
 /// The selections one producer occurrence sits inside: what its block inherited
