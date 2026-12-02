@@ -178,3 +178,14 @@ pub struct Input {
     /// nothing and does not decide whether the block runs.
     pub derived: bool,
 }
+
+impl Input {
+    /// The capture as a caption shows it: the authored form, a borrow and a
+    /// permitted `mut` included.
+    #[must_use]
+    pub fn label(&self) -> String {
+        let borrow = if self.borrowed { "&" } else { "" };
+        let mutable = if self.mutable { "mut " } else { "" };
+        format!("{borrow}{mutable}{}", self.alias)
+    }
+}

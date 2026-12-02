@@ -190,7 +190,7 @@ pub(crate) fn derive(model: &SemanticModel, start: &str, return_type: &str) -> C
     let produced = |producer| -> Wire { (provided(flow, producer), Some(producer)) };
     let end_input = end_input(flow);
     let mut captions = Captions::default();
-    let captured_wire = |input: &Input| -> Wire { (captured(input), flow.producer(&input.wire)) };
+    let captured_wire = |input: &Input| -> Wire { (input.label(), flow.producer(&input.wire)) };
 
     for node in &topology.nodes {
         let label = match node.id {
@@ -376,13 +376,6 @@ fn cycle_inputs(flow: &Flow, block: usize, wire: impl Fn(ProducerId) -> Wire) ->
             )
         })
         .collect()
-}
-
-/// Capture modifiers distinguish the four authored input forms.
-fn captured(input: &Input) -> String {
-    let borrow = if input.borrowed { "&" } else { "" };
-    let mutable = if input.mutable { "mut " } else { "" };
-    format!("{borrow}{mutable}{}", input.alias)
 }
 
 #[cfg(test)]
