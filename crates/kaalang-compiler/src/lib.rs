@@ -358,7 +358,7 @@ mod tests {
     fn expansion_arranges_every_corpus_flow_as_its_diagram_does() {
         use kaalang_testing::corpus::{Suite, corpus};
 
-        for (name, function, _) in corpus(Suite::Ordinary) {
+        for (name, function, _) in corpus(Suite::All) {
             let Ok(analysis) = crate::analyze(&function) else {
                 continue;
             };

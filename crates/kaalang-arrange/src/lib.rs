@@ -101,6 +101,7 @@ fn close_paths(paths: &mut [Vec<bool>]) {
 ///
 /// The flow and topology must come from the same compiler analysis and
 /// projection. Construction caches the topology facts shared by every check.
+/// The checks read of the flow what [`construct`] reads.
 pub struct ArrangementChecks<'a> {
     flow: &'a Flow,
     topology: &'a Topology,
@@ -243,6 +244,11 @@ enum Preferred {
 }
 
 /// Runs the preferred search, falling back to the complete sweep.
+///
+/// Of `flow` it reads only how many blocks there are and each one's kind,
+/// branch count, whether it draws its branches, cycle end and transition
+/// target: the macro arranges a flow without its text, and must decide as the
+/// diagram does.
 ///
 /// # Errors
 ///
