@@ -4,16 +4,17 @@
 
 use std::collections::BTreeSet;
 
-use super::{Arrangement, RunLine, Side};
-use crate::{
+use kaalang_model::{
+    Flow,
     geometry::{
         Point, bundle_meetings, compatible, on_segment, overlaps_itself, straighten, turns_downward,
     },
-    model::Flow,
     topology::{
         Connection, Cycle, Destination, ExitId, NodeId, Source, Topology, Vertex, may_share_run,
     },
 };
+
+use super::{Arrangement, RunLine, Side};
 
 /// Abstract coordinates with separate lines for ranks and gap lanes, and space
 /// beside columns for contours. Gap lanes stay above the next occupied rank;
@@ -354,9 +355,10 @@ pub(super) fn placement(
     arrangement: &Arrangement,
     allow_order_exception: impl FnMut(&Connection) -> bool,
 ) -> Result<(), String> {
+    // Precedence first: most compaction candidates break it and nothing else.
+    order(topology, arrangement, allow_order_exception)?;
     super::end::verify(topology, arrangement)?;
     super::stage::verify(topology, arrangement)?;
-    order(topology, arrangement, allow_order_exception)?;
     serial_columns(topology, arrangement)?;
     result_order(topology, arrangement)
 }
@@ -677,7 +679,7 @@ pub(super) fn serial_columns(topology: &Topology, arrangement: &Arrangement) -> 
 fn branch_columns(flow: &Flow, arrangement: &Arrangement, shape: &Shape) -> Result<(), String> {
     for brancher in &shape.branchers {
         let block = brancher.block;
-        let count = flow.blocks[block].branch_count();
+        let count = flow.blocks[block].branches;
         let starts = (0..count)
             .map(|branch| {
                 super::regions::branch_column(arrangement, flow, block, branch).ok_or_else(|| {
@@ -877,7 +879,7 @@ fn back_edges(
     let mut drawn: Vec<&Vec<Point>> = Vec::new();
     for (index, cycle) in topology.cycles.iter().enumerate() {
         let contour = arrangement.contours[index];
-        let body = super::cycle::body_columns(flow, topology, arrangement, cycle.header);
+        let body = super::cycle::body_columns(topology, arrangement, cycle.header);
         let end = flow.blocks[cycle.header]
             .cycle_end
             .expect("a cycle owns a body");
@@ -944,23 +946,20 @@ fn back_edges(
 
 #[cfg(test)]
 mod tests {
+    use kaalang_model::topology::Connection;
+
     use super::*;
-    use crate::topology::Connection;
 
     /// Check reserved columns directly: moving the sibling also breaks its
     /// serial column, which the complete verifier may reject first.
     #[test]
     fn a_sibling_inside_a_reserved_footprint_is_caught() {
         let source = super::super::tests::cycle_routes(&["repeat", "repeat", "leave", "leave"]);
-        let model = crate::build(&syn::parse_str(&source).unwrap()).unwrap();
+        let model = crate::tests::build(&kaalang_testing::function(&source).unwrap()).unwrap();
         let reachable = super::super::regions::reachable(&model.topology);
-        let block = super::super::regions::branchers(&model.analysis.flow, &model.topology)[0];
-        let regions = super::super::regions::regions(
-            &model.analysis.flow,
-            &model.topology,
-            &reachable,
-            block,
-        );
+        let block = super::super::regions::branchers(&model.flow, &model.topology)[0];
+        let regions =
+            super::super::regions::regions(&model.flow, &model.topology, &reachable, block);
         let group = regions
             .groups
             .iter()
@@ -992,9 +991,9 @@ mod tests {
             broken.column.insert(vertex, inside);
         }
         let reason = branch_columns(
-            &model.analysis.flow,
+            &model.flow,
             &broken,
-            &Shape::of(&model.analysis.flow, &model.topology),
+            &Shape::of(&model.flow, &model.topology),
         )
         .expect_err("a sibling inside the reserved columns does not conform");
         assert!(
@@ -1051,29 +1050,27 @@ mod tests {
     fn shared_entries_keep_the_first_branch_approach_column() {
         for (source, name, entries) in [
             (
-                include_str!("../../../kaalang/tests/flow/wire/independent_entry_blocks.rs"),
+                include_str!("../../kaalang/tests/flow/wire/independent_entry_blocks.rs"),
                 "independent_entry_blocks",
                 vec![3, 4],
             ),
             (
-                include_str!("../../../kaalang/tests/flow/wire/question_after_a_partial_merge.rs"),
+                include_str!("../../kaalang/tests/flow/wire/question_after_a_partial_merge.rs"),
                 "question_after_a_partial_merge",
                 vec![3, 5],
             ),
             (
-                include_str!("../../../kaalang/tests/flow/wire/blocked_terminal_crossing.rs"),
+                include_str!("../../kaalang/tests/flow/wire/blocked_terminal_crossing.rs"),
                 "blocked_terminal_crossing",
                 vec![7],
             ),
             (
-                include_str!(
-                    "../../../kaalang/tests/flow/wire/a_branch_captures_a_merged_value.rs"
-                ),
+                include_str!("../../kaalang/tests/flow/wire/a_branch_captures_a_merged_value.rs"),
                 "a_branch_captures_a_merged_value",
                 vec![3],
             ),
         ] {
-            let model = crate::build(&crate::tests::fixture(source, name)).unwrap();
+            let model = crate::tests::build(&crate::tests::fixture(source, name)).unwrap();
             let valid = model.arrangement.clone();
             for entry in entries {
                 let mut moved = valid.clone();
@@ -1082,9 +1079,9 @@ mod tests {
                     .get_mut(&Vertex::Node(NodeId::Block(entry)))
                     .unwrap() += 1;
                 let error = branch_columns(
-                    &model.analysis.flow,
+                    &model.flow,
                     &moved,
-                    &Shape::of(&model.analysis.flow, &model.topology),
+                    &Shape::of(&model.flow, &model.topology),
                 )
                 .unwrap_err();
                 assert!(

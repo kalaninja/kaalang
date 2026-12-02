@@ -5,11 +5,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::{Run, RunLine, Shape, describe, place::Placement};
-use crate::{
-    model::{Flow, WireMerge},
-    topology::{Destination, NodeId, Source, Topology, Vertex},
-};
+use kaalang_model::topology::{Destination, NodeId, Source, Topology, Vertex};
+
+use super::{Run, RunLine, Shape, place::Placement};
 
 /// What one connection does in one rank gap: it enters from above at `enter`,
 /// leaves downward at `exit`, and needs a lane when those differ.
@@ -51,15 +49,11 @@ pub(super) struct Plan {
 /// crossing-free arrangement.
 pub(super) struct Blocked {
     pub(super) connection: usize,
-    /// What could not be drawn, for the diagnostic when nothing fits.
-    pub(super) reason: super::Obstruction,
 }
 
 /// Plans the rank gaps every connection crosses and the lane each sideways run
 /// takes, from columns alone.
 pub(super) fn plan(
-    flow: &Flow,
-    merges: &[WireMerge],
     topology: &Topology,
     placement: &Placement,
     shapes: &[Shape],
@@ -163,7 +157,7 @@ pub(super) fn plan(
         gap_lanes: vec![0; placement.ranks],
         arrivals,
     };
-    assign_lanes(flow, merges, topology, &mut plan)?;
+    assign_lanes(topology, &mut plan)?;
 
     Ok(plan)
 }
@@ -231,12 +225,7 @@ fn own_columns(
 
 /// Orders the sideways runs of each rank gap so that none meets a descent or an
 /// arrival it is not allowed to meet.
-fn assign_lanes(
-    flow: &Flow,
-    merges: &[WireMerge],
-    topology: &Topology,
-    plan: &mut Plan,
-) -> Result<(), Blocked> {
+fn assign_lanes(topology: &Topology, plan: &mut Plan) -> Result<(), Blocked> {
     let mut gaps: BTreeMap<usize, Vec<Crossing>> = BTreeMap::new();
     for crossings in &plan.crossings {
         for (gap, crossing) in crossings {
@@ -250,10 +239,8 @@ fn assign_lanes(
             .filter(|crossing| crossing.sideways())
             .collect::<Vec<_>>();
         let groups = merge_lanes(topology, plan, gap, &sideways);
-        let above = requirements(flow, merges, topology, &crossings, &sideways, &groups)?;
-        assign_gap(
-            flow, merges, topology, plan, gap, &sideways, &groups, &above,
-        )?;
+        let above = requirements(topology, &crossings, &sideways, &groups)?;
+        assign_gap(topology, plan, gap, &sideways, &groups, &above)?;
     }
 
     Ok(())
@@ -261,8 +248,6 @@ fn assign_lanes(
 
 /// Which run has to lie above which inside one rank gap.
 fn requirements(
-    flow: &Flow,
-    merges: &[WireMerge],
     topology: &Topology,
     crossings: &[Crossing],
     sideways: &[&Crossing],
@@ -295,16 +280,6 @@ fn requirements(
                 if over_descent || over_arrival {
                     return Err(Blocked {
                         connection: mover(topology, other.connection, run.connection),
-                        reason: obstruction(
-                            flow,
-                            topology,
-                            run.connection,
-                            format!(
-                                "{} runs across {}, which passes through the same row",
-                                describe::connection(flow, merges, topology, run.connection),
-                                describe::connection(flow, merges, topology, other.connection)
-                            ),
-                        ),
                     });
                 }
                 continue;
@@ -315,16 +290,6 @@ fn requirements(
             if over_descent && over_arrival {
                 return Err(Blocked {
                     connection: mover(topology, other.connection, run.connection),
-                    reason: obstruction(
-                        flow,
-                        topology,
-                        run.connection,
-                        format!(
-                            "{} runs across both ends of {} in one row",
-                            describe::connection(flow, merges, topology, run.connection),
-                            describe::connection(flow, merges, topology, other.connection)
-                        ),
-                    ),
                 });
             }
             if over_descent {
@@ -341,8 +306,6 @@ fn requirements(
 /// Places the runs of one rank gap on lanes, lowest first.
 #[allow(clippy::too_many_arguments)]
 fn assign_gap(
-    flow: &Flow,
-    merges: &[WireMerge],
     topology: &Topology,
     plan: &mut Plan,
     gap: usize,
@@ -354,15 +317,6 @@ fn assign_gap(
         order(above, &|run| movable(topology, sideways[run].connection)).map_err(|run| {
             Blocked {
                 connection: sideways[run].connection,
-                reason: obstruction(
-                    flow,
-                    topology,
-                    sideways[run].connection,
-                    format!(
-                        "{} cannot share a row with the routes it meets there",
-                        describe::connection(flow, merges, topology, sideways[run].connection)
-                    ),
-                ),
             }
         })?;
     let mut lanes = BTreeMap::new();
@@ -483,24 +437,5 @@ pub(super) fn departure_column(
     match source {
         Source::Exit(exit) => placement.exit_column(exit),
         Source::Junction(junction) => placement.column[&Vertex::Junction(junction)],
-    }
-}
-
-/// One obstruction, reported at the block the blamed route leaves.
-pub(super) fn obstruction(
-    flow: &Flow,
-    topology: &Topology,
-    connection: usize,
-    message: String,
-) -> super::Obstruction {
-    super::Obstruction {
-        span: describe::vertex_span(
-            flow,
-            topology,
-            Vertex::from(topology.connections[connection].source),
-        ),
-        message,
-        cycle_index: None,
-        connection: Some(connection),
     }
 }

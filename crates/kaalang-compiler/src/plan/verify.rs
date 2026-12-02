@@ -4,9 +4,12 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use proc_macro2::Ident;
 
-use crate::model::{
-    BlockKind, Branch, CaptureDependency, CaptureId, Execution, ExecutionOutcome, ExecutionPlan,
-    Flow, Join, JoinTarget, ProducerId, WireMerge,
+use crate::{
+    ProducerId,
+    model::{
+        BlockKind, Branch, CaptureDependency, CaptureId, Execution, ExecutionOutcome,
+        ExecutionPlan, Flow, Join, JoinTarget, WireMerge,
+    },
 };
 
 pub(super) fn plan(
@@ -215,9 +218,9 @@ mod tests {
     use syn::parse_quote;
 
     use super::*;
-    use crate::model::SemanticModel;
+    use crate::Built;
 
-    fn replays(model: &SemanticModel, lowered: &ExecutionPlan) -> bool {
+    fn replays(model: &Built, lowered: &ExecutionPlan) -> bool {
         plan(
             &model.analysis.flow,
             lowered,
@@ -228,7 +231,7 @@ mod tests {
 
     #[test]
     fn rejects_an_export_target_that_is_not_active() {
-        let mut model = crate::build(&parse_quote! {
+        let mut model = crate::tests::build(&parse_quote! {
             fn sequential() {
                 #[kaa::cycle("Leave the first cycle.")]
                 let first = loop { #[kaa::action("Finish the first cycle.")] let first = || (); };
@@ -262,7 +265,7 @@ mod tests {
 
     #[test]
     fn rejects_a_return_outcome_at_a_different_block() {
-        let mut model = crate::build(&parse_quote! {
+        let mut model = crate::tests::build(&parse_quote! {
             fn returned() -> u8 {
                 #[kaa::action("Build the result.")]
                 let result = || 1;
@@ -283,7 +286,7 @@ mod tests {
 
     #[test]
     fn rejects_body_work_moved_after_an_export() {
-        let mut model = crate::build(&parse_quote! {
+        let mut model = crate::tests::build(&parse_quote! {
             fn counting(mut count: usize) -> usize {
                 #[kaa::cycle("Count to three.")]
                 let done = loop {
@@ -339,7 +342,7 @@ mod tests {
 
     #[test]
     fn rejects_a_repeat_that_skips_an_enclosing_iteration_boundary() {
-        let mut model = crate::build(&parse_quote! {
+        let mut model = crate::tests::build(&parse_quote! {
             fn nested(flag: bool) -> usize {
                 #[kaa::cycle("Repeat the outer cycle.")]
                 |flag| loop {
@@ -385,7 +388,7 @@ mod tests {
 
     #[test]
     fn a_diverging_inner_cycle_propagates_through_its_parent() {
-        let model = crate::build(&parse_quote! {
+        let model = crate::tests::build(&parse_quote! {
             fn nested(flag: bool) -> usize {
                 #[kaa::cycle("Choose whether to finish.")]
                 let leave_2 = |flag| loop {
@@ -420,7 +423,7 @@ mod tests {
 
     #[test]
     fn rejects_a_plan_that_skips_an_independent_effect() {
-        let model = crate::build(&parse_quote! {
+        let model = crate::tests::build(&parse_quote! {
             fn effects() {
                 #[kaa::action("First")]
                 let first = || {};
@@ -443,7 +446,7 @@ mod tests {
 
     #[test]
     fn rejects_a_join_that_drops_a_needed_binding() {
-        let mut model = crate::build(&parse_quote! {
+        let mut model = crate::tests::build(&parse_quote! {
             fn choose(flag: bool) -> u8 {
                 #[kaa::question("Choose")]
                 let (yes, no) = |flag| { flag };
@@ -470,7 +473,7 @@ mod tests {
 
     #[test]
     fn rejects_a_plan_that_reorders_two_blocks() {
-        let model = crate::build(&parse_quote! {
+        let model = crate::tests::build(&parse_quote! {
             fn effects() {
                 #[kaa::action("First")]
                 let first = || {};
@@ -515,7 +518,8 @@ mod tests {
                 |used, done| return used;
             }
         };
-        let model = crate::build(&function).expect("branch-local work finishes above the capture");
+        let model =
+            crate::tests::build(&function).expect("branch-local work finishes above the capture");
         assert!(replays(&model, &model.analysis.execution_plan));
 
         // Capturing the merged value above the branch-local work it waits for
@@ -562,7 +566,8 @@ mod tests {
                 }
             };
             function.block.stmts[1] = selection;
-            let model = crate::build(&function).expect("the setup is prepared above the selection");
+            let model =
+                crate::tests::build(&function).expect("the setup is prepared above the selection");
             assert_eq!(model.analysis.flow.blocks[1].inputs.len(), 1);
             for execution in model.analysis.executions.iter() {
                 assert_eq!(
@@ -610,7 +615,8 @@ mod tests {
                 |end| return end;
             }
         };
-        let model = crate::build(&function).expect("the merge completes above the selection");
+        let model =
+            crate::tests::build(&function).expect("the merge completes above the selection");
         let merge = model
             .analysis
             .merges

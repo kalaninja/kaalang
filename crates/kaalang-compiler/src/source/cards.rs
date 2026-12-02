@@ -4,6 +4,7 @@
 
 use std::{collections::BTreeSet, ops::Range};
 
+use kaalang_model::NamedPath;
 use proc_macro2::Span;
 use syn::{
     Item, Path, PathSegment, QSelf, Type, UseTree, ext::IdentExt, spanned::Spanned, visit::Visit,
@@ -11,15 +12,6 @@ use syn::{
 
 use super::SourceFile;
 use crate::{TypeDeclaration, type_declaration};
-
-/// One path a type's text names, as a card quotes the text.
-#[derive(Clone, Debug)]
-pub struct NamedPath {
-    /// Where the path stands in the collapsed text, without generic arguments.
-    pub range: Range<usize>,
-    /// Its last segment, where an engine resolves the path.
-    pub span: Span,
-}
 
 impl SourceFile<'_> {
     /// Every path `ty` names, in the order it writes them: an outer path before
@@ -95,7 +87,7 @@ impl SourceFile<'_> {
             .into_iter()
             .map(|(range, span)| NamedPath {
                 range: advance(range.start)..advance(range.end),
-                span,
+                segment: self.range(span),
             })
             .collect()
     }
@@ -250,8 +242,8 @@ mod tests {
     fn names(source: &str, path: &str) -> Vec<Vec<(String, String)>> {
         let file = SourceFile::parse(source, CfgSet::EMPTY).unwrap();
         let ty = file.ty(path).unwrap();
-        ty.fields
-            .iter()
+        ty.fields()
+            .into_iter()
             .map(|field| {
                 field
                     .paths
@@ -259,7 +251,7 @@ mod tests {
                     .map(|name| {
                         (
                             field.ty[name.range.clone()].to_owned(),
-                            source[file.range(name.span)].to_owned(),
+                            source[name.segment.clone()].to_owned(),
                         )
                     })
                     .collect()
@@ -489,6 +481,6 @@ mod inner {
         let relationship = &ty.relationships[0];
         assert!(relationship.to_self);
         assert_eq!(relationship.target, "Self");
-        assert_eq!(&source[file.range(relationship.target_span)], "Member");
+        assert_eq!(&source[relationship.target_range.clone()], "Member");
     }
 }

@@ -29,3 +29,6 @@ fmt: docs::fmt rust::fmt wasm::fmt ide::fmt
 
 # Check Markdown, web, Rust, and Kotlin formatting.
 fmt-check: docs::fmt-check rust::fmt-check wasm::fmt-check ide::fmt-check
+
+# Run the Rust, WebAssembly, and IDE tests but the budgets and exhaustive ones.
+test: rust::test wasm::test ide::test

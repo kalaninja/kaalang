@@ -21,11 +21,12 @@ fmt-check: (tooling::build "fmt")
 check: (tooling::build "rust")
     ./scripts/docker/run-tooling.sh kaalang-rust cargo check --workspace
 
-# Lint the workspace with warnings denied.
+# Lint the workspace with warnings denied, the budgets too.
 clippy: (tooling::build "rust")
     ./scripts/docker/run-tooling.sh kaalang-rust cargo clippy --workspace --all-targets -- -D warnings
+    ./scripts/docker/run-tooling.sh kaalang-rust cargo clippy --workspace --test performance -- -D warnings
 
-# Run the workspace tests.
+# Run the workspace tests but the performance budgets.
 test: (tooling::build "rust")
     ./scripts/docker/run-tooling.sh kaalang-rust cargo test --workspace
 
@@ -38,9 +39,9 @@ svg: gallery
     ./scripts/docker/run-tooling.sh kaalang-rust cargo test -p kaalang --test diagrams -- --ignored
     git diff -- '*.svg'
 
-# Run the exhaustive comparisons the baseline leaves out.
+# Run the exhaustive comparisons `test` leaves out.
 test-exhaustive: (tooling::build "rust")
-    ./scripts/docker/run-tooling.sh kaalang-rust cargo test --release -p kaalang-compiler --lib -- --ignored --nocapture
+    ./scripts/docker/run-tooling.sh kaalang-rust cargo test -p kaalang-compiler -p kaalang-arrange --lib -- --ignored --nocapture
 
 # Measure the performance budgets and print what they found.
 perf: (tooling::build "rust")

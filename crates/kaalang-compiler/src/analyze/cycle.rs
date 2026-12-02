@@ -115,7 +115,7 @@ mod tests {
         let source =
             include_str!("../../../kaalang/tests/flow/cycle/compile_fail/enclosed_repeat.rs");
         let source = source.replace("(first, advance, last)", output);
-        crate::build(&crate::tests::fixture(&source, "invalid"))
+        crate::tests::build(&crate::tests::fixture(&source, "invalid"))
             .expect("adjacent exits leave the return an outer contour");
     }
 
@@ -156,7 +156,7 @@ mod tests {
                 |selected| return selected;
             }
         "#;
-        crate::build(&crate::tests::fixture(source, "invalid"))
+        crate::tests::build(&crate::tests::fixture(source, "invalid"))
             .expect("nested questions can place their exits next to each other");
     }
 
@@ -183,7 +183,7 @@ mod tests {
             source, fixture,
             "the fixture still opens its cycle this way"
         );
-        crate::build(&crate::tests::fixture(&source, "multiple_exits"))
+        crate::tests::build(&crate::tests::fixture(&source, "multiple_exits"))
             .expect("completed branches do not duplicate the following exit routes");
     }
 
@@ -208,7 +208,7 @@ mod tests {
     #[kaa::action("Run for a zero limit.")]
     let run = |second| ();"#,
             );
-        crate::build(&crate::tests::fixture(&source, "conditional_entry"))
+        crate::tests::build(&crate::tests::fixture(&source, "conditional_entry"))
             .expect("routes skipping the cycle do not decide its exit order");
     }
 }

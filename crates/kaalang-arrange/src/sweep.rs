@@ -7,11 +7,12 @@ use std::{
     collections::{BTreeMap, BTreeSet},
 };
 
-use super::{Arrangement, Contour, Obstruction, Route, Run, RunLine, Side, close_paths, index_of};
-use crate::{
-    model::{Flow, WireMerge},
+use kaalang_model::{
+    BlockKind, Flow,
     topology::{Connection, ExitId, NodeId, Source, Topology, Vertex},
 };
+
+use super::{Arrangement, Contour, Refusal, Route, Run, RunLine, Side, close_paths, index_of};
 
 const MEMO_CACHE_BYTES: usize = 64 * 1024 * 1024;
 /// Estimated tree-node and allocation overhead beyond the key payload.
@@ -197,9 +198,9 @@ fn branch_rules(
     let mut minima = Vec::new();
     for block in super::regions::branchers(flow, topology) {
         let regions = super::regions::regions(flow, topology, &reachable, block);
-        let starts = (0..flow.blocks[block].branch_count())
+        let starts = (0..flow.blocks[block].branches)
             .map(|branch| {
-                if flow.blocks[block].kind == crate::model::BlockKind::Choice {
+                if flow.blocks[block].kind == BlockKind::Choice {
                     index(Vertex::Node(NodeId::Case {
                         choice: block,
                         branch,
@@ -339,7 +340,7 @@ impl Columns {
                     .expect("projected topology contains the required vertex or cycle endpoint");
                 std::array::from_fn(|side| {
                     topology
-                        .body_vertices(flow, cycle.header)
+                        .body_vertices(cycle.header)
                         .into_iter()
                         .map(|vertex| groups[index(vertex)])
                         .chain(
@@ -411,24 +412,15 @@ struct State {
 
 type Key = (Vec<bool>, Vec<Lifeline>, Vec<Option<Side>>, Order);
 
-pub(super) enum Refusal {
-    Impossible(Obstruction),
-    Internal(String),
-}
-
-pub(super) fn search(
-    flow: &Flow,
-    merges: &[WireMerge],
-    topology: &Topology,
-) -> Result<Arrangement, Refusal> {
+pub(super) fn search(flow: &Flow, topology: &Topology) -> Result<Arrangement, Refusal> {
     let Some(mut sweep) = Sweep::of(flow, topology, false) else {
-        return Err(Refusal::Impossible(super::unarrangeable(flow)));
+        return Err(Refusal::Impossible { deepest: None });
     };
-    match decide(&sweep, merges) {
-        Err(Refusal::Impossible(_)) => {
+    match decide(&sweep) {
+        Err(Refusal::Impossible { .. }) => {
             sweep.columns = Columns::of(flow, topology, true)
                 .expect("separating back edge bounds cannot contradict the static constraints");
-            decide(&sweep, merges)
+            decide(&sweep)
         }
         found => found,
     }
@@ -437,18 +429,16 @@ pub(super) fn search(
 #[cfg(test)]
 pub(super) fn search_shape(
     flow: &Flow,
-    merges: &[WireMerge],
     topology: &Topology,
     flexible: bool,
 ) -> Result<Arrangement, Refusal> {
     let Some(sweep) = Sweep::of(flow, topology, flexible) else {
-        return Err(Refusal::Impossible(super::unarrangeable(flow)));
+        return Err(Refusal::Impossible { deepest: None });
     };
-    decide(&sweep, merges)
+    decide(&sweep)
 }
 
-fn decide(sweep: &Sweep<'_>, merges: &[WireMerge]) -> Result<Arrangement, Refusal> {
-    let (flow, topology) = (sweep.flow, sweep.topology);
+fn decide(sweep: &Sweep<'_>) -> Result<Arrangement, Refusal> {
     let mut state = sweep.start();
     let mut deepest = (0, None);
     if let Some(arrangement) = sweep.walk(
@@ -460,16 +450,9 @@ fn decide(sweep: &Sweep<'_>, merges: &[WireMerge]) -> Result<Arrangement, Refusa
     )? {
         Ok(arrangement)
     } else {
-        let vertex = deepest.1.map(|i| topology.vertices[i]);
-        let mut obstruction = super::unarrangeable(flow);
-        if let Some(vertex) = vertex {
-            obstruction.span = super::describe::vertex_span(flow, topology, vertex);
-            obstruction.message = format!(
-                "its routes and column constraints have no conforming arrangement; the exhaustive search reached {} before exhausting its alternatives",
-                super::describe::vertex(flow, merges, topology, vertex)
-            );
-        }
-        Err(Refusal::Impossible(obstruction))
+        Err(Refusal::Impossible {
+            deepest: deepest.1.map(|i| sweep.topology.vertices[i]),
+        })
     }
 }
 
@@ -1459,7 +1442,7 @@ mod tests {
                     match result {
                         Ok(found) => found.is_some(),
                         Err(Refusal::Internal(reason)) => panic!("{source}\n{reason}"),
-                        Err(Refusal::Impossible(_)) => unreachable!(),
+                        Err(Refusal::Impossible { .. }) => unreachable!(),
                     }
                 });
                 assert_eq!(outcomes[0], outcomes[1], "flexible={flexible}\n{source}");

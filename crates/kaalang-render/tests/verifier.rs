@@ -1,4 +1,5 @@
-use kaalang_compiler::{Arrangement, ArrangementChecks, RunLine, SemanticModel, topology::Vertex};
+use kaalang_arrange::ArrangementChecks;
+use kaalang_model::{Arrangement, RunLine, SemanticModel, topology::Vertex};
 use kaalang_render::ArrangementVerifier;
 
 /// One action between the flow's start and end: the smallest arrangement a
@@ -10,7 +11,7 @@ const SERIAL_PROBE: &str = "fn probe(value: u8) -> u8 {
 }";
 
 fn model(source: &str) -> SemanticModel {
-    kaalang_compiler::build(&syn::parse_str(source).expect("the flow parses"))
+    kaalang_compiler::build(&kaalang_testing::function(source).expect("the flow parses"))
         .expect("the flow has an arrangement")
 }
 
@@ -22,7 +23,7 @@ fn fixture(source: &str, name: &str) -> SemanticModel {
 #[test]
 fn the_public_verifier_rejects_missing_and_invalid_references() {
     let model = model(SERIAL_PROBE);
-    let verifier = ArrangementVerifier::new(&model.analysis.flow, &model.topology);
+    let verifier = ArrangementVerifier::new(&model.flow, &model.topology);
     verifier.normalize(model.arrangement.clone()).unwrap();
 
     let vertex = model.topology.vertices[0];
@@ -39,7 +40,7 @@ fn the_public_verifier_rejects_missing_and_invalid_references() {
 #[test]
 fn the_public_verifier_rejects_broken_order() {
     let model = model(SERIAL_PROBE);
-    let verifier = ArrangementVerifier::new(&model.analysis.flow, &model.topology);
+    let verifier = ArrangementVerifier::new(&model.flow, &model.topology);
     let mut broken = model.arrangement.clone();
     let deepest = broken
         .rank
@@ -54,13 +55,13 @@ fn the_public_verifier_rejects_broken_order() {
 #[test]
 fn the_public_verifier_rejects_overflowing_coordinates() {
     let model = model(SERIAL_PROBE);
-    let verifier = ArrangementVerifier::new(&model.analysis.flow, &model.topology);
+    let verifier = ArrangementVerifier::new(&model.flow, &model.topology);
     let mut broken = model.arrangement.clone();
-    let start = Vertex::Node(kaalang_compiler::topology::NodeId::Start);
+    let start = Vertex::Node(kaalang_model::topology::NodeId::Start);
     broken.column.insert(start, 1);
     *broken.exit_offset.values_mut().next().unwrap() = i32::MAX;
     assert!(
-        ArrangementChecks::new(&model.analysis.flow, &model.topology)
+        ArrangementChecks::new(&model.flow, &model.topology)
             .verify(&broken)
             .is_err()
     );
@@ -71,11 +72,11 @@ fn the_public_verifier_rejects_overflowing_coordinates() {
 fn the_public_verifier_rejects_an_overflowing_contour_lane() {
     let source = kaalang_testing::shapes::cycle_routes(&["repeat", "leave"]);
     let model = model(&source);
-    let verifier = ArrangementVerifier::new(&model.analysis.flow, &model.topology);
+    let verifier = ArrangementVerifier::new(&model.flow, &model.topology);
     let mut broken = model.arrangement.clone();
     broken.contours[0].lane = i32::MAX as usize;
     assert!(
-        ArrangementChecks::new(&model.analysis.flow, &model.topology)
+        ArrangementChecks::new(&model.flow, &model.topology)
             .verify(&broken)
             .is_err()
     );
@@ -86,8 +87,8 @@ fn the_public_verifier_rejects_an_overflowing_contour_lane() {
 fn the_public_verifiers_reject_unrepresentable_grid_spacing() {
     let source = kaalang_testing::shapes::cycle_routes(&["repeat", "leave"]);
     let model = model(&source);
-    let checks = ArrangementChecks::new(&model.analysis.flow, &model.topology);
-    let verifier = ArrangementVerifier::new(&model.analysis.flow, &model.topology);
+    let checks = ArrangementChecks::new(&model.flow, &model.topology);
+    let verifier = ArrangementVerifier::new(&model.flow, &model.topology);
     let mutations: [fn(&mut Arrangement); 3] = [
         |built| built.gap_lanes[0] = usize::MAX,
         |built| built.gap_lanes[0] = (i32::MAX - 2) as usize,
@@ -108,7 +109,7 @@ fn the_public_verifier_rejects_a_crossed_corridor() {
         "blocked_terminal_crossing",
     );
     kaalang_render::compact_arrangement(&mut model);
-    let verifier = ArrangementVerifier::new(&model.analysis.flow, &model.topology);
+    let verifier = ArrangementVerifier::new(&model.flow, &model.topology);
     verifier.normalize(model.arrangement.clone()).unwrap();
 
     let mut crossed = model.arrangement.clone();
@@ -127,10 +128,10 @@ fn a_lifted_completion_is_a_renderer_exception_not_a_construction_result() {
     );
     kaalang_render::compact_arrangement(&mut model);
 
-    ArrangementVerifier::new(&model.analysis.flow, &model.topology)
+    ArrangementVerifier::new(&model.flow, &model.topology)
         .normalize(model.arrangement.clone())
         .unwrap();
-    let reason = ArrangementChecks::new(&model.analysis.flow, &model.topology)
+    let reason = ArrangementChecks::new(&model.flow, &model.topology)
         .verify(&model.arrangement)
         .expect_err("construction keeps strict placement precedence");
     assert!(reason.contains("placement precedence"), "{reason}");

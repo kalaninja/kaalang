@@ -1,10 +1,10 @@
 use std::collections::BTreeSet;
 
 use super::*;
-use crate::{model::SemanticModel, tests::model};
+use crate::{Built, tests::model};
 
 fn drawn(source: &str) -> Topology {
-    model(source).topology
+    model(source).model.topology
 }
 
 fn collapsed(source: &str) -> Topology {
@@ -14,8 +14,8 @@ fn collapsed(source: &str) -> Topology {
         .topology
 }
 
-fn fixture(source: &str, flow: &str) -> SemanticModel {
-    crate::build(&crate::tests::fixture(source, flow)).expect("the fixture is valid")
+fn fixture(source: &str, flow: &str) -> Built {
+    crate::tests::build(&crate::tests::fixture(source, flow)).expect("the fixture is valid")
 }
 
 /// Whether any chain of connections leads from one vertex to another.
@@ -37,8 +37,8 @@ fn reaches(topology: &Topology, from: Vertex, to: Vertex) -> bool {
 }
 
 /// The wires that meet at one junction, as a consumer would display them.
-fn merged(model: &SemanticModel, junction: usize) -> Vec<String> {
-    model.topology.junctions[junction]
+fn merged(model: &Built, junction: usize) -> Vec<String> {
+    model.model.topology.junctions[junction]
         .merges
         .iter()
         .map(|&merge| {
@@ -223,7 +223,7 @@ fn a_merged_cycle_output_reaches_the_enclosing_iteration_tail() {
         }
         "#,
     );
-    let topology = &model.topology;
+    let topology = &model.model.topology;
     let merge = (0..topology.junctions.len())
         .find(|&junction| merged(&model, junction) == ["leave"])
         .expect("the question outputs merge before the cycle result");
@@ -257,7 +257,7 @@ fn work_after_a_merge_keeps_the_cycle_result_separate() {
         }
         "#,
     );
-    let topology = &model.topology;
+    let topology = &model.model.topology;
     let merge = (0..topology.junctions.len())
         .find(|&junction| merged(&model, junction) == ["done"])
         .unwrap();
@@ -386,7 +386,7 @@ fn a_merge_written_above_a_question_reaches_it_first() {
         include_str!("../../../kaalang/tests/flow/wire/a_branch_captures_a_merged_value.rs"),
         "a_branch_captures_a_merged_value",
     );
-    let topology = &model.topology;
+    let topology = &model.model.topology;
     let question = NodeId::Block(3);
     let connection = Connection {
         source: Source::Junction(0),
@@ -435,6 +435,7 @@ fn a_merged_wire_leaves_each_branch_exit_once() {
         include_str!("../../../kaalang/tests/flow/question/run_question.rs"),
         "run_question",
     )
+    .model
     .topology;
 
     // The consumers of the merged wire, including the end reached through a
@@ -481,6 +482,7 @@ fn an_unmerged_branch_output_leaves_its_exit_once() {
         include_str!("../../../kaalang/tests/flow/wire/branch_output_captured_twice.rs"),
         "branch_output_captured_twice",
     )
+    .model
     .topology;
 
     for exit in &topology.exits {
@@ -510,6 +512,7 @@ fn a_branch_local_block_reaches_the_merge_it_precedes() {
     // junction.
     assert_eq!(
         model
+            .model
             .topology
             .junctions
             .iter()
@@ -521,15 +524,19 @@ fn a_branch_local_block_reaches_the_merge_it_precedes() {
 
     for source in [NodeId::Block(1), NodeId::Block(2), NodeId::Block(3)] {
         assert!(
-            reaches(&model.topology, Vertex::Node(source), Vertex::Junction(0)),
+            reaches(
+                &model.model.topology,
+                Vertex::Node(source),
+                Vertex::Junction(0)
+            ),
             "{source:?} does not reach the junction"
         );
     }
 }
 
 /// A fixture's model with the cycle described as `collapsed` drawn as one node.
-fn collapsing(source: &str, flow: &str, collapsed: &str) -> SemanticModel {
-    crate::build_with_options(&crate::tests::fixture(source, flow), &|block| {
+fn collapsing(source: &str, flow: &str, collapsed: &str) -> Built {
+    crate::built(&crate::tests::fixture(source, flow), &|block| {
         block.description.as_deref() == Some(collapsed)
     })
     .expect("the view is drawn")
@@ -537,15 +544,16 @@ fn collapsing(source: &str, flow: &str, collapsed: &str) -> SemanticModel {
 
 /// The descriptions of the cycles drawn with a boundary, then of those drawn
 /// as one node.
-fn cycle_views(model: &SemanticModel) -> (Vec<&str>, Vec<&str>) {
+fn cycle_views(model: &Built) -> (Vec<&str>, Vec<&str>) {
     let described = |header: usize| {
         model.analysis.flow.blocks[header]
             .description
             .as_deref()
             .expect("a cycle is described")
     };
-    let boundaries = model.topology.cycle_boundaries.iter();
+    let boundaries = model.model.topology.cycle_boundaries.iter();
     let nodes = model
+        .model
         .topology
         .nodes
         .iter()
@@ -563,14 +571,14 @@ fn cycle_views(model: &SemanticModel) -> (Vec<&str>, Vec<&str>) {
 
 /// Whether nothing inside the cycle described as `cycle` draws a node of its
 /// own.
-fn hides_body(model: &SemanticModel, cycle: &str) -> bool {
+fn hides_body(model: &Built, cycle: &str) -> bool {
     let blocks = &model.analysis.flow.blocks;
     let header = blocks
         .iter()
         .position(|block| block.description.as_deref() == Some(cycle))
         .expect("the cycle is in the flow");
     let body = header + 1..blocks[header].cycle_end.expect("a cycle owns a body");
-    model.topology.nodes.iter().all(|node| match node.id {
+    model.model.topology.nodes.iter().all(|node| match node.id {
         NodeId::Block(block) | NodeId::Case { choice: block, .. } => !body.contains(&block),
         NodeId::Start => true,
     })
@@ -599,9 +607,10 @@ fn a_collapsed_cycle_inside_an_expanded_one_is_a_node_of_its_body() {
         (vec!["Advance the outer counter to the limit."], vec![inner])
     );
     assert!(hides_body(&model, inner));
-    let outer = &model.topology.cycle_boundaries[0];
+    let outer = &model.model.topology.cycle_boundaries[0];
     assert!(
         model
+            .model
             .topology
             .nodes
             .iter()

@@ -5,8 +5,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::{
-    model::{BlockKind, Flow},
+use kaalang_model::{
+    BlockKind, Flow,
     topology::{ExitId, NodeId, Source, Topology, Vertex},
 };
 
@@ -16,7 +16,7 @@ use crate::{
 pub(super) fn branchers(flow: &Flow, topology: &Topology) -> Vec<usize> {
     (0..flow.blocks.len())
         .filter(|&block| {
-            flow.draws_branches(block)
+            flow.blocks[block].draws_branches
                 && topology
                     .nodes
                     .iter()
@@ -85,7 +85,7 @@ pub(super) fn branch_sets(
     reachable: &BTreeMap<Vertex, BTreeSet<Vertex>>,
     block: usize,
 ) -> Vec<BTreeSet<Vertex>> {
-    (0..flow.blocks[block].branch_count())
+    (0..flow.blocks[block].branches)
         .map(|branch| {
             branch_heads(topology, flow, block, branch)
                 .into_iter()
@@ -125,7 +125,7 @@ pub(super) fn footprint_vertices(
     }
     // Include tail precedence so flow below a cycle is not mistaken for a
     // private continuation of only the branches that exit it.
-    let converged = (0..flow.blocks[block].branch_count())
+    let converged = (0..flow.blocks[block].branches)
         .map(|branch| {
             branch_heads(topology, flow, block, branch)
                 .into_iter()

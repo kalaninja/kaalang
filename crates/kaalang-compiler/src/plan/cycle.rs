@@ -69,7 +69,7 @@ pub(super) fn replay(
     joins: &[crate::model::Join],
 ) -> Option<super::verify::Exit> {
     use super::verify::Exit;
-    replay.enter(index, crate::model::BlockKind::Cycle)?;
+    replay.enter(index, crate::BlockKind::Cycle)?;
     let outside = replay.available.clone();
     match replay.iteration(index, body)? {
         Exit::Export(target) if target == index => {

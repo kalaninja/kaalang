@@ -10,9 +10,12 @@ use std::{
 use proc_macro2::Ident;
 use syn::{Error, Result, ext::IdentExt};
 
-use crate::model::{
-    BlockKind, BranchSelection, CaptureDependency, CaptureId, ConvergenceGroup, Execution,
-    ExecutionOutcome, Flow, FlowKind, Passes, ProducerId, WireMerge,
+use crate::{
+    ProducerId,
+    model::{
+        BlockKind, BranchSelection, CaptureDependency, CaptureId, ConvergenceGroup, Execution,
+        ExecutionOutcome, Flow, FlowKind, Passes, WireMerge,
+    },
 };
 
 mod action;

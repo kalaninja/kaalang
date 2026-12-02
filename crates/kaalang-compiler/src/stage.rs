@@ -6,10 +6,8 @@ use proc_macro2::Ident;
 use syn::{Error, FnArg, ItemFn, Pat, Result};
 
 use crate::{
-    analyze_local,
-    model::{
-        Analysis, Execution, ExecutionOutcome, ExecutionPlan, Flow, ProducerId, StageAnalysis,
-    },
+    ProducerId, analyze_local,
+    model::{Analysis, Execution, ExecutionOutcome, ExecutionPlan, Flow, StageAnalysis},
     parse::ParsedStaged,
     plan, resolve, scope,
 };
@@ -314,10 +312,10 @@ mod tests {
                 };
             }
         };
-        let model = crate::build(&function).expect("the divergent stage has a diagram");
-        assert_eq!(model.stages.len(), 1);
+        let model = crate::tests::build(&function).expect("the divergent stage has a diagram");
+        assert_eq!(model.model.stages.len(), 1);
         assert!(
-            model.stages[0]
+            model.model.stages[0]
                 .topology
                 .nodes
                 .iter()

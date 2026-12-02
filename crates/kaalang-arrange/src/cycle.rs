@@ -3,26 +3,26 @@
 
 use std::collections::BTreeSet;
 
+use kaalang_model::{
+    Flow,
+    geometry::{Point, compatible},
+    topology::{Destination, Source, Topology, Vertex},
+};
+
 use super::{
     Arrangement, Contour, Side,
     verify::{Grid, back_edge_polyline, ends, meetings},
-};
-use crate::{
-    geometry::{Point, compatible},
-    model::{Flow, WireMerge},
-    topology::{Destination, Source, Topology, Vertex},
 };
 
 /// Body columns, independent of ranks: vertices below the tail still count.
 /// Nested back edges occupy lanes, checked separately by `nested_back_edges`.
 pub(super) fn body_columns(
-    flow: &Flow,
     topology: &Topology,
     arrangement: &Arrangement,
     header: usize,
 ) -> BTreeSet<i32> {
     topology
-        .body_vertices(flow, header)
+        .body_vertices(header)
         .into_iter()
         .map(|vertex| arrangement.column[&vertex])
         .collect()
@@ -65,12 +65,10 @@ pub(super) fn outside(
 }
 
 /// Tries lanes beside `edge`, the body's outermost column on `side`, nearest
-/// first. On failure, reports the outermost lane's obstruction and any
-/// blocking connection.
+/// first. On failure, reports the connection the outermost lane crosses, if a
+/// route is what takes it.
 #[allow(clippy::too_many_arguments)]
 fn climb(
-    flow: &Flow,
-    merges: &[WireMerge],
     topology: &Topology,
     arrangement: &Arrangement,
     grid: &Grid,
@@ -81,14 +79,13 @@ fn climb(
     index: usize,
     side: Side,
     edge: i32,
-) -> Result<(Contour, Vec<Point>), (String, Option<usize>)> {
+) -> Result<(Contour, Vec<Point>), Option<usize>> {
     let cycle = topology.cycles[index];
     let back = (
         Source::Junction(cycle.tail),
         Destination::Junction(cycle.entry),
     );
-    let mut blocked = String::new();
-    let mut culprit = None;
+    let mut blocked = None;
     for lane in 0..super::verify::contour_lanes(topology) {
         let contour = Contour {
             side,
@@ -96,8 +93,7 @@ fn climb(
             lane,
         };
         if !outside(grid, side, grid.contour(contour), body, nested) {
-            "it would climb inside the body it leaves".clone_into(&mut blocked);
-            culprit = None;
+            blocked = None;
             continue;
         }
         let line = back_edge_polyline(topology, arrangement, grid, index, contour);
@@ -105,39 +101,33 @@ fn climb(
             let (shared, meet) = meetings(back, &line, ends(topology, other), points);
             !compatible(&line, points, shared, &meet)
         }) {
-            blocked = format!(
-                "it would cross {}",
-                super::describe::connection(flow, merges, topology, other)
-            );
-            culprit = Some(other);
+            blocked = Some(other);
             continue;
         }
         if !drawn
             .iter()
             .all(|earlier| compatible(&line, earlier, false, &[]))
         {
-            "it would cross the iteration back edge of a nested cycle".clone_into(&mut blocked);
-            culprit = None;
+            blocked = None;
             continue;
         }
         return Ok((contour, line));
     }
-    Err((blocked, culprit))
+    Err(blocked)
 }
 
-/// Chooses a contour for every cycle, or reports that one of them has none on
-/// the side it was given.
+/// Chooses a contour for every cycle, or reports one that has none on the side
+/// it was given, with the connection its outermost lane crosses.
 ///
 /// A contour is searched outward from the body's own edge, lane by lane.
 /// Moving out lengthens the two horizontal runs, so a nearer lane is
 /// preferred.
 pub(super) fn contours(
     flow: &Flow,
-    merges: &[WireMerge],
     topology: &Topology,
     arrangement: &Arrangement,
     sides: &[Side],
-) -> Result<Vec<Contour>, super::Obstruction> {
+) -> Result<Vec<Contour>, (usize, Option<usize>)> {
     let (grid, lines) = super::verify::drawing(topology, arrangement);
     let mut chosen: Vec<Option<Contour>> = vec![None; topology.cycles.len()];
     let mut drawn: Vec<Vec<Point>> = Vec::new();
@@ -146,7 +136,7 @@ pub(super) fn contours(
     for index in (0..topology.cycles.len()).rev() {
         let header = topology.cycles[index].header;
         let side = sides[index];
-        let body = body_columns(flow, topology, arrangement, header);
+        let body = body_columns(topology, arrangement, header);
         let nested = nested_back_edges(flow, topology, &grid, header, &chosen);
         let outermost = |columns: &BTreeSet<i32>| {
             match side {
@@ -158,8 +148,6 @@ pub(super) fn contours(
         };
         let from = |edge| {
             climb(
-                flow,
-                merges,
                 topology,
                 arrangement,
                 &grid,
@@ -176,27 +164,13 @@ pub(super) fn contours(
             // A route between two body vertices may run beyond every one of
             // them, down a branch column, where every lane nearer the body
             // crosses it.
-            let routed = routed_columns(flow, topology, arrangement, header, &body);
+            let routed = routed_columns(topology, arrangement, header, &body);
             if outermost(&routed) == outermost(&body) {
                 return Err(blocked);
             }
             from(outermost(&routed)).map_err(|_| blocked)
         });
-        let (contour, line) = climbed.map_err(|(blocked, culprit)| {
-            let side = match side {
-                Side::Left => "left",
-                Side::Right => "right",
-            };
-            super::Obstruction {
-                cycle_index: Some(index),
-                connection: culprit,
-                span: flow.blocks[header].span,
-                message: format!(
-                    "the iteration back edge of {} cannot climb the {side} side of its body: {blocked}; reorder the branches so the routes that repeat the body sit at one edge",
-                    super::describe::cycle_name(flow, header)
-                ),
-            }
-        })?;
+        let (contour, line) = climbed.map_err(|crossed| (index, crossed))?;
         chosen[index] = Some(contour);
         drawn.push(line);
     }
@@ -207,13 +181,12 @@ pub(super) fn contours(
 /// The body columns together with every column a route between two body
 /// vertices occupies.
 fn routed_columns(
-    flow: &Flow,
     topology: &Topology,
     arrangement: &Arrangement,
     header: usize,
     body: &BTreeSet<i32>,
 ) -> BTreeSet<i32> {
-    let vertices = topology.body_vertices(flow, header);
+    let vertices = topology.body_vertices(header);
     let mut columns = body.clone();
     for (connection, route) in topology.connections.iter().zip(&arrangement.routes) {
         if vertices.contains(&Vertex::from(connection.source))

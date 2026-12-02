@@ -257,9 +257,18 @@ version = "0.3.0"
 dependencies = [
  "kaalang-compiler",
  "kaalang-macros",
+ "kaalang-model",
  "kaalang-svg",
  "kaalang-testing",
  "trybuild",
+]
+
+[[package]]
+name = "kaalang-arrange"
+version = "0.3.0"
+dependencies = [
+ "kaalang-model",
+ "kaalang-testing",
 ]
 
 [[package]]
@@ -269,6 +278,7 @@ dependencies = [
  "cargo_metadata",
  "clap",
  "kaalang-compiler",
+ "kaalang-model",
  "kaalang-render",
  "kaalang-svg",
  "kaalang-workspace",
@@ -283,6 +293,8 @@ name = "kaalang-compiler"
 version = "0.3.0"
 dependencies = [
  "cargo-platform",
+ "kaalang-arrange",
+ "kaalang-model",
  "kaalang-testing",
  "proc-macro2",
  "quote",
@@ -294,6 +306,7 @@ name = "kaalang-js"
 version = "0.3.0"
 dependencies = [
  "kaalang-compiler",
+ "kaalang-model",
  "kaalang-render",
  "kaalang-svg",
  "kaalang-workspace",
@@ -312,12 +325,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "kaalang-model"
+version = "0.3.0"
+
+[[package]]
 name = "kaalang-render"
 version = "0.3.0"
 dependencies = [
+ "kaalang-arrange",
  "kaalang-compiler",
+ "kaalang-model",
  "kaalang-testing",
- "syn",
 ]
 
 [[package]]
@@ -325,12 +343,11 @@ name = "kaalang-svg"
 version = "0.3.0"
 dependencies = [
  "kaalang-compiler",
+ "kaalang-model",
  "kaalang-render",
  "kaalang-testing",
  "latex-rust",
- "proc-macro2",
  "pulldown-cmark",
- "syn",
  "unicode-segmentation",
 ]
 
@@ -339,6 +356,7 @@ name = "kaalang-testing"
 version = "0.3.0"
 dependencies = [
  "kaalang-compiler",
+ "kaalang-model",
  "syn",
 ]
 

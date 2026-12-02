@@ -1,57 +1,34 @@
 use std::collections::BTreeSet;
 
-use kaalang_compiler::{
-    Analysis, SemanticModel,
+use kaalang_model::{
+    SemanticModel,
     topology::{ExitId, NodeId},
 };
 
-use super::{
-    Captions, NamedWires, derive_with_parameters, handed_over, named_parameters, provided,
-};
+use super::{Captions, NamedWires, derive, handed_over};
 use crate::text::RichText;
 
 /// Reuses ordinary captions, then resolves stage labels from their destinations.
+/// `root` is the whole flow's model and `part` the local flow `model` draws.
 pub(crate) fn derive_stage(
     model: &SemanticModel,
-    root: &Analysis,
+    root: &SemanticModel,
     part: Option<usize>,
     start: &str,
     return_type: &str,
 ) -> Captions {
-    let mut parameters = named_parameters(root);
-    if let Some(index) = part {
-        parameters = model
-            .analysis
-            .flow
-            .flow_inputs
-            .iter()
-            .map(|wire| {
-                if wire == &root.stages[index].entry {
-                    wire.to_string()
-                } else {
-                    provided(
-                        root,
-                        &parameters,
-                        root.flow
-                            .producer(wire)
-                            .expect("a stage's outer wire has a preparation producer"),
-                    )
-                }
-            })
-            .collect();
-    }
-    let mut captions = derive_with_parameters(model, root, part, start, return_type, &parameters);
+    let stages = &root.flow.stages;
+    let mut captions = derive(model, start, return_type);
     if let Some(index) = part {
         captions.label.insert(
             NodeId::Start,
-            RichText::markdown(&root.stages[index].description),
+            RichText::markdown(&stages[index].description),
         );
         captions
             .handover
             .insert(ExitId::of(NodeId::Start), NamedWires::default());
         if root.stages.iter().enumerate().any(|(from, stage)| {
             stage
-                .analysis
                 .flow
                 .blocks
                 .iter()
@@ -60,28 +37,28 @@ pub(crate) fn derive_stage(
             captions.back_marker.insert(NodeId::Start);
         }
     }
-    for (block, statement) in model.analysis.flow.blocks.iter().enumerate() {
+    for (block, statement) in model.flow.blocks.iter().enumerate() {
         let Some(target) = statement.transition_target else {
             continue;
         };
         let node = NodeId::Block(block);
         captions
             .label
-            .insert(node, RichText::markdown(&root.stages[target].description));
+            .insert(node, RichText::markdown(&stages[target].description));
         captions.capture.insert(node, Vec::new());
         captions.capture_label.insert(node, NamedWires::default());
         if part.is_some_and(|from| target <= from) {
             captions.back_marker.insert(node);
         }
     }
-    let flow = &model.analysis.flow;
+    let flow = &model.flow;
     let signals = flow
         .blocks
         .iter()
         .filter(|block| block.transition_target.is_some())
         .flat_map(|block| &block.inputs)
         .filter(|input| !input.derived)
-        .map(|input| &input.ident)
+        .map(|input| input.wire.as_str())
         .collect::<BTreeSet<_>>();
     let is_signal = |producer| signals.contains(flow.wire(producer));
     for exit in &model.topology.exits {
@@ -93,9 +70,7 @@ pub(crate) fn derive_stage(
             .retain_at(|position| !is_signal(listed[position]));
     }
     for (junction, merged) in model.topology.junctions.iter().enumerate() {
-        let kept = |position: usize| {
-            !is_signal(model.analysis.merges[merged.merges[position]].producers[0])
-        };
+        let kept = |position: usize| !is_signal(flow.merges[merged.merges[position]]);
         captions.junction[junction].retain_at(kept);
     }
     captions

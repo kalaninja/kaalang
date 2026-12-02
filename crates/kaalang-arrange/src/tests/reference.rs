@@ -7,12 +7,12 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::verify;
-use crate::{
-    construct::{Arrangement, Contour, Route, Run, RunLine, Side},
-    model::{BlockKind, Flow},
+use kaalang_model::{
+    Arrangement, BlockKind, Contour, Flow, Route, Run, RunLine, Side,
     topology::{Connection, ExitId, NodeId, Source, Topology, Vertex},
 };
+
+use super::verify;
 
 const STATES: usize = 40_000_000;
 
@@ -285,10 +285,10 @@ impl<'a> Reference<'a> {
             minima,
             ..
         } = self;
-        let reachable = crate::construct::regions::reachable(topology);
-        for block in crate::construct::regions::branchers(flow, topology) {
-            let regions = crate::construct::regions::regions(flow, topology, &reachable, block);
-            let branch_columns = (0..flow.blocks[block].branch_count())
+        let reachable = crate::regions::reachable(topology);
+        for block in crate::regions::branchers(flow, topology) {
+            let regions = crate::regions::regions(flow, topology, &reachable, block);
+            let branch_columns = (0..flow.blocks[block].branches)
                 .map(|branch| match flow.blocks[block].kind {
                     BlockKind::Choice => {
                         vertices[&Vertex::Node(NodeId::Case {
@@ -311,10 +311,9 @@ impl<'a> Reference<'a> {
             for pair in branch_columns.windows(2) {
                 initial.before(pair[0], pair[1]);
             }
-            for (entry, first) in
-                crate::construct::regions::continuations(topology, block, &regions.branches)
+            for (entry, first) in crate::regions::continuations(topology, block, &regions.branches)
             {
-                let approaches = crate::construct::regions::first_branch_approaches(
+                let approaches = crate::regions::first_branch_approaches(
                     topology,
                     &regions.branches,
                     block,
@@ -353,9 +352,7 @@ impl<'a> Reference<'a> {
     }
 
     fn departure(&self, wire: Connection) -> usize {
-        if let Some(case) =
-            crate::construct::choice::case_destination(wire.source, wire.destination)
-        {
+        if let Some(case) = crate::choice::case_destination(wire.source, wire.destination) {
             self.vertices[&Vertex::Node(case)]
         } else {
             match wire.source {
@@ -454,11 +451,8 @@ impl<'a> Reference<'a> {
                             let (a, b) =
                                 (self.topology.connections[a], self.topology.connections[b]);
                             (a.source == b.source
-                                && crate::construct::choice::case_destination(
-                                    a.source,
-                                    a.destination,
-                                )
-                                .is_none())
+                                && crate::choice::case_destination(a.source, a.destination)
+                                    .is_none())
                                 || a.destination == b.destination
                         } else {
                             false
@@ -587,11 +581,7 @@ impl<'a> Reference<'a> {
                     return false;
                 };
                 let connection = self.topology.connections[*wire];
-                crate::construct::choice::case_destination(
-                    connection.source,
-                    connection.destination,
-                )
-                .is_some()
+                crate::choice::case_destination(connection.source, connection.destination).is_some()
             }) {
                 vec![group.clone()]
             } else {
@@ -820,7 +810,7 @@ impl<'a> Reference<'a> {
         let end = self.flow.blocks[cycle.header].cycle_end.unwrap();
         let mut body = self
             .topology
-            .body_vertices(self.flow, cycle.header)
+            .body_vertices(cycle.header)
             .into_iter()
             .map(|v| self.vertices[&v])
             .collect::<Vec<_>>();

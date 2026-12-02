@@ -24,14 +24,14 @@ pub(super) fn collect(scene: &TypeScene, focus: &Card, incoming: &[&Card]) -> Ve
             (index + 1, incoming[index])
         };
         let tiles = card.structure.tiles();
-        let mut push = |kind, (left, top, right, bottom): Bounds, span, field_text| {
+        let mut push = |kind, (left, top, right, bottom): Bounds, range, field_text| {
             hotspots.push(Hotspot {
                 kind,
                 left,
                 top,
                 right,
                 bottom,
-                span: Some(span),
+                range: Some(range),
                 field_text,
             });
         };
@@ -41,7 +41,7 @@ pub(super) fn collect(scene: &TypeScene, focus: &Card, incoming: &[&Card]) -> Ve
                     push(
                         HotspotKind::Header { card: number },
                         header(block),
-                        card.name_span,
+                        card.name_range.clone(),
                         None,
                     );
                 }
@@ -60,7 +60,7 @@ pub(super) fn collect(scene: &TypeScene, focus: &Card, incoming: &[&Card]) -> Ve
                             push(
                                 HotspotKind::Path { card: number },
                                 rect,
-                                paths[index].span,
+                                paths[index].segment.clone(),
                                 Some(FieldText {
                                     line: first_line + line,
                                     text: block.lines[line].as_ref().to_owned(),
@@ -72,14 +72,14 @@ pub(super) fn collect(scene: &TypeScene, focus: &Card, incoming: &[&Card]) -> Ve
                     first_line += block.lines.len();
                 }
                 (Text::Target, Some(tile)) => {
-                    if let Some((target, span)) = &tiles[tile].target {
+                    if let Some((target, range)) = &tiles[tile].target {
                         push(
                             HotspotKind::Target {
                                 card: number,
                                 focus: tiles[tile].drawn,
                             },
                             target_rect(block, target),
-                            *span,
+                            range.clone(),
                             None,
                         );
                     }

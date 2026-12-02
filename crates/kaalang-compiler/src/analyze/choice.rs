@@ -5,7 +5,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use syn::{Error, Result};
 
 use super::{State, Walk};
-use crate::model::{Block, BlockKind, BranchSelection, Execution};
+use crate::{
+    BlockKind,
+    model::{Block, BranchSelection, Execution},
+};
 
 pub(super) fn visit(walk: &mut Walk<'_>, block: usize, state: &State) {
     // A for cycle out of items passes its body by, up to its export.

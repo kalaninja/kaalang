@@ -5,7 +5,8 @@ use std::{
     hash::{Hash, Hasher},
 };
 
-use kaalang_compiler::{SourceError, SourceFile, SourceType};
+use kaalang_compiler::{SourceError, SourceFile};
+use kaalang_model::SourceType;
 use kaalang_render::CardPath;
 use kaalang_svg::{CardError, HotspotKind, TypeCard, TypeOptions};
 use serde::{Deserialize, Serialize};
@@ -62,23 +63,6 @@ thread_local! {
     static KEPT: RefCell<Vec<Kept>> = RefCell::default();
 }
 
-/// Forgets what the referring texts gave, as their spans are released.
-pub(crate) fn forget() {
-    KEPT.with(|kept| kept.borrow_mut().clear());
-}
-
-/// The bytes of the referring texts whose readings are kept: the texts the
-/// readings' spans need.
-pub(crate) fn kept_text() -> usize {
-    KEPT.with(|kept| {
-        kept.borrow()
-            .iter()
-            .filter(|kept| kept.reading.is_some())
-            .map(|kept| kept.text.0)
-            .sum()
-    })
-}
-
 /// What a referring text gave, nothing when it cannot be read, by the text's
 /// length and hash, its cfg set, and its references. The text's place changes
 /// what it gives nothing but the cards' places, which follow the latest.
@@ -118,14 +102,12 @@ fn fingerprint(text: &str) -> (usize, u64) {
     (text.len(), hasher.finish())
 }
 
-/// A text as a drawing reads it: how its spans become UTF-16 ranges, where it
-/// stands, and each type its references reach, with the positions of the
-/// relationships they reach; its type is `None` when not valid, and for the
+/// A text as a drawing reads it: how its byte ranges become UTF-16 ranges,
+/// where it stands, and each type its references reach, with the positions of
+/// the relationships they reach; its type is `None` when not valid, and for the
 /// focus itself, which the drawing has.
 struct Reading {
     offsets: utf16::Offsets,
-    /// What the reading skipped before the text: a byte order mark, a shebang.
-    prefix: usize,
     place: Option<Place>,
     reached: Vec<(String, Vec<usize>, Option<SourceType>)>,
 }
@@ -146,14 +128,13 @@ impl Reading {
             .collect();
         Self {
             offsets: utf16::Offsets::new(text),
-            prefix: file.prefix(),
             place: editor.place.clone(),
             reached,
         }
     }
 
     fn card(&self, number: usize, ty: &SourceType) -> Card {
-        let (start, end) = self.range(ty.name.span());
+        let (start, end) = self.offsets.range(&ty.name_range);
         Card {
             source: number,
             path: ty.path.clone(),
@@ -164,17 +145,10 @@ impl Reading {
 
     /// Where `ty` of this text stands, when the editor placed the text.
     fn place_of(&self, ty: &SourceType) -> Option<Place> {
-        let offset = self.range(ty.name.span()).0;
+        let offset = self.offsets.range(&ty.name_range).0;
         self.place
             .as_ref()
             .map(|place| place.of_type(&ty.path, offset))
-    }
-
-    /// The UTF-16 range of `span`, a span of this text.
-    fn range(&self, span: proc_macro2::Span) -> (u32, u32) {
-        let range = span.byte_range();
-        self.offsets
-            .range(&(self.prefix + range.start..self.prefix + range.end))
     }
 }
 
@@ -189,7 +163,7 @@ struct Drawn {
     declared: Option<serde_json::Value>,
 }
 
-/// A [`kaalang_svg::Hotspot`] with its span as a UTF-16 range of its source.
+/// A [`kaalang_svg::Hotspot`] with its range in UTF-16 code units of its source.
 #[derive(Serialize)]
 struct Spot {
     #[serde(rename = "fieldText", skip_serializing_if = "Option::is_none")]
@@ -311,8 +285,12 @@ fn drawn(
                 | HotspotKind::Merge { .. } => unreachable!("a type diagram draws no flow"),
             };
             let number = card_source(card);
-            let (start, end) =
-                reading(number).range(hotspot.span.expect("a card's hotspot has a span"));
+            let (start, end) = reading(number).offsets.range(
+                hotspot
+                    .range
+                    .as_ref()
+                    .expect("a card's hotspot has a range"),
+            );
             Spot {
                 field_text: hotspot.field_text.as_ref().map(|field| {
                     let (start, end) = utf16::Offsets::new(&field.text).range(&field.range);
@@ -680,31 +658,20 @@ pub struct Review {
     }
 
     #[test]
-    fn released_texts_are_read_again_and_draw_the_same() {
+    fn a_kept_reading_outlives_the_texts_it_was_read_from() {
         let (_, drawn) = read_drawing(&reviewed("Member as"));
-        crate::READ.with(|read| read.set(REVIEW.len() + crate::STALE_TEXT_LIMIT + 1));
-        crate::answer(Ok(())).unwrap();
-        let (again, released) = read_drawing(&reviewed("Member as"));
-        assert_eq!(again, MODEL.len() + REVIEW.len());
-        assert_eq!(released, drawn);
-    }
-
-    #[test]
-    fn a_flow_drawing_forgets_the_referring_texts() {
-        read_drawing(&reviewed("Member as"));
-        assert_eq!(super::kept_text(), REVIEW.len());
-        crate::draw::flow(crate::fixture::SOURCE, "", 0, &[], None, false).unwrap();
-        assert_eq!(super::kept_text(), 0);
-    }
-
-    #[test]
-    fn the_texts_the_kept_readings_need_are_not_stale() {
-        let (_, drawn) = read_drawing(&reviewed("Member as"));
-        crate::READ.with(|read| read.set(REVIEW.len() + crate::STALE_TEXT_LIMIT));
         crate::answer(Ok(())).unwrap();
         let (again, kept) = read_drawing(&reviewed("Member as"));
         assert_eq!(again, MODEL.len());
         assert_eq!(kept, drawn);
+    }
+
+    #[test]
+    fn a_flow_drawing_keeps_the_referring_texts() {
+        read_drawing(&reviewed("Member as"));
+        crate::draw::flow(crate::fixture::SOURCE, "", 0, &[], None, false).unwrap();
+        let (again, _) = read_drawing(&reviewed("Member as"));
+        assert_eq!(again, MODEL.len());
     }
 
     #[test]

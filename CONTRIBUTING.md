@@ -67,19 +67,19 @@ For syntax or semantic changes:
 
 ## Validation
 
-Before committing:
+Every commit passes `just ci quick`: formatting, clippy, and the tests but the
+performance budgets, the exhaustive comparisons, and the diagrams. Check a
+change once it is complete, not each of its commits; an intermediate commit may
+fail the checks below or run slower:
 
 - Run `just fmt`, then the full baseline, `just ci run`.
 - Review the diagram diff `just rust svg` shows; the baseline runs it. Never
   edit a generated `.svg` by hand.
-- After a change to `construct/`, `analyze/`, `symbolic/`, the shapes in
-  `kaalang-testing`, or any rule those answers rest on, run
-  `just rust test-exhaustive`. It takes about half a minute and stays out of the
-  baseline; no other check reaches the nested cycle shapes in bulk.
 - After a change to the IDE page, try it with `just ide page-open`; every check
   on its `checks.html` must pass.
 - After a change under `ide/`, `crates/kaalang-js/`, or
-  `crates/kaalang-compiler/src/source/`, check the cases of
+  `crates/kaalang-compiler/src/source/`, or to
+  `crates/kaalang-model/src/source.rs`, check the cases of
   `ide/sample/README.md` in every supported IDE: `just ide vscode-open`, then
   **Show Diagram to the Side** in the editor title; `just ide rustrover-open`,
   then **Show Diagram** in the editor's tab bar.
@@ -121,9 +121,9 @@ the stress tier of the corpus budgets.
    publishing recipes refuse an uncommitted tree.
 3. Run `just release publish-dry-run`, then `just release publish`.
 4. To resume a partial release, publish one crate at a time with
-   `just release publish-crate <crate>`, in dependency order:
-   `kaalang-compiler`, `kaalang-macros`, `kaalang-render`, `kaalang-svg`,
-   `kaalang-workspace`, `kaalang`, then `kaalang-cli`.
+   `just release publish-crate <crate>`, in dependency order: `kaalang-model`,
+   `kaalang-arrange`, `kaalang-compiler`, `kaalang-macros`, `kaalang-render`,
+   `kaalang-svg`, `kaalang-workspace`, `kaalang`, then `kaalang-cli`.
 5. Tag the released commit and push the tag:
 
    ```sh
@@ -143,10 +143,9 @@ loaded machine: they catch a large regression, not drift. Record the measured
 median beside any constant you change, and run the suite twice: a budget that
 only passes once is not a gate.
 
-`just rust perf` runs each crate's budgets serially and prints a table. Prefer
-its numbers to those of `cargo test`, which runs the budgets side by side and so
-measures contention as well as work. Each run prints the distribution behind its
-verdict; a p100 several times the p50 means the machine was busy, not that
+`just rust perf` runs each crate's budgets serially and prints a table; the
+baseline runs it, `cargo test` does not. Each run prints the distribution behind
+its verdict; a p100 several times the p50 means the machine was busy, not that
 something got slower.
 
 ### Refactoring against the budgets
@@ -157,7 +156,7 @@ lets a change halve the margin and still pass. When a refactoring touches a hot
 path, compare both sides:
 
 1. Record `just rust perf` twice on the unchanged tree.
-2. Apply the change and record it twice again.
+2. Complete the change and record it twice again.
 3. Compare the same named lines, heaviest shapes first: the largest generated
    probes and the stress fixtures separate two implementations long before the
    corpus medians do.

@@ -1,6 +1,6 @@
 //! Parses, measures, and wraps the restricted Markdown used by descriptions.
 
-use std::{ops::Range, rc::Rc, sync::OnceLock};
+use std::{borrow::Cow, ops::Range, rc::Rc, sync::OnceLock};
 
 use latex_rust::{
     BoxContent, Color as MathColor, Dim, MathBox, MathFont, MathStyle, SvgOptions, layout, parse,
@@ -297,8 +297,8 @@ fn math_font() -> Option<&'static MathFont> {
 pub(crate) struct StyledSpan {
     pub(crate) text: String,
     pub(crate) style: Style,
-    /// Shared: measurement clones spans per grapheme, and a laid-out formula
-    /// carries its whole serialized body.
+    /// Shared: wrapped lines copy their spans, and a laid-out formula carries
+    /// its whole serialized body.
     pub(crate) formula: Option<Rc<Formula>>,
 }
 
@@ -404,10 +404,9 @@ impl RichText {
     /// A formula is one cluster whose text is its whole source, so it goes
     /// in one piece.
     pub(crate) fn pop_grapheme(&mut self) {
-        let Some(last) = clusters(self).pop() else {
+        let Some(mut remaining) = clusters(self).last().map(|last| last.text.len()) else {
             return;
         };
-        let mut remaining = last.text.len();
         for span in self.spans.iter_mut().rev() {
             let removed = remaining.min(span.text.len());
             span.text.truncate(span.text.len() - removed);
@@ -445,14 +444,6 @@ impl RichText {
                 style,
                 formula: None,
             });
-        }
-    }
-
-    fn push_span(&mut self, span: StyledSpan) {
-        if span.formula.is_none() {
-            self.push(span.text, span.style);
-        } else {
-            self.spans.push(span);
         }
     }
 
@@ -972,10 +963,17 @@ pub(crate) fn shaping_spans(text: &RichText, font_size: i32) -> Vec<(StyledSpan,
     clusters(text)
         .chunk_by(|left, right| left.first_span == right.first_span)
         .map(|run| {
-            let mut first = run[0].spans[0].clone();
-            if first.formula.is_none() {
-                first.text = run.iter().map(|cluster| cluster.text.as_str()).collect();
-            }
+            let span = &run[0].spans[0];
+            let text = if span.formula.is_some() {
+                span.text.clone()
+            } else {
+                run.iter().map(|cluster| &*cluster.text).collect()
+            };
+            let first = StyledSpan {
+                text,
+                style: span.style,
+                formula: span.formula.clone(),
+            };
             let advance = run.iter().map(|cluster| cluster.advance(font_size)).sum();
             (first, advance, run[0].first_span)
         })
@@ -983,18 +981,31 @@ pub(crate) fn shaping_spans(text: &RichText, font_size: i32) -> Vec<(StyledSpan,
 }
 
 /// One Unicode grapheme (possibly spanning styles), or one indivisible formula.
-struct Cluster {
-    text: String,
-    spans: Vec<StyledSpan>,
+/// Borrows its text: copying spans for every character cost more than
+/// measuring them.
+struct Cluster<'a> {
+    /// The grapheme, or a formula's whole source.
+    text: Cow<'a, str>,
+    /// The spans it takes text from; the first one's style and formula rule.
+    spans: &'a [StyledSpan],
+    /// Where it starts in the first of `spans` and ends in the last.
+    start: usize,
+    end: usize,
     first_span: usize,
+    /// The formula clipped to a line it is too wide for.
+    clipped: Option<Rc<Formula>>,
 }
 
-impl Cluster {
+impl Cluster<'_> {
+    fn formula(&self) -> Option<&Rc<Formula>> {
+        self.clipped.as_ref().or(self.spans[0].formula.as_ref())
+    }
+
     fn advance(&self, font_size: i32) -> i64 {
         if self.text.ends_with('\n') {
             return 0;
         }
-        self.spans[0].formula.as_ref().map_or_else(
+        self.formula().map_or_else(
             || cluster_advance(&self.text, self.spans[0].style, font_size),
             |formula| {
                 i64::from(dimension_ceiling(
@@ -1003,9 +1014,31 @@ impl Cluster {
             },
         )
     }
+
+    fn push_to(&self, line: &mut RichText) {
+        let style = self.spans[0].style;
+        if let Some(formula) = self.formula() {
+            line.spans.push(StyledSpan {
+                text: self.text.clone().into_owned(),
+                style,
+                formula: Some(Rc::clone(formula)),
+            });
+            return;
+        }
+        let last = self.spans.len() - 1;
+        for (index, span) in self.spans.iter().enumerate() {
+            let from = if index == 0 { self.start } else { 0 };
+            let to = if index == last {
+                self.end
+            } else {
+                span.text.len()
+            };
+            line.push(&span.text[from..to], span.style);
+        }
+    }
 }
 
-fn clusters(text: &RichText) -> Vec<Cluster> {
+fn clusters(text: &RichText) -> Vec<Cluster<'_>> {
     // NUL is a grapheme boundary on both sides, so math stays atomic.
     let visible: String = text
         .spans
@@ -1023,40 +1056,44 @@ fn clusters(text: &RichText) -> Vec<Cluster> {
     visible
         .graphemes(true)
         .map(|grapheme| {
+            let (first_span, start) = (index, offset);
+            let (mut last, mut end) = (index, offset);
             let mut remaining = grapheme.len();
-            let mut cluster = Cluster {
-                text: String::new(),
-                spans: Vec::new(),
-                first_span: index,
-            };
             while remaining > 0 {
                 let span = &text.spans[index];
                 // A formula's NUL stands for its whole source.
-                let (taken, part) = if span.formula.is_some() {
-                    (1, span.text.as_str())
+                let taken = if span.formula.is_some() {
+                    1
                 } else {
-                    let taken = remaining.min(span.text.len() - offset);
-                    (taken, &span.text[offset..offset + taken])
+                    remaining.min(span.text.len() - offset)
                 };
-                cluster.text.push_str(part);
-                cluster.spans.push(StyledSpan {
-                    text: part.to_owned(),
-                    style: span.style,
-                    formula: span.formula.clone(),
-                });
                 remaining -= taken;
                 offset += taken;
+                (last, end) = (index, offset);
                 if span.formula.is_some() || offset == span.text.len() {
                     index += 1;
                     offset = 0;
                 }
             }
-            cluster
+            let spans = &text.spans[first_span..=last];
+            let text = match spans {
+                [span] if span.formula.is_some() => Cow::Borrowed(span.text.as_str()),
+                [span] => Cow::Borrowed(&span.text[start..end]),
+                _ => Cow::Owned(grapheme.to_owned()),
+            };
+            Cluster {
+                text,
+                spans,
+                start,
+                end,
+                first_span,
+                clipped: None,
+            }
         })
         .collect()
 }
 
-fn clusters_width(clusters: &[Cluster], font_size: i32) -> i32 {
+fn clusters_width(clusters: &[Cluster<'_>], font_size: i32) -> i32 {
     clusters
         .iter()
         .map(|cluster| cluster.advance(font_size))
@@ -1080,7 +1117,7 @@ fn line_break(advances: impl Iterator<Item = i64>, budget: i32) -> Option<usize>
 
 /// Whether `cluster` is an underscore in Rust source, after which an
 /// identifier too long for its line breaks without a hyphen.
-fn underscore_in_code(cluster: &Cluster) -> bool {
+fn underscore_in_code(cluster: &Cluster<'_>) -> bool {
     cluster.text == "_" && cluster.spans[0].style.code
 }
 
@@ -1091,9 +1128,12 @@ pub(crate) fn wrap_text(text: &RichText, budget: i32, font_size: i32) -> Vec<Ric
     let mut all = clusters(text);
     for cluster in &mut all {
         if cluster.advance(font_size) > i64::from(budget) * TEXT_ADVANCE_SCALE
-            && let Some(formula) = &mut cluster.spans[0].formula
+            && let Some(formula) = &cluster.spans[0].formula
         {
-            Rc::make_mut(formula).clip_width = Some(budget.max(1));
+            cluster.clipped = Some(Rc::new(Formula {
+                clip_width: Some(budget.max(1)),
+                ..Formula::clone(formula)
+            }));
         }
     }
 
@@ -1148,12 +1188,10 @@ pub(crate) fn wrap_text(text: &RichText, budget: i32, font_size: i32) -> Vec<Ric
     lines
 }
 
-fn line(clusters: &[Cluster]) -> RichText {
+fn line(clusters: &[Cluster<'_>]) -> RichText {
     let mut line = RichText::default();
     for cluster in clusters {
-        for span in &cluster.spans {
-            line.push_span(span.clone());
-        }
+        cluster.push_to(&mut line);
     }
     line.finish();
     line

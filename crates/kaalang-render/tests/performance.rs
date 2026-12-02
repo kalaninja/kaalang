@@ -8,7 +8,8 @@ use kaalang_testing::{
 };
 
 // Every timing below was measured on an Intel Core i7-12800H efficiency core at
-// 1.8 GHz, with Turbo Boost disabled and the `performance` platform profile.
+// 1.8 GHz, with Turbo Boost disabled, the `performance` governor, and the
+// `balanced` platform profile.
 
 /// The bound on building and compacting one generated probe, against a worst
 /// measured figure of about 1.4 s.

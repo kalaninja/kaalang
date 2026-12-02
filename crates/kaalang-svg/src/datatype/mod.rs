@@ -1,8 +1,6 @@
-use std::num::NonZeroUsize;
+use std::{num::NonZeroUsize, ops::Range};
 
-use kaalang_compiler::{Annotation, Field, NamedPath, SourceField, SourceType, TypeForm};
-use proc_macro2::Span;
-use syn::ext::IdentExt;
+use kaalang_model::{Field, NamedPath, Position, SourceType, TypeForm};
 
 use crate::{
     CardError, Hotspot, RenderError, TypeCard, validate_description, validate_label,
@@ -45,7 +43,7 @@ struct Card {
     /// The caller's name for the type, then its generics as declared.
     name: String,
     /// The type's own name in its declaration.
-    name_span: Span,
+    name_range: Range<usize>,
     /// The type's visibility marker, drawn before the name.
     marker: char,
     /// The declaration form and, except on an alias, its representation.
@@ -94,7 +92,7 @@ struct Tile {
     paths: Vec<NamedPath>,
     description: Option<String>,
     /// The relationship's target, with where it names its type.
-    target: Option<(String, Span)>,
+    target: Option<(String, Range<usize>)>,
     /// Whether a line leaves this tile for the focus.
     drawn: bool,
 }
@@ -114,58 +112,55 @@ fn read(card: &TypeCard<'_>) -> Result<Card, RenderError> {
 
     let read = Card {
         name: format!("{}{}", card.header, ty.generics),
-        name_span: ty.name.span(),
-        marker: visibility_marker(&ty.visibility),
+        name_range: ty.name_range.clone(),
+        marker: visibility_marker(ty.visibility),
         kind: kind(ty),
-        description: ty.declaration.description.clone(),
+        description: ty.description.clone(),
         structure,
     };
-    validate(&read, &ty.path, ty.span)?;
+    validate(&read, &ty.path, ty.position)?;
     Ok(read)
 }
 
 /// The card's structure: each tile with the field the compiler read for it.
 fn structure(ty: &SourceType, drawn: &[usize]) -> Structure {
-    let tile = |index, label, field: &SourceField, description| {
+    let tile = |index, label, field: &Field| {
         let relationship = field.relationship.map(|at| (at, &ty.relationships[at]));
         Tile {
             index,
             label,
             ty: field.ty.clone(),
             paths: field.paths.clone(),
-            description,
+            description: field.description.clone(),
             drawn: relationship.is_some_and(|(at, _)| drawn.contains(&at)),
-            target: relationship
-                .map(|(_, relationship)| (relationship.target.clone(), relationship.target_span)),
+            target: relationship.map(|(_, relationship)| {
+                (
+                    relationship.target.clone(),
+                    relationship.target_range.clone(),
+                )
+            }),
         }
     };
-    let mut read = ty.fields.iter().enumerate();
+    // A tile's index counts the fields before it in source order.
+    let mut index = 0..;
     let mut tiles = |fields: &[Field], in_variant: bool| -> Vec<Tile> {
         fields
             .iter()
             .enumerate()
             .map(|(position, field)| {
-                let (index, read) = read.next().expect("each field has its authored type");
-                let description = match &field.annotation {
-                    None => None,
-                    Some(Annotation::Value(description)) => Some(description.clone()),
-                    Some(Annotation::Refer(relationship)) => Some(relationship.description.clone()),
-                };
-                let name = field
-                    .name
-                    .as_ref()
-                    .map_or_else(|| position.to_string(), |name| name.unraw().to_string());
+                let index = index.next().expect("the count is unbounded");
+                let name = field.name.clone().unwrap_or_else(|| position.to_string());
                 // A variant's fields take the enum's visibility.
                 let label = if in_variant {
                     name
                 } else {
-                    with_visibility(&field.visibility, &name)
+                    with_visibility(field.visibility, &name)
                 };
-                tile(index, Some(label), read, description)
+                tile(index, Some(label), field)
             })
             .collect()
     };
-    match &ty.declaration.form {
+    match &ty.form {
         TypeForm::Struct(fields) | TypeForm::Union(fields) if fields.is_empty() => Structure::Empty,
         TypeForm::Struct(fields) => Structure::Row(tiles(fields, false)),
         TypeForm::Union(fields) => Structure::Stack(tiles(fields, false)),
@@ -174,27 +169,24 @@ fn structure(ty: &SourceType, drawn: &[usize]) -> Structure {
             variants
                 .iter()
                 .map(|variant| VariantTile {
-                    name: variant.name.unraw().to_string(),
+                    name: variant.name.clone(),
                     case: variant.case.clone(),
                     tiles: tiles(&variant.fields, true),
                 })
                 .collect(),
         ),
-        TypeForm::Alias(_, relationship) => {
-            let description = relationship.as_ref().map(|it| it.description.clone());
-            Structure::Stack(vec![tile(0, None, &ty.fields[0], description)])
-        }
+        TypeForm::Alias(right) => Structure::Stack(vec![tile(0, None, right)]),
     }
 }
 
 /// `struct · repr(C)`: the form, and the representation Rust's `repr`
 /// attributes give it, or the form alone for the default.
 fn kind(ty: &SourceType) -> String {
-    let form = match &ty.declaration.form {
+    let form = match &ty.form {
         TypeForm::Struct(_) => "struct",
         TypeForm::Enum(_) => "enum",
         TypeForm::Union(_) => "union",
-        TypeForm::Alias(..) => return "type alias".to_owned(),
+        TypeForm::Alias(_) => return "type alias".to_owned(),
     };
     if ty.representations.is_empty() {
         return form.to_owned();
@@ -203,7 +195,7 @@ fn kind(ty: &SourceType) -> String {
 }
 
 /// Checks every text the card shows for characters XML 1.0 cannot represent.
-fn validate(card: &Card, path: &str, span: Span) -> Result<(), RenderError> {
+fn validate(card: &Card, path: &str, at: Position) -> Result<(), RenderError> {
     let tiles = card.structure.tiles();
     let variants: &[VariantTile] = match &card.structure {
         Structure::Variants(variants) => variants,
@@ -218,7 +210,7 @@ fn validate(card: &Card, path: &str, span: Span) -> Result<(), RenderError> {
             tile.label.iter().chain([&tile.ty]).chain(target)
         }));
     for label in labels {
-        validate_label(label, span, format!("label of type `{path}`"))?;
+        validate_label(label, at, format!("label of type `{path}`"))?;
     }
     let descriptions = card
         .description
@@ -226,7 +218,7 @@ fn validate(card: &Card, path: &str, span: Span) -> Result<(), RenderError> {
         .chain(variants.iter().flat_map(|variant| &variant.case))
         .chain(tiles.iter().flat_map(|tile| &tile.description));
     for description in descriptions {
-        validate_description(description, span, format!("description of type `{path}`"))?;
+        validate_description(description, at, format!("description of type `{path}`"))?;
     }
     Ok(())
 }

@@ -1,7 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use kaalang_compiler::{
-    Arrangement, ArrangementChecks, Flow,
+use kaalang_arrange::ArrangementChecks;
+use kaalang_model::{
+    Arrangement, Flow,
     topology::{Connection, Topology, Vertex},
 };
 
@@ -25,12 +26,12 @@ impl<'a> ArrangementVerifier<'a> {
         let body_vertices = topology
             .cycles
             .iter()
-            .map(|cycle| (cycle.header, topology.body_vertices(flow, cycle.header)))
+            .map(|cycle| (cycle.header, topology.body_vertices(cycle.header)))
             .collect();
         Self {
             checks: ArrangementChecks::new(flow, topology),
             topology,
-            bodies: cycle::Bodies::of(flow, topology),
+            bodies: cycle::Bodies::of(topology),
             body_vertices,
         }
     }
@@ -47,9 +48,23 @@ impl<'a> ArrangementVerifier<'a> {
     pub fn normalize(&self, arrangement: Arrangement) -> Result<Arrangement, String> {
         self.checks
             .verify_placement(&arrangement, |edge| self.bodies.completes_a_boundary(edge))?;
+        self.normalize_placed(arrangement)
+    }
+
+    /// [`Self::normalize`] for a candidate [`Self::places`] has accepted.
+    pub(crate) fn normalize_placed(&self, arrangement: Arrangement) -> Result<Arrangement, String> {
         self.checks.normalize_geometry(arrangement, |geometry| {
             self.bodies.verify(self.topology, geometry)
         })
+    }
+
+    /// Whether `arrangement` keeps the placement rules [`Self::normalize`]
+    /// checks first. They read ranks, columns and branch offsets, never routes
+    /// or lanes.
+    pub(crate) fn places(&self, arrangement: &Arrangement) -> bool {
+        self.checks
+            .verify_placement(arrangement, |edge| self.bodies.completes_a_boundary(edge))
+            .is_ok()
     }
 
     /// Whether this relation may rise beside a cycle whose boundary it leaves.

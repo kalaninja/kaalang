@@ -3,8 +3,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::{
-    model::Flow,
+use kaalang_model::{
+    Flow,
     topology::{Connection, ExitId, NodeId, Source, Topology, Vertex},
 };
 

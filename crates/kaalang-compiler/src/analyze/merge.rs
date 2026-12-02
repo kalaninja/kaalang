@@ -10,8 +10,9 @@ use proc_macro2::Ident;
 use syn::{Error, Result};
 
 use super::{comparison, frame::Frames};
-use crate::model::{
-    BlockKind, BranchSelection, Execution, ExecutionOutcome, Flow, Passes, ProducerId, WireMerge,
+use crate::{
+    BlockKind, ProducerId,
+    model::{BranchSelection, Execution, ExecutionOutcome, Flow, Passes, WireMerge},
 };
 
 pub(super) fn flow(
@@ -503,8 +504,9 @@ mod tests {
 
     use super::{collect, completion, completion_at};
     use crate::{
-        Execution, Flow, ProducerId, WireMerge, analyze::only_difference, build,
-        tests::message as error,
+        Execution, Flow, ProducerId, WireMerge,
+        analyze::only_difference,
+        tests::{build, message as error},
     };
 
     fn merge(function: &ItemFn, wire: &str) -> WireMerge {

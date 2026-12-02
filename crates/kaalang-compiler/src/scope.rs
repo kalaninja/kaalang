@@ -7,7 +7,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use proc_macro2::Ident;
 use syn::{Error, Result};
 
-use crate::model::{BlockKind, Flow, FlowKind, Input};
+use crate::{
+    BlockKind,
+    model::{Flow, FlowKind, Input},
+};
 
 #[derive(Default)]
 struct Scope {

@@ -1,7 +1,8 @@
 //! Canonical numbering for arrangement columns and routing lanes.
 
+use kaalang_model::topology::Vertex;
+
 use super::{Arrangement, RunLine};
-use crate::topology::Vertex;
 
 pub(super) fn arrangement(built: &mut Arrangement) {
     // Normalization runs for every compaction candidate, so plain integer
@@ -80,7 +81,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     use super::*;
-    use crate::construct::{Route, Run};
+    use crate::{Route, Run};
 
     #[test]
     fn normalization_keeps_a_bend_above_a_junction_with_a_straight_arrival() {

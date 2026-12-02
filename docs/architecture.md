@@ -3,12 +3,18 @@
 ## Repository
 
 - `crates/kaalang-compiler/` parses and resolves flows into the shared validated
-  semantic model, decides the diagram, exposes its common arrangement checks,
-  and lowers the verified plan to Rust. It also parses type declarations and
-  expands datatypes. Behind its `source` feature it reads flows and types from
-  the text of a file for the renderers, which read no source themselves, says
-  what each drawn element of a flow or a type stands for there, and lists where
-  each flow and type is declared.
+  semantic model, projects its topology, has `kaalang-arrange` decide the
+  diagram, and lowers the verified plan to Rust. It also parses type
+  declarations and expands datatypes. Behind its `source` feature it reads flows
+  and types from the text of a file for the renderers, which read no source
+  themselves, says what each drawn element of a flow or a type stands for there,
+  and lists where each flow and type is declared.
+- `crates/kaalang-model/` holds the plain data, with no syntax trees or spans,
+  the compiler hands the renderers: a flow as its diagram reads it, the topology
+  it projects to, its arrangement, and the geometry both are checked with, where
+  its parts stand in its source, and a type as its card reads it.
+- `crates/kaalang-arrange/` decides a topology's arrangement and exposes the
+  arrangement checks every renderer shares.
 - `crates/kaalang-workspace/` reads a Cargo workspace for the diagrams: its
   targets in the order their cards stand, which file a module declaration loads,
   each target's module tree, and how Rust paths resolve across those trees. The
@@ -61,16 +67,16 @@ stay in the ignored `.cache/`, and the VS Code extension's dependencies in
 
 ## Compiler steps
 
-| Step    | Implementation                                                                                                                                   | Algorithm                                                                                                                                                                                                    | Artifact                                                                                         |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| Parse   | [`parse/`](../crates/kaalang-compiler/src/parse/mod.rs)                                                                                          | Validate each statement locally, flatten cycle bodies in source order, append the implicit end block.                                                                                                        | Parsed `Flow`.                                                                                   |
-| Scope   | [`scope.rs`](../crates/kaalang-compiler/src/scope.rs)                                                                                            | Give cycle-local wires unique internal keys while retaining authored spellings; record the outer wires each cycle body captures.                                                                             | Scoped `Flow`.                                                                                   |
-| Resolve | [`resolve.rs`](../crates/kaalang-compiler/src/resolve.rs)                                                                                        | Check that every capture names an earlier producer and that declarations and mutability agree.                                                                                                               | Wire-validated `Flow`.                                                                           |
-| Analyze | [`analyze/`](../crates/kaalang-compiler/src/analyze/mod.rs), [`symbolic/validate.rs`](../crates/kaalang-compiler/src/symbolic/validate.rs)       | Validate reachability, captures, branch participation, placement, merges, and convergence over enumerated histories or exact execution conditions.                                                           | `Executions`, `Vec<WireMerge>`, and `Vec<ConvergenceGroup>`.                                     |
-| Plan    | [`plan/`](../crates/kaalang-compiler/src/plan/mod.rs), [`symbolic/plan/`](../crates/kaalang-compiler/src/symbolic/plan/mod.rs)                   | Build a nested branch/join plan; independently replay it over the complete execution domain using the selected representation.                                                                               | `ExecutionPlan`, packaged with preceding artifacts as `Analysis`.                                |
-| Project | [`topology/`](../crates/kaalang-compiler/src/topology/mod.rs), [`symbolic/projection.rs`](../crates/kaalang-compiler/src/symbolic/projection.rs) | Build nodes, exits, junctions, cycle boundaries, for-entry and for-end nodes, connections, back edges, and placement-only order. Preserve per-history transitive reduction when taking the connection union. | `Topology`.                                                                                      |
-| Arrange | [`construct/`](../crates/kaalang-compiler/src/construct/mod.rs)                                                                                  | Find abstract ranks, columns, corridors, lanes, and cycle contours; independently verify the witness.                                                                                                        | Verified `Arrangement`; `build` packages it with `Analysis` and `Topology` as a `SemanticModel`. |
-| Lower   | [`codegen/`](../crates/kaalang-compiler/src/codegen/mod.rs)                                                                                      | Emit hygienic Rust from the verified execution plan.                                                                                                                                                         | Lowered `ItemFn`.                                                                                |
+| Step    | Implementation                                                                                                                                   | Algorithm                                                                                                                                                                                                    | Artifact                                                                                             |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| Parse   | [`parse/`](../crates/kaalang-compiler/src/parse/mod.rs)                                                                                          | Validate each statement locally, flatten cycle bodies in source order, append the implicit end block.                                                                                                        | Parsed `Flow`.                                                                                       |
+| Scope   | [`scope.rs`](../crates/kaalang-compiler/src/scope.rs)                                                                                            | Give cycle-local wires unique internal keys while retaining authored spellings; record the outer wires each cycle body captures.                                                                             | Scoped `Flow`.                                                                                       |
+| Resolve | [`resolve.rs`](../crates/kaalang-compiler/src/resolve.rs)                                                                                        | Check that every capture names an earlier producer and that declarations and mutability agree.                                                                                                               | Wire-validated `Flow`.                                                                               |
+| Analyze | [`analyze/`](../crates/kaalang-compiler/src/analyze/mod.rs), [`symbolic/validate.rs`](../crates/kaalang-compiler/src/symbolic/validate.rs)       | Validate reachability, captures, branch participation, placement, merges, and convergence over enumerated histories or exact execution conditions.                                                           | `Executions`, `Vec<WireMerge>`, and `Vec<ConvergenceGroup>`.                                         |
+| Plan    | [`plan/`](../crates/kaalang-compiler/src/plan/mod.rs), [`symbolic/plan/`](../crates/kaalang-compiler/src/symbolic/plan/mod.rs)                   | Build a nested branch/join plan; independently replay it over the complete execution domain using the selected representation.                                                                               | `ExecutionPlan`, packaged with preceding artifacts as `Analysis`.                                    |
+| Project | [`topology/`](../crates/kaalang-compiler/src/topology/mod.rs), [`symbolic/projection.rs`](../crates/kaalang-compiler/src/symbolic/projection.rs) | Build nodes, exits, junctions, cycle boundaries, for-entry and for-end nodes, connections, back edges, and placement-only order. Preserve per-history transitive reduction when taking the connection union. | `Topology`.                                                                                          |
+| Arrange | [`kaalang-arrange`](../crates/kaalang-arrange/src/lib.rs)                                                                                        | Find abstract ranks, columns, corridors, lanes, and cycle contours; independently verify the witness.                                                                                                        | Verified `Arrangement`; `build` packages it with the drawn flow and `Topology` as a `SemanticModel`. |
+| Lower   | [`codegen/`](../crates/kaalang-compiler/src/codegen/mod.rs)                                                                                      | Emit hygienic Rust from the verified execution plan.                                                                                                                                                         | Lowered `ItemFn`.                                                                                    |
 
 [`analyze`](../crates/kaalang-compiler/src/lib.rs) returns an `Analysis` with a
 verified plan without checking diagram realizability. `expand` checks the
@@ -119,14 +125,14 @@ preparation's transitions before the final pass checks usage.
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Split   | [`parse/stage.rs`](../crates/kaalang-compiler/src/parse/stage.rs)                                                                                                                  | [RFC 0006 §2](rfcs/0006-stages.md#2-preparation-and-stage-declarations)                                                              |
 | Analyze | [`stage.rs`](../crates/kaalang-compiler/src/stage.rs)                                                                                                                              | [RFC 0006 §6.1](rfcs/0006-stages.md#61-finite-analysis), [RFC 0007 §5.1](rfcs/0007-language-refinements.md#51-finite-cycle-analysis) |
-| Arrange | [`topology/stage.rs`](../crates/kaalang-compiler/src/topology/stage.rs), [`construct/stage.rs`](../crates/kaalang-compiler/src/construct/stage.rs)                                 | [RFC 0006 §7.4](rfcs/0006-stages.md#74-composition-and-completion)                                                                   |
+| Arrange | [`topology/stage.rs`](../crates/kaalang-compiler/src/topology/stage.rs), [`stage.rs`](../crates/kaalang-arrange/src/stage.rs)                                                      | [RFC 0006 §7.4](rfcs/0006-stages.md#74-composition-and-completion)                                                                   |
 | Lower   | [`codegen/stage.rs`](../crates/kaalang-compiler/src/codegen/stage.rs)                                                                                                              | [RFC 0006 §6.2](rfcs/0006-stages.md#62-rust-lowering)                                                                                |
 | Compose | [`flow/layout/staged.rs`](../crates/kaalang-svg/src/flow/layout/staged.rs), after [`kaalang-render`](../crates/kaalang-render/src/stage.rs) cuts an empty preparation to its start | [RFC 0006 §7](rfcs/0006-stages.md#7-visual-representation)                                                                           |
 
 ## Arrangement search
 
-[`construct/`](../crates/kaalang-compiler/src/construct/mod.rs) runs the
-decision procedure of
+[`kaalang-arrange`](../crates/kaalang-arrange/src/lib.rs) runs the decision
+procedure of
 [RFC 0003 §2.1](rfcs/0003-svg-renderer.md#21-the-decision-procedure) under the
 placement rules of
 [§2.2](rfcs/0003-svg-renderer.md#22-branch-and-case-placement), trying the
@@ -138,8 +144,8 @@ and the for cycle placement of
 constraint contradictions can reject a topology before the sweep.
 
 The separate exhaustive procedure under
-[`construct/tests/reference.rs`](../crates/kaalang-compiler/src/construct/tests/reference.rs)
-is a test oracle, not a runtime fallback. It shares topology facts and the
+[`tests/reference.rs`](../crates/kaalang-arrange/src/tests/reference.rs) is a
+test oracle, not a runtime fallback. It shares topology facts and the
 independent verifier with production, not transitions, pruning, column solver or
 reconstruction. Positive-only preliminary attempts speed up witness discovery;
 their exhaustion always falls through to the full enumeration. A bound on the
@@ -166,8 +172,8 @@ optimization, not the search: a state it does not hold is explored again.
 
 `kaalang-render`'s
 [`ArrangementVerifier`](../crates/kaalang-render/src/verify/mod.rs) checks each
-compaction candidate with the compiler's shared arrangement checks and the
-cycle-boundary checks.
+compaction candidate with the shared arrangement checks of `kaalang-arrange` and
+the cycle-boundary checks.
 
 | Step                | Implementation                                                                                                     | Artifact                           | Specified by                                                                                                                                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -181,27 +187,27 @@ Before these steps, the compiler's
 [`SourceFile`](../crates/kaalang-compiler/src/source/mod.rs) parses the Rust
 file, removes what the compilation target does not compile, takes the flow at
 the position the caller selected, builds its model, and cuts the text the
-diagram quotes from its signature. The entry point
-[`render_flow`](../crates/kaalang-svg/src/lib.rs) takes that flow. `kaalang-svg`
-reports a label's position from the span it received, with the compiler's
-`line_and_column`. Positions need the compiler's `source` feature, which the
-macro leaves off, since rustc gives it tokens.
+diagram quotes from its signature, with the `Places` of each local flow: where
+its labels stand, as lines and columns, and what its nodes, calls, bindings and
+captures stand for, as byte ranges of the text as given. The entry point
+[`render_flow`](../crates/kaalang-svg/src/lib.rs) takes that flow. Places need
+the compiler's `source` feature, which the macro leaves off, since rustc gives
+it tokens.
 
 Between verification and serialization `kaalang-svg` reads the hotspots it
 returns beside the SVG from the verified scene in
-[`flow/navigation.rs`](../crates/kaalang-svg/src/flow/navigation.rs). What a
-node draws, where a producer binds its wire, and what a `return` hands to end
+[`flow/navigation.rs`](../crates/kaalang-svg/src/flow/navigation.rs), each with
+its range from the places. What a node draws and where a producer binds its wire
 are the compiler's facts, in
 [`source/spans.rs`](../crates/kaalang-compiler/src/source/spans.rs), and so is
 the ribbon of each connection and merge, in
 [`source/ribbons.rs`](../crates/kaalang-compiler/src/source/ribbons.rs). Neither
-crate decides what a click does: that is the reader's. `Captions` keeps, with
-every list of wire names a label draws, where each producer binds its wire; a
-wire label records which list it draws, and the label module finds each name's
-rectangle on its lines. `SourceFile::range` turns a hotspot's span into bytes of
-the text as given. A caller names a cycle by where its attribute starts in those
-bytes: `SourceFile::flow` collapses the cycles named so, and
-`SourceFlow::cycles` lists every cycle of the flow.
+crate decides what a click does: that is the reader's. `Captions` keeps the
+producer of every wire name a label draws; a wire label records which list it
+draws, and the label module finds each name's rectangle on its lines. A caller
+names a cycle by where its attribute starts in bytes of the text as given:
+`SourceFile::flow` collapses the cycles named so, and `SourceFlow::cycles` lists
+every cycle of the flow.
 
 ## Type diagrams
 
@@ -244,13 +250,12 @@ set, and what the editor knows. The page decides when to ask: for the set on a
 new document and once changes pause, and for the references again after that
 pause when the host has reported a change the engine may answer otherwise.
 Between calls the bindings keep what the last type drawing's referring texts
-gave, and release the texts they read once the stale ones pass
-`STALE_TEXT_LIMIT`; since WebAssembly memory never shrinks, the page starts
-another worker once the module has held more than `WORKER_MEMORY_LIMIT` through
-a pause of `WORKER_IDLE`. In both hosts a worker runs the bindings' module-tree
-jobs through [`module-jobs.mjs`](../ide/page/module-jobs.mjs); the bindings join
-a module's path themselves, on the host's system, and a host gives only
-file-system calls.
+gave, which holds no span, and release every text they read; since WebAssembly
+memory never shrinks, the page starts another worker once the module has held
+more than `WORKER_MEMORY_LIMIT` through a pause of `WORKER_IDLE`. In both hosts
+a worker runs the bindings' module-tree jobs through
+[`module-jobs.mjs`](../ide/page/module-jobs.mjs); the bindings join a module's
+path themselves, on the host's system, and a host gives only file-system calls.
 
 In VS Code, [`ide/vscode/`](../ide/vscode/src/target.ts) takes that set from
 rust-analyzer, whose status report gives the set of each crate a file belongs
@@ -304,10 +309,10 @@ built against, which `just ide rustrover-test` checks, and CI does not build it.
 ## Performance budgets
 
 Each crate bounds the stages it owns: `kaalang-compiler` analysis, topology
-construction, and lowering to Rust; `kaalang-render` structural compaction; and
-`kaalang-svg` measurement and serialization. The compiler and SVG corpus budgets
-share one harness for warm-up, measurement, statistics, and the aggregate and
-per-item checks.
+projection, the arrangement search it runs from `kaalang-arrange`, and lowering
+to Rust; `kaalang-render` structural compaction; and `kaalang-svg` measurement
+and serialization. The compiler and SVG corpus budgets share one harness for
+warm-up, measurement, statistics, and the aggregate and per-item checks.
 
 The fixture corpus is read from the checked-in test fixtures, so it grows with
 the language. Ordinary and stress fixtures run in separate corpus tests, each

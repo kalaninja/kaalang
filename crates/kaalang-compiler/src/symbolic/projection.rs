@@ -300,7 +300,7 @@ impl Executions {
                 let adjacent = self.conditions.and(next_when, self.runs[next]);
                 if self.has(adjacent) {
                     let destination = crate::topology::destination(model, structural, next);
-                    topology.order_iteration_ends(target..end, destination);
+                    crate::topology::order_iteration_ends(topology, target..end, destination);
                 }
                 next_when = self.conditions.minus(next_when, self.runs[next]);
             }

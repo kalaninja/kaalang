@@ -3,7 +3,7 @@
 use proc_macro2::Span;
 use syn::{Error, ItemFn, ReturnType, spanned::Spanned};
 
-use crate::model::{Block, BlockKind};
+use crate::{BlockKind, model::Block};
 
 /// Builds the completion boundary no flow author writes. Its span is the
 /// declared return type, or the flow name when the flow returns unit.

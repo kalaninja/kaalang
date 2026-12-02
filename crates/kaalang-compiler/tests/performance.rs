@@ -44,7 +44,8 @@ fn cost(function: &ItemFn) -> Option<Cost> {
 }
 
 // Every timing below was measured on an Intel Core i7-12800H efficiency core at
-// 1.8 GHz, with Turbo Boost disabled and the `performance` platform profile.
+// 1.8 GHz, with Turbo Boost disabled, the `performance` governor, and the
+// `balanced` platform profile.
 
 /// Per-flow allowance over the ordinary corpus, whose median serial pass took
 /// about 4.4 ms a flow.
@@ -91,7 +92,7 @@ const CYCLIC_ANALYSIS_BUDGET: Duration = Duration::from_secs(16);
 /// median of about 14.8 s.
 const STAGED_ANALYSIS_BUDGET: Duration = Duration::from_secs(32);
 /// The bound on the diagram decision for a generated probe, against a worst
-/// measured figure of about 460 ms.
+/// measured figure of about 445 ms.
 const GENERATED_DIAGRAM_DECISION_BUDGET: Duration = Duration::from_secs(3);
 fn check_compiler_corpus_budgets(
     label: &str,

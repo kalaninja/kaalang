@@ -1,38 +1,83 @@
 use std::collections::BTreeSet;
 
-pub(super) use kaalang_testing::shapes::cycle_routes;
-use kaalang_testing::shapes::{
-    alternative_bodies, cycle_shapes, declared_domain, flat_bodies, nested, question_shapes,
-    staged_shapes,
+use kaalang_model::{
+    Flow, SemanticModel,
+    topology::{Connection, Destination, ExitId, NodeId, Source, Topology, Vertex},
 };
-
-use super::{Arrangement, Contour, Side, place, verify};
-use crate::{
-    model::{Flow, WireMerge},
-    tests::model,
-    topology::{ExitId, NodeId, Source, Topology, Vertex, linked},
+use kaalang_testing::{
+    ItemFn, first_flow, function, kaalang_compiler as compiler,
+    shapes::{
+        alternative_bodies, cycle_shapes, declared_domain, flat_bodies, nested, question_shapes,
+        staged_shapes,
+    },
 };
+pub(super) use kaalang_testing::{corpus::flow_named as fixture, shapes::cycle_routes};
 
-/// The deciding sweep's checked arrangement for one flow, or the message of
-/// the topology it refuses. An internal refusal, which includes an arrangement
-/// the sweep's own check rejects, is a defect and panics with `label`.
-fn swept(
-    label: &str,
-    flow: &Flow,
-    merges: &[WireMerge],
-    topology: &Topology,
-) -> Result<Arrangement, String> {
-    match super::sweep::search(flow, merges, topology) {
+use super::{Arrangement, Contour, Refusal, Side, place, verify};
+
+/// The compiler's model of one flow, each part's arrangement, expanded and with
+/// every cycle collapsed, constructed again by this test build: its preferred
+/// search fails on a disagreement with the checks, where the compiler's falls
+/// back to the sweep.
+pub(super) fn build(function: &ItemFn) -> Result<SemanticModel, String> {
+    let model = compiler::build(function).map_err(|error| error.to_string())?;
+    let collapsed =
+        compiler::build_with_options(function, &|_| true).map_err(|error| error.to_string())?;
+    let parts = std::iter::once(&model).chain(&model.stages);
+    for part in parts.chain(std::iter::once(&collapsed).chain(&collapsed.stages)) {
+        let arrangement = super::construct(&part.flow, &part.topology)
+            .expect("the compiler's build constructed it");
+        assert!(
+            arrangement == part.arrangement,
+            "both builds construct alike"
+        );
+    }
+    Ok(model)
+}
+
+/// The validated model of one inline flow.
+pub(super) fn model(source: &str) -> SemanticModel {
+    build(&function(source).expect("the flow parses")).expect("the flow is valid")
+}
+
+/// A topology of block nodes joined by one connection per pair, indexed like a
+/// projected one. Only tests need it: they check what happens to shapes the
+/// projection never produces, such as a cycle.
+pub(super) fn linked(pairs: &[(usize, usize)]) -> Topology {
+    let mut topology = Topology::default();
+    topology.connections = pairs
+        .iter()
+        .map(|&(from, to)| Connection {
+            source: Source::Exit(ExitId::of(NodeId::Block(from))),
+            destination: Destination::Node(NodeId::Block(to)),
+        })
+        .collect();
+    topology.vertices = pairs
+        .iter()
+        .flat_map(|&(from, to)| [from, to])
+        .map(|block| Vertex::Node(NodeId::Block(block)))
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
+    topology.index();
+    topology
+}
+
+/// The deciding sweep's checked arrangement for one flow, or the deepest vertex
+/// it placed before refusing the topology. An internal refusal, which includes
+/// an arrangement the sweep's own check rejects, is a defect and panics with
+/// `label`.
+fn swept(label: &str, flow: &Flow, topology: &Topology) -> Result<Arrangement, Option<Vertex>> {
+    match super::sweep::search(flow, topology) {
         Ok(built) => Ok(built),
-        Err(super::sweep::Refusal::Impossible(blocked)) => Err(blocked.message),
-        Err(super::sweep::Refusal::Internal(reason)) => panic!("{label}\n{reason}"),
+        Err(Refusal::Impossible { deepest }) => Err(deepest),
+        Err(Refusal::Internal(reason)) => panic!("{label}\n{reason}"),
     }
 }
 
 /// The parts the arrangement reads, so a test can rebuild a candidate.
 pub(super) struct Parts {
     pub(super) flow: Flow,
-    pub(super) merges: Vec<WireMerge>,
     pub(super) topology: Topology,
 }
 
@@ -42,15 +87,14 @@ pub(super) struct Parts {
 /// construction refuses — which is the set a decision test has to see.
 /// `None` means a rule other than realizability rejected the flow.
 pub(super) fn parts_of(source: &str) -> Option<Parts> {
-    parts_from(&syn::parse_str(source).ok()?)
+    parts_from(&function(source).ok()?)
 }
 
-pub(super) fn parts_from(function: &syn::ItemFn) -> Option<Parts> {
-    let analysis = crate::analyze(function).ok()?;
-    let topology = crate::project(&analysis, &|_| false);
+pub(super) fn parts_from(function: &ItemFn) -> Option<Parts> {
+    let analysis = compiler::analyze(function).ok()?;
+    let topology = compiler::project(&analysis, &|_| false);
     Some(Parts {
-        flow: analysis.flow,
-        merges: analysis.merges,
+        flow: analysis.drawn(),
         topology,
     })
 }
@@ -75,9 +119,8 @@ fn every_three_case_cycle_body_settles_the_same_way() {
         for second in ["repeat", "leave", "finish"] {
             for third in ["repeat", "leave", "finish"] {
                 let routes = [first, second, third];
-                let function: syn::ItemFn =
-                    syn::parse_str(&cycle_routes(&routes)).expect("the probe parses");
-                let drawn = crate::build(&function).is_ok();
+                let function = function(&cycle_routes(&routes)).expect("the probe parses");
+                let drawn = build(&function).is_ok();
                 assert_eq!(
                     drawn,
                     !refused.contains(&routes),
@@ -107,13 +150,13 @@ fn semantic_restrictions_keep_their_specific_diagnostics() {
         ),
     ] {
         let source = cycle_routes(&routes);
-        let function = syn::parse_str(&source).expect("the probe parses");
-        let built = crate::build(&function);
+        let function = function(&source).expect("the probe parses");
+        let built = build(&function);
         assert!(
             built.is_err(),
             "{routes:?} should have no conforming diagram"
         );
-        let message = built.err().expect("the flow is rejected").to_string();
+        let message = built.err().expect("the flow is rejected");
         assert!(
             message.contains(expected),
             "{routes:?}: expected {expected}, got {message}"
@@ -130,8 +173,8 @@ fn a_cycle_takes_the_clear_contour_whatever_the_preference() {
         (["repeat", "repeat", "leave"], Side::Left),
     ] {
         let source = cycle_routes(&routes);
-        let function = syn::parse_str(&source).expect("the probe parses");
-        let model = crate::build(&function).expect("the probe has a conforming diagram");
+        let function = function(&source).expect("the probe parses");
+        let model = build(&function).expect("the probe has a conforming diagram");
         assert_eq!(model.arrangement.contours[0].side, side, "{routes:?}");
     }
 }
@@ -286,7 +329,7 @@ fn the_verifier_rejects_every_mutation() {
         ["repeat", "repeat", "finish", "finish"].as_slice(),
     ] {
         let model = model(&cycle_routes(routes));
-        let flow = &model.analysis.flow;
+        let flow = &model.flow;
         let topology = &model.topology;
         let valid = &model.arrangement;
         verify::arrangement(flow, topology, valid).expect("the arrangement conforms");
@@ -335,8 +378,8 @@ fn the_construction_is_deterministic() {
 
 #[test]
 fn nested_exit_routes_merge_without_crossing_side_departures() {
-    let source = include_str!("../../../../kaalang/tests/flow/cycle/nested_exit_routes.rs");
-    let model = crate::build(&crate::tests::fixture(source, "nested_exit_routes")).unwrap();
+    let source = include_str!("../../../kaalang/tests/flow/cycle/nested_exit_routes.rs");
+    let model = build(&fixture(source, "nested_exit_routes")).unwrap();
     // The first exit reaches the shared wire merge in its own branch column.
     let outer_exit = model
         .topology
@@ -361,15 +404,11 @@ fn the_sweep_alone_draws_every_executable_fixture() {
     let corpus = corpus::corpus(Suite::All);
     corpus::assert_corpus_shape(&corpus, Suite::All);
     for (name, function, _) in corpus {
-        let model = crate::build(&function)
+        let model = build(&function)
             .unwrap_or_else(|error| panic!("{name}: executable fixture was rejected: {error}"));
-        swept(
-            &name,
-            &model.analysis.flow,
-            &model.analysis.merges,
-            &model.topology,
-        )
-        .unwrap_or_else(|blocked| panic!("{name}: the sweep refuses a drawable flow: {blocked}"));
+        swept(&name, &model.flow, &model.topology).unwrap_or_else(|blocked| {
+            panic!("{name}: the sweep refuses a drawable flow: {blocked:?}")
+        });
     }
 }
 
@@ -379,11 +418,11 @@ fn the_sweep_alone_draws_every_executable_fixture() {
 fn generated_alternative_outputs_draw_in_order_or_are_rejected_early() {
     let (mut drawn, mut rejected_earlier) = (0, 0);
     for source in alternative_bodies(2..=4) {
-        let function: syn::ItemFn = syn::parse_str(&source).expect("the probe parses");
-        match crate::build(&function) {
+        let function = function(&source).expect("the probe parses");
+        match build(&function) {
             Ok(_) => drawn += 1,
             Err(error) => {
-                let message = error.to_string();
+                let message = error;
                 assert!(
                     !message.contains("internal kaalang")
                         && !message.contains("could not construct"),
@@ -400,13 +439,11 @@ fn generated_alternative_outputs_draw_in_order_or_are_rejected_early() {
 fn every_accepted_staged_shape_constructs_each_part() {
     let mut accepted = 0;
     for source in staged_shapes() {
-        let file = syn::parse_file(&source).expect("the staged shape parses");
-        let function = crate::flows(&file.items).remove(0).function;
-        match crate::build(&function) {
+        let function = first_flow(&source);
+        match build(&function) {
             Ok(_) => accepted += 1,
             Err(error) => assert!(
-                !error.to_string().contains("internal kaalang")
-                    && !error.to_string().contains("could not construct"),
+                !error.contains("internal kaalang") && !error.contains("could not construct"),
                 "{source}\n{error}"
             ),
         }
@@ -419,13 +456,10 @@ fn no_generated_cycle_shape_reaches_an_internal_error() {
     let shapes = cycle_shapes();
     let mut drawn = 0;
     for source in &shapes {
-        let function: syn::ItemFn = syn::parse_str(source).expect("the probe parses");
-        match crate::build(&function) {
+        let function = function(source).expect("the probe parses");
+        match build(&function) {
             Ok(_) => drawn += 1,
-            Err(error) => assert!(
-                !error.to_string().contains("internal kaalang"),
-                "{source}\n{error}"
-            ),
+            Err(error) => assert!(!error.contains("internal kaalang"), "{source}\n{error}"),
         }
     }
     assert!(drawn > 100, "too few of the generated shapes were drawn");
@@ -437,18 +471,14 @@ fn no_generated_cycle_shape_reaches_an_internal_error() {
 fn the_sweep_alone_draws_every_generated_shape_the_model_accepts() {
     let mut checked = 0;
     for source in &cycle_shapes() {
-        let function: syn::ItemFn = syn::parse_str(source).expect("the probe parses");
-        let Ok(model) = crate::build(&function) else {
+        let function = function(source).expect("the probe parses");
+        let Ok(model) = build(&function) else {
             continue;
         };
         checked += 1;
-        swept(
-            source,
-            &model.analysis.flow,
-            &model.analysis.merges,
-            &model.topology,
-        )
-        .unwrap_or_else(|blocked| panic!("{source}\nthe sweep refuses a drawable flow: {blocked}"));
+        swept(source, &model.flow, &model.topology).unwrap_or_else(|blocked| {
+            panic!("{source}\nthe sweep refuses a drawable flow: {blocked:?}")
+        });
     }
     assert!(checked > 100, "too few of the generated shapes were drawn");
 }
@@ -491,10 +521,12 @@ fn a_back_edge_clears_a_nested_back_edge_it_cannot_cross() {
         outer.side, inner.side,
         "both back edges take the same flank"
     );
-    let entry =
-        |cycle: &crate::topology::Cycle| model.arrangement.rank[&Vertex::Junction(cycle.entry)];
-    let tail =
-        |cycle: &crate::topology::Cycle| model.arrangement.rank[&Vertex::Junction(cycle.tail)];
+    let entry = |cycle: &kaalang_model::topology::Cycle| {
+        model.arrangement.rank[&Vertex::Junction(cycle.entry)]
+    };
+    let tail = |cycle: &kaalang_model::topology::Cycle| {
+        model.arrangement.rank[&Vertex::Junction(cycle.tail)]
+    };
     assert!(
         entry(&topology.cycles[0]) > tail(&topology.cycles[1])
             || entry(&topology.cycles[1]) > tail(&topology.cycles[0]),
@@ -509,7 +541,7 @@ fn a_back_edge_clears_a_nested_back_edge_it_cannot_cross() {
         column: outer.column,
         lane: outer.lane + 1,
     };
-    let error = verify::arrangement(&model.analysis.flow, topology, &broken)
+    let error = verify::arrangement(&model.flow, topology, &broken)
         .expect_err("the outer back edge no longer clears the nested one");
     assert!(error.contains("climbs inside its body"), "{error}");
 }
@@ -528,12 +560,9 @@ fn exits_between_repeating_cases_separate_their_merge() {
     ] {
         let source = cycle_routes(routes);
         assert!(parts_of(&source).is_none(), "{routes:?}");
-        let function = syn::parse_str(&source).unwrap();
-        let error = crate::build(&function).err().expect("the merge is split");
-        assert!(
-            error.to_string().contains("must be adjacent"),
-            "{routes:?}: {error}"
-        );
+        let function = function(&source).unwrap();
+        let error = build(&function).err().expect("the merge is split");
+        assert!(error.contains("must be adjacent"), "{routes:?}: {error}");
     }
 }
 
@@ -625,15 +654,14 @@ fn agree(cases: &[String]) -> Counted {
         // rejects is an internal error, and counting it as a refusal is what
         // would hide it: a topology that has no diagram either way makes the
         // reference agree and the comparison pass.
-        let drawn = swept(source, &parts.flow, &parts.merges, &parts.topology).is_ok();
-        let flexible =
-            match super::sweep::search_shape(&parts.flow, &parts.merges, &parts.topology, true) {
-                Ok(_) => true,
-                Err(super::sweep::Refusal::Impossible(_)) => false,
-                Err(super::sweep::Refusal::Internal(reason)) => {
-                    panic!("{source}\nflexible back edges: {reason}")
-                }
-            };
+        let drawn = swept(source, &parts.flow, &parts.topology).is_ok();
+        let flexible = match super::sweep::search_shape(&parts.flow, &parts.topology, true) {
+            Ok(_) => true,
+            Err(Refusal::Impossible { .. }) => false,
+            Err(Refusal::Internal(reason)) => {
+                panic!("{source}\nflexible back edges: {reason}")
+            }
+        };
         assert_eq!(
             flexible, drawn,
             "{source}\nstraight preference must not hide the general search"
@@ -661,14 +689,14 @@ fn the_verifier_rejects_a_case_on_a_different_row() {
         branch: 2,
     });
     *broken.rank.get_mut(&case).unwrap() += 1;
-    let error = verify::arrangement(&model.analysis.flow, &model.topology, &broken).unwrap_err();
+    let error = verify::arrangement(&model.flow, &model.topology, &broken).unwrap_err();
     assert_eq!(error, "choice 2 draws its cases on different rows");
 }
 
 #[test]
 fn the_verifier_rejects_a_bottom_cap_outside_its_top_caps_column() {
-    let model = crate::build(&crate::tests::fixture(
-        include_str!("../../../../kaalang/tests/flow/cycle/for_each_value.rs"),
+    let model = build(&fixture(
+        include_str!("../../../kaalang/tests/flow/cycle/for_each_value.rs"),
         "for_each_value",
     ))
     .expect("the fixture is valid");
@@ -680,86 +708,6 @@ fn the_verifier_rejects_a_bottom_cap_outside_its_top_caps_column() {
     *broken.column.get_mut(&Vertex::Node(bottom)).unwrap() += 1;
     let error = verify::serial_columns(&model.topology, &broken).unwrap_err();
     assert_eq!(error, format!("{bottom:?} leaves the column of {top:?}"));
-}
-
-#[test]
-fn diagnostics_name_a_for_cycles_entry_end_and_tail() {
-    let model = crate::build(&crate::tests::fixture(
-        include_str!("../../../../kaalang/tests/flow/cycle/for_merged_question.rs"),
-        "for_merged_question",
-    ))
-    .expect("the fixture is valid");
-    let name = |vertex| {
-        super::describe::vertex(
-            &model.analysis.flow,
-            &model.analysis.merges,
-            &model.topology,
-            vertex,
-        )
-    };
-    let caps = model.topology.cycle_boundaries[0]
-        .caps
-        .expect("a for cycle draws caps");
-    let (entry, end) = (caps.top, caps.bottom);
-    assert_eq!(
-        name(Vertex::Node(entry)),
-        "the for-entry `Add the even values.`"
-    );
-    assert_eq!(
-        name(Vertex::Node(end)),
-        "the for-end `Add the even values.`"
-    );
-    let tail = model
-        .topology
-        .incoming(Vertex::Node(end))
-        .find_map(|edge| match edge.source {
-            Source::Junction(junction) => Some(Vertex::Junction(junction)),
-            Source::Exit(_) => None,
-        })
-        .expect("both routes meet before the for-end");
-    assert_eq!(
-        name(tail),
-        "the iteration tail of the cycle `Add the even values.`"
-    );
-}
-
-#[test]
-fn diagnostics_name_a_stage_entry_and_transition() {
-    let model = model(
-        "fn probe(seed: u32) -> u32 {
-            #[kaa::action(\"Enter the stage.\")]
-            let go = || {};
-            #[kaa::stage(\"Forward the seed.\")]
-            let finish = |go| {
-                #[kaa::action(\"Leave.\")]
-                let finish = || ();
-            };
-            #[kaa::stage(\"Return the seed.\")]
-            |finish| {
-                |seed| return seed;
-            };
-        }",
-    );
-    let stage = &model.stages[0];
-    let name = |vertex| {
-        super::describe::vertex(
-            &stage.analysis.flow,
-            &stage.analysis.merges,
-            &stage.topology,
-            vertex,
-        )
-    };
-    assert_eq!(name(Vertex::Node(NodeId::Start)), "the stage entry `go`");
-    let transition = stage
-        .topology
-        .nodes
-        .iter()
-        .find(|node| node.kind == crate::topology::NodeKind::StageTransition)
-        .expect("the stage hands over to the next one");
-    assert_eq!(
-        name(Vertex::Node(transition.id)),
-        "the stage transition `finish`"
-    );
 }
 
 #[test]
@@ -776,10 +724,7 @@ fn body_columns_do_not_shrink_when_a_body_vertex_moves_below_the_tail() {
     placed
         .rank
         .insert(vertex, placed.rank[&Vertex::Junction(cycle.tail)] + 1);
-    assert!(
-        super::cycle::body_columns(&model.analysis.flow, &model.topology, &placed, cycle.header)
-            .contains(&column)
-    );
+    assert!(super::cycle::body_columns(&model.topology, &placed, cycle.header).contains(&column));
 }
 
 #[test]
@@ -803,20 +748,18 @@ fn reaching_an_enclosing_tail_does_not_make_it_part_of_the_inner_body() {
     let [outer, inner] = model.topology.cycles[..] else {
         panic!("the flow has two repeating cycles");
     };
-    let body = model
-        .topology
-        .body_vertices(&model.analysis.flow, inner.header);
+    let body = model.topology.body_vertices(inner.header);
     assert!(body.contains(&Vertex::Junction(inner.tail)));
     assert!(!body.contains(&Vertex::Junction(outer.tail)));
 }
 
 #[test]
 fn a_nested_result_and_its_continuation_belong_to_the_outer_body() {
-    let function = crate::tests::fixture(
-        include_str!("../../../../kaalang/tests/flow/cycle/conditional_nested_cycle.rs"),
+    let function = fixture(
+        include_str!("../../../kaalang/tests/flow/cycle/conditional_nested_cycle.rs"),
         "conditional_nested_cycle",
     );
-    let model = crate::build(&function).expect("the flow is valid");
+    let model = build(&function).expect("the flow is valid");
     let [outer, inner] = &model.topology.cycle_boundaries[..] else {
         panic!("the flow has two cycle boundaries");
     };
@@ -824,9 +767,7 @@ fn a_nested_result_and_its_continuation_belong_to_the_outer_body() {
         panic!("the inner cycle completes with one output");
     };
     let result = Vertex::from(result);
-    let body = model
-        .topology
-        .body_vertices(&model.analysis.flow, outer.header);
+    let body = model.topology.body_vertices(outer.header);
     assert!(body.contains(&result));
     assert!(
         model
@@ -841,19 +782,14 @@ fn a_nested_result_and_its_continuation_belong_to_the_outer_body() {
 /// left of that tail falsely rejects this drawable fixture.
 #[test]
 fn a_diverging_branch_between_partial_merges_is_drawn() {
-    let function = crate::tests::fixture(
-        include_str!("../../../../kaalang/tests/flow/cycle/diverging_middle_branch.rs"),
+    let function = fixture(
+        include_str!("../../../kaalang/tests/flow/cycle/diverging_middle_branch.rs"),
         "diverging_middle_branch",
     );
     let parts = parts_from(&function).expect("the flow passes the earlier rules");
-    swept(
-        "diverging_middle_branch",
-        &parts.flow,
-        &parts.merges,
-        &parts.topology,
-    )
-    .unwrap_or_else(|blocked| panic!("the sweep refuses a drawable flow: {blocked}"));
-    crate::build(&function).expect("the flow is valid");
+    swept("diverging_middle_branch", &parts.flow, &parts.topology)
+        .unwrap_or_else(|blocked| panic!("the sweep refuses a drawable flow: {blocked:?}"));
+    build(&function).expect("the flow is valid");
     assert!(
         reference::admissible(&parts.flow, &parts.topology),
         "the independent procedure should find a construction too"
@@ -877,7 +813,7 @@ fn a_back_edge_may_stand_beyond_the_body_it_clears() {
         column: beyond,
         ..contour
     };
-    verify::arrangement(&model.analysis.flow, &model.topology, &far)
+    verify::arrangement(&model.flow, &model.topology, &far)
         .expect("a back edge standing further out than its body still conforms");
 }
 
@@ -885,14 +821,14 @@ fn a_back_edge_may_stand_beyond_the_body_it_clears() {
 /// pass the model's check before the renderer is held to its recorded column.
 #[test]
 fn a_back_edge_with_one_arrival_may_stand_beyond_its_body() {
-    let function = crate::tests::fixture(
-        include_str!("../../../../kaalang/tests/flow/cycle/reversed_empty_cycle.rs"),
+    let function = fixture(
+        include_str!("../../../kaalang/tests/flow/cycle/reversed_empty_cycle.rs"),
         "reversed_empty_cycle",
     );
-    let mut model = crate::build(&function).expect("the fixture is valid");
+    let mut model = build(&function).expect("the fixture is valid");
     assert_eq!(model.arrangement.contours[0].side, Side::Right);
     model.arrangement.contours[0].column = model.arrangement.column.values().max().unwrap() + 2;
-    verify::arrangement(&model.analysis.flow, &model.topology, &model.arrangement)
+    verify::arrangement(&model.flow, &model.topology, &model.arrangement)
         .expect("the farther contour is a valid witness for SVG");
 }
 
@@ -909,7 +845,7 @@ fn four_nested_back_edges_climb_four_lanes_on_one_side() {
         contour.side = side;
         contour.lane = deep_lane(index);
     }
-    verify::arrangement(&model.analysis.flow, &model.topology, &deep)
+    verify::arrangement(&model.flow, &model.topology, &deep)
         .expect("four back edges in four lanes on one side conform");
     assert_eq!(
         deep.contours[0].lane, 3,
@@ -940,25 +876,20 @@ fn value_producing_exit_routes_share_the_merge_before_the_result() {
 
 #[test]
 fn junction_arrivals_record_their_rank() {
-    let merge = crate::tests::fixture(
-        include_str!("../../../../kaalang/tests/flow/wire/two_merges_reach_one_consumer.rs"),
+    let merge = fixture(
+        include_str!("../../../kaalang/tests/flow/wire/two_merges_reach_one_consumer.rs"),
         "two_merges_reach_one_consumer",
     );
     for (function, minimum) in [
         (merge, 2),
         (
-            syn::parse_str(&cycle_routes(&["repeat", "repeat", "leave"])).unwrap(),
+            function(&cycle_routes(&["repeat", "repeat", "leave"])).unwrap(),
             1,
         ),
     ] {
-        let model = crate::build(&function).unwrap();
-        let swept = super::sweep::search(
-            &model.analysis.flow,
-            &model.analysis.merges,
-            &model.topology,
-        )
-        .ok()
-        .expect("the sweep can draw the junction arrivals");
+        let model = build(&function).unwrap();
+        let swept = super::sweep::search(&model.flow, &model.topology)
+            .expect("the sweep can draw the junction arrivals");
         for built in [model.arrangement.clone(), swept] {
             let mut arrivals = 0;
             for (index, wire) in model.topology.connections.iter().enumerate() {
@@ -977,8 +908,7 @@ fn junction_arrivals_record_their_rank() {
                         broken.routes[index].runs.last_mut().unwrap().line =
                             super::RunLine::Rank(rank);
                         assert!(
-                            verify::arrangement(&model.analysis.flow, &model.topology, &broken)
-                                .is_err()
+                            verify::arrangement(&model.flow, &model.topology, &broken).is_err()
                         );
                     }
                     arrivals += 1;
@@ -1019,11 +949,11 @@ fn a_back_edge_can_bend_outside_its_body() {
             }],
         },
     );
-    verify::arrangement(&model.analysis.flow, &model.topology, &bent).unwrap();
+    verify::arrangement(&model.flow, &model.topology, &bent).unwrap();
     let mut wrong_entry = bent.clone();
     wrong_entry.contours[0].column += 1;
     assert!(
-        verify::arrangement(&model.analysis.flow, &model.topology, &wrong_entry)
+        verify::arrangement(&model.flow, &model.topology, &wrong_entry)
             .unwrap_err()
             .contains("recorded entry column")
     );
@@ -1032,7 +962,7 @@ fn a_back_edge_can_bend_outside_its_body() {
         lane: lane + 1,
     };
     assert!(
-        verify::arrangement(&model.analysis.flow, &model.topology, &bent)
+        verify::arrangement(&model.flow, &model.topology, &bent)
             .unwrap_err()
             .contains("takes lane")
     );
@@ -1046,7 +976,7 @@ fn serial_nodes_do_not_need_artificial_side_steps() {
         |value| return value;
     }"#;
     let parts = parts_of(source).unwrap();
-    let Ok(built) = super::sweep::search(&parts.flow, &parts.merges, &parts.topology) else {
+    let Ok(built) = super::sweep::search(&parts.flow, &parts.topology) else {
         panic!("a serial flow has a diagram");
     };
     assert!(built.routes.iter().all(|route| route.runs.is_empty()));

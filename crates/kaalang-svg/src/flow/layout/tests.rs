@@ -323,25 +323,28 @@ fn a_merge_side_route_cannot_join_above_its_marker() {
 #[test]
 fn merge_labels_preserve_borrows_and_different_handovers() {
     for extra_output in [false, true] {
-        let outputs: proc_macro2::TokenStream = if extra_output {
-            syn::parse_quote!((value, _note))
+        let outputs = if extra_output {
+            "(value, _note)"
         } else {
-            syn::parse_quote!(value)
+            "value"
         };
-        let function = syn::parse_quote! {
-            fn borrowed_merge(condition: bool) -> usize {
+        let function = kaalang_testing::function(&format!(
+            r#"
+            fn borrowed_merge(condition: bool) -> usize {{
                 #[kaa::question("Choose a value.")]
-                let (yes, no) = |condition| { condition };
+                let (yes, no) = |condition| {{ condition }};
                 #[kaa::action("Build the yes value.")]
-                let #outputs = |yes| { todo!() };
+                let {outputs} = |yes| {{ todo!() }};
                 #[kaa::action("Build the no value.")]
-                let value = |no| { String::new() };
+                let value = |no| {{ String::new() }};
                 #[kaa::action("Measure the value.")]
-                let end = |&value| { value.len() };
+                let end = |&value| {{ value.len() }};
 
                 |end| return end;
-            }
-        };
+            }}
+            "#
+        ))
+        .unwrap();
         let model = kaalang_compiler::build(&function).unwrap();
         let captions = captions_of(&model, "example", "usize");
         let scene = layout(&model, &captions, &[]).unwrap();
@@ -371,8 +374,8 @@ fn drawn((source, flow): (&str, &str)) -> Scene {
 /// model's own check still accepts is a witness, so a test using this says
 /// which one it made and why it conforms.
 fn drawn_with((source, flow): (&str, &str), change: impl FnOnce(&mut Arrangement)) -> Scene {
-    let kaalang_compiler::SourceFlow {
-        item,
+    let kaalang_model::SourceFlow {
+        visibility,
         mut model,
         header,
         parameters,
@@ -382,7 +385,7 @@ fn drawn_with((source, flow): (&str, &str), change: impl FnOnce(&mut Arrangement
     kaalang_render::compact_arrangement(&mut model);
     change(&mut model.arrangement);
     let model = model;
-    let start = crate::flow::start_text(&item, &header);
+    let start = crate::flow::start_text(visibility, &header);
     let captions = captions_of(&model, &start, &return_type);
     let scene =
         layout(&model, &captions, &parameters).expect("the fixture has a conforming diagram");
@@ -527,14 +530,14 @@ fn a_branch_effect_reaches_the_merge_before_common_work() {
     assert_eq!(captions.handover(effect), Vec::<String>::new());
     assert_eq!(
         topology.leaving(effect).copied().collect::<Vec<_>>(),
-        [kaalang_compiler::topology::Connection {
+        [kaalang_model::topology::Connection {
             source: Source::Exit(effect),
             destination: Destination::Junction(0),
         }]
     );
     assert_eq!(
         topology.incoming(stamp).copied().collect::<Vec<_>>(),
-        [kaalang_compiler::topology::Connection {
+        [kaalang_model::topology::Connection {
             source: Source::Junction(0),
             destination: stamp,
         }]
@@ -736,7 +739,7 @@ fn math_branch_descriptions_clear_their_nodes_and_connections() {
         assert!(rect.3 - rect.1 > 2 * LINE_HEIGHT, "{rect:?}");
         for node in &scene.nodes {
             assert!(
-                !kaalang_compiler::geometry::overlaps(rect, Scene::bounds(node)),
+                !kaalang_model::geometry::overlaps(rect, Scene::bounds(node)),
                 "{rect:?} meets the node at {},{}",
                 node.x,
                 node.y
@@ -772,7 +775,7 @@ fn separate_roots_and_their_consumer_share_the_main_column() {
         scene
             .topology
             .connections
-            .contains(&kaalang_compiler::topology::Connection {
+            .contains(&kaalang_model::topology::Connection {
                 source: Source::Exit(ExitId::of(NodeId::Block(1))),
                 destination: Destination::Node(end.id),
             })

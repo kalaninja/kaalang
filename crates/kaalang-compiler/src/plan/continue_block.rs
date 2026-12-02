@@ -6,7 +6,7 @@ use super::{
     Lowered,
     verify::{Exit, Replay},
 };
-use crate::model::{BlockKind, ExecutionPlan};
+use crate::{BlockKind, model::ExecutionPlan};
 
 pub(super) fn lower<'e>(index: usize) -> Lowered<'e> {
     Lowered {

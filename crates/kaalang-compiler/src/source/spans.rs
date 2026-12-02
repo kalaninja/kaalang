@@ -1,11 +1,13 @@
 //! Where a flow's drawn elements stand in its source: facts a renderer reports
 //! beside its drawing, with no say in what a reader does with them.
 
-use proc_macro2::{Ident, Span};
-use syn::{Expr, spanned::Spanned};
+use std::collections::BTreeMap;
+
+use proc_macro2::Span;
+use syn::spanned::Spanned;
 
 use crate::{
-    Analysis, Block, BlockKind, ProducerId, choice_match,
+    Analysis, BlockKind, ProducerId, choice_match,
     topology::{Node, NodeId, NodeKind},
 };
 
@@ -25,7 +27,7 @@ impl Analysis {
     ///
     /// Panics unless `producer` is one of that local flow.
     #[must_use]
-    pub fn binding(&self, part: Option<usize>, producer: ProducerId) -> Span {
+    pub(crate) fn binding(&self, part: Option<usize>, producer: ProducerId) -> Span {
         let local = self.part(part);
         match producer {
             ProducerId::BlockOutput { block, output } => {
@@ -47,36 +49,41 @@ impl Analysis {
         }
     }
 
-    /// Where the expansion binds the wire `producer` binds, a producer of the
-    /// local flow `part`, to a block's own name for it: each capture the
-    /// expansion copies from the source, a borrow binding a reference to the
-    /// wire's value. A wire preparation shares with a stage counts the stage's
-    /// captures too.
-    ///
-    /// # Panics
-    ///
-    /// Panics unless `producer` is one of that local flow.
+    /// Where the expansion binds each wire of the local flow `part` to a
+    /// block's own name for it: each capture the expansion copies from the
+    /// source, a borrow binding a reference to the wire's value. A wire
+    /// preparation shares with a stage counts the stage's captures too.
     #[must_use]
-    pub fn captures(&self, part: Option<usize>, producer: ProducerId) -> Vec<Span> {
-        let local = self.part(part);
-        let wire = local.flow.wire(producer);
-        let sharing = self.stages.iter().filter(|stage| {
-            part.is_none() && stage.entry != *wire && stage.analysis.flow.flow_inputs.contains(wire)
-        });
-        std::iter::once(local)
-            .chain(sharing.map(|stage| &*stage.analysis))
-            .flat_map(|analysis| &analysis.flow.blocks)
+    pub(crate) fn captures(&self, part: Option<usize>) -> BTreeMap<String, Vec<Span>> {
+        let sharing = self.stages.iter().filter(|_| part.is_none());
+        let parts = std::iter::once((self.part(part), None))
+            .chain(sharing.map(|stage| (&*stage.analysis, Some(stage))));
+        // Keyed by the wire's text, written once an input: an `Ident` hashes and
+        // orders by allocating its text on every comparison.
+        let mut captures: BTreeMap<String, Vec<Span>> = BTreeMap::new();
+        for (analysis, stage) in parts {
             // As the expansion binds them: a loop cycle binds no gate, and a
             // hidden export renames what it forwards.
-            .filter(|block| match block.kind {
-                BlockKind::Cycle => block.iteration.is_some(),
-                BlockKind::End | BlockKind::Export => false,
-                _ => true,
-            })
-            .flat_map(|block| &block.inputs)
-            .filter(|input| input.binds() && input.ident == *wire)
-            .map(|input| input.alias.span())
-            .collect()
+            let blocks = analysis
+                .flow
+                .blocks
+                .iter()
+                .filter(|block| match block.kind {
+                    BlockKind::Cycle => block.iteration.is_some(),
+                    BlockKind::End | BlockKind::Export => false,
+                    _ => true,
+                });
+            for input in blocks.flat_map(|block| &block.inputs) {
+                let shared = stage.is_none_or(|stage| {
+                    input.ident != stage.entry && analysis.flow.flow_inputs.contains(&input.ident)
+                });
+                if input.binds() && shared {
+                    let spans = captures.entry(input.ident.to_string()).or_default();
+                    spans.push(input.alias.span());
+                }
+            }
+        }
+        captures
     }
 
     /// The source `node`, a node of the local flow `part`, draws: where its
@@ -89,7 +96,7 @@ impl Analysis {
     ///
     /// Panics unless `node` is one of that local flow.
     #[must_use]
-    pub fn node_span(&self, part: Option<usize>, node: &Node) -> Option<Span> {
+    pub(crate) fn node_span(&self, part: Option<usize>, node: &Node) -> Option<Span> {
         let flow = &self.part(part).flow;
         let index = match node.id {
             NodeId::Start => {
@@ -119,55 +126,23 @@ impl Analysis {
             _ => block.span,
         })
     }
-
-    /// What this local flow's `return` hands to end, operand by operand: the
-    /// name each operand gives its wire, with the producer whose wire it is, or
-    /// `None` for `()`. A tuple-valued wire is one operand.
-    #[must_use]
-    pub fn returned(&self) -> Vec<Option<(&Ident, Option<ProducerId>)>> {
-        let Some(block) = self.returning() else {
-            return Vec::new();
-        };
-        operands(&block.body)
-            .into_iter()
-            .map(|operand| {
-                operand.map(|operand| {
-                    let producer = crate::parse::capture(&block.inputs, operand)
-                        .and_then(|input| self.flow.producer(&input.ident));
-                    (operand, producer)
-                })
-            })
-            .collect()
-    }
-
-    /// The authored `return`, not a stage's transition.
-    fn returning(&self) -> Option<&Block> {
-        self.flow
-            .blocks
-            .iter()
-            .find(|block| block.kind == BlockKind::Return && block.transition_target.is_none())
-    }
-}
-
-/// A return value's operands in order, `None` for the empty tuple.
-fn operands(value: &Expr) -> Vec<Option<&Ident>> {
-    match value {
-        Expr::Group(group) => operands(&group.expr),
-        Expr::Paren(parenthesized) => operands(&parenthesized.expr),
-        Expr::Path(path) => vec![Some(
-            path.path
-                .get_ident()
-                .expect("a return value is one captured input"),
-        )],
-        Expr::Tuple(tuple) if tuple.elems.is_empty() => vec![None],
-        Expr::Tuple(tuple) => tuple.elems.iter().flat_map(operands).collect(),
-        _ => unreachable!("a return value is validated as captured inputs"),
-    }
 }
 
 #[cfg(test)]
 mod tests {
     use crate::{Analysis, ProducerId, tests::model};
+
+    /// The lines of the captures of the wire `producer` binds.
+    fn lines(analysis: &Analysis, producer: ProducerId) -> Vec<usize> {
+        let wire = analysis.flow.wire(producer).to_string();
+        let captures = analysis.captures(None);
+        captures
+            .get(&wire)
+            .into_iter()
+            .flatten()
+            .map(|span| span.start().line)
+            .collect()
+    }
 
     /// The lines of the captures of the output of the block `described`.
     fn capture_lines(analysis: &Analysis, described: &str) -> Vec<usize> {
@@ -177,11 +152,7 @@ mod tests {
             .iter()
             .position(|block| block.description.as_deref() == Some(described))
             .unwrap();
-        analysis
-            .captures(None, ProducerId::BlockOutput { block, output: 0 })
-            .iter()
-            .map(|span| span.start().line)
-            .collect()
+        lines(analysis, ProducerId::BlockOutput { block, output: 0 })
     }
 
     #[test]
@@ -201,13 +172,7 @@ mod tests {
                 |scaled| return scaled;
             }"#,
         );
-        let lines: Vec<usize> = model
-            .analysis
-            .captures(None, ProducerId::FlowInput(0))
-            .iter()
-            .map(|span| span.start().line)
-            .collect();
-        assert_eq!(lines, [4, 7, 10]);
+        assert_eq!(lines(&model.analysis, ProducerId::FlowInput(0)), [4, 7, 10]);
     }
 
     #[test]
@@ -269,11 +234,6 @@ mod tests {
                 |value| return value;
             }"#,
         );
-        assert!(
-            model
-                .analysis
-                .captures(None, ProducerId::FlowInput(0))
-                .is_empty()
-        );
+        assert_eq!(lines(&model.analysis, ProducerId::FlowInput(0)), []);
     }
 }

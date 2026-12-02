@@ -3,30 +3,16 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use kaalang_model::Ribbons;
 use proc_macro2::Ident;
 
-#[cfg(doc)]
-use crate::topology::Topology;
 use crate::{
-    BlockKind, ProducerId, SemanticModel,
+    BlockKind, ProducerId,
+    model::Part,
     topology::{Connection, ExitId, NodeId, NodeKind, Source, Vertex},
 };
 
-/// The ribbon of each drawn connection and junction of one local flow. A wire
-/// stands as its producer; once alternative producers meet, the first of them
-/// stands for the merged wire. A connection that carries different wires in
-/// different executions carries them all.
-pub struct Ribbons {
-    /// Per connection, in [`Topology::connections`] order, in source order.
-    pub connections: Vec<Vec<ProducerId>>,
-    /// Per back edge, in [`Topology::back_edges`] order, in source order.
-    pub back_edges: Vec<Vec<ProducerId>>,
-    /// Per junction, in [`Topology::junctions`] order, in source order: what
-    /// reaches it and is captured there or further along.
-    pub junctions: Vec<Vec<ProducerId>>,
-}
-
-impl SemanticModel {
+impl Part<'_> {
     /// A wire rides from the exit that provides it towards every block that
     /// captures it, as far as the last such capture; a borrow does not end it.
     /// So one provided before a split reaches every branch that captures it,
@@ -34,7 +20,7 @@ impl SemanticModel {
     /// there. A back edge carries the outer wires captured further along, in
     /// the next iteration or after the cycle, never an iteration's own.
     #[must_use]
-    pub fn ribbons(&self) -> Ribbons {
+    pub(crate) fn ribbons(&self) -> Ribbons {
         let topology = &self.topology;
         let connections = topology.connections.len();
         // A for cycle draws neither how its for-end leads back to its
@@ -141,7 +127,7 @@ struct Numbered {
 }
 
 impl Numbered {
-    fn new(model: &SemanticModel, edges: &[&Connection]) -> Self {
+    fn new(model: &Part<'_>, edges: &[&Connection]) -> Self {
         let flow = &model.analysis.flow;
         let topology = &model.topology;
         let connections = topology.connections.len();
@@ -319,7 +305,7 @@ type Captures<'a> = BTreeMap<Vertex, BTreeSet<&'a Ident>>;
 /// transfers draws a node of its own. A collapsed cycle's block lists the wires
 /// its body captures. An expanded cycle captures its gate, or a for cycle its
 /// header captures, once, as the sequence enters it.
-fn captured(model: &SemanticModel) -> (Captures<'_>, Captures<'_>) {
+fn captured<'a>(model: &Part<'a>) -> (Captures<'a>, Captures<'a>) {
     let flow = &model.analysis.flow;
     let topology = &model.topology;
     let mut captured = Captures::new();
@@ -439,7 +425,8 @@ mod tests {
 
     use super::Ribbons;
     use crate::{
-        CfgSet, Flow, ProducerId, SemanticModel, SourceFile,
+        CfgSet, Flow, ProducerId, SourceFile,
+        model::Part,
         tests::{fixture, model},
         topology::{Connection, NodeId, NodeKind, Vertex},
     };
@@ -454,12 +441,12 @@ mod tests {
 
     /// Each connection's ribbon as `from -> to: wires`, a node named by its
     /// description or its kind, and a wire by its displayed name.
-    fn ribbons(model: &SemanticModel) -> Vec<String> {
+    fn ribbons(model: Part<'_>) -> Vec<String> {
         lines(model, &model.ribbons())
     }
 
     /// [`ribbons`], of ribbons already found: connections, then back edges.
-    fn lines(model: &SemanticModel, ribbons: &Ribbons) -> Vec<String> {
+    fn lines(model: Part<'_>, ribbons: &Ribbons) -> Vec<String> {
         let flow = &model.analysis.flow;
         let name = |vertex: Vertex| match vertex {
             Vertex::Junction(_) => "junction".to_owned(),
@@ -489,7 +476,7 @@ mod tests {
             .collect()
     }
 
-    fn assert_carries(model: &SemanticModel, expected: &[&str]) {
+    fn assert_carries(model: Part<'_>, expected: &[&str]) {
         let ribbons = ribbons(model);
         for line in expected {
             assert!(
@@ -504,7 +491,7 @@ mod tests {
     #[test]
     fn a_wire_rides_from_its_producer_to_its_last_capture() {
         assert_carries(
-            &model(
+            model(
                 r#"#[kaa]
                 fn chain(first: u8) -> u8 {
                     #[kaa::action("Double it.")]
@@ -515,7 +502,8 @@ mod tests {
 
                     |third| return third;
                 }"#,
-            ),
+            )
+            .part(None),
             &[
                 "Start -> Double it.: first",
                 "Double it. -> Add them.: first, second",
@@ -527,7 +515,7 @@ mod tests {
     #[test]
     fn a_borrow_keeps_the_wire_for_a_later_capture() {
         assert_carries(
-            &model(
+            model(
                 r#"#[kaa]
                 fn keep(text: String) -> usize {
                     #[kaa::action("Measure it.")]
@@ -538,7 +526,8 @@ mod tests {
 
                     |total| return total;
                 }"#,
-            ),
+            )
+            .part(None),
             &[
                 "Start -> Measure it.: text",
                 "Measure it. -> Count it again.: text, length",
@@ -549,7 +538,7 @@ mod tests {
     #[test]
     fn a_wire_no_block_captures_rides_nowhere() {
         assert_carries(
-            &model(
+            model(
                 r#"#[kaa]
                 fn spare(first: u8) -> u8 {
                     #[kaa::action("Make a spare.")]
@@ -560,7 +549,8 @@ mod tests {
 
                     |third| return third;
                 }"#,
-            ),
+            )
+            .part(None),
             &["Make a spare. -> Use the second.: second"],
         );
     }
@@ -568,7 +558,7 @@ mod tests {
     #[test]
     fn a_wire_from_before_a_split_reaches_each_branch_that_captures_it() {
         assert_carries(
-            &model(
+            model(
                 r#"#[kaa]
                 fn pick(condition: bool, first: u8) -> u8 {
                     #[kaa::question("Take the yes branch?")]
@@ -582,7 +572,8 @@ mod tests {
 
                     |value| return value;
                 }"#,
-            ),
+            )
+            .part(None),
             &[
                 "Take the yes branch? -> Keep it.: first, no",
                 "Take the yes branch? -> Raise it.: first, yes",
@@ -613,8 +604,11 @@ mod tests {
                 |value| return value;
             }"#,
         );
-        assert_carries(&model, &["Make a local. -> Use the local.: local"]);
-        let ribbons = ribbons(&model);
+        assert_carries(
+            model.part(None),
+            &["Make a local. -> Use the local.: local"],
+        );
+        let ribbons = ribbons(model.part(None));
         let after = ribbons
             .iter()
             .filter(|line| line.starts_with("junction ->"));
@@ -627,10 +621,11 @@ mod tests {
 
     #[test]
     fn a_back_edge_carries_the_outer_wires_the_next_iteration_captures() {
-        let model =
-            crate::build(&fixture(COLLECT_STEPS, "collect_steps")).expect("the fixture is valid");
+        let model = crate::tests::build(&fixture(COLLECT_STEPS, "collect_steps"))
+            .expect("the fixture is valid");
         let flow = &model.analysis.flow;
         let back_edges: Vec<Vec<String>> = model
+            .part(None)
             .ribbons()
             .back_edges
             .iter()
@@ -649,7 +644,7 @@ mod tests {
     #[test]
     fn a_cycle_output_rides_from_where_the_body_completes_it_to_its_capture() {
         assert_carries(
-            &model(
+            model(
                 r#"#[kaa]
                 fn find(limit: u8) -> Option<u8> {
                     #[kaa::cycle("Look for it.")]
@@ -675,7 +670,8 @@ mod tests {
 
                     |found| return found;
                 }"#,
-            ),
+            )
+            .part(None),
             &[
                 "Report none. -> junction: found",
                 "Report it. -> junction: found",
@@ -686,28 +682,31 @@ mod tests {
 
     #[test]
     fn a_collapsed_cycle_takes_the_wires_its_body_captures() {
-        let model = crate::build_with_options(&fixture(COLLECT_STEPS, "collect_steps"), &|_| true)
+        let model = crate::built(&fixture(COLLECT_STEPS, "collect_steps"), &|_| true)
             .expect("the fixture is valid");
         assert_carries(
-            &model,
+            model.part(None),
             &["Start an empty log. -> Collect the first steps.: limit, initial_log"],
         );
     }
 
     #[test]
     fn a_stage_part_carries_the_wires_it_shares_with_preparation() {
-        let model = crate::build(&fixture(
+        let model = crate::tests::build(&fixture(
             include_str!("../../../kaalang/tests/flow/stage/count_to.rs"),
             "count_to",
         ))
         .expect("the fixture is valid");
-        assert_carries(&model.stages[0], &["StageEntry -> Done?: counter, limit"]);
+        assert_carries(
+            model.part(Some(0)),
+            &["StageEntry -> Done?: counter, limit"],
+        );
     }
 
     #[test]
     fn a_for_cycle_takes_its_header_captures_once_on_entry() {
         assert_carries(
-            &model(
+            model(
                 r#"#[kaa]
                 fn sum(values: &[i64]) -> i64 {
                     #[kaa::action("Start with a total of zero.")]
@@ -721,7 +720,8 @@ mod tests {
 
                     |added, total| return total;
                 }"#,
-            ),
+            )
+            .part(None),
             &[
                 "Start -> Start with a total of zero.: values",
                 "Start with a total of zero. -> Add every value to the total.: values, total",
@@ -733,7 +733,7 @@ mod tests {
     #[test]
     fn a_for_body_carries_the_outer_wires_the_next_item_captures() {
         assert_carries(
-            &model(
+            model(
                 r#"#[kaa]
                 fn scaled(values: Vec<i64>, scale: i64) -> i64 {
                     #[kaa::action("Start with a total of zero.")]
@@ -750,7 +750,8 @@ mod tests {
 
                     |added, total| return total;
                 }"#,
-            ),
+            )
+            .part(None),
             &[
                 "Scale it. -> Add it.: scale, total, scaled",
                 "Add it. -> ForEnd: scale, total",
@@ -785,10 +786,11 @@ mod tests {
         );
         let flow = &model.analysis.flow;
         let merges: Vec<Vec<String>> = model
+            .model
             .topology
             .junctions
             .iter()
-            .zip(model.ribbons().junctions)
+            .zip(model.part(None).ribbons().junctions)
             .filter(|(junction, _)| !junction.merges.is_empty())
             .map(|(_, wires)| names(flow, &wires))
             .collect();
@@ -819,7 +821,7 @@ mod tests {
                 |done, limit| return limit;
             }"#,
         );
-        let gated: Vec<String> = ribbons(&model)
+        let gated: Vec<String> = ribbons(model.part(None))
             .into_iter()
             .filter(|line| {
                 let (_, wires) = line.rsplit_once(": ").expect("a line lists its wires");
@@ -834,18 +836,18 @@ mod tests {
 
     /// Calls `check` with every local flow the ordinary fixtures draw, in each
     /// view, and its diagram's name.
-    fn each_fixture_model(check: impl Fn(&str, &SemanticModel)) {
+    fn each_fixture_model(check: impl Fn(&str, Part<'_>)) {
         let target: CfgSet = corpus::TARGET_CFG
             .parse()
             .expect("the fixture target is a cfg set");
         for diagram in corpus::diagrams(Suite::Ordinary) {
             let what = diagram.to_string();
             let file = SourceFile::parse(&diagram.source, &target).expect("the fixture parses");
-            let flow = file
-                .flow(diagram.position, &|_| diagram.collapse_cycles)
+            let item = crate::flows(file.items()).swap_remove(diagram.position);
+            let model = crate::built(&item.function, &|_| diagram.collapse_cycles)
                 .expect("the fixture is valid");
-            for model in std::iter::once(&flow.model).chain(&flow.model.stages) {
-                check(&what, model);
+            for part in std::iter::once(None).chain((0..model.model.stages.len()).map(Some)) {
+                check(&what, model.part(part));
             }
         }
     }
@@ -892,7 +894,7 @@ mod tests {
                     if matches!(topology.node(node).kind, NodeKind::End | NodeKind::StageTransition));
                 for boundary in &topology.cycle_boundaries {
                     let inside = topology
-                        .body_vertices(flow, boundary.header)
+                        .body_vertices(boundary.header)
                         .contains(&edge.destination)
                         || boundary
                             .results
@@ -923,7 +925,7 @@ mod tests {
         each_fixture_model(|what, model| {
             let flow = &model.analysis.flow;
             let topology = &model.topology;
-            let (at, on_entry) = super::captured(model);
+            let (at, on_entry) = super::captured(&model);
             // What no exit or cycle completion provides rides nowhere.
             let completed = topology.cycle_boundaries.iter().flat_map(|boundary| {
                 (0..boundary.results.len()).map(|output| ProducerId::BlockOutput {

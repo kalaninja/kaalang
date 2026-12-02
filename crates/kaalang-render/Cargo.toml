@@ -9,11 +9,17 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-kaalang-compiler = { workspace = true }
+kaalang-arrange = { workspace = true }
+kaalang-model = { workspace = true }
 
 [dev-dependencies]
+kaalang-compiler = { workspace = true }
 kaalang-testing = { workspace = true }
-syn = { workspace = true }
+
+# The budgets run under `just rust perf`, not `cargo test`.
+[[test]]
+name = "performance"
+test = false
 
 [lints]
 workspace = true

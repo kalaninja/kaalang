@@ -6,7 +6,10 @@
 
 use std::{borrow::Cow, collections::BTreeMap};
 
-use crate::model::{BranchSelection, Execution, Flow, Passes, ProducerId, WireMerge};
+use crate::{
+    ProducerId,
+    model::{BranchSelection, Execution, Flow, Passes, WireMerge},
+};
 
 /// The executions as each frame of the flow sees them. Only a cycle with
 /// several outputs hides selections, so every frame shares the view of the
@@ -176,7 +179,7 @@ mod tests {
     /// containing sequence sees the cycle's but not the body's.
     #[test]
     fn a_cycle_with_several_outputs_splits_what_each_side_sees() {
-        let model = crate::build(&crate::tests::fixture(
+        let model = crate::tests::build(&crate::tests::fixture(
             include_str!("../../../kaalang/tests/flow/cycle/alternative_outputs.rs"),
             "alternative_outputs",
         ))
@@ -196,7 +199,7 @@ mod tests {
     /// in two places, so that question alone decides nothing inside the body.
     #[test]
     fn body_routes_differ_only_at_their_cycle() {
-        let model = crate::build(&crate::tests::fixture(
+        let model = crate::tests::build(&crate::tests::fixture(
             include_str!("../../../kaalang/tests/flow/cycle/output_routes_after_a_merge.rs"),
             "output_routes_after_a_merge",
         ))

@@ -2,8 +2,9 @@
 
 use std::collections::BTreeSet;
 
-use kaalang_compiler::{
-    Arrangement, ArrangementGeometry, Flow,
+use kaalang_arrange::ArrangementGeometry;
+use kaalang_model::{
+    Arrangement,
     geometry::{Point, contains, enters, inside, overlaps},
     topology::{Connection, Topology, Vertex},
 };
@@ -24,13 +25,13 @@ struct Body {
 }
 
 impl Bodies {
-    pub(super) fn of(flow: &Flow, topology: &Topology) -> Self {
+    pub(super) fn of(topology: &Topology) -> Self {
         Self(
             topology
                 .cycle_boundaries
                 .iter()
                 .map(|boundary| {
-                    let owned = topology.boundary_vertices(flow, boundary);
+                    let owned = topology.boundary_vertices(boundary);
                     let inside = |vertex: Vertex| owned.contains(&vertex);
                     let (mut internal, mut foreign_routes) = (Vec::new(), Vec::new());
                     for (index, edge) in topology.connections.iter().enumerate() {

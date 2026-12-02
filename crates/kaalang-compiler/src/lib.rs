@@ -1,40 +1,40 @@
-//! Parses and validates kaalang flows and datatypes, decides flow
-//! diagram arrangements, and lowers flows to Rust.
+//! Parses and validates kaalang flows and datatypes, builds the semantic model
+//! a flow's diagram draws, with the arrangement `kaalang-arrange` finds, and
+//! lowers flows to Rust.
 //!
 //! It serves the `kaalang` macro and the renderers, and its API may change in
 //! any minor release. Its `source` feature reads flows and types from the text
 //! of a source file for the renderers.
 
+use kaalang_model::{Arrangement, SemanticModel};
+pub(crate) use kaalang_model::{BlockKind, ProducerId};
 use syn::{Error, ItemFn, Result};
 
 #[cfg(feature = "cfg")]
 pub use self::cfg_set::CfgSet;
+#[cfg(feature = "cfg")]
+pub(crate) use self::configure::configure;
+#[cfg(any(feature = "source", test))]
+pub(crate) use self::model::Built;
 #[cfg(feature = "source")]
-pub use self::source::{
-    Declared, NamedPath, Ribbons, SourceError, SourceField, SourceFile, SourceFlow,
-    SourceRelationship, SourceType, line_and_column,
-};
+pub use self::source::{Declared, SourceError, SourceFile, line_and_column};
 pub use self::{
     attribute::expand_attribute,
     codegen::expand,
-    configure::configure,
-    construct::{
-        Arrangement, ArrangementChecks, ArrangementGeometry, Contour, Route, Run, RunLine, Side,
-    },
-    datatype::{
-        Annotation, Field, Relationship, TypeDeclaration, TypeForm, Variant, type_declaration,
-        type_items, type_name,
-    },
-    executions::Executions,
+    datatype::{Relationship, TypeDeclaration, type_declaration, type_items, type_name},
     flows::{Declarations, FlowItem, Impl, Owner, declarations, flows},
+    model::{Analysis, Block, StageAnalysis},
+};
+pub(crate) use self::{
+    attribute::is_kaalang_attribute,
+    choice::choice_match,
+    executions::Executions,
     model::{
-        Analysis, Block, BlockKind, Branch, BranchSelection, CaptureDependency, CaptureId,
-        ConvergenceGroup, Execution, ExecutionOutcome, ExecutionPlan, Flow, FlowKind, Input,
-        Iteration, Join, JoinTarget, ProducerId, QuestionBranch, SemanticModel, StageAnalysis,
+        Branch, BranchSelection, CaptureDependency, CaptureId, ConvergenceGroup, Execution,
+        ExecutionOutcome, ExecutionPlan, Flow, FlowKind, Input, Iteration, Join, JoinTarget,
         WireMerge,
     },
 };
-pub(crate) use self::{attribute::is_kaalang_attribute, choice::choice_match};
 
 mod analyze;
 mod attribute;
@@ -44,11 +44,10 @@ mod choice;
 mod codegen;
 mod conditional;
 mod configure;
-mod construct;
 mod datatype;
+mod describe;
 mod executions;
 mod flows;
-pub mod geometry;
 mod model;
 mod parse;
 mod plan;
@@ -58,7 +57,7 @@ mod scope;
 mod source;
 mod stage;
 mod symbolic;
-pub mod topology;
+mod topology;
 
 /// Builds the validated semantic model for one kaalang flow function.
 ///
@@ -80,34 +79,73 @@ pub fn build_with_options(
     function: &ItemFn,
     collapsed: &dyn Fn(&Block) -> bool,
 ) -> Result<SemanticModel> {
-    let analysis = analyze(function)?;
-    let stages = analysis
-        .stages
-        .iter()
-        .map(|stage| build_analysis((*stage.analysis).clone(), collapsed))
-        .collect::<Result<Vec<_>>>()?;
-    let mut model = build_analysis(analysis, collapsed)?;
-    model.stages = stages;
-    Ok(model)
+    semantic_model(&analyze(function)?, collapsed)
 }
 
-fn build_analysis(analysis: Analysis, collapsed: &dyn Fn(&Block) -> bool) -> Result<SemanticModel> {
-    let expanded = project(&analysis, &|_| false);
-    let expanded_arrangement = construct(&analysis, &expanded)?;
+/// [`build_with_options()`], keeping the analysis.
+#[cfg(any(feature = "source", test))]
+pub(crate) fn built(function: &ItemFn, collapsed: &dyn Fn(&Block) -> bool) -> Result<Built> {
+    let analysis = analyze(function)?;
+    let model = semantic_model(&analysis, collapsed)?;
+    Ok(Built { analysis, model })
+}
+
+/// The model of an analyzed flow and of each of its stages.
+fn semantic_model(
+    analysis: &Analysis,
+    collapsed: &dyn Fn(&Block) -> bool,
+) -> Result<SemanticModel> {
+    let mut stages = analysis
+        .stages
+        .iter()
+        .map(|stage| local_model(&stage.analysis, collapsed))
+        .collect::<Result<Vec<_>>>()?;
+    let model = local_model(analysis, collapsed)?;
+    // A stage's start hands over its entry by its wire, and each wire it
+    // shares with preparation as preparation provides it.
+    for (stage, declared) in stages.iter_mut().zip(&model.flow.stages) {
+        stage.flow.parameters = stage
+            .flow
+            .flow_inputs
+            .iter()
+            .map(|wire| {
+                if *wire == declared.entry {
+                    return wire.clone();
+                }
+                let flow = &model.flow;
+                match flow
+                    .producer(wire)
+                    .expect("a stage's outer wire has a preparation producer")
+                {
+                    ProducerId::FlowInput(input) => flow.parameters[input].clone(),
+                    ProducerId::BlockOutput { block, output } => {
+                        flow.blocks[block].outputs[output].label()
+                    }
+                }
+            })
+            .collect();
+    }
+    Ok(SemanticModel { stages, ..model })
+}
+
+fn local_model(analysis: &Analysis, collapsed: &dyn Fn(&Block) -> bool) -> Result<SemanticModel> {
+    let flow = analysis.drawn();
+    let expanded = project(analysis, &|_| false);
+    let expanded_arrangement = arrange(analysis, &flow, &expanded)?;
     let blocks = &analysis.flow.blocks;
     let (topology, arrangement) = if blocks
         .iter()
         .any(|block| block.kind == BlockKind::Cycle && collapsed(block))
     {
-        let topology = project(&analysis, collapsed);
-        let arrangement = construct(&analysis, &topology)?;
+        let topology = project(analysis, collapsed);
+        let arrangement = arrange(analysis, &flow, &topology)?;
         (topology, arrangement)
     } else {
         (expanded, expanded_arrangement)
     };
 
     Ok(SemanticModel {
-        analysis,
+        flow,
         topology,
         arrangement,
         stages: Vec::new(),
@@ -211,19 +249,30 @@ pub fn project(analysis: &Analysis, collapsed: &dyn Fn(&Block) -> bool) -> topol
 /// Returns a source-spanned error if no valid arrangement exists, or an
 /// internal error for inconsistent projection or failed sweep verification.
 pub fn construct(analysis: &Analysis, topology: &topology::Topology) -> Result<Arrangement> {
-    construct::construct(&analysis.flow, &analysis.merges, topology)
+    arrange(analysis, &analysis.arranged(), topology)
+}
+
+/// [`construct()`] with the flow as the diagram reads it, drawn once per flow.
+fn arrange(
+    analysis: &Analysis,
+    flow: &kaalang_model::Flow,
+    topology: &topology::Topology,
+) -> Result<Arrangement> {
+    kaalang_arrange::construct(flow, topology)
+        .map_err(|refusal| describe::refusal(&analysis.flow, &analysis.merges, topology, refusal))
 }
 
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeSet;
 
+    use kaalang_model::ProducerId;
     pub(crate) use kaalang_testing::corpus::flow_named as fixture;
     use syn::{FnArg, ItemFn, Pat, ReturnType, Type, parse_quote};
 
     use super::{
-        BlockKind, BranchSelection, CaptureDependency, CaptureId, ConvergenceGroup,
-        ExecutionOutcome, ExecutionPlan, ProducerId, SemanticModel, build,
+        BlockKind, BranchSelection, Built, CaptureDependency, CaptureId, ConvergenceGroup,
+        ExecutionOutcome, ExecutionPlan,
     };
 
     /// The flow declared by `crates/kaalang/tests/<dir>/<stem>.rs`, named after the file.
@@ -238,7 +287,7 @@ mod tests {
 
     /// How many times the plan emits one block. The end block is emitted once
     /// when the plan is rooted at it.
-    fn count_block(model: &SemanticModel, target: usize) -> usize {
+    fn count_block(model: &Built, target: usize) -> usize {
         crate::plan::verify::emitted(&model.analysis.execution_plan)
             .iter()
             .filter(|&&block| block == target)
@@ -246,9 +295,14 @@ mod tests {
     }
 
     /// The validated model of one inline flow.
-    pub(crate) fn model(source: &str) -> SemanticModel {
+    pub(crate) fn model(source: &str) -> Built {
         let function = syn::parse_str(source).expect("the flow parses");
         build(&function).expect("the flow is valid")
+    }
+
+    /// [`super::build()`], keeping the analysis.
+    pub(crate) fn build(function: &ItemFn) -> syn::Result<Built> {
+        super::built(function, &|_| false)
     }
 
     fn end_body(plan: &ExecutionPlan) -> &ExecutionPlan {
@@ -296,6 +350,26 @@ mod tests {
                 !recorded.continuation.contains(&end),
                 "the end block is not a computational continuation member"
             );
+        }
+    }
+
+    /// Expansion arranges a flow without its text, a diagram with it: every
+    /// search and check must decide alike on both.
+    #[test]
+    fn expansion_arranges_every_corpus_flow_as_its_diagram_does() {
+        use kaalang_testing::corpus::{Suite, corpus};
+
+        for (name, function, _) in corpus(Suite::All) {
+            let Ok(analysis) = crate::analyze(&function) else {
+                continue;
+            };
+            let stages = analysis.stages.iter().map(|stage| &*stage.analysis);
+            for part in std::iter::once(&analysis).chain(stages) {
+                let topology = crate::project(part, &|_| false);
+                let arranged = kaalang_arrange::construct(&part.arranged(), &topology);
+                let drawn = kaalang_arrange::construct(&part.drawn(), &topology);
+                assert_eq!(format!("{arranged:?}"), format!("{drawn:?}"), "{name}");
+            }
         }
     }
 

@@ -1,0 +1,12 @@
+[package]
+name = "kaalang-model"
+description = "Plain data the kaalang compiler hands its renderers"
+documentation = "https://docs.rs/kaalang-model"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true

@@ -1,4 +1,4 @@
-use kaalang_compiler::{
+use kaalang_model::{
     SemanticModel,
     topology::{Connection, Destination, ExitId, NodeId, Source, Vertex},
 };
@@ -7,7 +7,7 @@ use super::{Captions, derive};
 use crate::text::RichText;
 
 fn read(source: &str) -> (SemanticModel, Captions) {
-    let function = syn::parse_str(source).expect("the flow parses");
+    let function = kaalang_testing::function(source).expect("the flow parses");
     let model = kaalang_compiler::build(&function).expect("the flow is valid");
     let captions = derive(&model, "example", "u8");
     (model, captions)
@@ -51,7 +51,8 @@ fn fixture(source: &str, flow: &str) -> (SemanticModel, Captions) {
 
 #[test]
 fn stage_cycle_inputs_keep_outer_mutability_but_not_the_initial_entry_mutability() {
-    let function = syn::parse_quote! {
+    let function = kaalang_testing::function(
+        r#"
         fn example(mut parameter: u8, mut entry: ()) -> (u8, u8) {
             #[kaa::action("Prepare shared storage.")]
             let mut prepared = || 0;
@@ -68,16 +69,13 @@ fn stage_cycle_inputs_keep_outer_mutability_but_not_the_initial_entry_mutability
                 |done, parameter, prepared| return (parameter, prepared);
             };
         }
-    };
+        "#,
+    )
+    .unwrap();
     for collapsed in [false, true] {
         let model = kaalang_compiler::build_with_options(&function, &|_| collapsed).unwrap();
-        let captions = super::derive_stage(
-            &model.stages[0],
-            &model.analysis,
-            Some(0),
-            "example",
-            "(u8, u8)",
-        );
+        let captions =
+            super::derive_stage(&model.stages[0], &model, Some(0), "example", "(u8, u8)");
         if collapsed {
             assert_eq!(
                 captions.capture(NodeId::Block(0)),
@@ -208,7 +206,7 @@ fn end_names_the_transferred_value_instead_of_all_return_captures() {
             .topology
             .nodes
             .iter()
-            .find(|node| node.kind == kaalang_compiler::topology::NodeKind::End)
+            .find(|node| node.kind == kaalang_model::topology::NodeKind::End)
             .expect("the flow returns")
             .id;
         assert_eq!(captions.capture(end), expected);

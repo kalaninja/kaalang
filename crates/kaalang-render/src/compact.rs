@@ -1,4 +1,4 @@
-use kaalang_compiler::{
+use kaalang_model::{
     Arrangement, Run, RunLine, SemanticModel, Side,
     topology::{Source, Topology, Vertex},
 };
@@ -23,7 +23,7 @@ pub fn compact_arrangement(model: &mut SemanticModel) {
     {
         return;
     }
-    let verifier = ArrangementVerifier::new(&model.analysis.flow, &model.topology);
+    let verifier = ArrangementVerifier::new(&model.flow, &model.topology);
     arrangement(&verifier, &model.topology, &mut model.arrangement);
 }
 
@@ -200,6 +200,16 @@ fn lift(verifier: &ArrangementVerifier<'_>, topology: &Topology, built: &mut Arr
             .map(|edge| built.rank[&Vertex::from(edge.source)])
             .fold(1, usize::max);
         'earlier: for rank in first..built.rank[&vertex] {
+            // Placement reads no lane, so one check rules a rank out for all.
+            let current = built
+                .rank
+                .insert(vertex, rank)
+                .expect("every vertex has a rank");
+            let placed = verifier.places(built);
+            built.rank.insert(vertex, current);
+            if !placed {
+                continue;
+            }
             let gap = rank - 1;
             for lane in 0..=built.gap_lanes[gap] {
                 let mut candidate = built.clone();
@@ -230,7 +240,7 @@ fn lift(verifier: &ArrangementVerifier<'_>, topology: &Topology, built: &mut Arr
                         });
                     }
                 }
-                if keep(verifier, built, candidate) {
+                if adopt(built, verifier.normalize_placed(candidate)) {
                     changed = true;
                     break 'earlier;
                 }
@@ -274,7 +284,11 @@ fn keep(
     built: &mut Arrangement,
     candidate: Arrangement,
 ) -> bool {
-    let Ok(candidate) = verifier.normalize(candidate) else {
+    adopt(built, verifier.normalize(candidate))
+}
+
+fn adopt(built: &mut Arrangement, normalized: Result<Arrangement, String>) -> bool {
+    let Ok(candidate) = normalized else {
         return false;
     };
     *built = candidate;
@@ -304,7 +318,7 @@ fn map_columns(built: &mut Arrangement, map: impl Fn(i32) -> i32) {
 
 #[cfg(test)]
 mod tests {
-    use kaalang_compiler::topology::NodeKind;
+    use kaalang_model::topology::NodeKind;
     use kaalang_testing::corpus::flow_named as fixture;
 
     use super::*;
@@ -355,7 +369,7 @@ mod tests {
             let mut broken = part.arrangement.clone();
             *broken.rank.get_mut(first).unwrap() -= 1;
             assert!(
-                ArrangementVerifier::new(&part.analysis.flow, &part.topology)
+                ArrangementVerifier::new(&part.flow, &part.topology)
                     .normalize(broken)
                     .is_err()
             );
@@ -371,7 +385,7 @@ mod tests {
         let transitions = transitions(&stage.topology);
         assert!(transitions.len() >= 2);
         compact_arrangement(stage);
-        ArrangementVerifier::new(&stage.analysis.flow, &stage.topology)
+        ArrangementVerifier::new(&stage.flow, &stage.topology)
             .normalize(stage.arrangement.clone())
             .unwrap();
         let row = stage.arrangement.rank[&transitions[0]];
@@ -393,7 +407,7 @@ mod tests {
         let column = model.arrangement.column[&tail];
         let mut candidate = model.arrangement.clone();
         map_columns(&mut candidate, |x| x - i32::from(x >= column));
-        let verifier = ArrangementVerifier::new(&model.analysis.flow, &model.topology);
+        let verifier = ArrangementVerifier::new(&model.flow, &model.topology);
         let original = model.arrangement.clone();
         let refused = verifier
             .normalize(candidate.clone())
@@ -418,9 +432,7 @@ mod tests {
             compact_arrangement(&mut model);
             let built = &model.arrangement;
             let beside = model.topology.cycle_boundaries.iter().any(|boundary| {
-                let body = model
-                    .topology
-                    .body_vertices(&model.analysis.flow, boundary.header);
+                let body = model.topology.body_vertices(boundary.header);
                 let rows = body.iter().map(|vertex| built.rank[vertex]);
                 let columns = body.iter().map(|vertex| built.column[vertex]);
                 let (top, bottom) = (rows.clone().min(), rows.max());
@@ -475,14 +487,15 @@ mod tests {
     #[test]
     fn unused_lanes_can_disappear_together_during_compaction() {
         let source = kaalang_testing::shapes::cycle_routes(&["repeat", "repeat", "leave"]);
-        let mut model = kaalang_compiler::build(&syn::parse_str(&source).unwrap()).unwrap();
+        let mut model =
+            kaalang_compiler::build(&kaalang_testing::function(&source).unwrap()).unwrap();
         for lanes in &mut model.arrangement.gap_lanes {
             *lanes += 4;
         }
-        let verifier = ArrangementVerifier::new(&model.analysis.flow, &model.topology);
+        let verifier = ArrangementVerifier::new(&model.flow, &model.topology);
         verifier.normalize(model.arrangement.clone()).unwrap();
         compact_arrangement(&mut model);
-        ArrangementVerifier::new(&model.analysis.flow, &model.topology)
+        ArrangementVerifier::new(&model.flow, &model.topology)
             .normalize(model.arrangement.clone())
             .unwrap();
     }
@@ -490,7 +503,7 @@ mod tests {
     #[test]
     fn compaction_is_deterministic_and_idempotent() {
         let source = kaalang_testing::shapes::cycle_routes(&["repeat", "repeat", "leave"]);
-        let function: syn::ItemFn = syn::parse_str(&source).unwrap();
+        let function = kaalang_testing::function(&source).unwrap();
         let mut first = kaalang_compiler::build(&function).unwrap();
         let mut second = kaalang_compiler::build(&function).unwrap();
         compact_arrangement(&mut first);
@@ -507,7 +520,7 @@ mod tests {
         let function = fixture!("flow/wire", "two_merges_reach_one_consumer");
         let mut model = kaalang_compiler::build(&function).unwrap();
         compact_arrangement(&mut model);
-        ArrangementVerifier::new(&model.analysis.flow, &model.topology)
+        ArrangementVerifier::new(&model.flow, &model.topology)
             .normalize(model.arrangement.clone())
             .unwrap();
 

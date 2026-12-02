@@ -2,7 +2,7 @@
 
 use std::num::NonZeroUsize;
 
-use kaalang_compiler::geometry::Point;
+use kaalang_model::geometry::Point;
 
 use super::{Card, Structure, Tile};
 use crate::{
@@ -1055,7 +1055,7 @@ impl Built {
 mod tests {
     use std::num::NonZeroUsize;
 
-    use kaalang_compiler::geometry::{Point, bundle_meetings, compatible, enters, overlaps};
+    use kaalang_model::geometry::{Point, bundle_meetings, compatible, enters, overlaps};
 
     use super::{ROW_WIDTH, TILE_TEXT_MAX, Text, TypeScene, layout};
     use crate::{
@@ -1109,7 +1109,7 @@ mod tests {
             ty: "MemberId".to_owned(),
             paths: Vec::new(),
             description: Some("A description that wraps over a few lines in its tile.".to_owned()),
-            target: target.map(|target| (target.to_owned(), proc_macro2::Span::call_site())),
+            target: target.map(|target| (target.to_owned(), 0..0)),
             drawn,
         }
     }
@@ -1117,7 +1117,7 @@ mod tests {
     fn card(name: &str, structure: Structure) -> Card {
         Card {
             name: name.to_owned(),
-            name_span: proc_macro2::Span::call_site(),
+            name_range: 0..0,
             marker: '+',
             kind: "struct".to_owned(),
             description: Some("A card.".to_owned()),

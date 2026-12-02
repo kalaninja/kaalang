@@ -1,12 +1,11 @@
 //! Flow models, execution summaries, convergence, and lowering plans.
 
+pub(crate) use kaalang_model::{BlockKind, QuestionBranch};
 use proc_macro2::{Delimiter, Ident, Span, TokenStream, TokenTree};
 use quote::ToTokens;
 use syn::{Expr, ExprPath, FnArg, Pat, PatIdent, ReturnType, ext::IdentExt};
 
-use crate::{
-    construct::Arrangement, executions::Executions, parse::is_flow_input, topology::Topology,
-};
+use crate::{ProducerId, executions::Executions, parse::is_flow_input};
 
 /// Semantic analysis and lowering plan, before diagram construction.
 #[derive(Clone)]
@@ -38,29 +37,37 @@ pub struct StageAnalysis {
     pub span: Span,
 }
 
-pub struct SemanticModel {
-    pub analysis: Analysis,
-    pub topology: Topology,
-    /// Verified arrangement for the renderer to realize.
-    pub arrangement: Arrangement,
-    /// Locally checked stage diagrams, in declaration order.
-    pub stages: Vec<SemanticModel>,
+/// A semantic model with the analysis it was decided from, which the
+/// compiler's own readers need.
+#[cfg(any(feature = "source", test))]
+pub(crate) struct Built {
+    pub(crate) analysis: Analysis,
+    pub(crate) model: kaalang_model::SemanticModel,
 }
 
-/// The semantic role of one block. Every kind but `End` and `Export` is authored.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum BlockKind {
-    Action,
-    Call,
-    Question,
-    Cycle,
-    /// The boundary consumer of one declared cycle output, closing the body in
-    /// declaration order. It lowers to a Rust `break`.
-    Export,
-    Continue,
-    Return,
-    Choice,
-    End,
+#[cfg(any(feature = "source", test))]
+impl Built {
+    /// One local flow: the flow itself or its preparation, or a stage.
+    pub(crate) fn part(&self, part: Option<usize>) -> Part<'_> {
+        match part {
+            None => Part {
+                analysis: &self.analysis,
+                topology: &self.model.topology,
+            },
+            Some(stage) => Part {
+                analysis: &self.analysis.stages[stage].analysis,
+                topology: &self.model.stages[stage].topology,
+            },
+        }
+    }
+}
+
+/// One local flow of a [`Built`]: its analysis and its topology.
+#[cfg(any(feature = "source", test))]
+#[derive(Clone, Copy)]
+pub(crate) struct Part<'a> {
+    pub(crate) analysis: &'a Analysis,
+    pub(crate) topology: &'a kaalang_model::topology::Topology,
 }
 
 /// One kaalang block: an authored statement, the implicit end block, or a block
@@ -244,13 +251,6 @@ const fn delimiters(delimiter: Delimiter) -> (&'static str, &'static str) {
 }
 
 #[derive(Clone)]
-pub struct QuestionBranch {
-    /// Whether a true question body selects this branch.
-    pub is_yes: bool,
-    pub description: Option<String>,
-}
-
-#[derive(Clone)]
 pub struct Input {
     /// Whether the input borrows the wire rather than binding its value.
     pub borrowed: bool,
@@ -298,6 +298,154 @@ impl Analysis {
                 },
             })
             .collect()
+    }
+
+    /// What the diagram reads of this flow. A stage's `parameters` are the
+    /// function's own here; the model a build returns names the stage's.
+    #[must_use]
+    pub fn drawn(&self) -> kaalang_model::Flow {
+        let flow = &self.flow;
+        kaalang_model::Flow {
+            blocks: flow
+                .blocks
+                .iter()
+                .enumerate()
+                .map(|(index, block)| kaalang_model::Block {
+                    kind: block.kind,
+                    description: block.description.clone(),
+                    callee: (block.kind == BlockKind::Call).then(|| block.callee()),
+                    question_branches: block.question_branches.clone(),
+                    case_descriptions: block.case_descriptions.clone(),
+                    outputs: block
+                        .outputs
+                        .iter()
+                        .enumerate()
+                        .map(|(output, wire)| {
+                            let binding = block.output_binding(output);
+                            kaalang_model::Output {
+                                wire: wire.to_string(),
+                                name: binding.ident.unraw().to_string(),
+                                mutable: binding.mutability.is_some(),
+                            }
+                        })
+                        .collect(),
+                    unnamed_outputs: block.unnamed_outputs.clone(),
+                    inputs: block
+                        .inputs
+                        .iter()
+                        .map(|input| kaalang_model::Input {
+                            wire: input.ident.to_string(),
+                            alias: input.alias.unraw().to_string(),
+                            borrowed: input.borrowed,
+                            mutable: input.mutable,
+                            derived: input.derived,
+                        })
+                        .collect(),
+                    parent: block.parent,
+                    branches: block.branch_count(),
+                    draws_branches: flow.draws_branches(index),
+                    cycle_end: block.cycle_end,
+                    transition_target: block.transition_target,
+                })
+                .collect(),
+            flow_inputs: flow.flow_inputs.iter().map(ToString::to_string).collect(),
+            parameters: self
+                .flow_input_bindings()
+                .into_iter()
+                .map(|binding| {
+                    binding.map_or_else(
+                        || "self".to_owned(),
+                        |binding| {
+                            let mutable = binding.mutability.map_or("", |_| "mut ");
+                            format!("{mutable}{}", binding.ident.unraw())
+                        },
+                    )
+                })
+                .collect(),
+            merges: self.merges.iter().map(|merge| merge.producers[0]).collect(),
+            returned: self.returned(),
+            stages: self
+                .stages
+                .iter()
+                .map(|stage| kaalang_model::Stage {
+                    entry: stage.entry.to_string(),
+                    alias: stage.entry_alias.to_string(),
+                    description: stage.description.clone(),
+                })
+                .collect(),
+        }
+    }
+
+    /// What construction reads of this flow: the blocks' structure, without
+    /// the text [`Self::drawn`] names. Expansion arranges a flow it never draws.
+    pub(crate) fn arranged(&self) -> kaalang_model::Flow {
+        let flow = &self.flow;
+        kaalang_model::Flow {
+            blocks: flow
+                .blocks
+                .iter()
+                .enumerate()
+                .map(|(index, block)| kaalang_model::Block {
+                    kind: block.kind,
+                    description: None,
+                    callee: None,
+                    question_branches: Vec::new(),
+                    case_descriptions: Vec::new(),
+                    outputs: Vec::new(),
+                    unnamed_outputs: Vec::new(),
+                    inputs: Vec::new(),
+                    parent: block.parent,
+                    branches: block.branch_count(),
+                    draws_branches: flow.draws_branches(index),
+                    cycle_end: block.cycle_end,
+                    transition_target: block.transition_target,
+                })
+                .collect(),
+            ..kaalang_model::Flow::default()
+        }
+    }
+
+    /// What this flow's `return` hands to end, operand by operand: the name each
+    /// operand gives its wire, with the producer whose wire it is, or `None` for
+    /// `()`. A tuple-valued wire is one operand.
+    fn returned(&self) -> Vec<Option<(String, Option<ProducerId>)>> {
+        let Some(block) = self.returning() else {
+            return Vec::new();
+        };
+        operands(&block.body)
+            .into_iter()
+            .map(|operand| {
+                operand.map(|operand| {
+                    let producer = crate::parse::capture(&block.inputs, operand)
+                        .and_then(|input| self.flow.producer(&input.ident));
+                    (operand.unraw().to_string(), producer)
+                })
+            })
+            .collect()
+    }
+
+    /// The authored `return`, not a stage's transition.
+    pub(crate) fn returning(&self) -> Option<&Block> {
+        self.flow
+            .blocks
+            .iter()
+            .find(|block| block.kind == BlockKind::Return && block.transition_target.is_none())
+    }
+}
+
+/// A return value's operands in order, `None` for the empty tuple.
+fn operands(value: &Expr) -> Vec<Option<&Ident>> {
+    match value {
+        Expr::Group(group) => operands(&group.expr),
+        Expr::Paren(parenthesized) => operands(&parenthesized.expr),
+        Expr::Path(path) => vec![Some(
+            path.path
+                .get_ident()
+                .expect("a return value is one captured input"),
+        )],
+        Expr::Tuple(tuple) if tuple.elems.is_empty() => vec![None],
+        Expr::Tuple(tuple) => tuple.elems.iter().flat_map(operands).collect(),
+        _ => unreachable!("a return value is validated as captured inputs"),
     }
 }
 
@@ -524,12 +672,6 @@ impl Flow {
             _ => wire.unraw().to_string(),
         }
     }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum ProducerId {
-    FlowInput(usize),
-    BlockOutput { block: usize, output: usize },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]

@@ -17,7 +17,11 @@ type Holds<'a> = dyn FnMut(&TokenStream) -> bool + 'a;
 /// `cfg` fails. Each `cfg_attr` whose predicate holds is replaced with the
 /// attributes it carries, and one that fails is removed, so what remains reads
 /// as the target compiles it. The `cfg`s that hold are removed too.
-pub fn configure(file: &mut File, holds: &mut dyn FnMut(&TokenStream) -> bool) {
+#[cfg_attr(
+    not(any(feature = "cfg", test)),
+    expect(dead_code, reason = "only a cfg set configures a file")
+)]
+pub(crate) fn configure(file: &mut File, holds: &mut dyn FnMut(&TokenStream) -> bool) {
     if active(&mut file.attrs, holds) {
         items(&mut file.items, holds);
     } else {

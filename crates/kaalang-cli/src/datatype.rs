@@ -6,7 +6,8 @@ use std::{
     fmt::Write as _,
 };
 
-use kaalang_compiler::{SourceError, SourceFile, SourceType, TypeDeclaration};
+use kaalang_compiler::{SourceError, SourceFile, TypeDeclaration};
+use kaalang_model::SourceType;
 use kaalang_render::CardPath;
 use kaalang_svg::{TypeCard, TypeOptions};
 use kaalang_workspace::names::{Resolution, Resolver, TypeRef};

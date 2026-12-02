@@ -3,13 +3,11 @@
 //! It serves `cargo kaalang` and the bindings an editor's page loads, and its
 //! API may change in any minor release.
 
-use std::{error::Error, fmt, num::NonZeroUsize};
+use std::{error::Error, fmt, num::NonZeroUsize, ops::Range};
 
 #[cfg(doc)]
-use kaalang_compiler::{Analysis, SemanticModel, SourceFile};
-use kaalang_compiler::{SourceFlow, SourceType, line_and_column};
-use proc_macro2::Span;
-use syn::Visibility;
+use kaalang_model::Places;
+use kaalang_model::{Position, SourceFlow, SourceType, Visibility};
 
 macro_rules! emit {
     ($svg:expr, $($argument:tt)*) => {
@@ -42,7 +40,7 @@ pub struct TypeOptions {
 pub enum RenderError {
     /// A verified arrangement could not be realized in pixels. This is a
     /// renderer defect; impossible authored topologies are rejected earlier,
-    /// when the flow is read, as [`kaalang_compiler::SourceError::InvalidFlow`].
+    /// when the flow is read.
     UnroutableTopology {
         name: String,
         /// The spatial rule the realized geometry could not meet, naming the
@@ -99,11 +97,11 @@ pub fn render_flow(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderErr
 /// reader.
 #[derive(Clone, Debug)]
 pub enum HotspotKind {
-    /// A node. Its span is the source the node draws, as
-    /// [`Analysis::node_span`] places it.
+    /// A node. Its range is the source the node draws, as
+    /// [`Places::nodes`] places it.
     Node,
     /// A cycle the view draws `collapsed` as one node, or expanded: its drawn
-    /// boundary, or a for cycle's for-entry. Its span is the cycle's. A
+    /// boundary, or a for cycle's for-entry. Its range is the cycle's. A
     /// boundary's hotspot holds its body's, so under a point the innermost
     /// hotspot is the one meant, whatever the order of the list. `marker` is
     /// the centre of the loop marker a node draws; a boundary draws none.
@@ -113,41 +111,41 @@ pub enum HotspotKind {
     },
     /// A call node: a node whose call names `callee`, the last segment of the
     /// callee path.
-    Call { callee: Span },
-    /// One wire name in a label. Its span is where its producer binds the
-    /// wire, as [`Analysis::binding`] places it.
+    Call { callee: Range<usize> },
+    /// One wire name in a label. Its range is where its producer binds the
+    /// wire, as [`Places::bindings`] places it.
     Wire,
     /// A strip centred on one segment of a drawn connection, with its ribbon,
-    /// as [`SemanticModel::ribbons`] gives it. It reaches past a corner or a
+    /// as [`Places::ribbons`] gives it. It reaches past a corner or a
     /// junction but stops at a node. Strips of shared segments
-    /// overlap, and so do those of neighbouring ones. It has no span: no one
+    /// overlap, and so do those of neighbouring ones. It has no range: no one
     /// place in the source stands for it.
     Connection { ribbon: Vec<RibbonWire> },
-    /// The square on a merge, with its ribbon, as [`SemanticModel::ribbons`]
+    /// The square on a merge, with its ribbon, as [`Places::ribbons`]
     /// gives it. It overlaps the strips of the connections that meet there,
-    /// and has no span.
+    /// and has no range.
     Merge { ribbon: Vec<RibbonWire> },
     /// One path a tile's type names, on one line it is drawn on, of the type
     /// `card` draws: 0 for the focus, then the incoming cards in the order
-    /// [`render_type`] takes them. Its span is the path's last segment, as
-    /// [`kaalang_compiler::SourceField::paths`] places it.
+    /// [`render_type`] takes them. Its range is the path's last segment, as
+    /// [`kaalang_model::Field::paths`] places it.
     Path { card: usize },
-    /// A relationship's target, of the type `card` draws. Its span names the
-    /// target's type, as [`kaalang_compiler::SourceRelationship::target_span`]
+    /// A relationship's target, of the type `card` draws. Its range names the
+    /// target's type, as [`kaalang_model::SourceRelationship::target_range`]
     /// places it. `focus` marks
     /// a tile whose relationship line reaches the focus.
     Target { card: usize, focus: bool },
-    /// The header of an incoming card, the type `card` draws. Its span is the
+    /// The header of an incoming card, the type `card` draws. Its range is the
     /// type's name in its declaration.
     Header { card: usize },
 }
 
 /// One wire of a ribbon: its displayed name, and where its producer binds it,
-/// as [`Analysis::binding`] places it.
+/// as [`Places::bindings`] places it.
 #[derive(Clone, Debug)]
 pub struct RibbonWire {
     pub name: String,
-    pub binding: Span,
+    pub binding: Range<usize>,
 }
 
 /// One element of a rendered diagram that stands for something in its source.
@@ -160,12 +158,9 @@ pub struct Hotspot {
     pub top: i32,
     pub right: i32,
     pub bottom: i32,
-    /// The source the element stands for, a span of the flow or of the type
-    /// as it was read, or none for a connection or a merge.
-    /// [`SourceFile::range`] gives its bytes, but only while proc-macro2 still
-    /// holds the parsed text: it forgets every span when its source map is
-    /// cleared.
-    pub span: Option<Span>,
+    /// The source the element stands for, in bytes of the text the flow or
+    /// the type was read from, as given, or none for a connection or a merge.
+    pub range: Option<Range<usize>>,
     /// For a field-type path, where it stands in the SVG's field-type text,
     /// so that a browser can measure the glyphs it draws in its own font.
     pub field_text: Option<FieldText>,
@@ -294,43 +289,46 @@ pub fn scale_svg(svg: &str, scale: f64) -> Option<String> {
 }
 
 /// The UML visibility marker.
-fn visibility_marker(visibility: &Visibility) -> char {
+fn visibility_marker(visibility: Visibility) -> char {
     match visibility {
-        Visibility::Public(_) => '+',
-        Visibility::Restricted(_) => '~',
+        Visibility::Public => '+',
+        Visibility::Restricted => '~',
         Visibility::Inherited => '-',
     }
 }
 
 /// `text` after its visibility marker, as `RichText::marked` reads it.
-fn with_visibility(visibility: &Visibility, text: &str) -> String {
+fn with_visibility(visibility: Visibility, text: &str) -> String {
     format!("{} {text}", visibility_marker(visibility))
 }
 
 fn validate_description(
     label: &str,
-    span: Span,
+    at: Position,
     context: impl Into<String>,
 ) -> Result<(), RenderError> {
     let context = context.into();
     // Character references decode before serialization, so check both the
     // authored description and the characters a reader sees.
-    validate_label(label, span, context.clone())?;
-    validate_label(text::RichText::markdown_text(label).as_ref(), span, context)
+    validate_label(label, at, context.clone())?;
+    validate_label(text::RichText::markdown_text(label).as_ref(), at, context)
 }
 
-fn validate_label(label: &str, span: Span, context: impl Into<String>) -> Result<(), RenderError> {
+fn validate_label(
+    label: &str,
+    at: Position,
+    context: impl Into<String>,
+) -> Result<(), RenderError> {
     let Some(character) = label
         .chars()
         .find(|character| !valid_xml_character(*character))
     else {
         return Ok(());
     };
-    let (line, column) = line_and_column(span);
     Err(RenderError::InvalidLabelCharacter {
         character,
-        line,
-        column,
+        line: at.line,
+        column: at.column,
         context: context.into(),
     })
 }

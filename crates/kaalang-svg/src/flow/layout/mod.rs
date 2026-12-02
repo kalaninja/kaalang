@@ -6,8 +6,8 @@ use std::{
 /// One point of the diagram, in pixels. The model's own check reads the same
 /// type over its abstract grid, so the crossing rules of `geometry` decide for
 /// both.
-pub(crate) use kaalang_compiler::geometry::Point;
-use kaalang_compiler::{
+pub(crate) use kaalang_model::geometry::Point;
+use kaalang_model::{
     Arrangement, RunLine, SemanticModel, Side,
     topology::{Destination, ExitId, NodeId, NodeKind, Source, Topology, Vertex},
 };
@@ -250,24 +250,22 @@ fn clear_labels(scene: &mut Scene) -> i32 {
             .iter()
             .find(|boundary| boundary.header == scene.topology.cycles[index].header)
             .expect("a repeating cycle has a boundary");
-        let boundary = boundary.clone();
-        let obstructions = |scene: &Scene| {
-            let mut bounds = scene.labels.iter().map(label_rect).collect::<Vec<_>>();
-            bounds.extend(
-                scene
-                    .topology
-                    .cycle_boundaries
-                    .iter()
-                    .zip(cycle::regions(scene))
-                    .filter(|(nested, _)| boundary.encloses(nested.header))
-                    .map(|(_, region)| region.padded(LANE)),
-            );
-            bounds
-        };
+        // Computed once: shifting the chain moves no label and nothing inside a
+        // nested boundary.
+        let mut obstructions = scene.labels.iter().map(label_rect).collect::<Vec<_>>();
+        obstructions.extend(
+            scene
+                .topology
+                .cycle_boundaries
+                .iter()
+                .zip(cycle::regions(scene))
+                .filter(|(nested, _)| boundary.encloses(nested.header))
+                .map(|(_, region)| region.padded(LANE)),
+        );
         let struck = |scene: &Scene| {
-            let hits = obstructions(scene)
-                .into_iter()
-                .filter(|rect| route::crosses(&scene.connections[back].points, *rect));
+            let hits = obstructions
+                .iter()
+                .filter(|rect| route::crosses(&scene.connections[back].points, **rect));
             match side {
                 Side::Left => hits.map(|rect| rect.0).min(),
                 Side::Right => hits.map(|rect| rect.2).max(),
@@ -284,9 +282,9 @@ fn clear_labels(scene: &mut Scene) -> i32 {
         // outermost obstruction the climb is clear; a collision left there is
         // on a horizontal run, which stepping farther out cannot clear.
         let rail = scene.connections[back].points[1].x;
-        let outermost = obstructions(scene)
-            .into_iter()
-            .fold(rail, |outer, (left, _, right, _)| match side {
+        let outermost = obstructions
+            .iter()
+            .fold(rail, |outer, &(left, _, right, _)| match side {
                 Side::Left => outer.min(left),
                 Side::Right => outer.max(right),
             });
@@ -317,7 +315,7 @@ fn contour_reaches(model: &SemanticModel) -> BTreeMap<i32, (i32, i32)> {
     let mut reach = vec![0; cycles.len()];
     // Innermost first: `topology.cycles` runs outermost first.
     for index in (0..cycles.len()).rev() {
-        let end = model.analysis.flow.blocks[cycles[index].header]
+        let end = model.flow.blocks[cycles[index].header]
             .cycle_end
             .expect("a cycle owns a body");
         let body = cycles[index].header + 1..end;
@@ -548,7 +546,7 @@ fn attempt(
     slack: i32,
     narrow: bool,
 ) -> Result<Scene, Blocked> {
-    let (flow, topology) = (&model.analysis.flow, &model.topology);
+    let topology = &model.topology;
     let mut scene = Scene {
         slack,
         narrow,
@@ -566,13 +564,13 @@ fn attempt(
             .topology
             .cycles
             .iter()
-            .map(|cycle| topology.body_vertices(flow, cycle.header))
+            .map(|cycle| topology.body_vertices(cycle.header))
             .collect(),
         region_bodies: model
             .topology
             .cycle_boundaries
             .iter()
-            .map(|boundary| topology.boundary_vertices(flow, boundary))
+            .map(|boundary| topology.boundary_vertices(boundary))
             .collect(),
         arrangement: model.arrangement.clone(),
         topology: model.topology.clone(),

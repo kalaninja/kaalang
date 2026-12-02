@@ -10,7 +10,10 @@ use std::{
 use proc_macro2::Ident;
 use syn::{Error, Result};
 
-use crate::model::{BlockKind, BranchSelection, Execution, Flow, ProducerId, WireMerge};
+use crate::{
+    BlockKind, ProducerId,
+    model::{BranchSelection, Execution, Flow, WireMerge},
+};
 
 /// The selections one producer occurrence sits inside: what its block inherited
 /// by capture, plus the branch it selects when the block is a selector.
@@ -323,6 +326,6 @@ mod tests {
             branch_placement("question", "Choose the value.")
         );
         function.block.stmts.swap(3, 4);
-        crate::build(&function).expect("common work may follow the completed merge");
+        crate::tests::build(&function).expect("common work may follow the completed merge");
     }
 }

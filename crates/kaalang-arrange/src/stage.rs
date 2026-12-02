@@ -2,8 +2,9 @@
 
 use std::collections::BTreeSet;
 
+use kaalang_model::topology::{NodeKind, Topology, Vertex};
+
 use super::Arrangement;
-use crate::topology::{NodeKind, Topology, Vertex};
 
 pub(super) fn events(topology: &Topology, events: &mut [Vec<usize>]) {
     let transitions = topology
@@ -56,16 +57,17 @@ pub(super) fn verify(topology: &Topology, arrangement: &Arrangement) -> Result<(
 
 #[cfg(test)]
 mod tests {
+    use kaalang_model::topology::NodeId;
+
     use super::*;
-    use crate::topology::NodeId;
 
     #[test]
     fn transitions_share_the_final_row_in_branch_order_in_both_constructions() {
         let function = crate::tests::fixture(
-            include_str!("../../../kaalang/tests/flow/stage/count_to.rs"),
+            include_str!("../../kaalang/tests/flow/stage/count_to.rs"),
             "count_to",
         );
-        let model = crate::build(&function).unwrap();
+        let model = crate::tests::build(&function).unwrap();
         assert_eq!(model.topology.nodes[0].kind, NodeKind::Start);
         let stage = &model.stages[0];
         let topology = &stage.topology;
@@ -76,15 +78,8 @@ mod tests {
             .map(|node| Vertex::Node(node.id))
             .collect::<Vec<_>>();
         assert_eq!(transitions.len(), 2);
-        let swept = match super::super::sweep::search(
-            &stage.analysis.flow,
-            &stage.analysis.merges,
-            topology,
-        ) {
-            Ok(arrangement) => arrangement,
-            Err(super::super::sweep::Refusal::Internal(reason)) => panic!("{reason}"),
-            Err(super::super::sweep::Refusal::Impossible(reason)) => panic!("{}", reason.message),
-        };
+        let swept = super::super::sweep::search(&stage.flow, topology)
+            .unwrap_or_else(|refusal| panic!("{refusal:?}"));
         for arrangement in [&stage.arrangement, &swept] {
             assert_eq!(
                 arrangement.rank[&transitions[0]],
@@ -99,7 +94,8 @@ mod tests {
             assert!(verify(topology, &broken).is_err());
         }
 
-        let function = syn::parse_quote! {
+        let function = kaalang_testing::function(
+            r#"
             fn diverging_branch(repeat: bool) {
                 #[kaa::question("Repeat forever?")]
                 let (again, finish) = |repeat| repeat;
@@ -112,8 +108,10 @@ mod tests {
                 #[kaa::stage("Finish.")]
                 |finish| { return; };
             }
-        };
-        let model = crate::build(&function).unwrap();
+            "#,
+        )
+        .unwrap();
+        let model = crate::tests::build(&function).unwrap();
         let transition = model
             .topology
             .nodes

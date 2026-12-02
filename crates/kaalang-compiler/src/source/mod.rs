@@ -8,17 +8,20 @@
 
 use std::{cell::OnceCell, collections::BTreeMap, error::Error, fmt, ops::Range};
 
+use kaalang_model::{
+    Places, Position, ProducerId, SourceFlow, SourceRelationship, SourceType,
+    topology::{Node, NodeId, NodeKind},
+};
 use proc_macro2::{Ident, Span};
 use syn::{
     Attribute, Fields, Generics, ImplItem, Item, Meta, ReturnType, Signature, TraitItem,
-    Visibility, spanned::Spanned,
+    Visibility, ext::IdentExt, spanned::Spanned,
 };
 
-pub use self::{cards::NamedPath, ribbons::Ribbons};
 use crate::{
-    Annotation, BlockKind, CfgSet, FlowItem, Owner, Relationship, SemanticModel, TypeDeclaration,
-    TypeForm, build_with_options, datatype::parts, flows, is_kaalang_attribute, type_declaration,
-    type_items,
+    BlockKind, Built, CfgSet, FlowItem, Owner, Relationship, built,
+    datatype::{Annotation, Field, TypeForm, parts},
+    flows, is_kaalang_attribute, type_declaration, type_items,
 };
 
 mod cards;
@@ -203,13 +206,6 @@ impl<'a> SourceFile<'a> {
         self.items
     }
 
-    /// The bytes before what was read of the text as given: a byte order mark
-    /// and a shebang line.
-    #[must_use]
-    pub fn prefix(&self) -> usize {
-        self.prefix
-    }
-
     /// The bytes under `span`, a span of what was read from this file,
     /// counted from the start of the text as given: a byte order mark and a
     /// shebang line count.
@@ -272,7 +268,7 @@ impl<'a> SourceFile<'a> {
         item: FlowItem,
         collapsed: &dyn Fn(usize) -> bool,
     ) -> Result<SourceFlow, SourceError> {
-        let model = build_with_options(&item.function, &|block| {
+        let model = built(&item.function, &|block| {
             collapsed(self.range(block.span).start)
         })
         .map_err(|error| invalid_flow(&item.path, &error))?;
@@ -288,8 +284,32 @@ impl<'a> SourceFile<'a> {
             .collect();
         cycles.sort_unstable();
         let signature = &item.function.sig;
+        let places = std::iter::once((None, signature.span()))
+            .chain(
+                analysis
+                    .stages
+                    .iter()
+                    .enumerate()
+                    .map(|(index, stage)| (Some(index), stage.entry.span())),
+            )
+            .map(|(part, start)| self.places(&model, part, start))
+            .collect();
         Ok(SourceFlow {
+            path: item.path,
+            name: signature.ident.to_string(),
             cycles,
+            places,
+            // A trait's method has its trait's, which the file may not tell.
+            visibility: (!item.trait_method).then(|| visibility_of(&item.function.vis)),
+            parameter_positions: signature
+                .inputs
+                .iter()
+                .map(|parameter| position(parameter.span()))
+                .collect(),
+            return_type_position: match &signature.output {
+                ReturnType::Default => None,
+                ReturnType::Type(_, ty) => Some(position(ty.span())),
+            },
             header: self.header(signature),
             parameters: signature
                 .inputs
@@ -300,9 +320,66 @@ impl<'a> SourceFile<'a> {
                 ReturnType::Default => "()".to_owned(),
                 ReturnType::Type(_, ty) => self.collapsed(ty.span()),
             },
-            model,
-            item,
+            model: model.model,
         })
+    }
+
+    /// Where the drawn parts of the local flow `part` of `model` stand, its
+    /// start node's label at `start`.
+    fn places(&self, model: &Built, part: Option<usize>, start: Span) -> Places {
+        let root = &model.analysis;
+        let local = model.part(part);
+        let flow = &local.analysis.flow;
+        let headers = local.topology.cycle_boundaries.iter().map(|boundary| Node {
+            id: NodeId::Block(boundary.header),
+            kind: NodeKind::Cycle,
+        });
+        let nodes = local
+            .topology
+            .nodes
+            .iter()
+            .cloned()
+            .chain(headers)
+            .filter_map(|node| Some((node.id, self.range(root.node_span(part, &node)?))))
+            .collect();
+        let outputs = flow
+            .blocks
+            .iter()
+            .enumerate()
+            .flat_map(|(block, declaration)| {
+                (0..declaration.outputs.len())
+                    .map(move |output| ProducerId::BlockOutput { block, output })
+            });
+        let producers = (0..flow.flow_inputs.len())
+            .map(ProducerId::FlowInput)
+            .chain(outputs);
+        let by_wire = root.captures(part);
+        let (mut bindings, mut captures) = (BTreeMap::new(), BTreeMap::new());
+        for producer in producers {
+            bindings.insert(producer, self.range(root.binding(part, producer)));
+            let spans = by_wire.get(&flow.wire(producer).to_string());
+            let ranges = spans.into_iter().flatten().map(|&span| self.range(span));
+            captures.insert(producer, ranges.collect());
+        }
+        Places {
+            start: position(start),
+            labels: flow
+                .blocks
+                .iter()
+                .map(|block| position(block.span))
+                .collect(),
+            nodes,
+            callees: flow
+                .blocks
+                .iter()
+                .enumerate()
+                .filter(|(_, block)| block.kind == BlockKind::Call)
+                .map(|(index, block)| (index, self.range(block.callee_name().span())))
+                .collect(),
+            bindings,
+            captures,
+            ribbons: local.ribbons(),
+        }
     }
 
     /// Reads the type at `path` within the file, as [`type_items`] lists it.
@@ -338,46 +415,98 @@ impl<'a> SourceFile<'a> {
             let to_self = target == "Self";
             relationships.push(SourceRelationship {
                 // `Self` names the declaring type.
-                target_span: if to_self {
+                target_range: self.range(if to_self {
                     name.span()
                 } else {
                     cards::target_span(&relationship.target)
-                },
+                }),
                 target,
                 to_self,
             });
             relationships.len() - 1
         };
-        let mut field = |ty: &syn::Type, refers: Option<&Relationship>| SourceField {
-            ty: self.collapsed(ty.span()),
-            paths: self.named_paths(ty),
-            relationship: refers.map(&mut relationship),
-        };
-        let fields = match &declaration.form {
-            TypeForm::Alias(ty, refers) => vec![field(ty, refers.as_ref())],
-            _ => declaration
-                .fields()
-                .into_iter()
-                .map(|declared| {
-                    let refers = match &declared.annotation {
-                        Some(Annotation::Refer(relationship)) => Some(relationship),
-                        _ => None,
-                    };
-                    field(&declared.ty, refers)
-                })
-                .collect(),
-        };
+        let form = self.form(&declaration.form, &mut relationship);
         Ok(SourceType {
             path: path.to_owned(),
-            name,
-            visibility: visibility.clone(),
-            span: item.span(),
+            name: name.to_string(),
+            name_range: self.range(name.span()),
+            visibility: visibility_of(visibility),
+            position: position(item.span()),
+            description: declaration.description.clone(),
+            form,
             generics: self.generics(&declaration.generics),
             representations: self.representations(item),
-            fields,
             relationships,
-            declaration,
         })
+    }
+
+    /// A form as a card reads it, `relationship` numbering each relationship
+    /// in the order the fields list them.
+    fn form(
+        &self,
+        form: &TypeForm,
+        relationship: &mut dyn FnMut(&Relationship) -> usize,
+    ) -> kaalang_model::TypeForm {
+        let mut field =
+            |name: Option<&Ident>,
+             visibility: &Visibility,
+             description: Option<&String>,
+             ty: &syn::Type,
+             refers: Option<&Relationship>| kaalang_model::Field {
+                name: name.map(|name| name.unraw().to_string()),
+                visibility: visibility_of(visibility),
+                description: description.cloned(),
+                ty: self.collapsed(ty.span()),
+                paths: self.named_paths(ty),
+                relationship: refers.map(&mut *relationship),
+            };
+        let mut fields = |declared: &[Field]| -> Vec<kaalang_model::Field> {
+            declared
+                .iter()
+                .map(|declared| {
+                    let (description, refers) = match &declared.annotation {
+                        None => (None, None),
+                        Some(Annotation::Value(description)) => (Some(description), None),
+                        Some(Annotation::Refer(relationship)) => {
+                            (Some(&relationship.description), Some(relationship))
+                        }
+                    };
+                    let name = declared.name.as_ref();
+                    field(
+                        name,
+                        &declared.visibility,
+                        description,
+                        &declared.ty,
+                        refers,
+                    )
+                })
+                .collect()
+        };
+        match form {
+            TypeForm::Struct(declared) => kaalang_model::TypeForm::Struct(fields(declared)),
+            TypeForm::Union(declared) => kaalang_model::TypeForm::Union(fields(declared)),
+            TypeForm::Enum(variants) => kaalang_model::TypeForm::Enum(
+                variants
+                    .iter()
+                    .map(|variant| kaalang_model::Variant {
+                        name: variant.name.unraw().to_string(),
+                        case: variant.case.clone(),
+                        fields: fields(&variant.fields),
+                    })
+                    .collect(),
+            ),
+            TypeForm::Alias(ty, refers) => {
+                let refers = refers.as_ref();
+                let description = refers.map(|relationship| &relationship.description);
+                kaalang_model::TypeForm::Alias(field(
+                    None,
+                    &Visibility::Inherited,
+                    description,
+                    ty,
+                    refers,
+                ))
+            }
+        }
     }
 
     fn type_items(&self) -> &[(String, Item)] {
@@ -559,83 +688,25 @@ fn record(attributes: &[Attribute], name: &Ident, starts: &mut BTreeMap<usize, u
     }
 }
 
-/// One flow of a source file, validated, with the text its diagram quotes from
-/// its signature. Only [`SourceFile::flow`] and [`SourceFile::flow_named`] make
-/// one.
-#[non_exhaustive]
-pub struct SourceFlow {
-    pub item: FlowItem,
-    /// Its model, with each cycle the caller collapsed as one node.
-    pub model: SemanticModel,
-    /// Each of its cycles, those inside a collapsed one too, in source order:
-    /// where its attribute starts, in bytes of the text as given, which is how
-    /// the caller names the cycles to collapse, and its description.
-    pub cycles: Vec<(usize, String)>,
-    /// The authored header without its parameters and return type: the
-    /// qualifiers and the name, then the generic parameters the target keeps
-    /// and the where clause.
-    pub header: String,
-    /// The authored parameters the target keeps, in order.
-    pub parameters: Vec<String>,
-    /// The authored return type, or `()` when the signature has none.
-    pub return_type: String,
-}
-
-/// One type of a source file, with the text its card quotes from the
-/// declaration. Only [`SourceFile::ty`] makes one.
-#[non_exhaustive]
-pub struct SourceType {
-    /// The type's path within the file.
-    pub path: String,
-    /// Its name in its declaration.
-    pub name: Ident,
-    pub visibility: Visibility,
-    /// The whole declaration, its attributes included.
-    pub span: Span,
-    pub declaration: TypeDeclaration,
-    /// The generic parameters the target keeps, each as authored, between
-    /// angle brackets, or nothing when it keeps none.
-    pub generics: String,
-    /// The authored arguments of each `repr` attribute that has any, in source
-    /// order. An alias has none.
-    pub representations: Vec<String>,
-    /// Every field as [`TypeDeclaration::fields`] lists them, or an alias's
-    /// right-hand side alone.
-    pub fields: Vec<SourceField>,
-    /// Every relationship, in the order [`TypeDeclaration::relationships`]
-    /// lists them.
-    pub relationships: Vec<SourceRelationship>,
-}
-
-/// What a card quotes of one field.
-#[non_exhaustive]
-pub struct SourceField {
-    /// Its authored type, each whitespace run one space.
-    pub ty: String,
-    /// The paths `ty` names.
-    pub paths: Vec<NamedPath>,
-    /// Its relationship's position among [`SourceType::relationships`].
-    pub relationship: Option<usize>,
-}
-
-/// A relationship's target as a card quotes it.
-#[non_exhaustive]
-pub struct SourceRelationship {
-    /// As authored.
-    pub target: String,
-    /// Where it names its type, for an engine to resolve: its last segment, or
-    /// the declaring type's name for `Self`.
-    pub target_span: Span,
-    /// Whether it is `Self`, the declaring type.
-    pub to_self: bool,
-}
-
 /// The 1-based line and column where `span` starts in the text its file was
 /// parsed from.
 #[must_use]
 pub fn line_and_column(span: Span) -> (usize, usize) {
     let start = span.start();
     (start.line, start.column + 1)
+}
+
+fn visibility_of(visibility: &Visibility) -> kaalang_model::Visibility {
+    match visibility {
+        Visibility::Public(_) => kaalang_model::Visibility::Public,
+        Visibility::Restricted(_) => kaalang_model::Visibility::Restricted,
+        Visibility::Inherited => kaalang_model::Visibility::Inherited,
+    }
+}
+
+fn position(span: Span) -> Position {
+    let (line, column) = line_and_column(span);
+    Position { line, column }
 }
 
 fn invalid_flow(name: &str, error: &syn::Error) -> SourceError {
@@ -688,7 +759,7 @@ mod tests {
             file.ty("model::Empty"),
             Err(SourceError::InvalidType { name, line: 1, .. }) if name == "model::Empty"
         ));
-        assert!(file.ty("Plain").is_ok_and(|ty| ty.fields[0].ty == "u32"));
+        assert!(file.ty("Plain").is_ok_and(|ty| ty.fields()[0].ty == "u32"));
     }
 
     #[test]
@@ -699,9 +770,9 @@ mod tests {
             let file = SourceFile::parse(source, target).unwrap();
             let ty = file.ty("Handle").ok()?;
             Some(
-                ty.fields
+                ty.fields()
                     .into_iter()
-                    .map(|field| field.ty)
+                    .map(|field| field.ty.clone())
                     .collect::<Vec<_>>(),
             )
         };
@@ -728,7 +799,7 @@ mod tests {
             .unwrap_or_else(|error| panic!("{error}"));
         let fields = |ty: &SourceType| -> Vec<(String, Option<String>)> {
             let target = |at: usize| ty.relationships[at].target.clone();
-            let fields = ty.fields.iter();
+            let fields = ty.fields().into_iter();
             fields
                 .map(|field| (field.ty.clone(), field.relationship.map(target)))
                 .collect()
@@ -817,6 +888,65 @@ mod tests {
     }
 
     #[test]
+    fn a_stages_ranges_count_the_byte_order_mark_and_the_shebang() {
+        let source = "\u{feff}#!/usr/bin/env rustx\n#[kaa] fn settle(flag: bool) -> u8 {
+            #[kaa::question(\"Big?\")]
+            let (yes, no) = |flag| flag;
+            #[kaa::action(\"Take one.\")]
+            let base = |yes| 1u8;
+            #[kaa::action(\"Take two.\")]
+            let base = |no| 2u8;
+            #[kaa::action(\"Begin.\")]
+            let go = |&base| ();
+            #[kaa::stage(\"Return it.\")]
+            |go| {
+                |base| return base;
+            };
+        }";
+        let flow = SourceFile::parse(source, CfgSet::EMPTY)
+            .unwrap()
+            .flow(0, &|_| false)
+            .unwrap_or_else(|error| panic!("{error}"));
+        let stage = &flow.places[1];
+        // The bytes of `word` where `context` first stands in the source.
+        let at = |context: &str, word: &str| {
+            let start = source.find(context).unwrap() + context.find(word).unwrap();
+            start..start + word.len()
+        };
+        let shared = crate::ProducerId::FlowInput(0);
+        let entry = crate::ProducerId::FlowInput(2);
+        let start = &stage.nodes[&crate::topology::NodeId::Start];
+        assert_eq!(start.start, at("#[kaa::stage", "#").start);
+        // A wire the stage shares binds where preparation first binds it.
+        assert_eq!(stage.bindings[&shared], at("let base", "base"));
+        assert_eq!(stage.bindings[&entry], at("|go| {", "go"));
+        assert_eq!(stage.captures[&shared], [at("|base| return", "base")]);
+    }
+
+    #[test]
+    fn a_flows_ranges_count_the_byte_order_mark_and_the_shebang() {
+        let source = "\u{feff}#!/usr/bin/env rustx\n#[kaa] fn run(value: u8) -> u8 {
+            #[kaa::call]
+            let end = |value| math::twice(value);
+            |end| return end;
+        }";
+        let flow = SourceFile::parse(source, CfgSet::EMPTY)
+            .unwrap()
+            .flow(0, &|_| false)
+            .unwrap_or_else(|error| panic!("{error}"));
+        let places = &flow.places[0];
+        let text = |range: &std::ops::Range<usize>| &source[range.clone()];
+        let input = crate::ProducerId::FlowInput(0);
+        assert_eq!(text(&places.nodes[&crate::topology::NodeId::Start]), "run");
+        assert_eq!(text(&places.callees[&0]), "twice");
+        assert_eq!(text(&places.bindings[&input]), "value");
+        assert_eq!(
+            places.captures[&input].iter().map(text).collect::<Vec<_>>(),
+            ["value"]
+        );
+    }
+
+    #[test]
     fn a_cycle_collapses_by_where_its_attribute_starts_in_the_text() {
         let source = format!(
             "\u{feff}{}",
@@ -828,7 +958,7 @@ mod tests {
             .unwrap()
             .flow(0, &|start| start == inner)
             .unwrap_or_else(|error| panic!("{error}"));
-        let blocks = &flow.model.analysis.flow.blocks;
+        let blocks = &flow.model.flow.blocks;
         let collapsed = flow
             .model
             .topology
@@ -1010,7 +1140,8 @@ mod tests {
             .flow_named(&path, position, &|_| false)
             .unwrap()
             .unwrap();
-        assert_eq!(method.item.module, "b::");
+        // The edit put `mod b` on the third line.
+        assert_eq!(method.places[0].start.line, 3);
         assert!(
             file.flow_named("b::Owner::gone", position, &|_| false)
                 .unwrap()
@@ -1087,8 +1218,8 @@ mod tests {
             ["value: u8"]
         );
         let owner = source.ty("sample::Owner").unwrap();
-        assert_eq!(owner.declaration.description.as_deref(), Some("The owner."));
-        assert_eq!(owner.declaration.relationships().len(), 1);
+        assert_eq!(owner.description.as_deref(), Some("The owner."));
+        assert_eq!(owner.relationships.len(), 1);
     }
 
     #[test]

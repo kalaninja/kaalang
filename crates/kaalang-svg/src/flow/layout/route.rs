@@ -3,8 +3,8 @@
 
 /// Whether a segment passes through a rectangle rather than merely touching it.
 /// The model checks its own boundaries with this same definition.
-pub(super) use kaalang_compiler::geometry::enters;
-use kaalang_compiler::{
+pub(super) use kaalang_model::geometry::enters;
+use kaalang_model::{
     SemanticModel, Side,
     geometry::{bundle_meetings, compatible, overlaps_itself, straighten, turns_downward},
     topology::{Destination, ExitId, NodeId, Source, Vertex, may_share_run},
@@ -157,7 +157,7 @@ pub(super) fn contour_x(
     // one lane past it is enough: the arrangement put this contour outside
     // that one, so the lane step above is measured from the body and this only
     // holds the two apart.
-    let body = model.analysis.flow.blocks[cycle.header]
+    let body = model.flow.blocks[cycle.header]
         .cycle_end
         .expect("a cycle owns a body");
     let nested = drawn
@@ -199,7 +199,7 @@ pub(super) fn junction_point(scene: &Scene, rows: &Rows, junction: usize) -> Poi
     let row = scene.rank(Vertex::Junction(junction));
     Point {
         x: scene.column_x(scene.column(Vertex::Junction(junction))),
-        y: rows.line_y(kaalang_compiler::RunLine::Rank(row)),
+        y: rows.line_y(kaalang_model::RunLine::Rank(row)),
     }
 }
 
@@ -439,7 +439,7 @@ pub(super) fn crosses(points: &[Point], bounds: (i32, i32, i32, i32)) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use kaalang_compiler::topology::ExitId;
+    use kaalang_model::topology::ExitId;
 
     use super::*;
 
