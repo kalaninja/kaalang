@@ -68,8 +68,9 @@ For syntax or semantic changes:
 ## Validation
 
 Every commit passes `just ci quick`: formatting, clippy, and the tests but the
-performance budgets. Check a change once it is complete, not each of its
-commits; an intermediate commit may fail the checks below or run slower:
+performance budgets, the exhaustive comparisons, and the diagrams. Check a
+change once it is complete, not each of its commits; an intermediate commit may
+fail the checks below or run slower:
 
 - Run `just fmt`, then the full baseline, `just ci run`.
 - Review the diagram diff `just rust svg` shows; the baseline runs it. Never
