@@ -418,22 +418,22 @@ pub(super) fn verify(scene: &Scene) -> Option<String> {
 pub(super) fn clearance(scene: &Scene) -> Option<String> {
     for label in &scene.labels {
         let rect = label_rect(label);
+        let panel = scene.parameters.as_ref().map(Scene::parameter_bounds);
+        // Names are written only on a collision: writing them for every pair
+        // costs more than the checks.
+        let what = match scene
+            .nodes
+            .iter()
+            .find(|node| overlaps(rect, Scene::bounds(node)))
+        {
+            Some(node) => format!("the node `{}`", joined(&node.lines, " ")),
+            None if panel.is_some_and(|panel| overlaps(rect, panel)) => {
+                "the parameter panel".to_owned()
+            }
+            None => continue,
+        };
         let names = joined(&label.lines, " ");
-        let nodes = scene.nodes.iter().map(|node| {
-            (
-                Scene::bounds(node),
-                format!("the node `{}`", joined(&node.lines, " ")),
-            )
-        });
-        let panel = scene.parameters.as_ref().map(|parameters| {
-            (
-                Scene::parameter_bounds(parameters),
-                "the parameter panel".to_owned(),
-            )
-        });
-        if let Some((_, what)) = nodes.chain(panel).find(|(other, _)| overlaps(rect, *other)) {
-            return Some(format!("the label `{names}` reaches into {what}"));
-        }
+        return Some(format!("the label `{names}` reaches into {what}"));
     }
     None
 }
