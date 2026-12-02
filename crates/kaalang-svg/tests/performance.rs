@@ -11,26 +11,26 @@ use kaalang_testing::{
 };
 
 // Every timing below was measured on an Intel Core i7-12800H efficiency core at
-// 1.8 GHz, with Turbo Boost disabled and the `performance` platform profile.
+// 1.8 GHz, with Turbo Boost disabled, the `performance` governor, and the
+// `balanced` platform profile.
 
 /// Per-diagram allowance over the ordinary corpus, whose median serial pass
-/// took about 12.7 ms a diagram. A diagram is read from its source and
+/// took about 11.5 ms a diagram. A diagram is read from its source and
 /// rendered, so its budget stands on its own.
 const RENDER_CORPUS_DIAGRAM_BUDGET: Duration = Duration::from_millis(25);
 /// Per-diagram allowance over the stress corpus, whose median serial pass took
-/// about 530 ms a diagram.
+/// about 475 ms a diagram.
 const RENDER_CORPUS_STRESS_DIAGRAM_BUDGET: Duration = Duration::from_millis(1100);
 /// One ordinary fixture diagram, against a typical median of about 10 ms and a
 /// worst of about 72 ms.
 const RENDER_DIAGRAM_BUDGET: Duration = Duration::from_millis(150);
-/// One stress-fixture diagram, against a worst median of about 1.02 s, with
-/// twice that cost rounded up.
+/// One stress-fixture diagram, against a worst median of about 910 ms.
 const RENDER_STRESS_DIAGRAM_BUDGET: Duration = Duration::from_millis(2100);
 
 // Generated probes sit outside the fixture corpus.
-/// One rendered generated probe, against a worst measured figure of about 7.7 s:
-/// `4 cycles and 120 steps` expanded, some 250 blocks. The geometry costs eight
-/// to thirty-five times the decision below it at that size. Only `cargo kaalang`
+/// One rendered generated probe, against a worst measured figure of about 7.2 s:
+/// `4 cycles and 120 steps` expanded, some 250 blocks. The geometry costs about
+/// twenty times the decision below it at that size. Only `cargo kaalang`
 /// and the IDE page pay this; a macro expansion never renders.
 const GENERATED_RENDER_BUDGET: Duration = Duration::from_secs(16);
 
