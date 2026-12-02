@@ -46,6 +46,7 @@ mod conditional;
 mod configure;
 mod construct;
 mod datatype;
+mod describe;
 mod executions;
 mod flows;
 pub mod geometry;
@@ -211,7 +212,8 @@ pub fn project(analysis: &Analysis, collapsed: &dyn Fn(&Block) -> bool) -> topol
 /// Returns a source-spanned error if no valid arrangement exists, or an
 /// internal error for inconsistent projection or failed sweep verification.
 pub fn construct(analysis: &Analysis, topology: &topology::Topology) -> Result<Arrangement> {
-    construct::construct(&analysis.flow, &analysis.merges, topology)
+    construct::construct(&analysis.flow, topology)
+        .map_err(|refusal| describe::refusal(&analysis.flow, &analysis.merges, topology, refusal))
 }
 
 #[cfg(test)]

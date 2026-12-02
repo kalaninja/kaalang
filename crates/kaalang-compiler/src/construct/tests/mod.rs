@@ -6,33 +6,27 @@ use kaalang_testing::shapes::{
     staged_shapes,
 };
 
-use super::{Arrangement, Contour, Side, place, verify};
+use super::{Arrangement, Contour, Reason, Refusal, Side, place, verify};
 use crate::{
-    model::{Flow, WireMerge},
+    model::Flow,
     tests::model,
     topology::{ExitId, NodeId, Source, Topology, Vertex, linked},
 };
 
-/// The deciding sweep's checked arrangement for one flow, or the message of
-/// the topology it refuses. An internal refusal, which includes an arrangement
+/// The deciding sweep's checked arrangement for one flow, or the reason it
+/// refuses the topology. An internal refusal, which includes an arrangement
 /// the sweep's own check rejects, is a defect and panics with `label`.
-fn swept(
-    label: &str,
-    flow: &Flow,
-    merges: &[WireMerge],
-    topology: &Topology,
-) -> Result<Arrangement, String> {
-    match super::sweep::search(flow, merges, topology) {
+fn swept(label: &str, flow: &Flow, topology: &Topology) -> Result<Arrangement, Reason> {
+    match super::sweep::search(flow, topology) {
         Ok(built) => Ok(built),
-        Err(super::sweep::Refusal::Impossible(blocked)) => Err(blocked.message),
-        Err(super::sweep::Refusal::Internal(reason)) => panic!("{label}\n{reason}"),
+        Err(Refusal::Impossible(reason)) => Err(reason),
+        Err(Refusal::Internal(reason)) => panic!("{label}\n{reason}"),
     }
 }
 
 /// The parts the arrangement reads, so a test can rebuild a candidate.
 pub(super) struct Parts {
     pub(super) flow: Flow,
-    pub(super) merges: Vec<WireMerge>,
     pub(super) topology: Topology,
 }
 
@@ -50,7 +44,6 @@ pub(super) fn parts_from(function: &syn::ItemFn) -> Option<Parts> {
     let topology = crate::project(&analysis, &|_| false);
     Some(Parts {
         flow: analysis.flow,
-        merges: analysis.merges,
         topology,
     })
 }
@@ -363,13 +356,9 @@ fn the_sweep_alone_draws_every_executable_fixture() {
     for (name, function, _) in corpus {
         let model = crate::build(&function)
             .unwrap_or_else(|error| panic!("{name}: executable fixture was rejected: {error}"));
-        swept(
-            &name,
-            &model.analysis.flow,
-            &model.analysis.merges,
-            &model.topology,
-        )
-        .unwrap_or_else(|blocked| panic!("{name}: the sweep refuses a drawable flow: {blocked}"));
+        swept(&name, &model.analysis.flow, &model.topology).unwrap_or_else(|blocked| {
+            panic!("{name}: the sweep refuses a drawable flow: {blocked:?}")
+        });
     }
 }
 
@@ -442,13 +431,9 @@ fn the_sweep_alone_draws_every_generated_shape_the_model_accepts() {
             continue;
         };
         checked += 1;
-        swept(
-            source,
-            &model.analysis.flow,
-            &model.analysis.merges,
-            &model.topology,
-        )
-        .unwrap_or_else(|blocked| panic!("{source}\nthe sweep refuses a drawable flow: {blocked}"));
+        swept(source, &model.analysis.flow, &model.topology).unwrap_or_else(|blocked| {
+            panic!("{source}\nthe sweep refuses a drawable flow: {blocked:?}")
+        });
     }
     assert!(checked > 100, "too few of the generated shapes were drawn");
 }
@@ -625,15 +610,14 @@ fn agree(cases: &[String]) -> Counted {
         // rejects is an internal error, and counting it as a refusal is what
         // would hide it: a topology that has no diagram either way makes the
         // reference agree and the comparison pass.
-        let drawn = swept(source, &parts.flow, &parts.merges, &parts.topology).is_ok();
-        let flexible =
-            match super::sweep::search_shape(&parts.flow, &parts.merges, &parts.topology, true) {
-                Ok(_) => true,
-                Err(super::sweep::Refusal::Impossible(_)) => false,
-                Err(super::sweep::Refusal::Internal(reason)) => {
-                    panic!("{source}\nflexible back edges: {reason}")
-                }
-            };
+        let drawn = swept(source, &parts.flow, &parts.topology).is_ok();
+        let flexible = match super::sweep::search_shape(&parts.flow, &parts.topology, true) {
+            Ok(_) => true,
+            Err(Refusal::Impossible(_)) => false,
+            Err(Refusal::Internal(reason)) => {
+                panic!("{source}\nflexible back edges: {reason}")
+            }
+        };
         assert_eq!(
             flexible, drawn,
             "{source}\nstraight preference must not hide the general search"
@@ -680,86 +664,6 @@ fn the_verifier_rejects_a_bottom_cap_outside_its_top_caps_column() {
     *broken.column.get_mut(&Vertex::Node(bottom)).unwrap() += 1;
     let error = verify::serial_columns(&model.topology, &broken).unwrap_err();
     assert_eq!(error, format!("{bottom:?} leaves the column of {top:?}"));
-}
-
-#[test]
-fn diagnostics_name_a_for_cycles_entry_end_and_tail() {
-    let model = crate::build(&crate::tests::fixture(
-        include_str!("../../../../kaalang/tests/flow/cycle/for_merged_question.rs"),
-        "for_merged_question",
-    ))
-    .expect("the fixture is valid");
-    let name = |vertex| {
-        super::describe::vertex(
-            &model.analysis.flow,
-            &model.analysis.merges,
-            &model.topology,
-            vertex,
-        )
-    };
-    let caps = model.topology.cycle_boundaries[0]
-        .caps
-        .expect("a for cycle draws caps");
-    let (entry, end) = (caps.top, caps.bottom);
-    assert_eq!(
-        name(Vertex::Node(entry)),
-        "the for-entry `Add the even values.`"
-    );
-    assert_eq!(
-        name(Vertex::Node(end)),
-        "the for-end `Add the even values.`"
-    );
-    let tail = model
-        .topology
-        .incoming(Vertex::Node(end))
-        .find_map(|edge| match edge.source {
-            Source::Junction(junction) => Some(Vertex::Junction(junction)),
-            Source::Exit(_) => None,
-        })
-        .expect("both routes meet before the for-end");
-    assert_eq!(
-        name(tail),
-        "the iteration tail of the cycle `Add the even values.`"
-    );
-}
-
-#[test]
-fn diagnostics_name_a_stage_entry_and_transition() {
-    let model = model(
-        "fn probe(seed: u32) -> u32 {
-            #[kaa::action(\"Enter the stage.\")]
-            let go = || {};
-            #[kaa::stage(\"Forward the seed.\")]
-            let finish = |go| {
-                #[kaa::action(\"Leave.\")]
-                let finish = || ();
-            };
-            #[kaa::stage(\"Return the seed.\")]
-            |finish| {
-                |seed| return seed;
-            };
-        }",
-    );
-    let stage = &model.stages[0];
-    let name = |vertex| {
-        super::describe::vertex(
-            &stage.analysis.flow,
-            &stage.analysis.merges,
-            &stage.topology,
-            vertex,
-        )
-    };
-    assert_eq!(name(Vertex::Node(NodeId::Start)), "the stage entry `go`");
-    let transition = stage
-        .topology
-        .nodes
-        .iter()
-        .find(|node| node.kind == crate::topology::NodeKind::StageTransition)
-        .expect("the stage hands over to the next one");
-    assert_eq!(
-        name(Vertex::Node(transition.id)),
-        "the stage transition `finish`"
-    );
 }
 
 #[test]
@@ -839,13 +743,8 @@ fn a_diverging_branch_between_partial_merges_is_drawn() {
         "diverging_middle_branch",
     );
     let parts = parts_from(&function).expect("the flow passes the earlier rules");
-    swept(
-        "diverging_middle_branch",
-        &parts.flow,
-        &parts.merges,
-        &parts.topology,
-    )
-    .unwrap_or_else(|blocked| panic!("the sweep refuses a drawable flow: {blocked}"));
+    swept("diverging_middle_branch", &parts.flow, &parts.topology)
+        .unwrap_or_else(|blocked| panic!("the sweep refuses a drawable flow: {blocked:?}"));
     crate::build(&function).expect("the flow is valid");
     assert!(
         reference::admissible(&parts.flow, &parts.topology),
@@ -945,13 +844,8 @@ fn junction_arrivals_record_their_rank() {
         ),
     ] {
         let model = crate::build(&function).unwrap();
-        let swept = super::sweep::search(
-            &model.analysis.flow,
-            &model.analysis.merges,
-            &model.topology,
-        )
-        .ok()
-        .expect("the sweep can draw the junction arrivals");
+        let swept = super::sweep::search(&model.analysis.flow, &model.topology)
+            .expect("the sweep can draw the junction arrivals");
         for built in [model.arrangement.clone(), swept] {
             let mut arrivals = 0;
             for (index, wire) in model.topology.connections.iter().enumerate() {
@@ -1039,7 +933,7 @@ fn serial_nodes_do_not_need_artificial_side_steps() {
         |value| return value;
     }"#;
     let parts = parts_of(source).unwrap();
-    let Ok(built) = super::sweep::search(&parts.flow, &parts.merges, &parts.topology) else {
+    let Ok(built) = super::sweep::search(&parts.flow, &parts.topology) else {
         panic!("a serial flow has a diagram");
     };
     assert!(built.routes.iter().all(|route| route.runs.is_empty()));

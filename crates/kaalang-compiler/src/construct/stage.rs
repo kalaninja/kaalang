@@ -76,15 +76,8 @@ mod tests {
             .map(|node| Vertex::Node(node.id))
             .collect::<Vec<_>>();
         assert_eq!(transitions.len(), 2);
-        let swept = match super::super::sweep::search(
-            &stage.analysis.flow,
-            &stage.analysis.merges,
-            topology,
-        ) {
-            Ok(arrangement) => arrangement,
-            Err(super::super::sweep::Refusal::Internal(reason)) => panic!("{reason}"),
-            Err(super::super::sweep::Refusal::Impossible(reason)) => panic!("{}", reason.message),
-        };
+        let swept = super::super::sweep::search(&stage.analysis.flow, topology)
+            .unwrap_or_else(|refusal| panic!("{refusal:?}"));
         for arrangement in [&stage.arrangement, &swept] {
             assert_eq!(
                 arrangement.rank[&transitions[0]],

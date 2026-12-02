@@ -10,18 +10,15 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use syn::Error;
-
 pub use self::verify::ArrangementGeometry;
 use crate::{
     geometry::Point,
-    model::{Flow, WireMerge},
+    model::Flow,
     topology::{Connection, Destination, ExitId, NodeId, Topology, Vertex},
 };
 
 mod choice;
 pub(crate) mod cycle;
-mod describe;
 mod end;
 mod normalize;
 mod place;
@@ -320,17 +317,56 @@ fn normalize(topology: &Topology, shapes: &mut [Shape]) {
     }
 }
 
-/// One reason a candidate arrangement does not conform, at the block it
-/// concerns.
-pub(super) struct Obstruction {
-    pub(super) span: proc_macro2::Span,
-    pub(super) message: String,
-    /// The cycle whose back edge could not be drawn, when one is to blame. The
+/// Why construction returned no arrangement.
+#[derive(Debug)]
+pub(crate) enum Refusal {
+    /// No arrangement of the topology conforms.
+    Impossible(Reason),
+    /// The topology contradicts itself, or the sweep's arrangement fails its
+    /// own check: a compiler defect.
+    Internal(String),
+}
+
+/// What keeps a topology from being drawn, by the parts in the way: blocks by
+/// position, connections in `Topology::connections` order and cycles in
+/// `Topology::cycles` order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Reason {
+    /// The results of the cycle `header` heads cannot leave it in declaration
+    /// order.
+    OutputsOutOfOrder { header: usize },
+    /// A sideways run of `connection` crosses `other`, which passes straight
+    /// through the same row gap.
+    RunsAcross { connection: usize, other: usize },
+    /// A sideways run of `connection` covers both ends of one of `other`'s.
+    RunsAcrossBothEnds { connection: usize, other: usize },
+    /// `connection` cannot share a row gap with the routes it meets there.
+    SharesRow { connection: usize },
+    /// `connection` crosses `other`.
+    Crosses { connection: usize, other: usize },
+    /// The back edge of `cycle` cannot climb `side` of its body. The preferred
     /// search changes that cycle's rank or contour next.
-    pub(super) cycle_index: Option<usize>,
-    /// The connection in the way, when one is. The search gives that
-    /// connection a longer corridor next.
-    pub(super) connection: Option<usize>,
+    BackEdge {
+        cycle: usize,
+        side: Side,
+        climb: Climb,
+    },
+    /// The sweep ran out of alternatives; `vertex` is the deepest it placed.
+    Exhausted { vertex: Vertex },
+    /// No conforming arrangement, and no part to blame.
+    Unarrangeable,
+}
+
+/// Why the outermost lane a back edge tried is taken.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Climb {
+    /// It would climb inside the body it leaves.
+    Inside,
+    /// It would cross this connection, which the preferred search gives a
+    /// longer corridor next.
+    Crosses(usize),
+    /// It would cross the back edge of a nested cycle.
+    CrossesNested,
 }
 
 /// Why the preferred search returned no arrangement.
@@ -345,41 +381,24 @@ enum Preferred {
 ///
 /// # Errors
 ///
-/// Reports sweep exhaustion as impossible topology; contradictory projection
-/// or a failed sweep verification as an internal error.
+/// Refuses as impossible when the sweep is exhausted; as internal on
+/// contradictory projection or a failed sweep verification.
 ///
 /// # Panics
 ///
 /// May panic if the inputs are not corresponding analyzed parts of one valid
 /// flow, for example if the implicit end block or referenced vertices are absent.
-pub(crate) fn construct(
-    flow: &Flow,
-    merges: &[WireMerge],
-    topology: &Topology,
-) -> syn::Result<Arrangement> {
-    let internal = |reason| {
-        Error::new(
-            flow.end_span(),
-            format!("internal kaalang construction error: {reason}"),
-        )
-    };
-    match preferred(flow, merges, topology) {
+pub(crate) fn construct(flow: &Flow, topology: &Topology) -> Result<Arrangement, Refusal> {
+    match preferred(flow, topology) {
         Ok(arrangement) => match ArrangementChecks::new(flow, topology).verify(&arrangement) {
             Ok(()) => return Ok(arrangement),
             Err(reason) => disagreed(&reason),
         },
-        Err(Preferred::Inconsistent(reason)) => return Err(internal(reason)),
+        Err(Preferred::Inconsistent(reason)) => return Err(Refusal::Internal(reason)),
         Err(Preferred::Exhausted) => {}
     }
-    match sweep::search(flow, merges, topology) {
-        // The sweep verifies its completed witness before returning it.
-        Ok(arrangement) => Ok(arrangement),
-        Err(sweep::Refusal::Internal(reason)) => Err(internal(reason)),
-        Err(sweep::Refusal::Impossible(blocked)) => Err(Error::new(
-            blocked.span,
-            format!("could not construct a diagram: {}", blocked.message),
-        )),
-    }
+    // The sweep verifies its completed witness before returning it.
+    sweep::search(flow, topology)
 }
 
 /// Fails unit tests on a preferred-search defect; other builds fall back to the sweep.
@@ -392,11 +411,7 @@ fn disagreed(reason: &str) {
 
 /// Conflict-guided search of the preferred shapes. Inconsistency indicates a
 /// projection defect.
-fn preferred(
-    flow: &Flow,
-    merges: &[WireMerge],
-    topology: &Topology,
-) -> Result<Arrangement, Preferred> {
+fn preferred(flow: &Flow, topology: &Topology) -> Result<Arrangement, Preferred> {
     // Branch widths depend on topology, not the ranks or contours tried below.
     let footprints = place::footprints(topology, flow);
     let tails = topology
@@ -423,14 +438,14 @@ fn preferred(
         if !seen.insert((sunk.clone(), sides.clone())) {
             continue;
         }
-        match corridors(flow, merges, topology, &footprints, &sunk, &sides) {
+        match corridors(flow, topology, &footprints, &sunk, &sides) {
             Ok(arrangement) => return Ok(arrangement),
-            Err(sweep::Refusal::Internal(reason)) => return Err(Preferred::Inconsistent(reason)),
-            Err(sweep::Refusal::Impossible(reason)) => {
+            Err(Refusal::Internal(reason)) => return Err(Preferred::Inconsistent(reason)),
+            Err(Refusal::Impossible(reason)) => {
                 // Lowering every tail is the last resort, blamed or not: a
                 // route crossing a nested body can pass below it instead.
                 pending.push((every_tail.clone(), sides.clone()));
-                if let Some(index) = reason.cycle_index {
+                if let Reason::BackEdge { cycle: index, .. } = reason {
                     // Pushed in reverse order of preference: flipping one
                     // contour is tried before lowering one tail.
                     let mut lowered = sunk.clone();
@@ -462,29 +477,16 @@ fn widen(pending: &mut Vec<Vec<Shape>>, shapes: &[Shape], connection: usize) {
     }
 }
 
-/// The obstruction reported when the searched space ran out with nothing
-/// drawable and no candidate named a participant to blame.
-fn unarrangeable(flow: &Flow) -> Obstruction {
-    Obstruction {
-        span: flow.end_span(),
-        message: "its connections cannot be arranged without a crossing".to_owned(),
-        cycle_index: None,
-        connection: None,
-    }
-}
-
 /// Resolves corridors for fixed ranks and contour sides, widening a conflicting
 /// route at each step. Each shape assignment is visited at most once.
 fn corridors(
     flow: &Flow,
-    merges: &[WireMerge],
     topology: &Topology,
     footprints: &place::Footprints,
     sunk: &BTreeSet<Vertex>,
     sides: &[Side],
-) -> Result<Arrangement, sweep::Refusal> {
-    let placement =
-        place::place(topology, footprints, sunk, sides).map_err(sweep::Refusal::Internal)?;
+) -> Result<Arrangement, Refusal> {
+    let placement = place::place(topology, footprints, sunk, sides).map_err(Refusal::Internal)?;
     // No corridor shape moves a column, so results placed out of declaration
     // order leave nothing to try here.
     if let Some(boundary) = topology.cycle_boundaries.iter().find(|boundary| {
@@ -492,14 +494,8 @@ fn corridors(
             placement.column[&Vertex::from(pair[0])] < placement.column[&Vertex::from(pair[1])]
         })
     }) {
-        return Err(sweep::Refusal::Impossible(Obstruction {
-            span: flow.blocks[boundary.header].span,
-            message: format!(
-                "the outputs of {} cannot leave it in declaration order",
-                describe::cycle_name(flow, boundary.header)
-            ),
-            cycle_index: None,
-            connection: None,
+        return Err(Refusal::Impossible(Reason::OutputsOutOfOrder {
+            header: boundary.header,
         }));
     }
     let count = topology.connections.len();
@@ -511,7 +507,7 @@ fn corridors(
         if !seen.insert(shapes.clone()) {
             continue;
         }
-        let plan = match route::plan(flow, merges, topology, &placement, &shapes) {
+        let plan = match route::plan(topology, &placement, &shapes) {
             Ok(plan) => plan,
             Err(route::Blocked { connection, reason }) => {
                 blocked.get_or_insert(reason);
@@ -525,17 +521,9 @@ fn corridors(
         // destinations allow collinear bundles, not arbitrary crossings.
         let (_, lines) = verify::drawing(topology, &arrangement);
         if let Some((left, right)) = verify::crossing(topology, &lines) {
-            blocked.get_or_insert_with(|| {
-                route::obstruction(
-                    flow,
-                    topology,
-                    left,
-                    format!(
-                        "{} crosses {}",
-                        describe::connection(flow, merges, topology, left),
-                        describe::connection(flow, merges, topology, right),
-                    ),
-                )
+            blocked.get_or_insert(Reason::Crosses {
+                connection: left,
+                other: right,
             });
             // Either participant may move.
             for connection in [right, left] {
@@ -543,14 +531,18 @@ fn corridors(
             }
             continue;
         }
-        match cycle::contours(flow, merges, topology, &arrangement, sides) {
+        match cycle::contours(flow, topology, &arrangement, sides) {
             Ok(contours) => {
                 arrangement.contours = contours;
                 return Ok(arrangement);
             }
             Err(reason) => {
                 // Widening the blocking route may free the contour.
-                if let Some(connection) = reason.connection {
+                if let Reason::BackEdge {
+                    climb: Climb::Crosses(connection),
+                    ..
+                } = reason
+                {
                     widen(&mut pending, &shapes, connection);
                 }
                 blocked.get_or_insert(reason);
@@ -558,8 +550,8 @@ fn corridors(
         }
     }
 
-    Err(sweep::Refusal::Impossible(
-        blocked.unwrap_or_else(|| unarrangeable(flow)),
+    Err(Refusal::Impossible(
+        blocked.unwrap_or(Reason::Unarrangeable),
     ))
 }
 

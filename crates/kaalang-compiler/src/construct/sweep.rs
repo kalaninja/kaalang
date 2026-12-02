@@ -7,9 +7,11 @@ use std::{
     collections::{BTreeMap, BTreeSet},
 };
 
-use super::{Arrangement, Contour, Obstruction, Route, Run, RunLine, Side, close_paths, index_of};
+use super::{
+    Arrangement, Contour, Reason, Refusal, Route, Run, RunLine, Side, close_paths, index_of,
+};
 use crate::{
-    model::{Flow, WireMerge},
+    model::Flow,
     topology::{Connection, ExitId, NodeId, Source, Topology, Vertex},
 };
 
@@ -411,24 +413,15 @@ struct State {
 
 type Key = (Vec<bool>, Vec<Lifeline>, Vec<Option<Side>>, Order);
 
-pub(super) enum Refusal {
-    Impossible(Obstruction),
-    Internal(String),
-}
-
-pub(super) fn search(
-    flow: &Flow,
-    merges: &[WireMerge],
-    topology: &Topology,
-) -> Result<Arrangement, Refusal> {
+pub(super) fn search(flow: &Flow, topology: &Topology) -> Result<Arrangement, Refusal> {
     let Some(mut sweep) = Sweep::of(flow, topology, false) else {
-        return Err(Refusal::Impossible(super::unarrangeable(flow)));
+        return Err(Refusal::Impossible(Reason::Unarrangeable));
     };
-    match decide(&sweep, merges) {
+    match decide(&sweep) {
         Err(Refusal::Impossible(_)) => {
             sweep.columns = Columns::of(flow, topology, true)
                 .expect("separating back edge bounds cannot contradict the static constraints");
-            decide(&sweep, merges)
+            decide(&sweep)
         }
         found => found,
     }
@@ -437,18 +430,16 @@ pub(super) fn search(
 #[cfg(test)]
 pub(super) fn search_shape(
     flow: &Flow,
-    merges: &[WireMerge],
     topology: &Topology,
     flexible: bool,
 ) -> Result<Arrangement, Refusal> {
     let Some(sweep) = Sweep::of(flow, topology, flexible) else {
-        return Err(Refusal::Impossible(super::unarrangeable(flow)));
+        return Err(Refusal::Impossible(Reason::Unarrangeable));
     };
-    decide(&sweep, merges)
+    decide(&sweep)
 }
 
-fn decide(sweep: &Sweep<'_>, merges: &[WireMerge]) -> Result<Arrangement, Refusal> {
-    let (flow, topology) = (sweep.flow, sweep.topology);
+fn decide(sweep: &Sweep<'_>) -> Result<Arrangement, Refusal> {
     let mut state = sweep.start();
     let mut deepest = (0, None);
     if let Some(arrangement) = sweep.walk(
@@ -460,16 +451,12 @@ fn decide(sweep: &Sweep<'_>, merges: &[WireMerge]) -> Result<Arrangement, Refusa
     )? {
         Ok(arrangement)
     } else {
-        let vertex = deepest.1.map(|i| topology.vertices[i]);
-        let mut obstruction = super::unarrangeable(flow);
-        if let Some(vertex) = vertex {
-            obstruction.span = super::describe::vertex_span(flow, topology, vertex);
-            obstruction.message = format!(
-                "its routes and column constraints have no conforming arrangement; the exhaustive search reached {} before exhausting its alternatives",
-                super::describe::vertex(flow, merges, topology, vertex)
-            );
-        }
-        Err(Refusal::Impossible(obstruction))
+        Err(Refusal::Impossible(deepest.1.map_or(
+            Reason::Unarrangeable,
+            |i| Reason::Exhausted {
+                vertex: sweep.topology.vertices[i],
+            },
+        )))
     }
 }
 

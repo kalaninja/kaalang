@@ -4,12 +4,12 @@
 use std::collections::BTreeSet;
 
 use super::{
-    Arrangement, Contour, Side,
+    Arrangement, Climb, Contour, Reason, Side,
     verify::{Grid, back_edge_polyline, ends, meetings},
 };
 use crate::{
     geometry::{Point, compatible},
-    model::{Flow, WireMerge},
+    model::Flow,
     topology::{Destination, Source, Topology, Vertex},
 };
 
@@ -68,8 +68,6 @@ pub(super) fn outside(
 /// blocking connection.
 #[allow(clippy::too_many_arguments)]
 fn climb(
-    flow: &Flow,
-    merges: &[WireMerge],
     topology: &Topology,
     arrangement: &Arrangement,
     grid: &Grid,
@@ -80,14 +78,14 @@ fn climb(
     index: usize,
     side: Side,
     edge: i32,
-) -> Result<(Contour, Vec<Point>), (String, Option<usize>)> {
+) -> Result<(Contour, Vec<Point>), Climb> {
     let cycle = topology.cycles[index];
     let back = (
         Source::Junction(cycle.tail),
         Destination::Junction(cycle.entry),
     );
-    let mut blocked = String::new();
-    let mut culprit = None;
+    // Every cycle has two lanes, so the loop runs and overwrites this.
+    let mut blocked = Climb::Inside;
     for lane in 0..super::verify::contour_lanes(topology) {
         let contour = Contour {
             side,
@@ -95,8 +93,7 @@ fn climb(
             lane,
         };
         if !outside(grid, side, grid.contour(contour), body, nested) {
-            "it would climb inside the body it leaves".clone_into(&mut blocked);
-            culprit = None;
+            blocked = Climb::Inside;
             continue;
         }
         let line = back_edge_polyline(topology, arrangement, grid, index, contour);
@@ -104,24 +101,19 @@ fn climb(
             let (shared, meet) = meetings(back, &line, ends(topology, other), points);
             !compatible(&line, points, shared, &meet)
         }) {
-            blocked = format!(
-                "it would cross {}",
-                super::describe::connection(flow, merges, topology, other)
-            );
-            culprit = Some(other);
+            blocked = Climb::Crosses(other);
             continue;
         }
         if !drawn
             .iter()
             .all(|earlier| compatible(&line, earlier, false, &[]))
         {
-            "it would cross the iteration back edge of a nested cycle".clone_into(&mut blocked);
-            culprit = None;
+            blocked = Climb::CrossesNested;
             continue;
         }
         return Ok((contour, line));
     }
-    Err((blocked, culprit))
+    Err(blocked)
 }
 
 /// Chooses a contour for every cycle, or reports that one of them has none on
@@ -132,11 +124,10 @@ fn climb(
 /// preferred.
 pub(super) fn contours(
     flow: &Flow,
-    merges: &[WireMerge],
     topology: &Topology,
     arrangement: &Arrangement,
     sides: &[Side],
-) -> Result<Vec<Contour>, super::Obstruction> {
+) -> Result<Vec<Contour>, Reason> {
     let (grid, lines) = super::verify::drawing(topology, arrangement);
     let mut chosen: Vec<Option<Contour>> = vec![None; topology.cycles.len()];
     let mut drawn: Vec<Vec<Point>> = Vec::new();
@@ -157,8 +148,6 @@ pub(super) fn contours(
         };
         let from = |edge| {
             climb(
-                flow,
-                merges,
                 topology,
                 arrangement,
                 &grid,
@@ -181,20 +170,10 @@ pub(super) fn contours(
             }
             from(outermost(&routed)).map_err(|_| blocked)
         });
-        let (contour, line) = climbed.map_err(|(blocked, culprit)| {
-            let side = match side {
-                Side::Left => "left",
-                Side::Right => "right",
-            };
-            super::Obstruction {
-                cycle_index: Some(index),
-                connection: culprit,
-                span: flow.blocks[header].span,
-                message: format!(
-                    "the iteration back edge of {} cannot climb the {side} side of its body: {blocked}; reorder the branches so the routes that repeat the body sit at one edge",
-                    super::describe::cycle_name(flow, header)
-                ),
-            }
+        let (contour, line) = climbed.map_err(|climb| Reason::BackEdge {
+            cycle: index,
+            side,
+            climb,
         })?;
         chosen[index] = Some(contour);
         drawn.push(line);
