@@ -118,14 +118,12 @@ fn fingerprint(text: &str) -> (usize, u64) {
     (text.len(), hasher.finish())
 }
 
-/// A text as a drawing reads it: how its spans become UTF-16 ranges, where it
-/// stands, and each type its references reach, with the positions of the
-/// relationships they reach; its type is `None` when not valid, and for the
+/// A text as a drawing reads it: how its byte ranges become UTF-16 ranges,
+/// where it stands, and each type its references reach, with the positions of
+/// the relationships they reach; its type is `None` when not valid, and for the
 /// focus itself, which the drawing has.
 struct Reading {
     offsets: utf16::Offsets,
-    /// What the reading skipped before the text: a byte order mark, a shebang.
-    prefix: usize,
     place: Option<Place>,
     reached: Vec<(String, Vec<usize>, Option<SourceType>)>,
 }
@@ -146,14 +144,13 @@ impl Reading {
             .collect();
         Self {
             offsets: utf16::Offsets::new(text),
-            prefix: file.prefix(),
             place: editor.place.clone(),
             reached,
         }
     }
 
     fn card(&self, number: usize, ty: &SourceType) -> Card {
-        let (start, end) = self.range(ty.name.span());
+        let (start, end) = self.offsets.range(&ty.name_range);
         Card {
             source: number,
             path: ty.path.clone(),
@@ -164,17 +161,10 @@ impl Reading {
 
     /// Where `ty` of this text stands, when the editor placed the text.
     fn place_of(&self, ty: &SourceType) -> Option<Place> {
-        let offset = self.range(ty.name.span()).0;
+        let offset = self.offsets.range(&ty.name_range).0;
         self.place
             .as_ref()
             .map(|place| place.of_type(&ty.path, offset))
-    }
-
-    /// The UTF-16 range of `span`, a span of this text.
-    fn range(&self, span: proc_macro2::Span) -> (u32, u32) {
-        let range = span.byte_range();
-        self.offsets
-            .range(&(self.prefix + range.start..self.prefix + range.end))
     }
 }
 
@@ -189,7 +179,7 @@ struct Drawn {
     declared: Option<serde_json::Value>,
 }
 
-/// A [`kaalang_svg::Hotspot`] with its span as a UTF-16 range of its source.
+/// A [`kaalang_svg::Hotspot`] with its range in UTF-16 code units of its source.
 #[derive(Serialize)]
 struct Spot {
     #[serde(rename = "fieldText", skip_serializing_if = "Option::is_none")]
@@ -311,8 +301,12 @@ fn drawn(
                 | HotspotKind::Merge { .. } => unreachable!("a type diagram draws no flow"),
             };
             let number = card_source(card);
-            let (start, end) =
-                reading(number).range(hotspot.span.expect("a card's hotspot has a span"));
+            let (start, end) = reading(number).offsets.range(
+                hotspot
+                    .range
+                    .as_ref()
+                    .expect("a card's hotspot has a range"),
+            );
             Spot {
                 field_text: hotspot.field_text.as_ref().map(|field| {
                     let (start, end) = utf16::Offsets::new(&field.text).range(&field.range);

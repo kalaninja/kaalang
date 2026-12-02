@@ -37,8 +37,7 @@ pub(crate) fn derive_stage(
             })
             .collect();
     }
-    let mut captions =
-        derive_with_parameters(model, &root.analysis, part, start, return_type, &parameters);
+    let mut captions = derive_with_parameters(model, start, return_type, &parameters);
     if let Some(index) = part {
         captions.label.insert(
             NodeId::Start,

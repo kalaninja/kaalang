@@ -2,14 +2,13 @@
 //! names in its labels, each with the source it stands for, and its
 //! connections and merges, each with its ribbon.
 
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, ops::Range};
 
-use kaalang_compiler::{Analysis, SemanticModel};
+use kaalang_compiler::SemanticModel;
 use kaalang_model::{
-    ProducerId,
-    topology::{Node, NodeId, NodeKind, Source, Vertex},
+    Places, ProducerId,
+    topology::{NodeId, NodeKind, Source, Vertex},
 };
-use proc_macro2::Span;
 
 use super::layout::{LabelKind, MARKER_INSET_X, Point, Scene, name_rects};
 use crate::{Hotspot, HotspotKind, RibbonWire};
@@ -20,31 +19,29 @@ use crate::{Hotspot, HotspotKind, RibbonWire};
 const REACH: i32 = 12;
 
 /// Appends the hotspots of one scene drawn at `origin` on the canvas: the local
-/// flow `part` of `root`, as `Analysis::node_span` takes them.
+/// flow `model`, whose parts stand at `places`.
 pub(crate) fn collect(
     scene: &Scene,
-    root: &SemanticModel,
-    part: Option<usize>,
+    model: &SemanticModel,
+    places: &Places,
     origin: Point,
     hotspots: &mut Vec<Hotspot>,
 ) {
-    let mut push = |kind, (left, top, right, bottom): (i32, i32, i32, i32), span: Option<Span>| {
-        hotspots.push(Hotspot {
-            kind,
-            left: origin.x + left,
-            top: origin.y + top,
-            right: origin.x + right,
-            bottom: origin.y + bottom,
-            span,
-            field_text: None,
-        });
-    };
-    let analysis = &root.analysis;
-    let model = part.map_or(root, |stage| &root.stages[stage]);
-    let flow = &model.analysis.flow;
+    let mut push =
+        |kind, (left, top, right, bottom): (i32, i32, i32, i32), range: Option<Range<usize>>| {
+            hotspots.push(Hotspot {
+                kind,
+                left: origin.x + left,
+                top: origin.y + top,
+                right: origin.x + right,
+                bottom: origin.y + bottom,
+                range,
+                field_text: None,
+            });
+        };
     for node in &scene.nodes {
         let drawn = scene.topology.node(node.id);
-        let Some(span) = analysis.node_span(part, drawn) else {
+        let Some(range) = places.nodes.get(&node.id) else {
             continue;
         };
         let (left, top, _, bottom) = Scene::bounds(node);
@@ -55,7 +52,7 @@ pub(crate) fn collect(
         ));
         let kind = match (drawn.kind, node.id) {
             (NodeKind::Call, NodeId::Block(block)) => HotspotKind::Call {
-                callee: flow.blocks[block].callee_name().span(),
+                callee: places.callees[&block].clone(),
             },
             (NodeKind::Cycle, _) => HotspotKind::Cycle {
                 collapsed: true,
@@ -67,16 +64,12 @@ pub(crate) fn collect(
             },
             _ => HotspotKind::Node,
         };
-        push(kind, Scene::bounds(node), Some(span));
+        push(kind, Scene::bounds(node), Some(range.clone()));
     }
     let boundaries = scene.topology.cycle_boundaries.iter();
     for (boundary, region) in boundaries.zip(&scene.cycle_regions) {
-        let cycle = Node {
-            id: NodeId::Block(boundary.header),
-            kind: NodeKind::Cycle,
-        };
         if region.drawn
-            && let Some(span) = analysis.node_span(part, &cycle)
+            && let Some(range) = places.nodes.get(&NodeId::Block(boundary.header))
         {
             push(
                 HotspotKind::Cycle {
@@ -84,7 +77,7 @@ pub(crate) fn collect(
                     marker: None,
                 },
                 region.bounds(),
-                Some(span),
+                Some(range.clone()),
             );
         }
     }
@@ -92,29 +85,32 @@ pub(crate) fn collect(
         let LabelKind::Wire(list) = label.kind else {
             continue;
         };
-        let bindings = scene.captions.bindings(list);
+        let producers = scene.captions.producers(list);
         for (position, rect) in name_rects(label, scene.captions.names(list)) {
-            if let Some(binding) = bindings[position] {
-                push(HotspotKind::Wire, rect, Some(binding));
+            if let Some(producer) = producers[position] {
+                push(
+                    HotspotKind::Wire,
+                    rect,
+                    Some(places.bindings[&producer].clone()),
+                );
             }
         }
     }
 
-    push_ribbons(scene, model, analysis, part, &mut push);
+    push_ribbons(scene, model, places, &mut push);
 }
 
 /// Hands `push` a strip along each segment of each drawn connection and a square
-/// on each merge, each with its ribbon: the local flow `model` of the flow
-/// `root` analyzes.
+/// on each merge, each with its ribbon: the local flow `model`, whose parts
+/// stand at `places`.
 fn push_ribbons(
     scene: &Scene,
     model: &SemanticModel,
-    root: &Analysis,
-    part: Option<usize>,
-    push: &mut impl FnMut(HotspotKind, (i32, i32, i32, i32), Option<Span>),
+    places: &Places,
+    push: &mut impl FnMut(HotspotKind, (i32, i32, i32, i32), Option<Range<usize>>),
 ) {
-    let flow = &model.analysis.flow;
-    let ribbons = model.ribbons();
+    let flow = &model.flow;
+    let ribbons = &places.ribbons;
     // Each wire is named and bound once, however many ribbons list it.
     let mut named = BTreeMap::<ProducerId, RibbonWire>::new();
     let mut ribbon = |producers: &[ProducerId]| -> Vec<RibbonWire> {
@@ -125,7 +121,7 @@ fn push_ribbons(
                     .entry(producer)
                     .or_insert_with(|| RibbonWire {
                         name: flow.wire_name(flow.wire(producer)),
-                        binding: root.binding(part, producer),
+                        binding: places.bindings[&producer].clone(),
                     })
                     .clone()
             })

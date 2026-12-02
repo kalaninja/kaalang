@@ -17,8 +17,9 @@ use crate::{TypeDeclaration, type_declaration};
 pub struct NamedPath {
     /// Where the path stands in the collapsed text, without generic arguments.
     pub range: Range<usize>,
-    /// Its last segment, where an engine resolves the path.
-    pub span: Span,
+    /// Its last segment, where an engine resolves the path, in bytes of the
+    /// text as given.
+    pub segment: Range<usize>,
 }
 
 impl SourceFile<'_> {
@@ -95,7 +96,7 @@ impl SourceFile<'_> {
             .into_iter()
             .map(|(range, span)| NamedPath {
                 range: advance(range.start)..advance(range.end),
-                span,
+                segment: self.range(span),
             })
             .collect()
     }
@@ -259,7 +260,7 @@ mod tests {
                     .map(|name| {
                         (
                             field.ty[name.range.clone()].to_owned(),
-                            source[file.range(name.span)].to_owned(),
+                            source[name.segment.clone()].to_owned(),
                         )
                     })
                     .collect()
@@ -489,6 +490,6 @@ mod inner {
         let relationship = &ty.relationships[0];
         assert!(relationship.to_self);
         assert_eq!(relationship.target, "Self");
-        assert_eq!(&source[file.range(relationship.target_span)], "Member");
+        assert_eq!(&source[relationship.target_range.clone()], "Member");
     }
 }

@@ -140,7 +140,7 @@ fn every_card_names_its_paths_targets_and_header_where_it_draws_them() {
                 });
                 let mut spans: Vec<_> = names
                     .iter()
-                    .map(|hotspot| file.range(hotspot.span.unwrap()))
+                    .map(|hotspot| hotspot.range.clone().unwrap())
                     .collect();
                 spans.dedup();
                 let expected: Vec<String> = card
@@ -195,7 +195,7 @@ fn every_card_names_its_paths_targets_and_header_where_it_draws_them() {
                 );
                 for hotspot in &headers {
                     assert_eq!(
-                        &source[file.range(hotspot.span.unwrap())],
+                        &source[hotspot.range.clone().unwrap()],
                         card.name.to_string(),
                         "{what}"
                     );

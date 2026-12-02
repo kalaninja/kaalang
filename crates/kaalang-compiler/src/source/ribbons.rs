@@ -3,28 +3,13 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use kaalang_model::Ribbons;
 use proc_macro2::Ident;
 
-#[cfg(doc)]
-use crate::topology::Topology;
 use crate::{
     BlockKind, ProducerId, SemanticModel,
     topology::{Connection, ExitId, NodeId, NodeKind, Source, Vertex},
 };
-
-/// The ribbon of each drawn connection and junction of one local flow. A wire
-/// stands as its producer; once alternative producers meet, the first of them
-/// stands for the merged wire. A connection that carries different wires in
-/// different executions carries them all.
-pub struct Ribbons {
-    /// Per connection, in [`Topology::connections`] order, in source order.
-    pub connections: Vec<Vec<ProducerId>>,
-    /// Per back edge, in [`Topology::back_edges`] order, in source order.
-    pub back_edges: Vec<Vec<ProducerId>>,
-    /// Per junction, in [`Topology::junctions`] order, in source order: what
-    /// reaches it and is captured there or further along.
-    pub junctions: Vec<Vec<ProducerId>>,
-}
 
 impl SemanticModel {
     /// A wire rides from the exit that provides it towards every block that
@@ -34,7 +19,7 @@ impl SemanticModel {
     /// there. A back edge carries the outer wires captured further along, in
     /// the next iteration or after the cycle, never an iteration's own.
     #[must_use]
-    pub fn ribbons(&self) -> Ribbons {
+    pub(crate) fn ribbons(&self) -> Ribbons {
         let topology = &self.topology;
         let connections = topology.connections.len();
         // A for cycle draws neither how its for-end leads back to its

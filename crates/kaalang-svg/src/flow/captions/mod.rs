@@ -2,12 +2,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use kaalang_compiler::{Analysis, SemanticModel};
+use kaalang_compiler::SemanticModel;
 use kaalang_model::{
     Flow, Input, ProducerId,
     topology::{Connection, Destination, Exit, ExitId, Node, NodeId, NodeKind, Source, Topology},
 };
-use proc_macro2::Span;
 
 pub(crate) use self::stage::derive_stage;
 use crate::text::RichText;
@@ -23,32 +22,32 @@ pub(crate) enum WireList {
     Junction(usize),
 }
 
-/// One name of a wire list and where its producer binds it.
-type Wire = (String, Option<Span>);
+/// One name of a wire list and the producer of its wire.
+type Wire = (String, Option<ProducerId>);
 
-/// The names of one wire list, and where the producer of each binds it. `()`
-/// names no wire and has no binding.
+/// The names of one wire list, and the producer of each one's wire. `()` names
+/// no wire and has no producer.
 #[derive(Clone, Default)]
 struct NamedWires {
     names: Vec<String>,
-    bindings: Vec<Option<Span>>,
+    producers: Vec<Option<ProducerId>>,
 }
 
 impl FromIterator<Wire> for NamedWires {
     fn from_iter<I: IntoIterator<Item = Wire>>(wires: I) -> Self {
-        let (names, bindings) = wires.into_iter().unzip();
-        Self { names, bindings }
+        let (names, producers) = wires.into_iter().unzip();
+        Self { names, producers }
     }
 }
 
 impl NamedWires {
-    /// Keeps the names, with their bindings, whose position `keep` accepts.
+    /// Keeps the names, with their producers, whose position `keep` accepts.
     fn retain_at(&mut self, keep: impl Fn(usize) -> bool) {
         let wires = std::mem::take(self);
         *self = wires
             .names
             .into_iter()
-            .zip(wires.bindings)
+            .zip(wires.producers)
             .enumerate()
             .filter(|(position, _)| keep(*position))
             .map(|(_, wire)| wire)
@@ -152,9 +151,9 @@ impl Captions {
         self.wires(list).map_or(&[], |wires| &wires.names)
     }
 
-    /// Where the producer of each name of `list` binds it.
-    pub(crate) fn bindings(&self, list: WireList) -> &[Option<Span>] {
-        self.wires(list).map_or(&[], |wires| &wires.bindings)
+    /// The producer of each name of `list`.
+    pub(crate) fn producers(&self, list: WireList) -> &[Option<ProducerId>] {
+        self.wires(list).map_or(&[], |wires| &wires.producers)
     }
 
     /// Whether the two ends of one connection are drawn as a single label:
@@ -186,41 +185,23 @@ impl Captions {
 /// Reads every caption of one flow's topology. `start` labels the start node and
 /// `return_type` captions end, both taken from the authored source text.
 pub(crate) fn derive(model: &SemanticModel, start: &str, return_type: &str) -> Captions {
-    derive_with_parameters(
-        model,
-        &model.analysis,
-        None,
-        start,
-        return_type,
-        &model.flow.parameters,
-    )
+    derive_with_parameters(model, start, return_type, &model.flow.parameters)
 }
 
-/// `root` is the whole flow's analysis and `part` the local flow `model`
-/// draws, as `Analysis::binding` takes them; `parameters` captions that local
-/// flow's inputs.
+/// `parameters` captions the inputs of the local flow `model` draws.
 #[allow(clippy::too_many_lines)] // One cohesive pass derives every displayed caption.
 fn derive_with_parameters(
     model: &SemanticModel,
-    root: &Analysis,
-    part: Option<usize>,
     start: &str,
     return_type: &str,
     parameters: &[String],
 ) -> Captions {
     let topology = &model.topology;
     let flow = &model.flow;
-    let binding = |producer| root.binding(part, producer);
-    let produced = |producer| -> Wire {
-        (
-            provided(flow, parameters, producer),
-            Some(binding(producer)),
-        )
-    };
-    let end_input = end_input(flow, binding);
+    let produced = |producer| -> Wire { (provided(flow, parameters, producer), Some(producer)) };
+    let end_input = end_input(flow);
     let mut captions = Captions::default();
-    let captured_wire =
-        |input: &Input| -> Wire { (captured(input), flow.producer(&input.wire).map(binding)) };
+    let captured_wire = |input: &Input| -> Wire { (captured(input), flow.producer(&input.wire)) };
 
     for node in &topology.nodes {
         let label = match node.id {
@@ -281,7 +262,7 @@ fn derive_with_parameters(
         {
             NamedWires {
                 names: vec!["()".to_owned()],
-                bindings: vec![None],
+                producers: vec![None],
             }
         } else {
             capture.clone()
@@ -370,12 +351,12 @@ fn handed_over<'a>(flow: &'a Flow, exit: &'a Exit) -> impl Iterator<Item = Produ
         })
 }
 
-/// The value transferred into end, each wire with where its producer binds it.
-fn end_input(flow: &Flow, binding: impl Fn(ProducerId) -> Span) -> Vec<Wire> {
+/// The value transferred into end, each wire with its producer.
+fn end_input(flow: &Flow) -> Vec<Wire> {
     flow.returned
         .iter()
         .map(|operand| match operand {
-            Some((name, producer)) => (name.clone(), producer.map(&binding)),
+            Some((name, producer)) => (name.clone(), *producer),
             None => ("()".to_owned(), None),
         })
         .collect()

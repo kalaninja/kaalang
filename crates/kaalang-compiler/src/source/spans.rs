@@ -25,7 +25,7 @@ impl Analysis {
     ///
     /// Panics unless `producer` is one of that local flow.
     #[must_use]
-    pub fn binding(&self, part: Option<usize>, producer: ProducerId) -> Span {
+    pub(crate) fn binding(&self, part: Option<usize>, producer: ProducerId) -> Span {
         let local = self.part(part);
         match producer {
             ProducerId::BlockOutput { block, output } => {
@@ -57,7 +57,7 @@ impl Analysis {
     ///
     /// Panics unless `producer` is one of that local flow.
     #[must_use]
-    pub fn captures(&self, part: Option<usize>, producer: ProducerId) -> Vec<Span> {
+    pub(crate) fn captures(&self, part: Option<usize>, producer: ProducerId) -> Vec<Span> {
         let local = self.part(part);
         let wire = local.flow.wire(producer);
         let sharing = self.stages.iter().filter(|stage| {
@@ -89,7 +89,7 @@ impl Analysis {
     ///
     /// Panics unless `node` is one of that local flow.
     #[must_use]
-    pub fn node_span(&self, part: Option<usize>, node: &Node) -> Option<Span> {
+    pub(crate) fn node_span(&self, part: Option<usize>, node: &Node) -> Option<Span> {
         let flow = &self.part(part).flow;
         let index = match node.id {
             NodeId::Start => {

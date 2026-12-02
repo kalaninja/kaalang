@@ -8,14 +8,17 @@
 
 use std::{cell::OnceCell, collections::BTreeMap, error::Error, fmt, ops::Range};
 
-use kaalang_model::{Places, Position};
+use kaalang_model::{
+    Places, Position, ProducerId,
+    topology::{Node, NodeId, NodeKind},
+};
 use proc_macro2::{Ident, Span};
 use syn::{
     Attribute, Fields, Generics, ImplItem, Item, Meta, ReturnType, Signature, TraitItem,
     Visibility, spanned::Spanned,
 };
 
-pub use self::{cards::NamedPath, ribbons::Ribbons};
+pub use self::cards::NamedPath;
 use crate::{
     Annotation, BlockKind, CfgSet, FlowItem, Owner, Relationship, SemanticModel, TypeDeclaration,
     TypeForm, build_with_options, datatype::parts, flows, is_kaalang_attribute, type_declaration,
@@ -204,13 +207,6 @@ impl<'a> SourceFile<'a> {
         self.items
     }
 
-    /// The bytes before what was read of the text as given: a byte order mark
-    /// and a shebang line.
-    #[must_use]
-    pub fn prefix(&self) -> usize {
-        self.prefix
-    }
-
     /// The bytes under `span`, a span of what was read from this file,
     /// counted from the start of the text as given: a byte order mark and a
     /// shebang line count.
@@ -289,22 +285,15 @@ impl<'a> SourceFile<'a> {
             .collect();
         cycles.sort_unstable();
         let signature = &item.function.sig;
-        let places = std::iter::once((analysis, signature.span()))
+        let places = std::iter::once((None, signature.span()))
             .chain(
                 analysis
                     .stages
                     .iter()
-                    .map(|stage| (&*stage.analysis, stage.entry.span())),
+                    .enumerate()
+                    .map(|(index, stage)| (Some(index), stage.entry.span())),
             )
-            .map(|(part, start)| Places {
-                start: position(start),
-                labels: part
-                    .flow
-                    .blocks
-                    .iter()
-                    .map(|block| position(block.span))
-                    .collect(),
-            })
+            .map(|(part, start)| self.places(&model, part, start))
             .collect();
         Ok(SourceFlow {
             cycles,
@@ -331,6 +320,62 @@ impl<'a> SourceFile<'a> {
             model,
             item,
         })
+    }
+
+    /// Where the drawn parts of the local flow `part` of `model` stand, its
+    /// start node's label at `start`.
+    fn places(&self, model: &SemanticModel, part: Option<usize>, start: Span) -> Places {
+        let root = &model.analysis;
+        let local = part.map_or(model, |stage| &model.stages[stage]);
+        let flow = &local.analysis.flow;
+        let headers = local.topology.cycle_boundaries.iter().map(|boundary| Node {
+            id: NodeId::Block(boundary.header),
+            kind: NodeKind::Cycle,
+        });
+        let nodes = local
+            .topology
+            .nodes
+            .iter()
+            .cloned()
+            .chain(headers)
+            .filter_map(|node| Some((node.id, self.range(root.node_span(part, &node)?))))
+            .collect();
+        let outputs = flow
+            .blocks
+            .iter()
+            .enumerate()
+            .flat_map(|(block, declaration)| {
+                (0..declaration.outputs.len())
+                    .map(move |output| ProducerId::BlockOutput { block, output })
+            });
+        let producers = (0..flow.flow_inputs.len())
+            .map(ProducerId::FlowInput)
+            .chain(outputs);
+        let (mut bindings, mut captures) = (BTreeMap::new(), BTreeMap::new());
+        for producer in producers {
+            bindings.insert(producer, self.range(root.binding(part, producer)));
+            let ranges = root.captures(part, producer).into_iter();
+            captures.insert(producer, ranges.map(|span| self.range(span)).collect());
+        }
+        Places {
+            start: position(start),
+            labels: flow
+                .blocks
+                .iter()
+                .map(|block| position(block.span))
+                .collect(),
+            nodes,
+            callees: flow
+                .blocks
+                .iter()
+                .enumerate()
+                .filter(|(_, block)| block.kind == BlockKind::Call)
+                .map(|(index, block)| (index, self.range(block.callee_name().span())))
+                .collect(),
+            bindings,
+            captures,
+            ribbons: local.ribbons(),
+        }
     }
 
     /// Reads the type at `path` within the file, as [`type_items`] lists it.
@@ -366,11 +411,11 @@ impl<'a> SourceFile<'a> {
             let to_self = target == "Self";
             relationships.push(SourceRelationship {
                 // `Self` names the declaring type.
-                target_span: if to_self {
+                target_range: self.range(if to_self {
                     name.span()
                 } else {
                     cards::target_span(&relationship.target)
-                },
+                }),
                 target,
                 to_self,
             });
@@ -397,6 +442,7 @@ impl<'a> SourceFile<'a> {
         };
         Ok(SourceType {
             path: path.to_owned(),
+            name_range: self.range(name.span()),
             name,
             visibility: visibility.clone(),
             span: item.span(),
@@ -625,6 +671,8 @@ pub struct SourceType {
     pub path: String,
     /// Its name in its declaration.
     pub name: Ident,
+    /// Where the name stands, in bytes of the text as given.
+    pub name_range: Range<usize>,
     pub visibility: Visibility,
     /// The whole declaration, its attributes included.
     pub span: Span,
@@ -663,8 +711,8 @@ pub struct SourceRelationship {
     /// As authored.
     pub target: String,
     /// Where it names its type, for an engine to resolve: its last segment, or
-    /// the declaring type's name for `Self`.
-    pub target_span: Span,
+    /// the declaring type's name for `Self`, in bytes of the text as given.
+    pub target_range: Range<usize>,
     /// Whether it is `Self`, the declaring type.
     pub to_self: bool,
 }

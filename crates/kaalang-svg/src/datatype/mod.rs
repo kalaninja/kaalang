@@ -1,8 +1,7 @@
-use std::num::NonZeroUsize;
+use std::{num::NonZeroUsize, ops::Range};
 
 use kaalang_compiler::{Annotation, Field, NamedPath, SourceField, SourceType, TypeForm};
 use kaalang_model::Position;
-use proc_macro2::Span;
 use syn::ext::IdentExt;
 
 use crate::{
@@ -46,7 +45,7 @@ struct Card {
     /// The caller's name for the type, then its generics as declared.
     name: String,
     /// The type's own name in its declaration.
-    name_span: Span,
+    name_range: Range<usize>,
     /// The type's visibility marker, drawn before the name.
     marker: char,
     /// The declaration form and, except on an alias, its representation.
@@ -95,7 +94,7 @@ struct Tile {
     paths: Vec<NamedPath>,
     description: Option<String>,
     /// The relationship's target, with where it names its type.
-    target: Option<(String, Span)>,
+    target: Option<(String, Range<usize>)>,
     /// Whether a line leaves this tile for the focus.
     drawn: bool,
 }
@@ -115,7 +114,7 @@ fn read(card: &TypeCard<'_>) -> Result<Card, RenderError> {
 
     let read = Card {
         name: format!("{}{}", card.header, ty.generics),
-        name_span: ty.name.span(),
+        name_range: ty.name_range.clone(),
         marker: visibility_marker(&ty.visibility),
         kind: kind(ty),
         description: ty.declaration.description.clone(),
@@ -136,8 +135,12 @@ fn structure(ty: &SourceType, drawn: &[usize]) -> Structure {
             paths: field.paths.clone(),
             description,
             drawn: relationship.is_some_and(|(at, _)| drawn.contains(&at)),
-            target: relationship
-                .map(|(_, relationship)| (relationship.target.clone(), relationship.target_span)),
+            target: relationship.map(|(_, relationship)| {
+                (
+                    relationship.target.clone(),
+                    relationship.target_range.clone(),
+                )
+            }),
         }
     };
     let mut read = ty.fields.iter().enumerate();

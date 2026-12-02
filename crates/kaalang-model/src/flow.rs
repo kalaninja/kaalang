@@ -66,6 +66,18 @@ impl Flow {
             })
     }
 
+    /// The displayed name of a wire, without internal scope keys or a raw
+    /// prefix.
+    #[must_use]
+    pub fn wire_name(&self, wire: &str) -> String {
+        match self.producer(wire) {
+            Some(ProducerId::BlockOutput { block, output }) => {
+                self.blocks[block].outputs[output].name.clone()
+            }
+            _ => wire.strip_prefix("r#").unwrap_or(wire).to_owned(),
+        }
+    }
+
     /// The logical wire one producer provides.
     #[must_use]
     pub fn wire(&self, producer: ProducerId) -> &str {

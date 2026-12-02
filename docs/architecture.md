@@ -186,27 +186,27 @@ Before these steps, the compiler's
 [`SourceFile`](../crates/kaalang-compiler/src/source/mod.rs) parses the Rust
 file, removes what the compilation target does not compile, takes the flow at
 the position the caller selected, builds its model, and cuts the text the
-diagram quotes from its signature. The entry point
-[`render_flow`](../crates/kaalang-svg/src/lib.rs) takes that flow. `kaalang-svg`
-reports a label's position from the span it received, with the compiler's
-`line_and_column`. Positions need the compiler's `source` feature, which the
-macro leaves off, since rustc gives it tokens.
+diagram quotes from its signature, with the `Places` of each local flow: where
+its labels stand, as lines and columns, and what its nodes, calls, bindings and
+captures stand for, as byte ranges of the text as given. The entry point
+[`render_flow`](../crates/kaalang-svg/src/lib.rs) takes that flow. Places need
+the compiler's `source` feature, which the macro leaves off, since rustc gives
+it tokens.
 
 Between verification and serialization `kaalang-svg` reads the hotspots it
 returns beside the SVG from the verified scene in
-[`flow/navigation.rs`](../crates/kaalang-svg/src/flow/navigation.rs). What a
-node draws, where a producer binds its wire, and what a `return` hands to end
+[`flow/navigation.rs`](../crates/kaalang-svg/src/flow/navigation.rs), each with
+its range from the places. What a node draws and where a producer binds its wire
 are the compiler's facts, in
 [`source/spans.rs`](../crates/kaalang-compiler/src/source/spans.rs), and so is
 the ribbon of each connection and merge, in
 [`source/ribbons.rs`](../crates/kaalang-compiler/src/source/ribbons.rs). Neither
-crate decides what a click does: that is the reader's. `Captions` keeps, with
-every list of wire names a label draws, where each producer binds its wire; a
-wire label records which list it draws, and the label module finds each name's
-rectangle on its lines. `SourceFile::range` turns a hotspot's span into bytes of
-the text as given. A caller names a cycle by where its attribute starts in those
-bytes: `SourceFile::flow` collapses the cycles named so, and
-`SourceFlow::cycles` lists every cycle of the flow.
+crate decides what a click does: that is the reader's. `Captions` keeps the
+producer of every wire name a label draws; a wire label records which list it
+draws, and the label module finds each name's rectangle on its lines. A caller
+names a cycle by where its attribute starts in bytes of the text as given:
+`SourceFile::flow` collapses the cycles named so, and `SourceFlow::cycles` lists
+every cycle of the flow.
 
 ## Type diagrams
 

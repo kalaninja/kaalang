@@ -1,11 +1,10 @@
 //! What [`crate::draw_flow`] answers: a flow's SVG and its hotspots.
 
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, ops::Range};
 
-use kaalang_compiler::{SemanticModel, SourceError};
-use kaalang_model::ProducerId;
+use kaalang_compiler::SourceError;
+use kaalang_model::Places;
 use kaalang_svg::{HotspotKind, RibbonWire};
-use proc_macro2::Span;
 use serde::Serialize;
 
 use crate::utf16;
@@ -99,8 +98,8 @@ pub(crate) fn flow(
     };
     let offsets = utf16::Offsets::new(text);
     let declared = declared.then(|| crate::declared::listed(&file, &offsets));
-    let range = |span| offsets.range(&file.range(span));
-    let by_binding = captures(&flow.model, range);
+    let range = |range: &Range<usize>| offsets.range(range);
+    let by_binding = captures(&flow.places, range);
     let descriptions: BTreeMap<u32, String> = flow
         .cycles
         .iter()
@@ -117,7 +116,7 @@ pub(crate) fn flow(
         ribbon
             .iter()
             .map(|wire| {
-                let (start, end) = range(wire.binding);
+                let (start, end) = range(&wire.binding);
                 *listed.entry((start, end)).or_insert_with(|| {
                     wires.push(Wire {
                         name: wire.name.clone(),
@@ -133,7 +132,7 @@ pub(crate) fn flow(
     let hotspots = hotspots
         .iter()
         .map(|hotspot| {
-            let span = hotspot.span.map(range);
+            let span = hotspot.range.as_ref().map(range);
             let wire = matches!(hotspot.kind, HotspotKind::Wire);
             let (collapsed, marker) = match hotspot.kind {
                 HotspotKind::Cycle { collapsed, marker } => (Some(collapsed), marker),
@@ -142,7 +141,7 @@ pub(crate) fn flow(
             let (kind, callee, ribbon) = match &hotspot.kind {
                 HotspotKind::Node => ("node", None, None),
                 HotspotKind::Cycle { .. } => ("cycle", None, None),
-                HotspotKind::Call { callee } => ("call", Some(range(*callee)), None),
+                HotspotKind::Call { callee } => ("call", Some(range(callee)), None),
                 HotspotKind::Wire => ("wire", None, None),
                 HotspotKind::Connection { ribbon } => ("connection", None, Some(list(ribbon))),
                 HotspotKind::Merge { ribbon } => ("merge", None, Some(list(ribbon))),
@@ -180,36 +179,19 @@ pub(crate) fn flow(
     .expect("a diagram serializes"))
 }
 
-/// The captures of each wire of `model`, by the range of each of its bindings,
-/// as [`kaalang_compiler::Analysis::binding`] places them in each local flow.
+/// The captures of each wire, by the range of each of its bindings, as the
+/// places of each local flow give them.
 fn captures(
-    model: &SemanticModel,
-    range: impl Fn(Span) -> (u32, u32),
+    places: &[Places],
+    range: impl Fn(&Range<usize>) -> (u32, u32),
 ) -> BTreeMap<(u32, u32), Vec<u32>> {
-    let analysis = &model.analysis;
     let mut found = BTreeMap::<_, Vec<u32>>::new();
-    for part in std::iter::once(None).chain((0..analysis.stages.len()).map(Some)) {
-        let flow = &part
-            .map_or(analysis, |stage| &*analysis.stages[stage].analysis)
-            .flow;
-        let inputs = (0..flow.flow_inputs.len()).map(ProducerId::FlowInput);
-        let outputs = flow
-            .blocks
-            .iter()
-            .enumerate()
-            .flat_map(|(block, declaration)| {
-                (0..declaration.outputs.len())
-                    .map(move |output| ProducerId::BlockOutput { block, output })
-            });
-        for producer in inputs.chain(outputs) {
-            let starts = analysis
-                .captures(part, producer)
-                .into_iter()
-                .map(|span| range(span).0);
-            found
-                .entry(range(analysis.binding(part, producer)))
-                .or_default()
-                .extend(starts);
+    for places in places {
+        for (producer, binding) in &places.bindings {
+            let starts = places.captures[producer]
+                .iter()
+                .map(|capture| range(capture).0);
+            found.entry(range(binding)).or_default().extend(starts);
         }
     }
     for starts in found.values_mut() {

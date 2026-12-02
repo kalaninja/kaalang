@@ -398,8 +398,8 @@ fn draw(
                 | HotspotKind::Target { .. }
                 | HotspotKind::Header { .. } => unreachable!("a flow draws no card"),
             },
-            callee: match hotspot.kind {
-                HotspotKind::Call { callee } => Some(file.range(callee)),
+            callee: match &hotspot.kind {
+                HotspotKind::Call { callee } => Some(callee.clone()),
                 _ => None,
             },
             marker: match hotspot.kind {
@@ -409,7 +409,7 @@ fn draw(
             ribbon: match &hotspot.kind {
                 HotspotKind::Connection { ribbon } | HotspotKind::Merge { ribbon } => ribbon
                     .iter()
-                    .map(|wire| (wire.name.clone(), file.range(wire.binding)))
+                    .map(|wire| (wire.name.clone(), wire.binding.clone()))
                     .collect(),
                 _ => Vec::new(),
             },
@@ -417,7 +417,7 @@ fn draw(
             top: hotspot.top,
             right: hotspot.right,
             bottom: hotspot.bottom,
-            source: hotspot.span.map_or(0..0, |span| file.range(span)),
+            source: hotspot.range.clone().unwrap_or(0..0),
         })
         .collect();
     Ok((svg, located))
