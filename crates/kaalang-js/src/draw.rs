@@ -259,7 +259,6 @@ fn pick(condition: bool, first: u8) -> u8 {
             .collect()
     }
 
-    /// The hotspots of `drawn` of one `kind`.
     fn of_kind<'a>(drawn: &'a Value, kind: &str) -> Vec<&'a Value> {
         drawn["hotspots"]
             .as_array()

@@ -149,7 +149,6 @@ pub struct Output {
     pub wire: String,
     /// The binding's name, without a raw prefix.
     pub name: String,
-    /// Whether the binding is `mut`.
     pub mutable: bool,
 }
 

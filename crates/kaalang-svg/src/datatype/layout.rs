@@ -119,7 +119,6 @@ impl Text {
         }
     }
 
-    /// Whether the text is placed by its right end.
     pub(super) const fn right_aligned(self) -> bool {
         matches!(self, Self::Kind | Self::Target)
     }
@@ -839,7 +838,6 @@ impl Built {
         });
     }
 
-    /// Places text of the tile at `index`.
     fn tile_text(&mut self, index: usize, text: Text, x: i32, top: i32, lines: Vec<RichText>) {
         self.text(text, x, top, lines);
         if let Some(block) = self.texts.last_mut() {

@@ -65,7 +65,6 @@ export class TypeContext {
     this.#request(host, this.#referrers);
   }
 
-  /** The focus's text changed. */
   edited() {
     this.#edited = true;
   }

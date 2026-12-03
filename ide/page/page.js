@@ -159,7 +159,6 @@ export function start(root, host) {
    * text last seen there, which each edit carries them through.
    */
   const collapsed = new Map();
-  /** Where the collapsed cycles of the current document start. */
   const folded = () => collapsed.get(state.uri)?.positions ?? [];
   let remembering;
   /** Hands the host the collapsed cycles once changes pause. */

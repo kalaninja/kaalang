@@ -31,7 +31,6 @@ fn parse<'a>(text: &'a str, cfg: &str) -> Result<SourceFile<'a>, String> {
     read(text, &cfg.parse()?).map_err(|error| error.to_string())
 }
 
-/// `text` as `cfg` compiles it.
 fn read<'a>(text: &'a str, cfg: &CfgSet) -> Result<SourceFile<'a>, kaalang_compiler::SourceError> {
     #[cfg(test)]
     READ.with(|read| read.set(read.get() + text.len()));

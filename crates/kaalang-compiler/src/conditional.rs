@@ -114,7 +114,6 @@ pub(crate) fn analyze(function: &ItemFn) -> Result<(Analysis, TokenStream)> {
     Ok((analysis, errors))
 }
 
-/// `function` without the parameters it `leaves`.
 fn without(function: &ItemFn, leaves: impl Fn(&FnArg) -> bool) -> ItemFn {
     let mut read = function.clone();
     read.sig.inputs = std::mem::take(&mut read.sig.inputs)

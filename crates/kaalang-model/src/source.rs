@@ -14,7 +14,6 @@ use crate::{ProducerId, SemanticModel, topology::NodeId};
 pub struct SourceFlow {
     /// The flow's path within the file.
     pub path: String,
-    /// The function's name.
     pub name: String,
     /// The function's own visibility, or none for a trait's method.
     pub visibility: Option<Visibility>,
@@ -102,7 +101,6 @@ pub struct SourceType {
     pub path: String,
     /// Its name in its declaration.
     pub name: String,
-    /// Where the name stands.
     pub name_range: Range<usize>,
     pub visibility: Visibility,
     /// Where the declaration starts, which a label of its card reports an
@@ -175,7 +173,6 @@ pub struct Field {
     pub relationship: Option<usize>,
 }
 
-/// A declaration's visibility.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Visibility {
     /// `pub`.

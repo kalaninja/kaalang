@@ -61,7 +61,6 @@ class DiagramFile : LightVirtualFile(NAME, DiagramFileType, "") {
     }
 }
 
-/** Opens a [DiagramFile] as the diagram. */
 class DiagramEditorProvider : FileEditorProvider, DumbAware {
     override fun accept(project: Project, file: VirtualFile) = file is DiagramFile
 

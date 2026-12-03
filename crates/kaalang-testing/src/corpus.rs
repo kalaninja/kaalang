@@ -53,7 +53,6 @@ pub fn files(suite: Suite) -> Vec<(PathBuf, String)> {
 pub struct Diagram {
     /// The flow's path within its file.
     pub path: String,
-    /// The fixture's source text.
     pub source: String,
     /// The flow's position among its file's flows, as
     /// [`kaalang_compiler::flows`] lists them.

@@ -73,7 +73,6 @@ fun definitions(file: PsiFile, offset: Int): List<PsiElement> =
         .map(::source)
         .distinct()
 
-/** The declaration `name` is the name of. */
 private fun declaration(name: PsiElement): PsiElement? =
     (name.parent as? PsiNameIdentifierOwner)?.takeIf { it.nameIdentifier == name }
 

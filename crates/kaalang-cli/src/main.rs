@@ -9,7 +9,6 @@ mod diagram;
 mod output;
 mod workspace;
 
-/// The binary's name from its `[[bin]]` entry.
 const BIN_NAME: &str = env!("CARGO_BIN_NAME");
 
 #[derive(Parser)]

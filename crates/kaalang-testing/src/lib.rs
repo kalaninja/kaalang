@@ -31,7 +31,6 @@ pub fn first_flow(source: &str) -> ItemFn {
     kaalang_compiler::flows(&file.items).remove(0).function
 }
 
-/// Whether `name` is one Rust identifier.
 #[must_use]
 pub fn is_identifier(name: &str) -> bool {
     syn::parse_str::<syn::Ident>(name).is_ok()
