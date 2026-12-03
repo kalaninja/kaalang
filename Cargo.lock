@@ -286,6 +286,7 @@ dependencies = [
  "same-file",
  "syn",
  "tempfile",
+ "toml",
 ]
 
 [[package]]

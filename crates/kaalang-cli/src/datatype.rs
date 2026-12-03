@@ -1,10 +1,7 @@
 //! Draws a type diagram: finds the focus type in the workspace, resolves every
 //! relationship there, and renders the focus under the types that refer to it.
 
-use std::{
-    collections::{BTreeSet, HashMap, hash_map::Entry},
-    fmt::Write as _,
-};
+use std::collections::{BTreeSet, HashMap, hash_map::Entry};
 
 use kaalang_compiler::{SourceError, SourceFile, TypeDeclaration};
 use kaalang_model::SourceType;
@@ -13,7 +10,7 @@ use kaalang_svg::{TypeCard, TypeOptions};
 use kaalang_workspace::names::{Resolution, Resolver, TypeRef};
 use syn::spanned::Spanned;
 
-use crate::workspace::{self, Crate, order};
+use crate::workspace::{self, Crate, listed, order, warn};
 
 /// Draws the type whose path from its crate root is `path`, taken from
 /// `package` when given. A file that cannot be read or parsed, or a type whose
@@ -304,17 +301,4 @@ fn written(path: &syn::Path) -> String {
         .collect();
     written.push_str(&segments.join("::"));
     written
-}
-
-fn listed(mut message: String, lines: &BTreeSet<String>) -> String {
-    for line in lines {
-        write!(message, "\n  {line}").expect("writing to a String cannot fail");
-    }
-    message
-}
-
-fn warn(heading: &str, lines: &BTreeSet<String>) {
-    if !lines.is_empty() {
-        eprintln!("{}: {}", crate::BIN_NAME, listed(heading.to_owned(), lines));
-    }
 }

@@ -19,6 +19,8 @@ use kaalang_workspace::{
     target_group,
 };
 
+use crate::config::Config;
+
 /// The file that declares a found flow, its source, the flow's position among
 /// the file's flows, and the cfg set its crate is read for.
 pub(super) struct Found<'a> {
@@ -31,7 +33,7 @@ pub(super) struct Found<'a> {
 /// The target options, as cargo takes them.
 #[derive(clap::Args)]
 pub(super) struct TargetOptions {
-    /// Target triple to read the code for [default: the host's]
+    /// Target triple to read the code for [default: cargo's build.target, else the host's]
     #[arg(long)]
     pub(super) target: Option<String>,
     /// Features to enable, as cargo takes them
@@ -73,10 +75,16 @@ impl Crate {
 
 /// Reads every target of every workspace member, in package name order, once
 /// `package`, when given, is found among them, each for the target `options`
-/// name: a procedural macro too, though cargo builds it for the host.
+/// name, else the one cargo's configuration names, else the host: a procedural
+/// macro too, though cargo builds it for the host.
 pub(super) fn crates(package: Option<&str>, options: &TargetOptions) -> Result<Vec<Crate>, String> {
-    let printed = rustc_cfg(options.target.as_deref())?;
-    let metadata = metadata(package, options)?;
+    let config = Config::read()?;
+    let triple = match &options.target {
+        Some(triple) => triple.clone(),
+        None => config.target()?.map_or_else(host, Ok)?,
+    };
+    let printed = rustc_cfg(&triple, &config)?;
+    let metadata = metadata(package, options, &triple)?;
     let mut packages = metadata.workspace_packages();
     if let Some(package) = package
         && !packages.iter().any(|member| *member.name == package)
@@ -211,19 +219,16 @@ fn cfg_set(
         .map_err(|error| format!("could not read the cfg rustc printed: {error}"))
 }
 
-/// The workspace as `cargo metadata` describes it for the target `options`
-/// name, or the host, with the features they select. As with
-/// `cargo build -p`, a feature without a package is `package`'s.
+/// The workspace as `cargo metadata` describes it for `triple`, with the
+/// features `options` select. As with `cargo build -p`, a feature without a
+/// package is `package`'s.
 fn metadata(
     package: Option<&str>,
     options: &TargetOptions,
+    triple: &str,
 ) -> Result<cargo_metadata::Metadata, String> {
-    let triple = match &options.target {
-        Some(triple) => triple.clone(),
-        None => host()?,
-    };
     let mut command = MetadataCommand::new();
-    command.other_options(vec!["--filter-platform".to_owned(), triple]);
+    command.other_options(vec!["--filter-platform".to_owned(), triple.to_owned()]);
     if options.all_features {
         command.features(CargoOpt::AllFeatures);
     }
@@ -249,30 +254,27 @@ fn metadata(
         .map_err(|error| format!("could not read the cargo workspace: {error}"))
 }
 
-/// What `rustc --print cfg` prints for `target`, or the host, with the flags
-/// cargo passes.
-fn rustc_cfg(target: Option<&str>) -> Result<String, String> {
-    let mut arguments = vec!["--print".to_owned(), "cfg".to_owned()];
-    if let Some(target) = target {
-        arguments.extend(["--target".to_owned(), target.to_owned()]);
-    }
-    arguments.extend(rustflags());
-    rustc(&arguments)
-}
-
-/// The flags cargo passes rustc: `CARGO_ENCODED_RUSTFLAGS`, else `RUSTFLAGS`.
-fn rustflags() -> Vec<String> {
-    match env::var("CARGO_ENCODED_RUSTFLAGS") {
-        Ok(encoded) => encoded
-            .split('\x1f')
-            .filter(|flag| !flag.is_empty())
+/// What `rustc --print cfg` prints for `triple` with the flags cargo passes.
+/// Which `target.'cfg(…)'` tables add flags depends on the set the others
+/// give, so, as cargo does, the set is printed again when they add any.
+fn rustc_cfg(triple: &str, config: &Config) -> Result<String, String> {
+    let print = |flags: Vec<String>| {
+        let mut arguments = ["--print", "cfg", "--target", triple]
             .map(str::to_owned)
-            .collect(),
-        Err(_) => env::var("RUSTFLAGS")
-            .unwrap_or_default()
-            .split_whitespace()
-            .map(str::to_owned)
-            .collect(),
+            .to_vec();
+        arguments.extend(flags);
+        rustc(&arguments)
+    };
+    let flags = config.rustflags(triple, None);
+    let printed = print(flags.clone())?;
+    let cfg: kaalang_compiler::CfgSet = printed
+        .parse()
+        .map_err(|error| format!("could not read the cfg rustc printed: {error}"))?;
+    let applied = config.rustflags(triple, Some(&cfg));
+    if applied == flags {
+        Ok(printed)
+    } else {
+        print(applied)
     }
 }
 
@@ -413,21 +415,31 @@ pub(super) fn skipped<'a>(crates: impl IntoIterator<Item = &'a Crate>) -> BTreeS
         .collect()
 }
 
+const SKIPPED: &str = "these files and their submodules could not be searched:";
+
 pub(super) fn warn_skipped(path: &str, skipped: &BTreeSet<String>) {
-    if !skipped.is_empty() {
-        let warning = format!("warning: `{path}` may also be declared in a file that was skipped");
-        eprintln!("{}: {}", crate::BIN_NAME, with_skipped(warning, skipped));
-    }
+    let warning = format!("warning: `{path}` may also be declared in a file that was skipped");
+    warn(&format!("{warning}\n{SKIPPED}"), skipped);
 }
 
-pub(super) fn with_skipped(mut message: String, skipped: &BTreeSet<String>) -> String {
-    if !skipped.is_empty() {
-        message.push_str("\nthese files and their submodules could not be searched:");
-        for file in skipped {
-            write!(message, "\n  {file}").expect("writing to a String cannot fail");
-        }
+pub(super) fn with_skipped(message: String, skipped: &BTreeSet<String>) -> String {
+    if skipped.is_empty() {
+        return message;
+    }
+    listed(format!("{message}\n{SKIPPED}"), skipped)
+}
+
+pub(super) fn listed(mut message: String, lines: &BTreeSet<String>) -> String {
+    for line in lines {
+        write!(message, "\n  {line}").expect("writing to a String cannot fail");
     }
     message
+}
+
+pub(super) fn warn(heading: &str, lines: &BTreeSet<String>) {
+    if !lines.is_empty() {
+        eprintln!("{}: {}", crate::BIN_NAME, listed(heading.to_owned(), lines));
+    }
 }
 
 /// The file system, recording each existing source an export must protect,

@@ -4,6 +4,7 @@ use clap::{Parser, Subcommand};
 
 use crate::diagram::Diagram;
 
+mod config;
 mod datatype;
 mod diagram;
 mod output;

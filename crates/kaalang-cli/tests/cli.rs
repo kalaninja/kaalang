@@ -1459,6 +1459,91 @@ fn rustflags_cfgs_hold_and_the_encoded_ones_come_first() {
 }
 
 #[test]
+fn the_cargo_configuration_names_the_default_target() {
+    let directory = package(
+        "cli-config-target",
+        "#[cfg(windows)]\npub struct Configured;\n",
+    );
+    write(
+        &directory,
+        ".cargo/config.toml",
+        &format!("[build]\ntarget = \"{WINDOWS}\"\n"),
+    );
+    assert!(
+        run(&directory, "diagram --type Configured")
+            .status
+            .success()
+    );
+    not_found(
+        &directory,
+        &format!("diagram --type Configured --target {LINUX}"),
+    );
+}
+
+#[test]
+fn configured_rustflags_hold_unless_the_environment_sets_rustflags() {
+    let directory = package(
+        "cli-config-rustflags",
+        "#[cfg(kaalang_configured)]\npub struct Configured;\n",
+    );
+    write(
+        &directory,
+        ".cargo/config.toml",
+        "[build]\nrustflags = [\"--cfg\", \"kaalang_configured\"]\n",
+    );
+    let drawn_with = |rustflags: Option<&str>| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_cargo-kaalang"));
+        command
+            .current_dir(&directory)
+            .env_remove("CARGO_ENCODED_RUSTFLAGS")
+            .env_remove("RUSTFLAGS")
+            .args(["diagram", "--type", "Configured"]);
+        if let Some(rustflags) = rustflags {
+            command.env("RUSTFLAGS", rustflags);
+        }
+        command.output().expect("the binary runs").status.success()
+    };
+    assert!(drawn_with(None));
+    assert!(!drawn_with(Some("--cfg kaalang_other")));
+}
+
+#[test]
+fn target_tables_replace_the_build_rustflags() {
+    let directory = package(
+        "cli-config-target-table",
+        "#[cfg(kaalang_build)]\npub struct Build;\n#[cfg(kaalang_triple)]\npub struct Triple;\n",
+    );
+    write(
+        &directory,
+        ".cargo/config.toml",
+        &format!(
+            "[build]\nrustflags = [\"--cfg\", \"kaalang_build\"]\n\n[target.{LINUX}]\nrustflags = \"--cfg kaalang_triple\"\n"
+        ),
+    );
+    drawn(&directory, "--type Triple", LINUX);
+    not_found(
+        &directory,
+        &format!("diagram --type Build --target {LINUX}"),
+    );
+}
+
+#[test]
+fn a_cfg_table_holds_by_the_cfgs_the_other_tables_set() {
+    let directory = package(
+        "cli-config-cfg-table",
+        "#[cfg(kaalang_cfg)]\npub struct Conditional;\n",
+    );
+    write(
+        &directory,
+        ".cargo/config.toml",
+        &format!(
+            "[target.{LINUX}]\nrustflags = [\"--cfg\", \"kaalang_triple\"]\n\n[target.'cfg(kaalang_triple)']\nrustflags = [\"--cfg\", \"kaalang_cfg\"]\n"
+        ),
+    );
+    drawn(&directory, "--type Conditional", LINUX);
+}
+
+#[test]
 fn features_follow_the_cargo_feature_options() {
     let directory = package(
         "cli-target-features",
