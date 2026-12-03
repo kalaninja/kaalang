@@ -37,7 +37,8 @@ impl Resolver<'_> {
     ///
     /// # Errors
     ///
-    /// Returns the root crate from which glob imports make a name ambiguous.
+    /// Returns the first root crate from which glob imports make a name
+    /// ambiguous, when no root names a flow.
     pub fn select_flows(
         &self,
         path: &FlowPath,
@@ -60,6 +61,7 @@ impl Resolver<'_> {
         // declares a flow once: crates read it under their own `cfg`s, so a
         // flow is known by where it stands, not by its position.
         let mut seen = BTreeSet::new();
+        let mut rejected = None;
         for (root, spanned) in roots {
             let listed: Vec<((usize, usize), &Declarations)> = spanned
                 .iter()
@@ -75,8 +77,10 @@ impl Resolver<'_> {
                     false
                 })
             });
+            // The compiler rejects the path in this crate, so it names nothing there.
             if ambiguous {
-                return Err(*root);
+                rejected.get_or_insert(*root);
+                continue;
             }
             for (file, position) in selected {
                 let ((crate_index, module), declarations) = listed[file];
@@ -94,7 +98,10 @@ impl Resolver<'_> {
                 }
             }
         }
-        Ok(found)
+        match rejected {
+            Some(root) if found.is_empty() => Err(root),
+            _ => Ok(found),
+        }
     }
 
     /// The types `path` names from the root of each crate of `roots`, in
@@ -104,7 +111,8 @@ impl Resolver<'_> {
     ///
     /// # Errors
     ///
-    /// Returns the root crate from which glob imports make a name ambiguous.
+    /// Returns the first root crate from which glob imports make a name
+    /// ambiguous, when no root names a type.
     pub fn select_types(
         &self,
         path: &str,
@@ -114,6 +122,7 @@ impl Resolver<'_> {
             return Ok(Vec::new());
         };
         let mut found: Vec<(TypeRef, usize)> = Vec::new();
+        let mut rejected = None;
         for &root in roots {
             match self.find(root, 0, &path) {
                 Def::Type(ty) if found.iter().all(|(other, _)| *other != ty) => {
@@ -123,11 +132,16 @@ impl Resolver<'_> {
                         .unwrap_or(found.len());
                     found.push((ty, first));
                 }
-                Def::Ambiguous(_) => return Err(root),
+                Def::Ambiguous(_) => {
+                    rejected.get_or_insert(root);
+                }
                 _ => {}
             }
         }
-        Ok(found)
+        match rejected {
+            Some(root) if found.is_empty() => Err(root),
+            _ => Ok(found),
+        }
     }
 
     /// Answers what [`select`] asks about a flow path written from the root of
@@ -671,6 +685,7 @@ mod tests {
     use syn::{Path, ext::IdentExt};
 
     use super::{FlowPath, Question, select};
+    use crate::names::{Resolver, TypeRef, library};
 
     /// The paths of the flows `path` selects in `source` alone, which resolves
     /// nothing: a free function by the inline modules that enclose it, then
@@ -992,5 +1007,41 @@ mod tests {
         for path in &paths {
             assert_eq!(selected(source, path), [path.as_str()], "{path}");
         }
+    }
+
+    #[test]
+    fn a_crate_whose_globs_make_a_path_ambiguous_leaves_it_to_the_others() {
+        let crates = [
+            library("shop", "pub struct Member; #[kaa] pub fn route() {}"),
+            library(
+                "probe",
+                "mod left { pub struct Member; #[kaa] pub fn route() {} }
+                 mod right { pub struct Member; #[kaa] pub fn route() {} }
+                 use left::*;
+                 use right::*;",
+            ),
+        ];
+        let resolver = Resolver::new(&crates);
+        let member = TypeRef {
+            crate_index: 0,
+            id: 0,
+        };
+        assert_eq!(
+            resolver.select_types("Member", &[0, 1]),
+            Ok(vec![(member, 0)])
+        );
+        assert_eq!(resolver.select_types("Member", &[1]), Err(1));
+
+        let route = FlowPath::parse("route").expect("the path parses");
+        let flows = |roots: &[(usize, Vec<usize>)]| {
+            resolver.select_flows(&route, roots).map(|found| {
+                found
+                    .iter()
+                    .map(|flow| flow.crate_index)
+                    .collect::<Vec<_>>()
+            })
+        };
+        assert_eq!(flows(&[(0, vec![0]), (1, vec![1, 0])]), Ok(vec![0]));
+        assert_eq!(flows(&[(1, vec![1, 0])]), Err(1));
     }
 }

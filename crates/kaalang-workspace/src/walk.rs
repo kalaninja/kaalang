@@ -121,14 +121,20 @@ fn load<F: Files, T>(
 }
 
 /// The one candidate of `declared` that exists, or the first; two that exist
-/// make the module ambiguous, as rustc rejects both `a.rs` and `a/mod.rs`.
+/// make the module ambiguous, as rustc rejects both `a.rs` and `a/mod.rs`. A
+/// candidate the file system fails on is absent, as for rustc, but when no
+/// candidate exists its error tells why.
 fn choose(files: &mut impl Files, parent: &Path, declared: &ExternalModule) -> Located {
     let mut found = Vec::new();
+    let mut failed = None;
     for file in &declared.files {
         let path = files.join(parent, file);
-        let located = files.canonical(&path);
-        if !matches!(located, Ok(None)) {
-            found.push((path, located, file.directory()));
+        match files.canonical(&path) {
+            Ok(None) => {}
+            Err(error) => {
+                failed.get_or_insert((path, Err(error), file.directory()));
+            }
+            located => found.push((path, located, file.directory())),
         }
     }
     let mut found = found.into_iter();
@@ -142,10 +148,10 @@ fn choose(files: &mut impl Files, parent: &Path, declared: &ExternalModule) -> L
             (path, Err(ambiguous), directory)
         }
         (Some(chosen), None) => chosen,
-        (None, _) => {
+        (None, _) => failed.unwrap_or_else(|| {
             let first = &declared.files[0];
             (files.join(parent, first), Ok(None), first.directory())
-        }
+        }),
     }
 }
 
@@ -180,21 +186,49 @@ mod tests {
     use super::{Files, Memory, TreeFile, walk};
     use crate::module_items;
 
-    /// The tree from the first of `files`, each file's text held in memory.
-    fn tree(files: &[(&str, &str)]) -> TreeFile<()> {
+    /// [`Memory`] on a file system that fails on the `denied` paths.
+    struct Denied {
+        memory: Memory,
+        denied: &'static [&'static str],
+    }
+
+    impl Files for Denied {
+        fn canonical(&mut self, path: &Path) -> io::Result<Option<PathBuf>> {
+            if self.denied.iter().any(|denied| path == Path::new(denied)) {
+                return Err(io::ErrorKind::PermissionDenied.into());
+            }
+            self.memory.canonical(path)
+        }
+
+        fn read(&mut self, canonical: &Path) -> io::Result<String> {
+            self.memory.read(canonical)
+        }
+    }
+
+    /// Each of `files` held in memory at its path.
+    fn memory(files: &[(&str, &str)]) -> Memory {
         let held = files
             .iter()
             .map(|(path, text)| (PathBuf::from(path), (*text).to_owned()));
-        let mut memory = Memory(held.collect());
+        Memory(held.collect())
+    }
+
+    /// The tree whose crate root is `root`.
+    fn read(files: &mut impl Files, root: &str) -> TreeFile<()> {
         walk(
-            PathBuf::from(files[0].0),
-            &mut memory,
+            PathBuf::from(root),
+            files,
             &mut |files, canonical, directory| {
                 let text = files.read(canonical)?;
                 let file = SourceFile::parse(&text, CfgSet::EMPTY).map_err(io::Error::other)?;
                 Ok(((), module_items(&file, directory).0))
             },
         )
+    }
+
+    /// The tree from the first of `files`, each file's text held in memory.
+    fn tree(files: &[(&str, &str)]) -> TreeFile<()> {
+        read(&mut memory(files), files[0].0)
     }
 
     /// Each file the tree reads, in walk order, by its module, path, and order.
@@ -243,6 +277,27 @@ mod tests {
         assert_eq!(child.canonical, None);
         let error = child.content.as_ref().err().unwrap().to_string();
         assert!(error.contains("ambiguous"), "{error}");
+    }
+
+    #[test]
+    fn a_candidate_the_file_system_fails_on_counts_as_absent() {
+        let mut files = Denied {
+            memory: memory(&[
+                ("/src/lib.rs", "mod child; mod gone;"),
+                ("/src/child.rs", ""),
+            ]),
+            denied: &["/src/child/mod.rs", "/src/gone.rs"],
+        };
+        let tree = read(&mut files, "/src/lib.rs");
+        let child = tree.children[0].as_ref().unwrap();
+        assert_eq!(child.canonical.as_deref(), Some(Path::new("/src/child.rs")));
+        // With no candidate there, the failure tells why the module is missing.
+        let gone = tree.children[1].as_ref().unwrap();
+        assert_eq!(gone.path, Path::new("/src/gone.rs"));
+        assert_eq!(
+            gone.content.as_ref().err().unwrap().kind(),
+            io::ErrorKind::PermissionDenied
+        );
     }
 
     #[test]
