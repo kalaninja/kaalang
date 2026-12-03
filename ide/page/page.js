@@ -16,6 +16,7 @@ import {
   wires,
 } from "./hotspots.js";
 import { TypeContext } from "./type-context.js";
+import { unsupported } from "./versions.js";
 import { ZOOMS, clampZoom, fitZoom, stepZoom } from "./zoom.js";
 
 /** How long typing pauses before the page draws again, in milliseconds. */
@@ -49,7 +50,10 @@ export const SETTLE = 1000;
  *   document, on every edit, and on every cursor move, `text` left out when
  *   the page has it since `ready`. A host that will answer
  *   `target` with a set can defer the first type drawing until then;
- * - `{type: "target", id, cfg}` in answer to `target`;
+ * - `{type: "target", id, cfg, kaalang?}` in answer to `target`, with the
+ *   version of the `kaalang` package the document's package depends on as
+ *   Cargo resolved it, when the host knows one. The page draws no diagram for
+ *   a version the bindings do not draw, and says why;
  * - `{type: "types", id, types}` in answer to `types`, at once or in parts:
  *   each offset answered maps to the type's text, or to `null` when the host
  *   learns none;
@@ -141,6 +145,8 @@ export function start(root, host) {
     text: "",
     cursor: 0,
     cfg: "",
+    /** The kaalang version the document's package uses, null when unknown. */
+    kaalang: null,
     waitingForTarget: false,
     /**
      * What the cursor was last in, by its path in the file. Until then the
@@ -169,6 +175,8 @@ export function start(root, host) {
   let type = null;
   /** What the diagram on screen was drawn from. */
   let drawn = null;
+  /** The kaalang version the bindings draw, once asked. */
+  let draws = null;
   /** Counts updates, so that an answer an update has overtaken is dropped. */
   let generation = 0;
   let timer;
@@ -236,6 +244,23 @@ export function start(root, host) {
       return true;
     }
     try {
+      if (state.kaalang !== null) {
+        draws ??= await bindings.version();
+        if (current !== generation) return;
+        const why = unsupported(state.kaalang, draws);
+        if (why !== null) {
+          collapseAll.disabled = expandAll.disabled = true;
+          drawn = null;
+          const note = document.createElement("p");
+          note.className = "kaalang-empty";
+          note.setAttribute("role", "status");
+          note.textContent = why;
+          redraw("");
+          diagram.append(note);
+          show(null);
+          return;
+        }
+      }
       if (!guessed) {
         const declared = await bindings.declaredAt(text, cfg, cursor);
         if (current !== generation) {
@@ -763,6 +788,7 @@ export function start(root, host) {
           collapseAll.disabled = expandAll.disabled = true;
           type = null;
           state.cfg = "";
+          state.kaalang = null;
           state.waitingForTarget = !!message.waitForTarget;
           state.uri = message.uri;
           state.declared = null;
@@ -789,9 +815,14 @@ export function start(root, host) {
       }
       case "target":
         if (message.id !== target) break;
-        if (state.waitingForTarget || message.cfg !== state.cfg) {
+        if (
+          state.waitingForTarget ||
+          message.cfg !== state.cfg ||
+          (message.kaalang ?? null) !== state.kaalang
+        ) {
           state.waitingForTarget = false;
           state.cfg = message.cfg;
+          state.kaalang = message.kaalang ?? null;
           type = null;
           close();
           schedule(0);

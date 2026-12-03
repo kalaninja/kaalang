@@ -404,17 +404,26 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
         )
     }
 
-    /** Answers a question for the cfg set RustRover reads a document with. */
+    /**
+     * Answers a question for the cfg set RustRover reads a document with, and the kaalang version
+     * its crate uses.
+     */
     private fun target(message: JsonNode) {
         val uri = message.string("uri")
-        ReadAction.nonBlocking<String> {
-                file(uri)?.let { psiFile(project, it) }?.let { cfgOf(crateOf(it)) }.orEmpty()
+        ReadAction.nonBlocking<Pair<String, String?>> {
+                val crate = file(uri)?.let { psiFile(project, it) }?.let(::crateOf)
+                cfgOf(crate) to kaalangOf(crate)
             }
             .inSmartMode(project)
             .withDocumentsCommitted(project)
             .expireWith(this)
-            .finishOnUiThread(ModalityState.any()) { cfg ->
-                post(message("target").set<ObjectNode>("id", message["id"]).put("cfg", cfg))
+            .finishOnUiThread(ModalityState.any()) { (cfg, kaalang) ->
+                post(
+                    message("target")
+                        .set<ObjectNode>("id", message["id"])
+                        .put("cfg", cfg)
+                        .put("kaalang", kaalang),
+                )
             }
             .submit(AppExecutorUtil.getAppExecutorService())
             // A page waiting for the set draws without one rather than not at all.

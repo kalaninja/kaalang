@@ -36,6 +36,13 @@ fun cfgOf(crate: Crate?): String {
 }
 
 /**
+ * The version of the `kaalang` package that the package of `crate` depends on, as `Cargo.lock`
+ * records it for any of its targets; null without one.
+ */
+fun kaalangOf(crate: Crate?): String? =
+    crate?.cargoTarget?.pkg?.dependencies?.find { it.pkg.name == "kaalang" }?.pkg?.version
+
+/**
  * A cfg set as `rustc --print cfg` prints it. `features` holds every feature's state, its
  * dependencies' `dep:` entries among them, which are no cfg; `test` counts unless RustRover reads
  * `cfg(test)` as false.

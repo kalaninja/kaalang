@@ -5,12 +5,14 @@
 // the cards.
 
 import { execFile } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import * as path from "node:path";
 import * as vscode from "vscode";
 
 import { type AnalyzedCrate, analyzerClient, statusCrates } from "./analyzer";
 import { cached, realFile } from "./cache";
 import { fileReadings, type Placement } from "./card-places";
+import { lockedVersion } from "./lockfile";
 import { type CargoTarget, type Metadata, workspaceTargets } from "./metadata";
 
 /** Each crate reads its module tree with the set rust-analyzer gives its root. */
@@ -46,9 +48,9 @@ const answered = new Map<string, AnalyzedCrate[]>();
 let shapes = new Map<string, CargoRoot[]>();
 
 /**
- * The watches of the manifests outside every workspace folder, which the
- * editor's own watcher leaves out. Each stays until the extension stops, so
- * that no change falls between two readings of the targets.
+ * The watches of the manifests and lockfiles outside every workspace folder,
+ * which the editor's own watcher leaves out. Each stays until the extension
+ * stops, so that no change falls between two readings of the targets.
  */
 let outside = new Map<string, vscode.Disposable>();
 let manifestChanged: (() => void) | undefined;
@@ -83,9 +85,9 @@ export function forgetCfg(): void {
 }
 
 /**
- * Reports a change of a manifest outside every workspace folder: a folder
- * opened below its Cargo workspace's root has the root's manifest, and other
- * members', outside it.
+ * Reports a change of a manifest or a lockfile outside every workspace folder:
+ * a folder opened below its Cargo workspace's root has the root's manifest
+ * and lockfile, and other members' manifests, outside it.
  */
 export function watchOutsideManifests(changed: () => void): vscode.Disposable {
   manifestChanged = changed;
@@ -117,7 +119,7 @@ function watchManifests(metadata: Metadata): void {
     const watch = vscode.workspace.createFileSystemWatcher(
       new vscode.RelativePattern(
         vscode.Uri.file(path.dirname(manifest)),
-        "Cargo.toml",
+        "Cargo.{toml,lock}",
       ),
     );
     watch.onDidCreate(changed);
@@ -261,6 +263,31 @@ export async function analyzedCfg(
   return trusted(log) ? ((await analyzedCrates(file, log))[0]?.cfg ?? "") : "";
 }
 
+/**
+ * The version of the `kaalang` package that the package rust-analyzer shows
+ * `file` in depends on, as its Cargo workspace's `Cargo.lock` records it: Cargo
+ * ignores a member's own. Like the targets, only for a file in a workspace
+ * folder.
+ */
+export async function analyzedKaalang(
+  file: vscode.Uri,
+  log: (line: string) => void,
+): Promise<string | undefined> {
+  if (!trusted(log) || !vscode.workspace.getWorkspaceFolder(file))
+    return undefined;
+  const [[crate], { root }] = await Promise.all([
+    analyzedCrates(file.fsPath, log),
+    workspaceAt(cache, file, path.dirname(realFile(file.fsPath)), log),
+  ]);
+  if (!crate || !root) return undefined;
+  const lock = await readFile(path.join(root, "Cargo.lock"), "utf8").catch(
+    () => undefined,
+  );
+  return lock === undefined
+    ? undefined
+    : lockedVersion(lock, crate.package, "kaalang");
+}
+
 function trusted(log: (line: string) => void): boolean {
   if (vscode.workspace.isTrusted) return true;
   if (!restricted) {
@@ -276,22 +303,11 @@ async function configuredWorkspace(
   directory: string,
   log: (line: string) => void,
 ): Promise<Workspace> {
-  const extraEnv =
-    vscode.workspace
-      .getConfiguration("rust-analyzer", file)
-      .get<Record<string, string | null>>("cargo.extraEnv") ?? {};
-  const env = { ...process.env };
-  for (const [name, value] of Object.entries(extraEnv)) {
-    if (value === null) {
-      delete env[name];
-    } else {
-      env[name] = value;
-    }
-  }
-  const root = await cached(
-    revision.roots,
-    JSON.stringify([directory, extraEnv]),
-    () => locate(directory, env, log),
+  const { root, env, extraEnv } = await workspaceAt(
+    revision,
+    file,
+    directory,
+    log,
   );
   if (!root) return { roots: [], workspaceRoot: undefined };
   revision.projects.set(root, file);
@@ -312,6 +328,36 @@ async function configuredWorkspace(
     roots: metadata ? await configured(metadata, log) : [],
     workspaceRoot: root,
   };
+}
+
+/**
+ * The root of the cargo workspace `directory` belongs to, and the environment
+ * rust-analyzer runs Cargo in for `file`.
+ */
+async function workspaceAt(
+  revision: typeof cache,
+  file: vscode.Uri,
+  directory: string,
+  log: (line: string) => void,
+) {
+  const extraEnv =
+    vscode.workspace
+      .getConfiguration("rust-analyzer", file)
+      .get<Record<string, string | null>>("cargo.extraEnv") ?? {};
+  const env = { ...process.env };
+  for (const [name, value] of Object.entries(extraEnv)) {
+    if (value === null) {
+      delete env[name];
+    } else {
+      env[name] = value;
+    }
+  }
+  const root = await cached(
+    revision.roots,
+    JSON.stringify([directory, extraEnv]),
+    () => locate(directory, env, log),
+  );
+  return { root, env, extraEnv };
 }
 
 /** The root of the cargo workspace `directory` belongs to, as rust-analyzer runs cargo there. */

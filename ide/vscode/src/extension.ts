@@ -16,6 +16,7 @@ import { forgetReferences, referringFiles } from "./references";
 import {
   affectsCfg,
   analyzedCfg,
+  analyzedKaalang,
   forgetAnalyzedCfg,
   forgetCfg,
   forgetTargets,
@@ -163,11 +164,15 @@ export function activate(context: vscode.ExtensionContext): void {
         // The page asks once changes pause: rust-analyzer's sets may have moved.
         forgetAnalyzedCfg();
         const uri = vscode.Uri.parse(request.uri);
-        const cfg =
+        const write = (line: string) => log.appendLine(line);
+        const [cfg, kaalang] =
           uri.scheme === "file"
-            ? await analyzedCfg(uri.fsPath, (line) => log.appendLine(line))
-            : "";
-        reply({ type: "target", id: request.id, cfg });
+            ? await Promise.all([
+                analyzedCfg(uri.fsPath, write),
+                analyzedKaalang(uri, write),
+              ])
+            : ["", undefined];
+        reply({ type: "target", id: request.id, cfg, kaalang });
         break;
       }
       case "definition":
@@ -268,8 +273,10 @@ export function activate(context: vscode.ExtensionContext): void {
     });
   }
 
-  /** The manifests that list the workspace's targets. */
-  const manifests = vscode.workspace.createFileSystemWatcher("**/Cargo.toml");
+  /** The manifests that list the targets, and the lockfiles with the kaalang version. */
+  const manifests = vscode.workspace.createFileSystemWatcher(
+    "**/Cargo.{toml,lock}",
+  );
   /** Reads the targets and the set again. */
   function reconfigure(): void {
     forgetCfg();

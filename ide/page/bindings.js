@@ -225,6 +225,8 @@ export function createBindings(wasm) {
      */
     drawType: (text, cfg, path, context) =>
       draw("drawType", text, cfg, path, context),
+    /** @returns {Promise<string>} The kaalang version the bindings draw. */
+    version: () => call("version"),
   };
 }
 

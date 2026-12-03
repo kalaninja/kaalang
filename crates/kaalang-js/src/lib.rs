@@ -170,6 +170,13 @@ pub fn declared_ranges(text: &str, cfg: &str) -> Result<String, JsError> {
     answer(declared::ranges(text, cfg))
 }
 
+/// The kaalang version the bindings draw, as JSON: a string such as `"0.4.0"`.
+#[must_use]
+#[wasm_bindgen]
+pub fn version() -> String {
+    format!("\"{}\"", env!("CARGO_PKG_VERSION"))
+}
+
 /// Releases every text read before returning to the worker: nothing the
 /// module keeps between calls points into one.
 fn answer<T>(result: Result<T, String>) -> Result<T, JsError> {

@@ -135,6 +135,7 @@ async function following(active, ...declared) {
       forgetAnalyzedCfg: ignore,
       watchOutsideManifests: ignore,
       analyzedCfg: async () => "",
+      analyzedKaalang: async () => "0.4.1",
       located: (uri) => {
         if (!ownership.has(uri)) ownership.set(uri, Promise.withResolvers());
         return ownership.get(uri).promise;
@@ -202,7 +203,7 @@ test("an answer to a page started again since is dropped", async () => {
   assert.deepEqual(host.targets, []);
 });
 
-test("a question for the cfg set is answered with its id", async () => {
+test("a question for the cfg set is answered with its id and the kaalang version", async () => {
   const local = editor("/workspace/lib.rs");
   const host = await following(local);
   await host.receive({
@@ -210,7 +211,9 @@ test("a question for the cfg set is answered with its id", async () => {
     id: 7,
     uri: "file:///workspace/lib.rs",
   });
-  assert.deepEqual(host.targets, [{ type: "target", id: 7, cfg: "" }]);
+  assert.deepEqual(host.targets, [
+    { type: "target", id: 7, cfg: "", kaalang: "0.4.1" },
+  ]);
 });
 
 test("a page gets the view it last sent before its first document", async () => {

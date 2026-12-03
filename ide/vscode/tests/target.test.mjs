@@ -265,7 +265,7 @@ test("a manifest outside the workspace folders is watched once, until the extens
       fsPath.startsWith(file("app") + path.sep) ? folder : undefined,
     getConfiguration: () => ({ get: () => undefined }),
     createFileSystemWatcher({ base, pattern }) {
-      assert.equal(pattern, "Cargo.toml");
+      assert.equal(pattern, "Cargo.{toml,lock}");
       const watch = {
         onDidCreate() {},
         onDidChange: (handle) => (watch.change = handle),
@@ -295,6 +295,42 @@ test("a manifest outside the workspace folders is watched once, until the extens
   assert.equal(watched.size, 2);
   watches.dispose();
   assert.equal(watched.size, 0);
+});
+
+test("the kaalang version comes from the workspace's lockfile, not a member's own", async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "kaalang-lock-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const file = (...parts) => path.join(root, ...parts);
+  await writeFile(
+    file("Cargo.toml"),
+    '[workspace]\nmembers = ["app"]\nresolver = "3"\n',
+  );
+  await mkdir(file("app/src"), { recursive: true });
+  await writeFile(file("app/src/lib.rs"), "");
+  await writeFile(
+    file("app/Cargo.toml"),
+    '[package]\nname = "app"\nversion = "0.1.0"\nedition = "2024"\n',
+  );
+  const lock = (version) =>
+    `[[package]]\nname = "app"\nversion = "0.1.0"\ndependencies = [\n "kaalang",\n]\n\n` +
+    `[[package]]\nname = "kaalang"\nversion = "${version}"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n`;
+  await writeFile(file("Cargo.lock"), lock("0.4.0"));
+  // Left from before the package joined the workspace.
+  await writeFile(file("app/Cargo.lock"), lock("0.2.0"));
+  const folder = { uri: uri(root) };
+  const host = await targetHost(
+    {
+      isTrusted: true,
+      workspaceFolders: [folder],
+      getWorkspaceFolder: () => folder,
+      getConfiguration: () => ({ get: () => undefined }),
+    },
+    () => status({ name: "app", package: "app", cfg: [] }),
+  );
+  assert.equal(
+    await host.analyzedKaalang(uri(file("app/src/lib.rs")), () => {}),
+    "0.4.0",
+  );
 });
 
 test("the last set of rust-analyzer stands while it gives none", async () => {

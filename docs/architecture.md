@@ -246,9 +246,12 @@ lists the ribbon of a clicked connection or merge, and asks its host to reveal a
 range, to run the editor's own go-to action at a position, for the types of
 values, and for the files that refer to a type, each with its references and its
 place in the module tree; a host gives the text, the cursor, the target's cfg
-set, and what the editor knows. The page decides when to ask: for the set on a
-new document and once changes pause, and for the references again after that
-pause when the host has reported a change the engine may answer otherwise.
+set, and what the editor knows. With the set comes the version of `kaalang` that
+the file's package depends on, when the host knows it; code on a release that
+the module's own version is not compatible with, as Cargo reads compatibility,
+gets a message in place of its diagram. The page decides when to ask: for the
+set on a new document and once changes pause, and for the references again after
+that pause when the host has reported a change the engine may answer otherwise.
 Between calls the bindings keep what the last type drawing's referring texts
 gave, which holds no span, and release every text they read; since WebAssembly
 memory never shrinks, the page starts another worker once the module has held
@@ -265,7 +268,9 @@ whenever changes pause, since rust-analyzer changes the set as it loads the
 workspace and reruns build scripts; until it answers, the diagram goes without
 one. Cargo only lists the workspace's targets, without dependencies, so it
 neither reads nor writes the lockfile; a target whose required features are off
-is read too, as rust-analyzer reads it.
+is read too, as rust-analyzer reads it. The `kaalang` version comes from the
+Cargo workspace's `Cargo.lock`, read as text, for the package rust-analyzer
+shows the file in.
 
 A type diagram's incoming cards come from rust-analyzer's references to the
 focus; kaalang resolves no Rust path for the editor. A reference search stops at
@@ -292,19 +297,20 @@ an editor tab that follows the last active Rust editor of the project. The
 platform has no API for the cfg set or the Cargo targets, so the host takes them
 from the Rust plugin's own classes: the crate RustRover reads a file in, with
 its set, `test` included unless RustRover reads `cfg(test)` as false, and the
-workspace's targets. The platform also reads a `#[kaa]` item as written: a
-block's binding is the closure it is written as, and a relationship target is no
-path. The Rust plugin maps a token the macro's expansion copies from the source
-into the expansion, where it resolves. The expansion renames a producer's
-binding but copies each capture, so a wire's type is read at its first capture,
-which the bindings list beside the binding; a parameter's comes from its
-signature. The reference search finds no relationship target, so the host
-resolves every target in the files the module trees list as referring; a worker
-of the host's, in the same browser, walks the trees, reading the file system
-through the host synchronously. A click opens what it finds through the IDE's
-navigation, which Back returns from. The Rust plugin's classes carry no
-compatibility promise: the plugin loads only in the RustRover release it is
-built against, which `just ide rustrover-test` checks, and CI does not build it.
+version of its package's `kaalang` dependency, and the workspace's targets. The
+platform also reads a `#[kaa]` item as written: a block's binding is the closure
+it is written as, and a relationship target is no path. The Rust plugin maps a
+token the macro's expansion copies from the source into the expansion, where it
+resolves. The expansion renames a producer's binding but copies each capture, so
+a wire's type is read at its first capture, which the bindings list beside the
+binding; a parameter's comes from its signature. The reference search finds no
+relationship target, so the host resolves every target in the files the module
+trees list as referring; a worker of the host's, in the same browser, walks the
+trees, reading the file system through the host synchronously. A click opens
+what it finds through the IDE's navigation, which Back returns from. The Rust
+plugin's classes carry no compatibility promise: the plugin loads only in the
+RustRover release it is built against, which `just ide rustrover-test` checks,
+and CI does not build it.
 
 ## Performance budgets
 
