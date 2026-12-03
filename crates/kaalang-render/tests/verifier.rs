@@ -20,6 +20,22 @@ fn fixture(source: &str, name: &str) -> SemanticModel {
         .expect("the fixture has an arrangement")
 }
 
+/// Why the verifier rejects the compacted arrangement of the fixture flow
+/// `name` once `mutate` changes it; unchanged, the arrangement passes.
+fn rejection(source: &str, name: &str, mutate: impl FnOnce(&mut Arrangement)) -> String {
+    let mut model = fixture(source, name);
+    kaalang_render::compact_arrangement(&mut model);
+    let verifier = ArrangementVerifier::new(&model.flow, &model.topology);
+    verifier
+        .normalize(model.arrangement.clone())
+        .expect("the compacted arrangement passes");
+    let mut broken = model.arrangement.clone();
+    mutate(&mut broken);
+    verifier
+        .normalize(broken)
+        .expect_err("the changed arrangement is rejected")
+}
+
 #[test]
 fn the_public_verifier_rejects_missing_and_invalid_references() {
     let model = model(SERIAL_PROBE);
@@ -104,20 +120,56 @@ fn the_public_verifiers_reject_unrepresentable_grid_spacing() {
 
 #[test]
 fn the_public_verifier_rejects_a_crossed_corridor() {
-    let mut model = fixture(
+    let reason = rejection(
         include_str!("../../kaalang/tests/flow/wire/blocked_terminal_crossing.rs"),
         "blocked_terminal_crossing",
+        |crossed| {
+            crossed.routes[10].runs[0].line = RunLine::Rank(0);
+            crossed.routes[10].runs[0].enter = 1;
+            crossed.routes[10].runs[0].exit = -1;
+        },
     );
-    kaalang_render::compact_arrangement(&mut model);
-    let verifier = ArrangementVerifier::new(&model.flow, &model.topology);
-    verifier.normalize(model.arrangement.clone()).unwrap();
-
-    let mut crossed = model.arrangement.clone();
-    crossed.routes[10].runs[0].line = RunLine::Rank(0);
-    crossed.routes[10].runs[0].enter = 1;
-    crossed.routes[10].runs[0].exit = -1;
-    let reason = verifier.normalize(crossed).unwrap_err();
     assert!(reason.contains("passes through"), "{reason}");
+}
+
+#[test]
+fn the_public_verifier_rejects_overlapping_sibling_cycles() {
+    let reason = rejection(
+        include_str!("../../kaalang/tests/flow/cycle/cycle_on_each_branch.rs"),
+        "cycle_on_each_branch",
+        |moved| moved.contours[0].column += 1,
+    );
+    assert!(reason.contains("boundaries of the cycles"), "{reason}");
+}
+
+#[test]
+fn the_public_verifier_rejects_a_cycle_enclosing_a_vertex_it_does_not_own() {
+    let reason = rejection(
+        include_str!("../../kaalang/tests/flow/cycle/conditional_nested_cycle.rs"),
+        "conditional_nested_cycle",
+        |raised| raised.routes[3].runs[0].line = RunLine::Rank(0),
+    );
+    assert!(reason.contains("encloses"), "{reason}");
+}
+
+#[test]
+fn the_public_verifier_rejects_a_foreign_route_crossing_a_cycle() {
+    let reason = rejection(
+        include_str!("../../kaalang/tests/flow/cycle/conditional_nested_cycle.rs"),
+        "conditional_nested_cycle",
+        |crossed| crossed.routes[3].runs[0].enter -= 3,
+    );
+    assert!(reason.contains("is crossed by"), "{reason}");
+}
+
+#[test]
+fn the_public_verifier_rejects_a_back_edge_entering_another_cycle() {
+    let reason = rejection(
+        include_str!("../../kaalang/tests/flow/cycle/empty_trailing_cycle.rs"),
+        "empty_trailing_cycle",
+        |moved| moved.contours[0].column -= 3,
+    );
+    assert!(reason.contains("enters the boundary"), "{reason}");
 }
 
 #[test]

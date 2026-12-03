@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use kaalang_arrange::ArrangementGeometry;
 use kaalang_model::{
     Arrangement,
-    geometry::{Point, contains, enters, inside, overlaps},
+    geometry::{Point, enters, inside, overlaps},
     topology::{Connection, Topology, Vertex},
 };
 
@@ -119,15 +119,6 @@ impl Bodies {
         let named = |index: usize| topology.cycle_boundaries[index].header + 1;
         for (index, body) in self.0.iter().enumerate() {
             let bounds = drawn[index];
-            for &other in &body.nests {
-                if !contains(bounds, drawn[other]) {
-                    return Err(format!(
-                        "the boundary of the cycle at block {} does not hold the one at block {}",
-                        named(index),
-                        named(other)
-                    ));
-                }
-            }
             for &other in &body.beside {
                 if overlaps(bounds, drawn[other]) {
                     return Err(format!(
@@ -214,7 +205,9 @@ fn rectangles(
         let held = cells
             .chain(body.internal.iter().map(|&route| route_extents[route]))
             .chain(body.own_back_edge.iter().map(|&cycle| back_extents[cycle]))
-            .chain(body.nests.iter().filter_map(|&nested| settled[nested]));
+            .chain(body.nests.iter().map(|&nested| {
+                settled[nested].expect("a nested boundary settles before its parent")
+            }));
         let (left, top, right, bottom) = held.reduce(union).unwrap_or_default();
         settled[index] = Some((left - 1, top - 1, right + 1, bottom + 1));
     }
