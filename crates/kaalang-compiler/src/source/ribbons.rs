@@ -1,7 +1,7 @@
 //! The ribbon of each drawn connection, whose wires the diagram does not draw
 //! one by one: a fact a renderer reports beside its drawing.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use kaalang_model::Ribbons;
 use proc_macro2::Ident;
@@ -154,7 +154,8 @@ impl Numbered {
             .collect::<BTreeSet<_>>()
             .into_iter()
             .collect();
-        let mut indices = BTreeMap::<&Ident, usize>::new();
+        // Hashed: an `Ident` orders by allocating its text on every comparison.
+        let mut indices = HashMap::<&Ident, usize>::new();
         let wire: Vec<usize> = producers
             .iter()
             .map(|&producer| {
@@ -197,7 +198,7 @@ impl Numbered {
                 replaced
             })
             .collect();
-        let bits = |wires: &BTreeSet<&Ident>| {
+        let bits = |wires: &[&Ident]| {
             let mut bits = vec![0; wire_words];
             for &index in wires.iter().filter_map(|&wire| indices.get(wire)) {
                 set(&mut bits, index);
@@ -294,7 +295,7 @@ fn or(into: &mut [u64], from: &[u64]) {
     }
 }
 
-type Captures<'a> = BTreeMap<Vertex, BTreeSet<&'a Ident>>;
+type Captures<'a> = BTreeMap<Vertex, Vec<&'a Ident>>;
 
 /// The wires each vertex captures, borrowed or not, from every edge that
 /// enters it, and those it captures only from an edge that enters a cycle.
