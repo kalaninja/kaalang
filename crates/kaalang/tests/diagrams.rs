@@ -49,7 +49,7 @@ fn draws_a_diagram_beside_every_executable_fixture() {
             let names: Vec<&str> = flows
                 .iter()
                 .map(|flow| {
-                    let name = flow.path.rsplit("::").next().unwrap();
+                    let name = last_segment(&flow.path);
                     name.strip_prefix("r#").unwrap_or(name)
                 })
                 .collect();
