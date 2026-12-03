@@ -36,8 +36,8 @@ pub fn card_headers(focus: &str, module: &str, incoming: &[CardPath<'_>]) -> Vec
     let mut headers: Vec<String> = incoming
         .iter()
         .map(|card| {
-            if let Some(krate) = card.other_crate {
-                return format!("{krate}::{}", card.path);
+            if let Some(name) = card.other_crate {
+                return format!("{name}::{}", card.path);
             }
             let shared: usize = module
                 .split_inclusive("::")

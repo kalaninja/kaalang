@@ -22,7 +22,7 @@ pub struct FoundFlow {
     pub root: usize,
     /// The crate whose module tree reads the declaring file, and the file's
     /// own module in it.
-    pub krate: usize,
+    pub crate_index: usize,
     pub module: usize,
     /// The flow's position among the file's flows, and its path within the
     /// file.
@@ -47,8 +47,8 @@ impl Resolver<'_> {
         let files: Vec<Vec<(usize, Declarations)>> = self
             .crates
             .iter()
-            .map(|krate| {
-                let modules = krate.modules.iter().enumerate();
+            .map(|compiled| {
+                let modules = compiled.modules.iter().enumerate();
                 let files = modules.filter(|(_, module)| module.in_file.is_empty());
                 files
                     .map(|(at, module)| (at, declarations(&module.file.items)))
@@ -63,9 +63,9 @@ impl Resolver<'_> {
         for (root, spanned) in roots {
             let listed: Vec<((usize, usize), &Declarations)> = spanned
                 .iter()
-                .flat_map(|&krate| {
-                    let files = files[krate].iter();
-                    files.map(move |(at, declarations)| ((krate, *at), declarations))
+                .flat_map(|&crate_index| {
+                    let files = files[crate_index].iter();
+                    files.map(move |(at, declarations)| ((crate_index, *at), declarations))
                 })
                 .collect();
             let mut ambiguous = false;
@@ -79,14 +79,14 @@ impl Resolver<'_> {
                 return Err(*root);
             }
             for (file, position) in selected {
-                let ((krate, module), declarations) = listed[file];
+                let ((crate_index, module), declarations) = listed[file];
                 let flow = &declarations.flows[position];
                 let at = flow.function.sig.ident.span().start();
-                let canonical = &self.crates[krate].modules[module].file.canonical;
+                let canonical = &self.crates[crate_index].modules[module].file.canonical;
                 if seen.insert((canonical.clone(), at.line, at.column)) {
                     found.push(FoundFlow {
                         root: *root,
-                        krate,
+                        crate_index,
                         module,
                         position,
                         in_file: flow.path.clone(),
@@ -130,10 +130,10 @@ impl Resolver<'_> {
         Ok(found)
     }
 
-    /// Answers what [`select`] asks about a flow path written
-    /// from the root of crate `krate`, `None` when glob imports make a name
+    /// Answers what [`select`] asks about a flow path written from the root of
+    /// the crate at `crate_index`, `None` when glob imports make a name
     /// ambiguous. A place names a crate and a file's own module in it.
-    fn answer(&self, krate: usize, question: Question<'_, (usize, usize)>) -> Option<bool> {
+    fn answer(&self, crate_index: usize, question: Question<'_, (usize, usize)>) -> Option<bool> {
         // The module of a place: the file's own, or an inline one within it.
         let module = |at: Place<'_, (usize, usize)>| {
             let (source, own) = at.file;
@@ -151,22 +151,22 @@ impl Resolver<'_> {
             Question::Function { path, at, name } => {
                 let (source, inside) = module(at);
                 matches!(
-                    query(self.find_value(krate, 0, path))?,
+                    query(self.find_value(crate_index, 0, path))?,
                     Def::Value(found, declared, value, "a function")
                         if (found, declared) == (source, inside) && name.unraw() == value
                 )
             }
-            Question::Type(path) => self.is_type(krate, 0, path)?,
+            Question::Type(path) => self.is_type(crate_index, 0, path)?,
             Question::Types {
                 query,
                 at,
                 written,
                 generics,
-            } => self.types_match((krate, 0), query, module(at), written, generics),
+            } => self.types_match((crate_index, 0), query, module(at), written, generics),
             Question::Same(left, left_path, right, right_path) => {
                 let last =
                     |path: &syn::Path| path.segments.last().map(|segment| segment.ident.unraw());
-                let (left_crate, left_module) = left.map_or((krate, 0), module);
+                let (left_crate, left_module) = left.map_or((crate_index, 0), module);
                 let (right_crate, right_module) = module(right);
                 let left_def = self.find(left_crate, left_module, left_path);
                 let left_def = if left.is_none() {

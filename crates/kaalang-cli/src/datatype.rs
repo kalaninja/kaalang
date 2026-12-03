@@ -25,7 +25,7 @@ pub(super) fn draw(
     package: Option<&str>,
     options: TypeOptions,
 ) -> Result<String, String> {
-    let resolver = Resolver::new(crates.iter().map(|krate| &krate.names));
+    let resolver = Resolver::new(crates.iter().map(|compiled| &compiled.names));
     let (declarations, unreadable) = declarations(crates);
     let skipped = workspace::skipped(crates);
     let focus = focus(crates, &resolver, path, package, &skipped).map_err(|mut message| {
@@ -46,14 +46,14 @@ fn declarations(crates: &[Crate]) -> (Vec<Vec<Option<TypeDeclaration>>>, BTreeSe
     let mut unreadable = BTreeSet::new();
     let declarations = crates
         .iter()
-        .map(|krate| {
-            krate
+        .map(|compiled| {
+            compiled
                 .types
                 .iter()
                 .map(|entry| {
                     kaalang_compiler::type_declaration(&entry.item)
                         .map_err(|error| {
-                            let at = location(krate, entry.module, error.span());
+                            let at = location(compiled, entry.module, error.span());
                             unreadable.insert(format!("{at}: {error}"));
                         })
                         .ok()
@@ -77,17 +77,17 @@ fn relationships(
     let mut errors = BTreeSet::new();
     let mut unknown = BTreeSet::new();
     let mut drawn = Vec::new();
-    for (index, krate) in crates.iter().enumerate() {
-        for (id, entry) in krate.types.iter().enumerate() {
-            let Some(declaration) = &declarations[index][id] else {
+    for (crate_index, compiled) in crates.iter().enumerate() {
+        for (id, entry) in compiled.types.iter().enumerate() {
+            let Some(declaration) = &declarations[crate_index][id] else {
                 continue;
             };
             let mut positions = Vec::new();
             for (position, relationship) in declaration.relationships().iter().enumerate() {
                 let target = &relationship.target;
-                let at = location(krate, entry.module, target.span());
+                let at = location(compiled, entry.module, target.span());
                 let written = written(target);
-                match resolver.resolve(index, entry.module, target) {
+                match resolver.resolve(crate_index, entry.module, target) {
                     Resolution::Type(found) if found == focus => {
                         positions.push(position);
                     }
@@ -109,7 +109,7 @@ fn relationships(
                 }
             }
             if !positions.is_empty() {
-                drawn.push((TypeRef { krate: index, id }, positions));
+                drawn.push((TypeRef { crate_index, id }, positions));
             }
         }
     }
@@ -139,9 +139,9 @@ fn render(
         .collect();
     let own = drawn.get(&focus).copied().unwrap_or_default();
     let mut incoming: Vec<(TypeRef, &[usize])> = Vec::new();
-    for krate in order(crates, focus.krate) {
-        for id in 0..crates[krate].types.len() {
-            let ty = TypeRef { krate, id };
+    for crate_index in order(crates, focus.crate_index) {
+        for id in 0..crates[crate_index].types.len() {
+            let ty = TypeRef { crate_index, id };
             if ty != focus
                 && let Some(positions) = drawn.get(&ty)
             {
@@ -150,23 +150,25 @@ fn render(
         }
     }
     let file = |source: TypeRef| {
-        let entry = &crates[source.krate].types[source.id];
-        &crates[source.krate].modules[entry.module].file
+        let entry = &crates[source.crate_index].types[source.id];
+        &crates[source.crate_index].modules[entry.module].file
     };
 
     let (focus_header, headers) = headers(crates, focus, &incoming);
     let mut files = HashMap::new();
     let mut read = |source: TypeRef| -> Result<SourceType, String> {
-        let krate = &crates[source.krate];
+        let compiled = &crates[source.crate_index];
         let file = file(source);
         let located = |error| format!("{}: {error}", file.path.display());
-        let parsed = match files.entry((&file.canonical, &krate.cfg)) {
+        let parsed = match files.entry((&file.canonical, &compiled.cfg)) {
             Entry::Occupied(entry) => entry.into_mut(),
             Entry::Vacant(entry) => {
-                entry.insert(SourceFile::parse(&file.source, &krate.cfg).map_err(located)?)
+                entry.insert(SourceFile::parse(&file.source, &compiled.cfg).map_err(located)?)
             }
         };
-        parsed.ty(&krate.types[source.id].in_file).map_err(located)
+        parsed
+            .ty(&compiled.types[source.id].in_file)
+            .map_err(located)
     };
     let focus_type = read(focus)?;
     let incoming_types = incoming
@@ -190,7 +192,7 @@ fn render(
         .collect();
     let groups: Vec<_> = incoming
         .iter()
-        .map(|(ty, _)| crates[ty.krate].target().group_key())
+        .map(|(ty, _)| crates[ty.crate_index].target().group_key())
         .collect();
     let rendered = kaalang_svg::render_type(&focus_card, &incoming_cards, &groups, options);
     let (svg, _) = rendered.map_err(|error| {
@@ -211,7 +213,7 @@ fn focus(
 ) -> Result<TypeRef, String> {
     let searched: Vec<usize> = order(crates, usize::MAX)
         .into_iter()
-        .filter(|&krate| package.is_none_or(|package| crates[krate].package == package))
+        .filter(|&crate_index| package.is_none_or(|package| crates[crate_index].package == package))
         .collect();
     let mut found = resolver.select_types(path, &searched).map_err(|root| {
         format!(
@@ -231,7 +233,7 @@ fn focus(
         }
         [(first, _), ..] if one_declaration(&found) => Ok(*first),
         _ => {
-            let package = |(ty, _): &(TypeRef, usize)| &crates[ty.krate].package;
+            let package = |(ty, _): &(TypeRef, usize)| &crates[ty.crate_index].package;
             found.sort_by_key(package);
             let listed: Vec<(&Crate, String)> = found
                 .chunk_by(|left, right| package(left) == package(right))
@@ -243,9 +245,9 @@ fn focus(
                     }
                 })
                 .map(|(declared, _)| {
-                    let krate = &crates[declared.krate];
-                    let module = &krate.modules[krate.types[declared.id].module];
-                    (krate, module.file.path.display().to_string())
+                    let compiled = &crates[declared.crate_index];
+                    let module = &compiled.modules[compiled.types[declared.id].module];
+                    (compiled, module.file.path.display().to_string())
                 })
                 .collect();
             Err(workspace::ambiguous(
@@ -262,30 +264,30 @@ fn headers(
     focus: TypeRef,
     incoming: &[(TypeRef, &[usize])],
 ) -> (String, Vec<String>) {
-    let krate = &crates[focus.krate];
-    let entry = &krate.types[focus.id];
+    let compiled = &crates[focus.crate_index];
+    let entry = &compiled.types[focus.id];
     let cards: Vec<CardPath> = incoming
         .iter()
         .map(|(source, _)| {
-            let other = &crates[source.krate];
-            let own = other.target() == krate.target();
+            let other = &crates[source.crate_index];
+            let own = other.target() == compiled.target();
             CardPath {
                 path: &other.types[source.id].path,
                 other_crate: (!own).then_some(other.name.as_str()),
             }
         })
         .collect();
-    let module = &krate.modules[entry.module].path;
+    let module = &compiled.modules[entry.module].path;
     let headers = kaalang_render::card_headers(&entry.path, module, &cards);
     (entry.path.clone(), headers)
 }
 
 /// `file:line:column` of `span` in the file of `module`.
-fn location(krate: &Crate, module: usize, span: proc_macro2::Span) -> String {
+fn location(compiled: &Crate, module: usize, span: proc_macro2::Span) -> String {
     let (line, column) = kaalang_compiler::line_and_column(span);
     format!(
         "{}:{line}:{column}",
-        krate.modules[module].file.path.display()
+        compiled.modules[module].file.path.display()
     )
 }
 

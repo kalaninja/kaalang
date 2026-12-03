@@ -72,7 +72,7 @@ impl Diagram {
         });
         let sources = crates
             .iter()
-            .flat_map(|krate| &krate.sources)
+            .flat_map(|compiled| &compiled.sources)
             .map(PathBuf::as_path);
         output::write(&output, &svg, sources)
             .map_err(|error| format!("could not write `{}`: {error}", output.display()))?;

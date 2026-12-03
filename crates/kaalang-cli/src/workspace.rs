@@ -309,7 +309,7 @@ fn rustc(arguments: &[String]) -> Result<String, String> {
 /// The crates in the card order of RFC 0009 §4.3, `first` being the focus
 /// type's.
 pub(super) fn order(crates: &[Crate], first: usize) -> Vec<usize> {
-    let focus = crates.get(first).map(|krate| krate.target());
+    let focus = crates.get(first).map(|compiled| compiled.target());
     let mut order: Vec<usize> = (0..crates.len()).collect();
     order.sort_by_key(|&index| crates[index].target().order(focus));
     order
@@ -326,8 +326,8 @@ pub(super) fn find<'a>(
     path: &str,
     package: Option<&str>,
 ) -> Result<Found<'a>, String> {
-    let resolver = Resolver::new(crates.iter().map(|krate| &krate.names));
-    let selected = |krate: &Crate| package.is_none_or(|package| krate.package == package);
+    let resolver = Resolver::new(crates.iter().map(|compiled| &compiled.names));
+    let selected = |compiled: &Crate| package.is_none_or(|package| compiled.package == package);
     let roots: Vec<(usize, Vec<usize>)> = order(crates, usize::MAX)
         .into_iter()
         .filter(|&index| selected(&crates[index]))
@@ -346,7 +346,7 @@ pub(super) fn find<'a>(
         })?,
         None => Vec::new(),
     };
-    let file = |found: &FoundFlow| &crates[found.krate].modules[found.module].file;
+    let file = |found: &FoundFlow| &crates[found.crate_index].modules[found.module].file;
     if matches.len() > 1 {
         // Each listed under the crate the path was resolved from, which `-p`
         // selects.
@@ -366,7 +366,7 @@ pub(super) fn find<'a>(
     let skipped = skipped(
         crates
             .iter()
-            .filter(|krate| selected(krate) || krate.library),
+            .filter(|compiled| selected(compiled) || compiled.library),
     );
     let Some(found) = matches.pop() else {
         let message = format!("`#[kaa]` function `{path}` was not found");
@@ -379,7 +379,7 @@ pub(super) fn find<'a>(
         file: &declaring.path,
         source: &declaring.source,
         position: found.position,
-        cfg: &crates[found.krate].cfg,
+        cfg: &crates[found.crate_index].cfg,
     })
 }
 
@@ -388,8 +388,9 @@ pub(super) fn find<'a>(
 pub(super) fn ambiguous(heading: &str, matches: &[(&Crate, String)]) -> String {
     let mut message = heading.to_owned();
     message.push(':');
-    for (krate, at) in matches {
-        write!(message, "\n  {} in {at}", krate.label()).expect("writing to a String cannot fail");
+    for (compiled, at) in matches {
+        write!(message, "\n  {} in {at}", compiled.label())
+            .expect("writing to a String cannot fail");
     }
     let once = |package: &str| {
         matches
@@ -398,7 +399,7 @@ pub(super) fn ambiguous(heading: &str, matches: &[(&Crate, String)]) -> String {
             .count()
             == 1
     };
-    if matches.iter().any(|(krate, _)| once(&krate.package)) {
+    if matches.iter().any(|(compiled, _)| once(&compiled.package)) {
         message.push_str("\nselect one with -p <PACKAGE>");
     }
     message
@@ -408,7 +409,7 @@ pub(super) fn ambiguous(heading: &str, matches: &[(&Crate, String)]) -> String {
 pub(super) fn skipped<'a>(crates: impl IntoIterator<Item = &'a Crate>) -> BTreeSet<String> {
     crates
         .into_iter()
-        .flat_map(|krate| krate.skipped.iter().cloned())
+        .flat_map(|compiled| compiled.skipped.iter().cloned())
         .collect()
 }
 

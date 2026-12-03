@@ -511,9 +511,9 @@ pub struct Review {
         assert_eq!(drawn["cards"][2]["start"], unit(REVIEW, "Review {"));
     }
 
-    /// `module` of crate `krate`, at source position 0 of its root.
-    fn place(krate: &str, module: &str) -> Value {
-        json!({"package": krate, "group": 0, "crate": krate, "root": "src/lib.rs",
+    /// `module` of crate `name`, at source position 0 of its root.
+    fn place(name: &str, module: &str) -> Value {
+        json!({"package": name, "group": 0, "crate": name, "root": "src/lib.rs",
             "module": module, "order": [0]})
     }
 

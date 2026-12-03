@@ -16,7 +16,7 @@ use super::{Crate, Declared, UsePath, Visibility};
 /// A type declaration: its crate and its index among the crate's types.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct TypeRef {
-    pub krate: usize,
+    pub crate_index: usize,
     pub id: usize,
 }
 
@@ -70,13 +70,13 @@ impl<'a> Resolver<'a> {
             .iter()
             .copied()
             .enumerate()
-            .filter(|(_, krate)| krate.library)
+            .filter(|(_, compiled)| compiled.library)
             .collect();
         let externs = crates
             .iter()
-            .map(|krate| {
+            .map(|compiled| {
                 let mut names = Vec::new();
-                for (name, package) in &krate.dependencies {
+                for (name, package) in &compiled.dependencies {
                     if let Some((index, _)) = libraries
                         .iter()
                         .find(|(_, library)| library.package_id == *package)
@@ -85,11 +85,11 @@ impl<'a> Resolver<'a> {
                     }
                 }
                 // A package's other targets can name its own library.
-                if !krate.library {
+                if !compiled.library {
                     names.extend(
                         libraries
                             .iter()
-                            .filter(|(_, library)| library.package_id == krate.package_id)
+                            .filter(|(_, library)| library.package_id == compiled.package_id)
                             .map(|(index, library)| (library.name.clone(), *index)),
                     );
                 }
@@ -103,15 +103,18 @@ impl<'a> Resolver<'a> {
     /// its file, which rustc compiles as a type each.
     #[must_use]
     pub(super) fn place(&self, ty: TypeRef) -> (&'a Path, proc_macro2::LineColumn) {
-        let krate = self.crates[ty.krate];
-        let entry = &krate.types[ty.id];
-        (&krate.modules[entry.module].file.canonical, entry.position)
+        let compiled = self.crates[ty.crate_index];
+        let entry = &compiled.types[ty.id];
+        (
+            &compiled.modules[entry.module].file.canonical,
+            entry.position,
+        )
     }
 
-    /// Resolves `path` as written in `module` of crate `krate`.
+    /// Resolves `path` as written in `module` of the crate at `crate_index`.
     #[must_use]
-    pub fn resolve(&self, krate: usize, module: usize, path: &syn::Path) -> Resolution {
-        match self.find(krate, module, path) {
+    pub fn resolve(&self, crate_index: usize, module: usize, path: &syn::Path) -> Resolution {
+        match self.find(crate_index, module, path) {
             Def::Type(found) => Resolution::Type(found),
             Def::Module(..) => Resolution::NotAType("a module"),
             Def::Trait(..) => Resolution::NotAType("a trait"),
@@ -125,17 +128,22 @@ impl<'a> Resolver<'a> {
         }
     }
 
-    /// What `path`, as written in `module` of crate `krate`, names.
+    /// What `path`, as written in `module` of the crate at `crate_index`, names.
     #[must_use]
-    pub(super) fn find(&self, krate: usize, module: usize, path: &syn::Path) -> Def {
-        self.lookup(krate, module, path, false)
+    pub(super) fn find(&self, crate_index: usize, module: usize, path: &syn::Path) -> Def {
+        self.lookup(crate_index, module, path, false)
     }
 
     /// A query has not been checked by rustc: a bare missing name cannot use
     /// the fallback for external types unless its scope could provide it.
     #[must_use]
-    pub(super) fn is_type(&self, krate: usize, module: usize, path: &syn::Path) -> Option<bool> {
-        Some(match self.find(krate, module, path) {
+    pub(super) fn is_type(
+        &self,
+        crate_index: usize,
+        module: usize,
+        path: &syn::Path,
+    ) -> Option<bool> {
+        Some(match self.find(crate_index, module, path) {
             Def::Ambiguous(_) => return None,
             Def::Type(_) | Def::Unknown(_) => true,
             Def::Outside => {
@@ -144,7 +152,7 @@ impl<'a> Resolver<'a> {
                 };
                 let name = first.ident.unraw().to_string();
                 let external = matches!(name.as_str(), "std" | "core" | "alloc")
-                    || self.crates[krate]
+                    || self.crates[crate_index]
                         .dependencies
                         .iter()
                         .any(|(dependency, _)| dependency == &name);
@@ -184,15 +192,21 @@ impl<'a> Resolver<'a> {
                     );
                 builtin
                     || self
-                        .member(krate, module, &name, false, &mut Lookup::default())
+                        .member(crate_index, module, &name, false, &mut Lookup::default())
                         .is_some()
-                    || self.crates[krate].modules[module]
+                    || self.crates[crate_index].modules[module]
                         .scope
                         .globs
                         .iter()
                         .any(|glob| {
                             matches!(
-                                self.path(krate, module, &glob.0, false, &mut Lookup::default()),
+                                self.path(
+                                    crate_index,
+                                    module,
+                                    &glob.0,
+                                    false,
+                                    &mut Lookup::default()
+                                ),
                                 Def::Outside
                             )
                         })
@@ -205,8 +219,8 @@ impl<'a> Resolver<'a> {
     /// segment passes over a module or type that shares the name, as in
     /// `mod checkout; pub use checkout::checkout;`.
     #[must_use]
-    pub(super) fn find_value(&self, krate: usize, module: usize, path: &syn::Path) -> Def {
-        self.lookup(krate, module, path, true)
+    pub(super) fn find_value(&self, crate_index: usize, module: usize, path: &syn::Path) -> Def {
+        self.lookup(crate_index, module, path, true)
     }
 
     /// Compares types after expanding aliases in their own scopes.
@@ -251,7 +265,7 @@ impl<'a> Resolver<'a> {
     /// Internal identities retain the authored name for unresolved-path fallback.
     fn normalized_type(
         &self,
-        krate: usize,
+        crate_index: usize,
         module: usize,
         ty: &syn::Type,
         generics: &syn::Generics,
@@ -261,7 +275,7 @@ impl<'a> Resolver<'a> {
         Normalize {
             resolver: self,
             names,
-            krate,
+            crate_index,
             module,
             bound: generics
                 .params
@@ -279,7 +293,7 @@ impl<'a> Resolver<'a> {
         ty
     }
 
-    fn lookup(&self, krate: usize, module: usize, path: &syn::Path, value: bool) -> Def {
+    fn lookup(&self, crate_index: usize, module: usize, path: &syn::Path, value: bool) -> Def {
         let path = UsePath {
             global: path.leading_colon.is_some(),
             segments: path
@@ -288,7 +302,7 @@ impl<'a> Resolver<'a> {
                 .map(|segment| segment.ident.unraw().to_string())
                 .collect(),
         };
-        self.path(krate, module, &path, value, &mut Lookup::default())
+        self.path(crate_index, module, &path, value, &mut Lookup::default())
     }
 
     /// Resolves a path as written in `module`: its first segment from the
@@ -296,7 +310,7 @@ impl<'a> Resolver<'a> {
     /// `value` path looks its last segment up among values.
     fn path(
         &self,
-        krate: usize,
+        crate_index: usize,
         module: usize,
         path: &UsePath,
         value: bool,
@@ -306,23 +320,29 @@ impl<'a> Resolver<'a> {
             return Def::Unknown("the path is empty");
         };
         let mut current = if path.global {
-            self.prelude(krate, first).unwrap_or(Def::Outside)
+            self.prelude(crate_index, first).unwrap_or(Def::Outside)
         } else {
             match first.as_str() {
-                "crate" => Def::Module(krate, 0),
-                "self" => Def::Module(krate, module),
-                "super" => self.parent(krate, module),
-                _ => self.first(krate, module, first, value && rest.is_empty(), visiting),
+                "crate" => Def::Module(crate_index, 0),
+                "self" => Def::Module(crate_index, module),
+                "super" => self.parent(crate_index, module),
+                _ => self.first(
+                    crate_index,
+                    module,
+                    first,
+                    value && rest.is_empty(),
+                    visiting,
+                ),
             }
         };
         for (index, segment) in rest.iter().enumerate() {
             let value = value && index + 1 == rest.len();
             current = match current {
-                Def::Module(krate, module) => match segment.as_str() {
-                    "super" => self.parent(krate, module),
-                    "self" => Def::Module(krate, module),
+                Def::Module(crate_index, module) => match segment.as_str() {
+                    "super" => self.parent(crate_index, module),
+                    "self" => Def::Module(crate_index, module),
                     _ => self
-                        .member(krate, module, segment, value, visiting)
+                        .member(crate_index, module, segment, value, visiting)
                         .map_or(Def::Missing, |(found, _)| found),
                 },
                 Def::Type(ty) => self.variant(ty, segment, value).map_or_else(
@@ -345,8 +365,8 @@ impl<'a> Resolver<'a> {
     }
 
     fn variant(&self, ty: TypeRef, name: &str, value: bool) -> Option<(Def, Visibility)> {
-        let krate = self.crates[ty.krate];
-        let entry = &krate.types[ty.id];
+        let compiled = self.crates[ty.crate_index];
+        let entry = &compiled.types[ty.id];
         let syn::Item::Enum(enumeration) = &entry.item else {
             return None;
         };
@@ -357,7 +377,7 @@ impl<'a> Resolver<'a> {
         if value && matches!(variant.fields, syn::Fields::Named(_)) {
             return None;
         }
-        let (_, _, visibility) = krate.modules[entry.module].scope.declared.iter().find(
+        let (_, _, visibility) = compiled.modules[entry.module].scope.declared.iter().find(
             |(_, declaration, _)| matches!(declaration, Declared::Type(id) if *id == ty.id),
         )?;
         Some((Def::Variant(ty, name.to_owned()), *visibility))
@@ -367,15 +387,15 @@ impl<'a> Resolver<'a> {
     /// workspace library, or a name from outside the workspace.
     fn first(
         &self,
-        krate: usize,
+        crate_index: usize,
         module: usize,
         name: &str,
         value: bool,
         visiting: &mut Lookup,
     ) -> Def {
-        let library = || self.prelude(krate, name);
+        let library = || self.prelude(crate_index, name);
         match self
-            .member(krate, module, name, value, visiting)
+            .member(crate_index, module, name, value, visiting)
             .map(|(found, _)| found)
         {
             // A glob the walk could not follow may declare it, but a workspace
@@ -390,57 +410,58 @@ impl<'a> Resolver<'a> {
     /// What `name` stands for in the extern prelude, which every module may
     /// name: the crate a root `extern crate` binds to it, or a workspace
     /// library.
-    fn prelude(&self, krate: usize, name: &str) -> Option<Def> {
-        self.crates[krate].modules[0]
+    fn prelude(&self, crate_index: usize, name: &str) -> Option<Def> {
+        self.crates[crate_index].modules[0]
             .scope
             .declared
             .iter()
             .find_map(|(bound, declared, _)| match declared {
                 Declared::ExternCrate(named) if bound == name => {
-                    Some(self.extern_crate(krate, named))
+                    Some(self.extern_crate(crate_index, named))
                 }
                 _ => None,
             })
-            .or_else(|| self.library(krate, name))
+            .or_else(|| self.library(crate_index, name))
     }
 
     /// The crate root an `extern crate name` declaration names.
-    fn extern_crate(&self, krate: usize, name: &str) -> Def {
+    fn extern_crate(&self, crate_index: usize, name: &str) -> Def {
         if name == "self" || name == "crate" {
-            return Def::Module(krate, 0);
+            return Def::Module(crate_index, 0);
         }
-        self.library(krate, name).unwrap_or(Def::Outside)
+        self.library(crate_index, name).unwrap_or(Def::Outside)
     }
 
-    /// The root of the workspace library that `krate` names `name`.
-    fn library(&self, krate: usize, name: &str) -> Option<Def> {
-        self.externs[krate]
+    /// The root of the workspace library that the crate at `crate_index` names
+    /// `name`.
+    fn library(&self, crate_index: usize, name: &str) -> Option<Def> {
+        self.externs[crate_index]
             .iter()
             .find(|(extern_name, _)| extern_name == name)
             .map(|(_, library)| Def::Module(*library, 0))
     }
 
-    fn parent(&self, krate: usize, module: usize) -> Def {
-        self.crates[krate].modules[module]
+    fn parent(&self, crate_index: usize, module: usize) -> Def {
+        self.crates[crate_index].modules[module]
             .parent
             .map_or(Def::Unknown("`super` leaves the crate"), |parent| {
-                Def::Module(krate, parent)
+                Def::Module(crate_index, parent)
             })
     }
 
     /// What `name` stands for in the type namespace of `module`, then among
     /// its values, or only among its values when `value` is set: declared
     /// there, imported by name, or through a glob that sees it. Returns where
-    /// in `krate` the name may be used from.
+    /// in the crate at `crate_index` the name may be used from.
     fn member(
         &self,
-        krate: usize,
+        crate_index: usize,
         module: usize,
         name: &str,
         value: bool,
         visiting: &mut Lookup,
     ) -> Option<(Def, Visibility)> {
-        let scope = &self.crates[krate].modules[module].scope;
+        let scope = &self.crates[crate_index].modules[module].scope;
         // A declared name is found even inside the `use` that imports a value
         // of that name, as `mod checkout; pub use checkout::checkout;` does.
         if !value
@@ -450,14 +471,17 @@ impl<'a> Resolver<'a> {
                 .find(|(declared, ..)| declared == name)
         {
             let found = match declared {
-                Declared::Type(id) => Def::Type(TypeRef { krate, id: *id }),
-                Declared::Module(child) => Def::Module(krate, *child),
-                Declared::Trait => Def::Trait(krate, module, name.to_owned()),
-                Declared::ExternCrate(named) => self.extern_crate(krate, named),
+                Declared::Type(id) => Def::Type(TypeRef {
+                    crate_index,
+                    id: *id,
+                }),
+                Declared::Module(child) => Def::Module(crate_index, *child),
+                Declared::Trait => Def::Trait(crate_index, module, name.to_owned()),
+                Declared::ExternCrate(named) => self.extern_crate(crate_index, named),
             };
             return Some((found, *visibility));
         }
-        let key = (krate, module, name.to_owned(), value);
+        let key = (crate_index, module, name.to_owned(), value);
         if let Some(found) = visiting.complete.get(&key) {
             return found.clone();
         }
@@ -468,7 +492,7 @@ impl<'a> Resolver<'a> {
         }
         let cyclic = std::mem::take(&mut visiting.cyclic);
         visiting.active.push(key.clone());
-        let found = self.member_unguarded(krate, module, name, value, visiting);
+        let found = self.member_unguarded(crate_index, module, name, value, visiting);
         visiting.active.pop();
         if !visiting.cyclic {
             visiting.complete.insert(key, found.clone());
@@ -479,13 +503,13 @@ impl<'a> Resolver<'a> {
 
     fn member_unguarded(
         &self,
-        krate: usize,
+        crate_index: usize,
         module: usize,
         name: &str,
         value: bool,
         visiting: &mut Lookup,
     ) -> Option<(Def, Visibility)> {
-        let scope = &self.crates[krate].modules[module].scope;
+        let scope = &self.crates[crate_index].modules[module].scope;
         let mut local_value =
             scope
                 .values
@@ -493,7 +517,7 @@ impl<'a> Resolver<'a> {
                 .find(|(value, ..)| value == name)
                 .map(|(_, what, visibility)| {
                     (
-                        Def::Value(krate, module, name.to_owned(), what),
+                        Def::Value(crate_index, module, name.to_owned(), what),
                         *visibility,
                     )
                 });
@@ -501,7 +525,7 @@ impl<'a> Resolver<'a> {
             return local_value;
         }
         for (_, imported, visibility) in scope.imports.iter().filter(|(bound, ..)| bound == name) {
-            match self.path(krate, module, imported, value, visiting) {
+            match self.path(crate_index, module, imported, value, visiting) {
                 // An import may bind the name only in the other namespace.
                 Def::Missing if value => {}
                 found @ Def::Value(..) if !value => {
@@ -514,11 +538,11 @@ impl<'a> Resolver<'a> {
         let mut types = Vec::new();
         let mut values = Vec::new();
         for (glob, through) in &scope.globs {
-            let (source, binding) = match self.path(krate, module, glob, false, visiting) {
+            let (source, binding) = match self.path(crate_index, module, glob, false, visiting) {
                 Def::Module(source, inner) => {
                     (source, self.member(source, inner, name, value, visiting))
                 }
-                Def::Type(ty) => (ty.krate, self.variant(ty, name, value)),
+                Def::Type(ty) => (ty.crate_index, self.variant(ty, name, value)),
                 found @ (Def::Unknown(_) | Def::Missing) => {
                     unknown = Some(found);
                     continue;
@@ -531,10 +555,12 @@ impl<'a> Resolver<'a> {
                 let visible = match visible {
                     Visibility::Public => *through,
                     Visibility::Within(outer)
-                        if source == krate && self.inside(krate, module, outer) =>
+                        if source == crate_index && self.inside(crate_index, module, outer) =>
                     {
                         match *through {
-                            Visibility::Within(glob) if self.inside(krate, glob, outer) => *through,
+                            Visibility::Within(glob) if self.inside(crate_index, glob, outer) => {
+                                *through
+                            }
                             _ => visible,
                         }
                     }
@@ -555,7 +581,7 @@ impl<'a> Resolver<'a> {
                     if let Visibility::Within(narrower) = *existing
                         && match visible {
                             Visibility::Public => true,
-                            Visibility::Within(wider) => self.inside(krate, narrower, wider),
+                            Visibility::Within(wider) => self.inside(crate_index, narrower, wider),
                         }
                     {
                         *existing = visible;
@@ -588,9 +614,10 @@ impl<'a> Resolver<'a> {
             .or_else(|| unknown.map(|unknown| (unknown, Visibility::Public)))
     }
 
-    /// Whether module `inner` of `krate` is `outer` or nested in it.
-    fn inside(&self, krate: usize, inner: usize, outer: usize) -> bool {
-        let modules = &self.crates[krate].modules;
+    /// Whether module `inner` of the crate at `crate_index` is `outer` or nested
+    /// in it.
+    fn inside(&self, crate_index: usize, inner: usize, outer: usize) -> bool {
+        let modules = &self.crates[crate_index].modules;
         iter::successors(Some(inner), |&module| modules[module].parent)
             .any(|module| module == outer)
     }
@@ -632,7 +659,7 @@ struct Normalize<'a, 'b> {
     resolver: &'a Resolver<'b>,
     /// What each identity a path was replaced with resolves to.
     names: &'a mut BTreeMap<syn::Ident, Def>,
-    krate: usize,
+    crate_index: usize,
     module: usize,
     bound: Vec<syn::Ident>,
     arguments: Vec<(syn::Ident, syn::GenericArgument)>,
@@ -649,10 +676,10 @@ impl Normalize<'_, '_> {
     }
 
     fn alias(&mut self, path: &syn::Path) -> Option<syn::Type> {
-        let Def::Type(found) = self.resolver.find(self.krate, self.module, path) else {
+        let Def::Type(found) = self.resolver.find(self.crate_index, self.module, path) else {
             return None;
         };
-        let entry = &self.resolver.crates[found.krate].types[found.id];
+        let entry = &self.resolver.crates[found.crate_index].types[found.id];
         let syn::Item::Type(alias) = &entry.item else {
             return None;
         };
@@ -671,12 +698,12 @@ impl Normalize<'_, '_> {
         };
         let mut supplied = supplied.into_iter();
         let previous = (
-            self.krate,
+            self.crate_index,
             self.module,
             std::mem::take(&mut self.bound),
             std::mem::take(&mut self.arguments),
         );
-        self.krate = found.krate;
+        self.crate_index = found.crate_index;
         self.module = entry.module;
         self.aliases.push(found);
         for parameter in &alias.generics.params {
@@ -707,7 +734,7 @@ impl Normalize<'_, '_> {
         let mut expanded = (*alias.ty).clone();
         self.visit_type_mut(&mut expanded);
         self.aliases.pop();
-        (self.krate, self.module, self.bound, self.arguments) = previous;
+        (self.crate_index, self.module, self.bound, self.arguments) = previous;
         Some(expanded)
     }
 }
@@ -757,7 +784,8 @@ impl VisitMut for Normalize<'_, '_> {
             }
             // Constants are compared as written when their values are unknown.
             if !matches!(
-                self.resolver.find(self.krate, self.module, &path.path),
+                self.resolver
+                    .find(self.crate_index, self.module, &path.path),
                 Def::Value(..)
             ) {
                 for segment in &mut path.path.segments {
@@ -782,14 +810,14 @@ impl VisitMut for Normalize<'_, '_> {
         };
         let ident = |name: &str| syn::Ident::new(name, last.ident.span());
         // An identity spells the item, so that equal constants print alike.
-        let found = self.resolver.find(self.krate, self.module, path);
+        let found = self.resolver.find(self.crate_index, self.module, path);
         let identity = match &found {
-            Def::Type(found) => Some(ident(&format!("type_{}_{}", found.krate, found.id))),
-            Def::Trait(krate, module, name) => {
-                Some(ident(&format!("trait_{krate}_{module}_{name}")))
+            Def::Type(found) => Some(ident(&format!("type_{}_{}", found.crate_index, found.id))),
+            Def::Trait(crate_index, module, name) => {
+                Some(ident(&format!("trait_{crate_index}_{module}_{name}")))
             }
-            Def::Value(krate, module, name, _) => {
-                Some(ident(&format!("value_{krate}_{module}_{name}")))
+            Def::Value(crate_index, module, name, _) => {
+                Some(ident(&format!("value_{crate_index}_{module}_{name}")))
             }
             Def::Unknown(_) => Some(ident("unknown")),
             Def::Missing
@@ -839,14 +867,14 @@ mod tests {
         Resolver::new(crates).resolve(0, module, &target)
     }
 
-    /// The type of crate `krate` at `path` from its root.
-    fn named(crates: &[Crate], krate: usize, path: &str) -> Resolution {
-        let id = crates[krate]
+    /// The type at `path` from the root of the crate at `crate_index`.
+    fn named(crates: &[Crate], crate_index: usize, path: &str) -> Resolution {
+        let id = crates[crate_index]
             .types
             .iter()
             .position(|entry| entry.path == path)
             .expect("the type exists");
-        Resolution::Type(TypeRef { krate, id })
+        Resolution::Type(TypeRef { crate_index, id })
     }
 
     #[test]
@@ -872,7 +900,7 @@ mod tests {
 
     #[test]
     fn query_types_reject_missing_names_but_keep_external_sources() {
-        let mut krate = library(
+        let mut compiled = library(
             "app",
             "struct Report;
              mod nested {}
@@ -883,10 +911,10 @@ mod tests {
              mod glob { use external::*; }
              mod generated { generate!(); }",
         );
-        krate
+        compiled
             .dependencies
             .push(("external".into(), "external-package".into()));
-        let crates = [krate];
+        let crates = [compiled];
         let resolver = Resolver::new(&crates);
         for (path, expected) in [
             ("Report", true),
