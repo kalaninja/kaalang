@@ -54,6 +54,7 @@ import com.intellij.ui.jcef.JBCefJSQuery
 import com.intellij.util.concurrency.AppExecutorUtil
 import com.intellij.util.ui.update.Activatable
 import com.intellij.util.ui.update.UiNotifyConnector
+import java.util.concurrent.CancellationException
 import java.util.concurrent.Executor
 import javax.swing.JComponent
 import org.rust.cargo.project.model.CargoProject
@@ -183,7 +184,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
         when (message.string("type")) {
             "modules" -> modules.answer(message.int("id"), message["answer"])
             "target" -> target(message)
-            "types" -> background { types(message) }
+            "types" -> types(message)
             "referrers" -> {
                 val search = ++searches
                 background(searching) {
@@ -449,20 +450,36 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
     }
 
     private fun types(message: JsonNode) {
-        val file = file(message.string("uri")) ?: return
+        val uri = message.string("uri")
         val offsets = message["offsets"].map { it.asInt() }
         val captures = message["captures"]?.map(::ints).orEmpty()
-        val types =
-            smartRead<Map<Int, String?>>(project) {
-                val psi = psiFile(project, file) ?: return@smartRead emptyMap()
-                offsets.withIndex().associate { (index, offset) ->
-                    offset to wireType(psi, offset, captures.getOrElse(index) { emptyList() })
+        // Not `smartRead`, which holds a thread while RustRover indexes.
+        ReadAction.nonBlocking<Map<Int, String?>> {
+                try {
+                    val psi =
+                        file(uri)?.let { psiFile(project, it) } ?: return@nonBlocking emptyMap()
+                    offsets.withIndex().associate { (index, offset) ->
+                        offset to wireType(psi, offset, captures.getOrElse(index) { emptyList() })
+                    }
+                } catch (e: Exception) {
+                    if (e is ControlFlowException || e is CancellationException) throw e
+                    // The platform reports a failure thrown out of the read as an IDE error.
+                    logger<DiagramView>().warn(e)
+                    emptyMap()
                 }
             }
-        val answer = message("types").set<ObjectNode>("id", message["id"])
-        val found = answer.putObject("types")
-        for ((offset, type) in types) found.put(offset.toString(), type)
-        post(answer)
+            .inSmartMode(project)
+            .withDocumentsCommitted(project)
+            .expireWith(this)
+            // The page keeps only the latest list's answer.
+            .coalesceBy(this, "types")
+            .finishOnUiThread(ModalityState.any()) { types ->
+                val answer = message("types").set<ObjectNode>("id", message["id"])
+                val found = answer.putObject("types")
+                for ((offset, type) in types) found.put(offset.toString(), type)
+                post(answer)
+            }
+            .submit(AppExecutorUtil.getAppExecutorService())
     }
 
     /** Carries out a click: a range to select, or a go-to the engine resolves. */
@@ -521,10 +538,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
         }
     }
 
-    private fun background(
-        executor: Executor = AppExecutorUtil.getAppExecutorService(),
-        task: () -> Unit,
-    ) = executor.execute {
+    private fun background(executor: Executor, task: () -> Unit) = executor.execute {
         try {
             task()
         } catch (e: Exception) {

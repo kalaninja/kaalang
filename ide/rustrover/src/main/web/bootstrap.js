@@ -32,7 +32,8 @@ function moduleWorker() {
   modules.onmessage = ({ data }) => {
     if (data.trapped) return end();
     pending.delete(data.id);
-    send({ type: "modules", id: data.id, answer: data.answer });
+    // A `forget` goes as id 0, and nothing waits for its answer.
+    if (data.id) send({ type: "modules", id: data.id, answer: data.answer });
   };
   modules.onerror = end;
   return modules;
