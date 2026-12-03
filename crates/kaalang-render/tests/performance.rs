@@ -18,7 +18,7 @@ const GENERATED_BUILD_AND_COMPACT_BUDGET: Duration = Duration::from_secs(3);
 /// A serial flow leaves compaction almost nothing to do, so the check is that a
 /// second pass finds nothing the first one left.
 #[test]
-fn a_generated_serial_probe_compacts_inside_its_budget() {
+fn a_serial_flow_compacts() {
     let mut model =
         kaalang_compiler::build(&flow(&nested_cycles(1, 40, false))).expect("the probe builds");
     let started = Instant::now();
@@ -39,7 +39,7 @@ fn a_generated_serial_probe_compacts_inside_its_budget() {
 /// Too slow to sample like the corpus budgets, so it takes the fastest of three
 /// runs, the one least disturbed by other load.
 #[test]
-fn a_generated_nested_side_tail_probe_builds_and_compacts_inside_its_budget() {
+fn a_nested_side_tail_flow_builds_and_compacts() {
     let function = flow(&nested_cycles(8, 40, true));
     let measure = || {
         let started = Instant::now();

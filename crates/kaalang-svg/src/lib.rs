@@ -264,7 +264,8 @@ pub fn render_type<K: PartialEq>(
 
 /// A diagram this crate rendered, shown at `scale` times its own size: the
 /// root's `width` and `height` are multiplied and rounded to whole pixels, and
-/// its `viewBox` keeps the drawing's units. `None` when a side overflows.
+/// its `viewBox` keeps the drawing's units. `None` when a side passes
+/// `i32::MAX`, as a diagram's own sides cannot.
 ///
 /// # Panics
 ///
@@ -275,7 +276,7 @@ pub fn scale_svg(svg: &str, scale: f64) -> Option<String> {
     let side = |text: &str| {
         let pixels: i32 = text.parse().expect("a diagram's side is whole pixels");
         let side = (f64::from(pixels) * scale).round().max(1.0);
-        side.is_finite().then_some(side)
+        (side <= f64::from(i32::MAX)).then_some(side)
     };
     let rest = svg
         .strip_prefix(ROOT)
@@ -396,6 +397,7 @@ mod tests {
     fn a_scale_that_overflows_a_side_gives_nothing() {
         let svg = render_card("struct Plain { id: u32 }\n", "Plain").unwrap();
         assert_eq!(scale_svg(&svg, f64::MAX), None);
+        assert_eq!(scale_svg(&svg, 1e300), None);
     }
 
     #[test]

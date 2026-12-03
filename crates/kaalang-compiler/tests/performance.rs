@@ -137,7 +137,7 @@ fn check_model_corpus_budgets(suite: Suite, tier: &str, allowance: Duration, lim
 }
 
 #[test]
-fn the_ordinary_fixture_corpus_model_stays_inside_its_budgets() {
+fn ordinary_flows_build_models() {
     check_model_corpus_budgets(
         Suite::Ordinary,
         "ordinary",
@@ -147,7 +147,7 @@ fn the_ordinary_fixture_corpus_model_stays_inside_its_budgets() {
 }
 
 #[test]
-fn the_stress_fixture_corpus_model_stays_inside_its_budgets() {
+fn stress_flows_build_models() {
     check_model_corpus_budgets(
         Suite::Stress,
         "stress",
@@ -173,7 +173,7 @@ fn check_lowering_corpus_budgets(suite: Suite, tier: &str, allowance: Duration, 
 /// What `#[kaa]` pays at every call site, and the only step a user waits
 /// on while compiling.
 #[test]
-fn the_ordinary_fixture_corpus_lowering_stays_inside_its_budgets() {
+fn ordinary_flows_lower() {
     check_lowering_corpus_budgets(
         Suite::Ordinary,
         "ordinary",
@@ -183,7 +183,7 @@ fn the_ordinary_fixture_corpus_lowering_stays_inside_its_budgets() {
 }
 
 #[test]
-fn the_stress_fixture_corpus_lowering_stays_inside_its_budgets() {
+fn stress_flows_lower() {
     check_lowering_corpus_budgets(
         Suite::Stress,
         "stress",
@@ -198,7 +198,7 @@ fn the_stress_fixture_corpus_lowering_stays_inside_its_budgets() {
 /// `branching` exercises factored choices. Larger chains have their own analysis
 /// budget below.
 #[test]
-fn generated_accepted_probes_stay_inside_their_budget() {
+fn generated_flows_get_arrangements() {
     for (what, source, _) in accepted() {
         let function = flow(&source);
         // One warm-up run, for the same reason as the corpus budgets.
@@ -221,7 +221,7 @@ fn generated_accepted_probes_stay_inside_their_budget() {
 /// Analysis on its own, below the diagram decision. One more branching level
 /// doubles the possible executions without requiring their enumeration.
 #[test]
-fn a_generated_branching_probe_analyzes_inside_its_budget() {
+fn branching_flows_analyze() {
     for (name, source, budget) in [
         (
             "nine branching levels",
