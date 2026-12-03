@@ -1,0 +1,5 @@
+error: a type takes one `#[kaa]` attribute
+ --> tests/datatype/compile_fail/renamed_second_kaa.rs:5:1
+  |
+5 | #[datatype("The same member again.")]
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
