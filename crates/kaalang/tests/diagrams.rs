@@ -148,33 +148,19 @@ fn type_diagrams(file: &SourceFile<'_>, fixture: &Path, case: &str) -> Vec<(Stri
                 .unwrap_or_else(|error| panic!("{fixture}: {error}"))
         })
         .collect();
-    types
-        .iter()
-        .enumerate()
-        .map(|(index, focus)| {
-            let name = last_segment(&focus.path);
-            let drawn: Vec<(&SourceType, Vec<usize>)> = types
-                .iter()
-                .map(|ty| (ty, kaalang_testing::corpus::naming(ty, name)))
-                .collect();
-            let incoming: Vec<_> = drawn
-                .iter()
-                .filter(|(ty, positions)| ty.path != focus.path && !positions.is_empty())
-                .map(card)
-                .collect();
-            let own = drawn
-                .iter()
-                .find(|(ty, _)| ty.path == focus.path)
-                .map(card)
-                .expect("the focus is a listed type");
-            let groups = vec![(); incoming.len()];
+    (0..types.len())
+        .map(|index| {
+            let drawn = kaalang_testing::corpus::type_cards(&types, index);
+            let cards: Vec<_> = drawn.iter().map(card).collect();
+            let groups = vec![(); cards.len() - 1];
             let options = kaalang_svg::TypeOptions::default();
-            let (svg, _) = kaalang_svg::render_type(&own, &incoming, &groups, options)
+            let focus = &types[index];
+            let (svg, _) = kaalang_svg::render_type(&cards[0], &cards[1..], &groups, options)
                 .unwrap_or_else(|error| panic!("{fixture}: {}: {error}", focus.path));
             let file = if index == 0 {
                 case.to_owned()
             } else {
-                snake_case(name)
+                snake_case(&focus.name)
             };
             (file, svg)
         })

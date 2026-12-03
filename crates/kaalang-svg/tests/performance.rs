@@ -164,30 +164,19 @@ fn draw_type(diagram: &TypeDiagram) -> String {
         .into_iter()
         .map(|(path, _)| file.ty(&path).expect("the type reads"))
         .collect();
-    let focus = &types[diagram.focus].path;
-    let name = focus
-        .rsplit("::")
-        .next()
-        .expect("a path has a last segment");
-    let drawn: Vec<Vec<usize>> = types.iter().map(|ty| corpus::naming(ty, name)).collect();
-    let card = |index: usize| TypeCard {
-        ty: &types[index],
-        header: &types[index].path,
-        relationships: &drawn[index],
-    };
-    let incoming: Vec<TypeCard> = (0..types.len())
-        .filter(|&index| index != diagram.focus && !drawn[index].is_empty())
-        .map(card)
+    let listed = corpus::type_cards(&types, diagram.focus);
+    let cards: Vec<TypeCard> = listed
+        .iter()
+        .map(|(ty, relationships)| TypeCard {
+            ty,
+            header: &ty.path,
+            relationships,
+        })
         .collect();
-    let groups = vec![(); incoming.len()];
-    kaalang_svg::render_type(
-        &card(diagram.focus),
-        &incoming,
-        &groups,
-        TypeOptions::default(),
-    )
-    .unwrap_or_else(|error| panic!("{}: {error}", diagram.name))
-    .0
+    let groups = vec![(); cards.len() - 1];
+    kaalang_svg::render_type(&cards[0], &cards[1..], &groups, TypeOptions::default())
+        .unwrap_or_else(|error| panic!("{}: {error}", diagram.name))
+        .0
 }
 
 #[test]

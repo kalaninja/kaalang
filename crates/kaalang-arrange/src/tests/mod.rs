@@ -5,7 +5,7 @@ use kaalang_model::{
     topology::{Connection, Destination, ExitId, NodeId, Source, Topology, Vertex},
 };
 use kaalang_testing::{
-    ItemFn, first_flow, function, kaalang_compiler as compiler,
+    ItemFn, function, kaalang_compiler as compiler,
     shapes::{
         alternative_bodies, cycle_shapes, declared_domain, flat_bodies, nested, question_shapes,
         staged_shapes,
@@ -439,7 +439,7 @@ fn generated_alternative_outputs_draw_in_order_or_are_rejected_early() {
 fn every_accepted_staged_shape_constructs_each_part() {
     let mut accepted = 0;
     for source in staged_shapes() {
-        let function = first_flow(&source);
+        let function = kaalang_testing::probes::flow(&source);
         match build(&function) {
             Ok(_) => accepted += 1,
             Err(error) => assert!(

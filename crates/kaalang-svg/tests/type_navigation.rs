@@ -86,33 +86,20 @@ fn each_diagram(file: &SourceFile<'_>, mut check: impl FnMut(&[&SourceType], &st
         .iter()
         .map(|(path, _)| file.ty(path).unwrap_or_else(|error| panic!("{error}")))
         .collect();
-    let naming = |ty: &SourceType, name: &str| corpus::naming(ty, name);
-    for focus in &types {
-        let name = focus.name.clone();
-        let incoming: Vec<&SourceType> = types
+    for focus in 0..types.len() {
+        let listed = corpus::type_cards(&types, focus);
+        let cards: Vec<TypeCard> = listed
             .iter()
-            .filter(|ty| ty.path != focus.path && !naming(ty, &name).is_empty())
-            .collect();
-        let relationships: Vec<Vec<usize>> = incoming.iter().map(|ty| naming(ty, &name)).collect();
-        let cards: Vec<TypeCard> = incoming
-            .iter()
-            .zip(&relationships)
             .map(|(ty, relationships)| TypeCard {
                 ty,
                 header: &ty.path,
                 relationships,
             })
             .collect();
-        let own = naming(focus, &name);
-        let card = TypeCard {
-            ty: focus,
-            header: &focus.path,
-            relationships: &own,
-        };
-        let groups = vec![(); cards.len()];
-        let (svg, hotspots) = render_type(&card, &cards, &groups, TypeOptions::default())
-            .unwrap_or_else(|error| panic!("{}: {error}", focus.path));
-        let drawn: Vec<&SourceType> = std::iter::once(focus).chain(incoming).collect();
+        let groups = vec![(); cards.len() - 1];
+        let (svg, hotspots) = render_type(&cards[0], &cards[1..], &groups, TypeOptions::default())
+            .unwrap_or_else(|error| panic!("{}: {error}", types[focus].path));
+        let drawn: Vec<&SourceType> = listed.iter().map(|(ty, _)| *ty).collect();
         check(&drawn, &svg, &hotspots);
     }
 }

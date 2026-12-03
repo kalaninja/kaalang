@@ -8,6 +8,7 @@ use std::{
 };
 
 use kaalang_compiler::{CfgSet, FlowItem};
+use kaalang_model::SourceType;
 use syn::ItemFn;
 
 /// The cfg of `x86_64-unknown-linux-gnu` printed by rustc 1.99.1, plus `test`.
@@ -215,30 +216,47 @@ pub fn assert_corpus_shape(flows: &[(String, ItemFn, bool)], suite: Suite) {
 }
 
 /// Whether a fixture belongs to the stress tier of the corpus.
-#[must_use]
-pub fn is_stress(path: &Path) -> bool {
+fn is_stress(path: &Path) -> bool {
     path.ancestors()
         .any(|directory| directory.ends_with("tests/stress"))
 }
 
-/// The positions of the relationships of `ty` whose target is `name` bare,
-/// `Self` counting as the type's own name: how the fixture diagrams find a
-/// type's incoming cards in its own file, in place of the resolver of
-/// `cargo kaalang`.
+/// The cards of the fixture diagram of `types[focus]`: the focus, then every
+/// other type that names it bare, each with the positions of those
+/// relationships, `Self` counting as a type's own name. The fixture diagrams
+/// find incoming types in the focus's own file this way, in place of the
+/// resolver of `cargo kaalang`.
+///
+/// # Panics
+///
+/// Panics when `focus` is not an index of `types`.
 #[must_use]
-pub fn naming(ty: &kaalang_model::SourceType, name: &str) -> Vec<usize> {
-    (0..)
-        .zip(&ty.relationships)
-        .filter(|(_, relationship)| {
-            let target = if relationship.to_self {
-                &ty.name
-            } else {
-                &relationship.target
-            };
-            target == name
-        })
-        .map(|(position, _)| position)
-        .collect()
+pub fn type_cards(types: &[SourceType], focus: usize) -> Vec<(&SourceType, Vec<usize>)> {
+    let name = &types[focus].name;
+    let naming = |ty: &SourceType| -> Vec<usize> {
+        (0..)
+            .zip(&ty.relationships)
+            .filter(|(_, relationship)| {
+                let target = if relationship.to_self {
+                    &ty.name
+                } else {
+                    &relationship.target
+                };
+                target == name
+            })
+            .map(|(position, _)| position)
+            .collect()
+    };
+    let mut cards = vec![(&types[focus], naming(&types[focus]))];
+    cards.extend(
+        types
+            .iter()
+            .enumerate()
+            .filter(|&(index, _)| index != focus)
+            .map(|(_, ty)| (ty, naming(ty)))
+            .filter(|(_, positions)| !positions.is_empty()),
+    );
+    cards
 }
 
 #[cfg(test)]

@@ -20,17 +20,6 @@ pub fn function(source: &str) -> syn::Result<ItemFn> {
     syn::parse_str(source)
 }
 
-/// The first flow the file `source` declares.
-///
-/// # Panics
-///
-/// Panics unless `source` parses and declares a flow.
-#[must_use]
-pub fn first_flow(source: &str) -> ItemFn {
-    let file = syn::parse_file(source).expect("the file parses");
-    kaalang_compiler::flows(&file.items).remove(0).function
-}
-
 #[must_use]
 pub fn is_identifier(name: &str) -> bool {
     syn::parse_str::<syn::Ident>(name).is_ok()
