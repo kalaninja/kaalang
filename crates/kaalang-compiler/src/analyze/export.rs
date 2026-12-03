@@ -15,9 +15,8 @@ pub(super) fn visit(walk: &mut Walk<'_>, block: usize, mut state: State) {
     );
     let output = walk.flow.exported_output(block);
     let cycle = &walk.flow.blocks[target];
-    if let Some(other) =
-        super::produced_outputs(walk.flow, &state, target).find(|&other| other != output)
-    {
+    let other = super::produced_outputs(walk, &state, target).find(|&other| other != output);
+    if let Some(other) = other {
         let (first, second) = (output.min(other), output.max(other));
         walk.report(
             (block, 0),

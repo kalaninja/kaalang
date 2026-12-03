@@ -94,8 +94,37 @@ pub(crate) fn flow(flow: &Flow, check_usage: bool) -> Result<FlowResult> {
 fn walk(flow: &Flow) -> Walk<'_> {
     let end = flow.blocks.len() - 1;
     debug_assert_eq!(flow.blocks[end].kind, BlockKind::End);
+    let mut numbers = BTreeMap::<String, usize>::new();
+    let mut number = |wire: &Ident| {
+        let next = numbers.len();
+        *numbers.entry(wire.to_string()).or_insert(next)
+    };
+    let flow_inputs: Vec<usize> = flow.flow_inputs.iter().map(&mut number).collect();
+    let wires = Wires {
+        outputs: flow
+            .blocks
+            .iter()
+            .map(|block| block.outputs.iter().map(&mut number).collect())
+            .collect(),
+        inputs: flow
+            .blocks
+            .iter()
+            .map(|block| {
+                block
+                    .inputs
+                    .iter()
+                    .map(|input| number(&input.ident))
+                    .collect()
+            })
+            .collect(),
+    };
+    let mut available = vec![None; numbers.len()];
+    for (index, wire) in flow_inputs.into_iter().enumerate() {
+        available[wire] = Some(ProducerId::FlowInput(index));
+    }
     let mut walk = Walk {
         flow,
+        wires,
         end,
         executions: BTreeSet::new(),
         error: None,
@@ -104,12 +133,7 @@ fn walk(flow: &Flow) -> Walk<'_> {
     walk.visit(
         0,
         State {
-            available: flow
-                .flow_inputs
-                .iter()
-                .enumerate()
-                .map(|(index, name)| (name.clone(), ProducerId::FlowInput(index)))
-                .collect(),
+            available,
             executed: BTreeSet::new(),
             branches: BTreeSet::new(),
             dependencies: BTreeSet::new(),
@@ -255,20 +279,27 @@ fn predecessors(flow: &Flow, execution: &Execution, merges: &[WireMerge]) -> Vec
 /// source position have had their turn.
 #[derive(Clone)]
 struct State {
-    /// Every wire this execution has provided, with the occurrence providing
-    /// it. A bare capture does not remove it: Rust owns move checking.
-    available: BTreeMap<Ident, ProducerId>,
+    /// By wire number, the occurrence that provided each wire this execution
+    /// has provided. A bare capture does not remove it: Rust owns move checking.
+    available: Vec<Option<ProducerId>>,
     executed: BTreeSet<usize>,
     branches: BTreeSet<BranchSelection>,
     dependencies: BTreeSet<CaptureDependency>,
-    cycles: BTreeMap<usize, BTreeMap<Ident, ProducerId>>,
+    cycles: BTreeMap<usize, Vec<Option<ProducerId>>>,
+}
+
+/// Each block's inputs and outputs by wire number, for the state every branch
+/// copies: an `Ident` orders and clones by allocating its text.
+struct Wires {
+    inputs: Vec<Vec<usize>>,
+    outputs: Vec<Vec<usize>>,
 }
 
 impl State {
     /// Records the capture dependencies of a participating block.
-    fn enter(&mut self, flow: &Flow, block: usize) {
-        for (index, input) in flow.blocks[block].inputs.iter().enumerate() {
-            let producer = self.available[&input.ident];
+    fn enter(&mut self, wires: &Wires, block: usize) {
+        for (index, &wire) in wires.inputs[block].iter().enumerate() {
+            let producer = self.available[wire].expect("a participating block has its inputs");
             self.dependencies.insert(CaptureDependency {
                 producer,
                 capture: CaptureId {
@@ -283,6 +314,7 @@ impl State {
 
 struct Walk<'a> {
     flow: &'a Flow,
+    wires: Wires,
     end: usize,
     executions: BTreeSet<Execution>,
     /// The earliest authored violation so far, keyed by block and occurrence.
@@ -316,15 +348,16 @@ impl Walk<'_> {
             return;
         }
         let block = &self.flow.blocks[index];
+        let has = |wire: usize| state.available[wire].is_some();
+        let inputs = block.inputs.iter().zip(&self.wires.inputs[index]);
         if block.transition_target.is_some() {
             let selected = self
                 .flow
                 .blocks
                 .iter()
                 .enumerate()
-                .filter(|(_, candidate)| {
-                    candidate.transition_target.is_some()
-                        && state.available.contains_key(&candidate.inputs[0].ident)
+                .filter(|&(candidate, declaration)| {
+                    declaration.transition_target.is_some() && has(self.wires.inputs[candidate][0])
                 })
                 .collect::<Vec<_>>();
             if selected.len() > 1 {
@@ -337,12 +370,7 @@ impl Walk<'_> {
                 );
                 return;
             }
-            if let Some(input) = block
-                .inputs
-                .iter()
-                .skip(1)
-                .find(|input| !state.available.contains_key(&input.ident))
-            {
+            if let Some((input, _)) = inputs.clone().skip(1).find(|&(_, &wire)| !has(wire)) {
                 self.report(
                     (index, 0),
                     Error::new(input.alias.span(), "a common outer wire used by a kaalang stage must be available on every preparation route"),
@@ -350,22 +378,19 @@ impl Walk<'_> {
                 return;
             }
         }
-        if !block
-            .inputs
-            .iter()
-            .filter(|input| !input.derived)
-            .all(|input| state.available.contains_key(&input.ident))
+        if !inputs
+            .clone()
+            .filter(|(input, _)| !input.derived)
+            .all(|(_, &wire)| has(wire))
         {
             self.visit(block.cycle_end.unwrap_or(index + 1), state);
             return;
         }
         // An inner capture cannot make entering the cycle conditional.
         if block.kind == BlockKind::Cycle
-            && let Some((position, input)) = block
-                .inputs
-                .iter()
+            && let Some((position, (input, _))) = inputs
                 .enumerate()
-                .find(|(_, input)| input.derived && !state.available.contains_key(&input.ident))
+                .find(|(_, (input, wire))| input.derived && !has(**wire))
         {
             self.report(
                 (index, position),
@@ -376,7 +401,7 @@ impl Walk<'_> {
             );
             return;
         }
-        state.enter(self.flow, index);
+        state.enter(&self.wires, index);
         match block.kind {
             BlockKind::Action => action::visit(self, index, state),
             BlockKind::Call => call::visit(self, index, state),
@@ -416,14 +441,13 @@ impl Walk<'_> {
 
     /// Makes one output available unless this execution already produced its name.
     fn produce(&mut self, state: &mut State, block: usize, output: usize) -> bool {
-        let name = &self.flow.blocks[block].outputs[output];
-        if state.available.contains_key(name) {
+        let wire = &mut state.available[self.wires.outputs[block][output]];
+        if wire.is_some() {
+            let name = &self.flow.blocks[block].outputs[output];
             self.report((block, output), produced_twice(name));
             return false;
         }
-        state
-            .available
-            .insert(name.clone(), ProducerId::BlockOutput { block, output });
+        *wire = Some(ProducerId::BlockOutput { block, output });
         true
     }
 
@@ -457,17 +481,14 @@ impl Walk<'_> {
 /// The positions of the declared outputs of `header` an execution has already
 /// produced inside its body.
 fn produced_outputs<'s>(
-    flow: &'s Flow,
+    walk: &'s Walk<'_>,
     state: &'s State,
     header: usize,
 ) -> impl Iterator<Item = usize> + 's {
-    flow.exports(header)
-        .filter(move |&consumer| {
-            state
-                .available
-                .contains_key(&flow.blocks[consumer].inputs[0].ident)
-        })
-        .map(move |consumer| flow.exported_output(consumer))
+    walk.flow
+        .exports(header)
+        .filter(move |&consumer| state.available[walk.wires.inputs[consumer][0]].is_some())
+        .map(move |consumer| walk.flow.exported_output(consumer))
 }
 
 /// The authored name of the declared output a boundary consumer exports.

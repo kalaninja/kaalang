@@ -13,7 +13,8 @@ pub(super) fn visit(walk: &mut Walk<'_>, block: usize, state: State) {
         state.cycles.last_key_value().map(|(&index, _)| index),
         Some(header)
     );
-    if let Some(output) = super::produced_outputs(walk.flow, &state, header).next() {
+    let produced = super::produced_outputs(walk, &state, header).next();
+    if let Some(output) = produced {
         walk.report(
             (block, 0),
             Error::new(
