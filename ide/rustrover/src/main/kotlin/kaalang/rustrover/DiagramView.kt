@@ -411,9 +411,12 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
      */
     private fun target(message: JsonNode) {
         val uri = message.string("uri")
+        // A page waiting for the set draws without one rather than not at all, whatever fails.
         ReadAction.nonBlocking<Pair<String, String?>> {
-                val crate = file(uri)?.let { psiFile(project, it) }?.let(::crateOf)
-                cfgOf(crate) to kaalangOf(crate)
+                logFailure("" to null) {
+                    val crate = file(uri)?.let { psiFile(project, it) }?.let(::crateOf)
+                    cfgOf(crate) to kaalangOf(crate)
+                }
             }
             .inSmartMode(project)
             .withDocumentsCommitted(project)
@@ -427,7 +430,6 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                 )
             }
             .submit(AppExecutorUtil.getAppExecutorService())
-            // A page waiting for the set draws without one rather than not at all.
             .onError { post(message("target").set<ObjectNode>("id", message["id"]).put("cfg", "")) }
     }
 
@@ -455,17 +457,12 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
         val captures = message["captures"]?.map(::ints).orEmpty()
         // Not `smartRead`, which holds a thread while RustRover indexes.
         ReadAction.nonBlocking<Map<Int, String?>> {
-                try {
+                logFailure(emptyMap()) {
                     val psi =
                         file(uri)?.let { psiFile(project, it) } ?: return@nonBlocking emptyMap()
                     offsets.withIndex().associate { (index, offset) ->
                         offset to wireType(psi, offset, captures.getOrElse(index) { emptyList() })
                     }
-                } catch (e: Exception) {
-                    if (e is ControlFlowException || e is CancellationException) throw e
-                    // The platform reports a failure thrown out of the read as an IDE error.
-                    logger<DiagramView>().warn(e)
-                    emptyMap()
                 }
             }
             .inSmartMode(project)
@@ -509,9 +506,11 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
         // An edit while the go-to waits for indexing moves what `offset` points at.
         val stamp = document.modificationStamp
         ReadAction.nonBlocking<List<PsiElement>> {
-                val psi = psiFile(project, file) ?: return@nonBlocking emptyList()
-                if (definition) definitions(psi, offset)
-                else typeDeclarations(psi, offset, captures, message["name"]?.asText())
+                logFailure(emptyList()) {
+                    val psi = psiFile(project, file) ?: return@nonBlocking emptyList()
+                    if (definition) definitions(psi, offset)
+                    else typeDeclarations(psi, offset, captures, message["name"]?.asText())
+                }
             }
             .inSmartMode(project)
             .withDocumentsCommitted(project)
@@ -550,6 +549,20 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
     private fun file(uri: String): VirtualFile? =
         VirtualFileManager.getInstance().findFileByUrl(uri)
 }
+
+/**
+ * What `read` gives, or `fallback` once the engine fails it: the platform reports a failure thrown
+ * out of a non-blocking read as an IDE error. A cancellation goes through, so that the read runs
+ * again.
+ */
+private inline fun <T> logFailure(fallback: T, read: () -> T): T =
+    try {
+        read()
+    } catch (e: Exception) {
+        if (e is ControlFlowException || e is CancellationException) throw e
+        logger<DiagramView>().warn(e)
+        fallback
+    }
 
 private fun JsonNode.string(key: String): String = get(key).asText()
 
