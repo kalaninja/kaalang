@@ -204,7 +204,7 @@ mod tests {
     use serde_json::Value;
 
     use super::*;
-    use crate::fixture::{SOURCE, unit_of};
+    use crate::fixture::{SOURCE, unit};
 
     #[test]
     fn a_diagram_reaches_javascript_as_json() {
@@ -212,8 +212,8 @@ mod tests {
         assert!(json["svg"].as_str().unwrap().starts_with("<svg "));
         let hotspots = json["hotspots"].as_array().unwrap();
         let call = hotspots.iter().find(|spot| spot["kind"] == "call").unwrap();
-        assert_eq!(call["calleeStart"], unit_of("add("));
-        assert_eq!(call["calleeEnd"], unit_of("add(") + 3);
+        assert_eq!(call["calleeStart"], unit(SOURCE, "add("));
+        assert_eq!(call["calleeEnd"], unit(SOURCE, "add(") + 3);
     }
 
     #[test]
@@ -274,19 +274,19 @@ fn pick(condition: bool, first: u8) -> u8 {
         let drawn = drawn(SOURCE);
         let name = of_kind(&drawn, "wire")
             .into_iter()
-            .find(|spot| spot["start"] == unit_of("first: u8"))
+            .find(|spot| spot["start"] == unit(SOURCE, "first: u8"))
             .unwrap();
         assert_eq!(
             name["captures"],
-            serde_json::json!([unit_of("first| math")])
+            serde_json::json!([unit(SOURCE, "first| math")])
         );
     }
 
     #[test]
     fn a_connection_names_each_wire_with_its_binding() {
         let drawn = drawn(SOURCE);
-        let first = unit_of("first: u8");
-        let captures = [unit_of("first| math")];
+        let first = unit(SOURCE, "first: u8");
+        let captures = [unit(SOURCE, "first| math")];
         let expected = serde_json::json!({
             "name": "first", "start": first, "end": first + 5, "captures": captures,
         });
@@ -347,11 +347,6 @@ fn pick(condition: bool, first: u8) -> u8 {
     const OUTER: &str = "#[kaa::cycle(\"Advance the outer";
     const INNER: &str = "#[kaa::cycle(\"Advance the inner";
 
-    /// The UTF-16 offset of the first `text` in [`NESTED`].
-    fn nested_unit(text: &str) -> u32 {
-        utf16::Offsets::new(NESTED).at(NESTED.find(text).unwrap())
-    }
-
     /// The diagram of [`NESTED`] with the cycles at `collapsed` as one node.
     fn nested(collapsed: &[u32]) -> Value {
         serde_json::from_str(&flow(NESTED, "", 0, collapsed, None, false).unwrap()).unwrap()
@@ -372,7 +367,7 @@ fn pick(condition: bool, first: u8) -> u8 {
 
     #[test]
     fn a_collapsed_cycle_inside_an_expanded_one_says_so() {
-        let (outer, inner) = (nested_unit(OUTER), nested_unit(INNER));
+        let (outer, inner) = (unit(NESTED, OUTER), unit(NESTED, INNER));
         let mut spots = cycle_spots(&nested(&[inner]));
         spots.sort_unstable();
         assert_eq!(spots, [(outer.into(), false), (inner.into(), true)]);
@@ -380,7 +375,7 @@ fn pick(condition: bool, first: u8) -> u8 {
 
     #[test]
     fn the_answer_lists_cycles_a_collapsed_one_hides() {
-        let (outer, inner) = (nested_unit(OUTER), nested_unit(INNER));
+        let (outer, inner) = (unit(NESTED, OUTER), unit(NESTED, INNER));
         let drawn = nested(&[outer]);
         assert_eq!(cycle_spots(&drawn), [(outer.into(), true)]);
         assert_eq!(drawn["cycles"], serde_json::json!([outer, inner]));
@@ -388,7 +383,7 @@ fn pick(condition: bool, first: u8) -> u8 {
 
     #[test]
     fn a_cycle_hotspot_names_its_cycle_and_a_node_its_marker() {
-        let drawn = nested(&[nested_unit(INNER)]);
+        let drawn = nested(&[unit(NESTED, INNER)]);
         let spots = of_kind(&drawn, "cycle");
         let named = |spot: &Value| spot["description"].as_str().unwrap().to_owned();
         let mut descriptions: Vec<String> = spots.iter().map(|spot| named(spot)).collect();
@@ -412,7 +407,7 @@ fn pick(condition: bool, first: u8) -> u8 {
 
     #[test]
     fn an_offset_that_starts_no_cycle_collapses_nothing() {
-        let inside = nested_unit(INNER) + 1;
+        let inside = unit(NESTED, INNER) + 1;
         assert_eq!(nested(&[inside])["svg"], nested(&[])["svg"]);
     }
 

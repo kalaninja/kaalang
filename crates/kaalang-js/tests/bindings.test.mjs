@@ -158,7 +158,6 @@ test("a module tree gives each file its places in card order", (t) => {
   const file = (name) => fs.realpathSync(path.join(root, name));
   let reads = [];
   const host = {
-    join: (parent, parts) => path.join(path.dirname(parent), ...parts),
     canonical: (at) =>
       fs.statSync(at, { throwIfNoEntry: false })?.isFile()
         ? fs.realpathSync(at)

@@ -42,19 +42,21 @@ fn read<'a>(text: &'a str, cfg: &CfgSet) -> Result<SourceFile<'a>, kaalang_compi
 /// `text`, with each cycle whose attribute starts at one of `collapsed` as one
 /// node, as JSON: `{"svg": …, "hotspots": [{"kind", "left", "top", "right",
 /// "bottom", "start", "end", for a call "calleeStart", "calleeEnd", for a
-/// cycle "collapsed", "description" and, on a node that draws one, its loop
-/// "marker" centre `[x, y]`, and for a connection or a merge "ribbon", its
-/// positions in the answer's "wires", instead of "start" and "end"}],
-/// "wires": [{"name", "start", "end"}], "cycles": [start]}`. `kind` is `node`,
-/// `cycle`, `call`, `wire`, `connection`, or `merge`; a rectangle is in the
-/// SVG's user units, and a wire's range is its binding. `cycles` lists where
-/// every cycle of the flow starts, those inside a collapsed one too, and a
-/// `collapsed` offset that starts none is ignored. `cfg` is the target's
-/// cfg set as `rustc --print cfg` prints it, empty for none. The answer is
-/// `null` when the selected flow is absent. When given, `path` selects the
-/// flow previously returned by [`declared_ranges`], even after other flows move.
-/// With `declared`, an answer that draws also lists under `"declared"` what
-/// `text` declares, as [`declared_ranges`] does, from the same reading.
+/// wire "captures", for a cycle "collapsed", "description" and, on a node
+/// that draws one, its loop "marker" centre `[x, y]`, and for a connection or
+/// a merge "ribbon", its positions in the answer's "wires", instead of "start"
+/// and "end"}], "wires": [{"name", "start", "end", "captures"}], "cycles":
+/// [start]}`. `kind` is `node`, `cycle`, `call`, `wire`, `connection`, or
+/// `merge`; a rectangle is in the SVG's user units, a wire's range is its
+/// binding, and its `captures` are where blocks capture it, in source order.
+/// `cycles` lists where every cycle of the flow starts, those inside a
+/// collapsed one too, and a `collapsed` offset that starts none is ignored.
+/// `cfg` is the target's cfg set as `rustc --print cfg` prints it, empty for
+/// none. The answer is `null` when the selected flow is absent. When given,
+/// `path` selects the flow previously returned by [`declared_ranges`], even
+/// after other flows move. With `declared`, an answer that draws also lists
+/// under `"declared"` what `text` declares, as [`declared_ranges`] does, from
+/// the same reading.
 ///
 /// # Errors
 ///

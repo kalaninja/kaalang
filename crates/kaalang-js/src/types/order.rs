@@ -32,15 +32,6 @@ impl Target {
             root,
         })
     }
-
-    pub(crate) fn cargo_target(&self) -> CargoTarget<'_> {
-        CargoTarget {
-            package: &self.package,
-            group: self.group,
-            name: &self.name,
-            root: Path::new(&self.root),
-        }
-    }
 }
 
 /// A target, the crate-relative module, and the source positions from the
@@ -62,13 +53,19 @@ impl Place {
         }
     }
 
-    pub fn krate(&self) -> CargoTarget<'_> {
-        self.target.cargo_target()
+    pub fn target(&self) -> CargoTarget<'_> {
+        let target = &self.target;
+        CargoTarget {
+            package: &target.package,
+            group: target.group,
+            name: &target.name,
+            root: Path::new(&target.root),
+        }
     }
 
     /// The card order of RFC 0009 §4.3 around a `focus`, if any.
     pub fn key(&self, focus: Option<&Place>) -> ((bool, bool, CargoTarget<'_>), &[usize]) {
-        (self.krate().order(focus.map(Place::krate)), &self.order)
+        (self.target().order(focus.map(Place::target)), &self.order)
     }
 
     /// The place of the type at `path` in this file, its name at `offset`:

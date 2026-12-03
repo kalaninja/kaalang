@@ -7,8 +7,8 @@ use crate::utf16;
 /// units.
 pub(crate) const SOURCE: &str = "// Пример 🦀\n#[kaa]\nfn settle(first: u8) -> u8 {\n    #[kaa::call]\n    let end = |first| math::add(first);\n\n    |end| return end;\n}\nstruct Plain;\n";
 
-/// The UTF-16 offset of the first `text` in [`SOURCE`].
-pub(crate) fn unit_of(text: &str) -> u32 {
-    let byte = SOURCE.find(text).expect("the source has the text");
-    utf16::Offsets::new(SOURCE).at(byte)
+/// The UTF-16 offset of the first `marker` in `text`.
+pub(crate) fn unit(text: &str, marker: &str) -> u32 {
+    let byte = text.find(marker).expect("the text has the marker");
+    utf16::Offsets::new(text).at(byte)
 }

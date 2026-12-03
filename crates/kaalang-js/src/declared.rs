@@ -33,15 +33,15 @@ pub(crate) fn listed(file: &SourceFile, offsets: &utf16::Offsets) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::fixture::unit_of;
+    use crate::fixture::{SOURCE, unit};
 
     #[test]
     fn declarations_reach_javascript_as_utf16_ranges_in_json() {
-        let plain = unit_of("struct Plain");
+        let plain = unit(SOURCE, "struct Plain");
         let expected = json!([
-            [unit_of("#[kaa]"), unit_of("\nstruct"), { "flow": 0, "path": "settle" }],
+            [unit(SOURCE, "#[kaa]"), unit(SOURCE, "\nstruct"), { "flow": 0, "path": "settle" }],
             [plain, plain + 13, { "type": "Plain", "datatype": false }],
         ]);
-        assert_eq!(ranges(crate::fixture::SOURCE, ""), Ok(expected.to_string()));
+        assert_eq!(ranges(SOURCE, ""), Ok(expected.to_string()));
     }
 }

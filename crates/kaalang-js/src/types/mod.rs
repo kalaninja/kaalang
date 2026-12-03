@@ -349,7 +349,7 @@ fn draw(
         .collect();
     let groups: Vec<_> = incoming
         .iter()
-        .map(|card| card.place.as_ref().map(|place| place.krate().group_key()))
+        .map(|card| card.place.as_ref().map(|place| place.target().group_key()))
         .collect();
     kaalang_svg::render_type(
         &focus_card,
@@ -433,7 +433,7 @@ fn headers(
                 .zip(&placed)
                 .map(|(path, other)| CardPath {
                     path,
-                    other_crate: (other.krate() != place.krate()).then_some(other.krate().name),
+                    other_crate: (other.target() != place.target()).then_some(other.target().name),
                 })
                 .collect();
             let headers = kaalang_render::card_headers(&header, &module, &cards);
@@ -451,7 +451,7 @@ mod tests {
     use serde_json::{Value, json};
 
     use super::ty;
-    use crate::utf16;
+    use crate::fixture::unit;
 
     const MODEL: &str = r#"// Модель 🦀
 #[kaa]
@@ -475,11 +475,6 @@ pub struct Review {
     author: u8,
 }
 "#;
-
-    /// The UTF-16 offset of the first `marker` in `text`.
-    fn unit(text: &str, marker: &str) -> u32 {
-        utf16::Offsets::new(text).at(text.find(marker).unwrap())
-    }
 
     fn drawn(context: &Value) -> Value {
         serde_json::from_str(&ty(MODEL, "", "Member", &context.to_string(), false).unwrap())
