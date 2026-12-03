@@ -94,34 +94,8 @@ pub(crate) fn flow(flow: &Flow, check_usage: bool) -> Result<FlowResult> {
 fn walk(flow: &Flow) -> Walk<'_> {
     let end = flow.blocks.len() - 1;
     debug_assert_eq!(flow.blocks[end].kind, BlockKind::End);
-    let mut numbers = BTreeMap::<String, usize>::new();
-    let mut number = |wire: &Ident| {
-        let next = numbers.len();
-        *numbers.entry(wire.to_string()).or_insert(next)
-    };
-    let flow_inputs: Vec<usize> = flow.flow_inputs.iter().map(&mut number).collect();
-    let wires = Wires {
-        outputs: flow
-            .blocks
-            .iter()
-            .map(|block| block.outputs.iter().map(&mut number).collect())
-            .collect(),
-        inputs: flow
-            .blocks
-            .iter()
-            .map(|block| {
-                block
-                    .inputs
-                    .iter()
-                    .map(|input| number(&input.ident))
-                    .collect()
-            })
-            .collect(),
-    };
-    let mut available = vec![None; numbers.len()];
-    for (index, wire) in flow_inputs.into_iter().enumerate() {
-        available[wire] = Some(ProducerId::FlowInput(index));
-    }
+    let wires = Wires::of(flow);
+    let available = wires.at_start();
     let mut walk = Walk {
         flow,
         wires,
@@ -288,11 +262,61 @@ struct State {
     cycles: BTreeMap<usize, Vec<Option<ProducerId>>>,
 }
 
-/// Each block's inputs and outputs by wire number, for the state every branch
+/// A flow's wires numbered by name, for the state every execution or branch
 /// copies: an `Ident` orders and clones by allocating its text.
-struct Wires {
-    inputs: Vec<Vec<usize>>,
-    outputs: Vec<Vec<usize>>,
+pub(crate) struct Wires {
+    numbers: BTreeMap<String, usize>,
+    flow_inputs: Vec<usize>,
+    /// Each block's inputs and outputs by wire number.
+    pub(crate) inputs: Vec<Vec<usize>>,
+    pub(crate) outputs: Vec<Vec<usize>>,
+}
+
+impl Wires {
+    pub(crate) fn of(flow: &Flow) -> Self {
+        let mut numbers = BTreeMap::<String, usize>::new();
+        let mut number = |wire: &Ident| {
+            let next = numbers.len();
+            *numbers.entry(wire.to_string()).or_insert(next)
+        };
+        let flow_inputs = flow.flow_inputs.iter().map(&mut number).collect();
+        let outputs = flow
+            .blocks
+            .iter()
+            .map(|block| block.outputs.iter().map(&mut number).collect())
+            .collect();
+        let inputs = flow
+            .blocks
+            .iter()
+            .map(|block| {
+                block
+                    .inputs
+                    .iter()
+                    .map(|input| number(&input.ident))
+                    .collect()
+            })
+            .collect();
+        Self {
+            numbers,
+            flow_inputs,
+            inputs,
+            outputs,
+        }
+    }
+
+    /// The number of the wire named `name`, if the flow has one.
+    pub(crate) fn number(&self, name: &Ident) -> Option<usize> {
+        self.numbers.get(&name.to_string()).copied()
+    }
+
+    /// By wire number, the producers available as the flow starts: its inputs.
+    pub(crate) fn at_start(&self) -> Vec<Option<ProducerId>> {
+        let mut available = vec![None; self.numbers.len()];
+        for (index, &wire) in self.flow_inputs.iter().enumerate() {
+            available[wire] = Some(ProducerId::FlowInput(index));
+        }
+        available
+    }
 }
 
 impl State {

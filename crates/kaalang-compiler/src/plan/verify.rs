@@ -1,11 +1,12 @@
 //! Replays a lowering plan against every validated execution before using it.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 use proc_macro2::Ident;
 
 use crate::{
     ProducerId,
+    analyze::Wires,
     model::{
         BlockKind, Branch, CaptureDependency, CaptureId, Execution, ExecutionOutcome,
         ExecutionPlan, Flow, Join, JoinTarget, WireMerge,
@@ -18,6 +19,7 @@ pub(super) fn plan(
     executions: &[Execution],
     merges: &[WireMerge],
 ) -> bool {
+    let wires = Wires::of(flow);
     let mut bodies = vec![0; flow.blocks.len() - 1];
     for block in emitted(plan) {
         if let Some(count) = bodies.get_mut(block) {
@@ -33,12 +35,8 @@ pub(super) fn plan(
                 flow,
                 execution,
                 merges,
-                available: flow
-                    .flow_inputs
-                    .iter()
-                    .enumerate()
-                    .map(|(index, name)| (name.clone(), ProducerId::FlowInput(index)))
-                    .collect(),
+                wires: &wires,
+                available: wires.at_start(),
                 ran: BTreeSet::new(),
                 last: None,
                 dependencies: BTreeSet::new(),
@@ -76,7 +74,9 @@ pub(super) struct Replay<'a> {
     pub(super) flow: &'a Flow,
     pub(super) execution: &'a Execution,
     merges: &'a [WireMerge],
-    pub(super) available: BTreeMap<Ident, ProducerId>,
+    wires: &'a Wires,
+    /// By wire number, the producer of each wire available here.
+    pub(super) available: Vec<Option<ProducerId>>,
     ran: BTreeSet<usize>,
     /// The block this execution entered last. Source order is the execution
     /// order, so `ran` alone would not catch a plan that emits the same set of
@@ -99,8 +99,8 @@ impl Replay<'_> {
         if !super::settled(self.merges, self.execution, block, &self.ran) {
             return None;
         }
-        for (input, declaration) in self.flow.blocks[block].inputs.iter().enumerate() {
-            let producer = *self.available.get(&declaration.ident)?;
+        for (input, &wire) in self.wires.inputs[block].iter().enumerate() {
+            let producer = self.available[wire]?;
             self.dependencies.insert(CaptureDependency {
                 producer,
                 capture: CaptureId { block, input },
@@ -126,12 +126,18 @@ impl Replay<'_> {
     }
 
     pub(super) fn produce(&mut self, block: usize) {
-        for (output, name) in self.flow.blocks[block].outputs.iter().enumerate() {
+        for (output, &wire) in self.wires.outputs[block].iter().enumerate() {
             let producer = ProducerId::BlockOutput { block, output };
             if self.flow.produces(self.execution, producer) {
-                self.available.insert(name.clone(), producer);
+                self.available[wire] = Some(producer);
             }
         }
+    }
+
+    fn has(&self, name: &Ident) -> bool {
+        self.wires
+            .number(name)
+            .is_some_and(|wire| self.available[wire].is_some())
     }
 
     pub(super) fn walk(&mut self, plan: &ExecutionPlan) -> Option<Exit> {
@@ -172,7 +178,7 @@ impl Replay<'_> {
             ExecutionPlan::End { body, .. } => self.walk(body),
             ExecutionPlan::Yield { wires, join } => wires
                 .iter()
-                .all(|wire| self.available.contains_key(wire))
+                .all(|name| self.has(name))
                 .then_some(Exit::Yield(*join)),
         }
     }
@@ -189,11 +195,12 @@ impl Replay<'_> {
         let outside = self
             .available
             .iter()
-            .filter(|(_, producer)| {
-                !matches!(producer, ProducerId::BlockOutput { block: source, .. } if *source == block)
+            .map(|producer| match producer {
+                Some(ProducerId::BlockOutput { block: source, .. }) => *source != block,
+                Some(ProducerId::FlowInput(_)) => true,
+                None => false,
             })
-            .map(|(wire, _)| wire.clone())
-            .collect::<BTreeSet<_>>();
+            .collect::<Vec<_>>();
         let mut exit = self.walk(branches.get(selected)?)?;
         let mut entered = None;
         while let Exit::Yield(target) = exit {
@@ -204,8 +211,15 @@ impl Replay<'_> {
             if !join.branches.contains(&selected) {
                 return None;
             }
-            self.available
-                .retain(|wire, _| outside.contains(wire) || join.wires.contains(wire));
+            let mut kept = outside.clone();
+            for wire in join.wires.iter().filter_map(|name| self.wires.number(name)) {
+                kept[wire] = true;
+            }
+            for (producer, kept) in self.available.iter_mut().zip(kept) {
+                if !kept {
+                    *producer = None;
+                }
+            }
             entered = Some(target.join);
             exit = self.walk(&join.next)?;
         }
