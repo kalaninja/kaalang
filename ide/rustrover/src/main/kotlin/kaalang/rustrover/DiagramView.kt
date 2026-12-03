@@ -61,10 +61,8 @@ import org.rust.cargo.project.model.CargoProject
 import org.rust.cargo.project.model.CargoProjectsService
 import org.rust.lang.core.macros.MacroExpansionTaskListener
 
-/** Reads and writes the page's messages. */
 val json = ObjectMapper()
 
-/** A message to the page. */
 fun message(type: String): ObjectNode = json.createObjectNode().put("type", type)
 
 /**

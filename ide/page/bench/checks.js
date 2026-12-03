@@ -174,7 +174,6 @@ function open(overrides = {}) {
       receive({ type: "target", id: asked.id, cfg });
     },
     banner: () => (banner.hidden ? null : banner.textContent),
-    /** How many cards the type diagram drawn shows. */
     cards: () => root.querySelectorAll(".kaalang-diagram .card-outline").length,
     fieldNames: () =>
       [...root.querySelectorAll(".field-name > text:not(.md-badge)")].map(

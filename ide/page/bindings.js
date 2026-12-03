@@ -85,7 +85,6 @@ export function createBindings(wasm) {
   /** Ends a worker past the memory limit once no call came for a while. */
   let idle;
 
-  /** Ends the worker and fails every call it still holds. */
   function end(error) {
     worker?.terminate();
     worker = null;

@@ -2,7 +2,6 @@ import * as vscode from "vscode";
 
 import { documentText, openDocument } from "./documents";
 
-/** The provider that finds the targets of each go-to request. */
 const PROVIDERS = {
   definition: "vscode.executeDefinitionProvider",
   typeDefinition: "vscode.executeTypeDefinitionProvider",

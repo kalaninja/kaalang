@@ -455,7 +455,6 @@ export function start(root, host) {
     keep();
   }
 
-  /** Hands the host the view to keep. */
   function keep() {
     host.send({ type: "view", view: { zoom: fit ? "fit" : zoom } });
   }

@@ -72,7 +72,6 @@ class Modules(private val post: (JsonNode) -> Unit) {
         }
     }
 
-    /** Takes the worker's answer. */
     fun answer(id: Int, answer: JsonNode) {
         pending[id]?.complete(answer)
     }
