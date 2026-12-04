@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use kaalang_arrange::ArrangementGeometry;
 use kaalang_model::{
     Arrangement,
-    geometry::{Point, enters, inside, overlaps},
+    geometry::{enters, extents, inside, overlaps, union},
     topology::{Connection, Topology, Vertex},
 };
 
@@ -172,18 +172,6 @@ impl Bodies {
         }
         Ok(())
     }
-}
-
-fn extents(points: &[Point]) -> (i32, i32, i32, i32) {
-    points
-        .iter()
-        .map(|point| (point.x, point.y, point.x, point.y))
-        .reduce(union)
-        .unwrap_or_default()
-}
-
-fn union(a: (i32, i32, i32, i32), b: (i32, i32, i32, i32)) -> (i32, i32, i32, i32) {
-    (a.0.min(b.0), a.1.min(b.1), a.2.max(b.2), a.3.max(b.3))
 }
 
 fn rectangles(

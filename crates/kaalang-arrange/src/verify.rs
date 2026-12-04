@@ -7,7 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use kaalang_model::{
     Flow,
     geometry::{
-        Point, bundle_meetings, compatible, on_segment, overlaps_itself, straighten, turns_downward,
+        Point, bundle_meetings, compatible, extents, on_segment, overlaps_itself, straighten,
+        turns_downward,
     },
     topology::{
         Connection, Cycle, Destination, ExitId, NodeId, Source, Topology, Vertex, may_share_run,
@@ -854,20 +855,14 @@ fn routes(topology: &Topology, geometry: &ArrangementGeometry) -> Result<(), Str
 /// through another question's side departure. Bundles may share segments, but
 /// the complete polylines must still meet the ordinary crossing rules.
 pub(super) fn crossing(topology: &Topology, lines: &[Vec<Point>]) -> Option<(usize, usize)> {
-    // Most pairs in a long flow occupy disjoint vertical intervals. Reject
-    // those pairs before computing bundle meetings and comparing segments.
-    let spans = lines
-        .iter()
-        .map(|line| {
-            line.iter()
-                .fold((i32::MAX, i32::MIN), |(low, high), point| {
-                    (low.min(point.y), high.max(point.y))
-                })
-        })
-        .collect::<Vec<_>>();
+    // Most pairs in a long flow occupy disjoint extents. Reject those pairs
+    // before computing bundle meetings and comparing segments; extents that
+    // only touch still meet.
+    let spans = lines.iter().map(|line| extents(line)).collect::<Vec<_>>();
     for (left, line) in lines.iter().enumerate() {
         for (right, other) in lines.iter().enumerate().skip(left + 1) {
-            if spans[left].1 < spans[right].0 || spans[right].1 < spans[left].0 {
+            let (a, b) = (spans[left], spans[right]);
+            if a.2 < b.0 || b.2 < a.0 || a.3 < b.1 || b.3 < a.1 {
                 continue;
             }
             let (shared, allowed) =

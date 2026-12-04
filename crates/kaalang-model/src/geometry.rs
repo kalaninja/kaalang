@@ -54,6 +54,22 @@ pub const fn overlaps(rect: (i32, i32, i32, i32), other: (i32, i32, i32, i32)) -
     rect.2 > other.0 && rect.0 < other.2 && rect.3 > other.1 && rect.1 < other.3
 }
 
+/// The smallest rectangle holding every point; zero for none.
+#[must_use]
+pub fn extents(points: &[Point]) -> (i32, i32, i32, i32) {
+    points
+        .iter()
+        .map(|point| (point.x, point.y, point.x, point.y))
+        .reduce(union)
+        .unwrap_or_default()
+}
+
+/// The smallest rectangle holding both.
+#[must_use]
+pub fn union(a: (i32, i32, i32, i32), b: (i32, i32, i32, i32)) -> (i32, i32, i32, i32) {
+    (a.0.min(b.0), a.1.min(b.1), a.2.max(b.2), a.3.max(b.3))
+}
+
 /// Whether `outer` holds all of `inner`, edges included.
 #[must_use]
 pub const fn contains(outer: (i32, i32, i32, i32), inner: (i32, i32, i32, i32)) -> bool {
