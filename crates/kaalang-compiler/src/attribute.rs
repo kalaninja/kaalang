@@ -2,7 +2,7 @@
 
 use proc_macro2::TokenStream;
 use quote::{ToTokens, quote};
-use syn::{AttrStyle, Attribute, Error, Item, Meta, Result};
+use syn::{AttrStyle, Attribute, Error, Item, ItemFn, Meta, Result};
 
 use crate::{configure, datatype, datatype::expand_type, expand, names, parse};
 
@@ -21,7 +21,8 @@ pub(crate) fn is_kaalang_attribute(attribute: &Attribute) -> bool {
 ///
 /// # Errors
 ///
-/// Returns a source-spanned error for an invalid declaration.
+/// Returns a source-spanned error for an invalid datatype declaration. A
+/// rejected flow reports its errors in its expansion instead.
 #[doc(hidden)]
 pub fn expand_attribute(
     arguments: &TokenStream,
@@ -43,15 +44,8 @@ pub fn expand_attribute(
             } else {
                 DUPLICATE_TYPE
             };
-            let error = Error::new(call, message);
-            if function {
-                return Err(error);
-            }
-            let error = error.into_compile_error();
+            let error = Error::new(call, message).into_compile_error();
             return Ok(quote!(#item #error));
-        }
-        if function && !arguments.is_empty() {
-            return Err(Error::new(proc_macro2::Span::call_site(), FLOW_ARGUMENTS));
         }
         if attrs.iter().any(|attr| {
             matches!(attr.style, AttrStyle::Outer)
@@ -66,9 +60,38 @@ pub fn expand_attribute(
         }
     }
     match item {
-        Item::Fn(function) => expand(function).map(ToTokens::into_token_stream),
+        Item::Fn(function) => Ok(expand_flow(arguments, function)),
         item => expand_type(arguments, item),
     }
+}
+
+/// Lowers `function`. A rejected flow keeps its signature, so its callers still
+/// resolve, under a body that reports the error.
+fn expand_flow(arguments: &TokenStream, function: ItemFn) -> TokenStream {
+    let (attrs, vis, modifiers, sig) = (
+        function.attrs.clone(),
+        function.vis.clone(),
+        function.modifiers.clone(),
+        function.sig.clone(),
+    );
+    let lowered = if arguments.is_empty() {
+        expand(function)
+    } else {
+        Err(Error::new(proc_macro2::Span::call_site(), FLOW_ARGUMENTS))
+    };
+    lowered
+        .unwrap_or_else(|error| {
+            let error = error.into_compile_error();
+            ItemFn {
+                attrs,
+                vis,
+                modifiers,
+                sig,
+                // `loop {}` has every return type.
+                block: syn::parse_quote!({ #error loop {} }),
+            }
+        })
+        .into_token_stream()
 }
 
 /// Built-in attributes, which rustc never takes for an imported macro, so none

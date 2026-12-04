@@ -1,0 +1,19 @@
+error: a `for` in a kaalang flow is a cycle and needs `#[kaa::cycle("description")]`
+ --> tests/flow/syntax/compile_fail/rejected_flow_keeps_its_signature.rs:8:9
+  |
+8 |         for _ in 0..value {}
+  |         ^^^^^^^^^^^^^^^^^^^^
+
+error: #[kaa] on a function does not accept arguments
+  --> tests/flow/syntax/compile_fail/rejected_flow_keeps_its_signature.rs:13:5
+   |
+13 |     #[kaa(unexpected)]
+   |     ^^^^^^^^^^^^^^^^^^
+   |
+   = note: this error originates in the attribute macro `kaa` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: a function takes one `#[kaa]` attribute
+  --> tests/flow/syntax/compile_fail/rejected_flow_keeps_its_signature.rs:19:5
+   |
+19 |     #[cfg_attr(all(), kaa)]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^

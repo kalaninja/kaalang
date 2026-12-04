@@ -3,3 +3,9 @@ error: duplicate kaalang flow input
   |
 4 | fn duplicate_flow_input(value: i32, value: i32) -> i32 {
   |                                     ^^^^^
+
+error[E0415]: identifier `value` is bound more than once in this parameter list
+ --> tests/flow/wire/compile_fail/duplicate_flow_input.rs:4:37
+  |
+4 | fn duplicate_flow_input(value: i32, value: i32) -> i32 {
+  |                                     ^^^^^ used as parameter more than once

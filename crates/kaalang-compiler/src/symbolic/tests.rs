@@ -66,9 +66,12 @@ fn compare_flow(function: &syn::ItemFn, parsed: &Flow, existing: Option<&crate::
                 );
             }
             let reference_plan = crate::plan::flow(parsed, &executions, &merges, passes);
-            let mut compact = existing
-                .cloned()
-                .unwrap_or_else(|| crate::analyze(function).expect("the flow analyzes"));
+            let Some(mut compact) = existing.cloned().or_else(|| crate::analyze(function).ok())
+            else {
+                // Rejected outside its body, as by `#[kaa(arguments)]`: there is
+                // no lowering to compare.
+                return true;
+            };
             let mut symbolic = symbolic;
             compact.execution_plan = symbolic.plan(parsed, &merges);
             compact.executions = crate::Executions::factored(symbolic.clone());
