@@ -1077,6 +1077,24 @@ mod tests {
     }
 
     #[test]
+    fn a_glob_cycle_does_not_cut_a_later_lookup_short() {
+        // `x` reads `b` while `a` is still active, and its private glob gives the root nothing.
+        let crates = [library(
+            "app",
+            "mod model { pub struct Member; }
+             mod a { pub use crate::model::*; pub use crate::b::*; }
+             mod b { pub use crate::a::*; }
+             mod x { use crate::a::*; }
+             use x::*;
+             use b::*;",
+        )];
+        assert_eq!(
+            resolve(&crates, "", "Member"),
+            named(&crates, 0, "model::Member")
+        );
+    }
+
+    #[test]
     fn a_glob_deduplicates_re_exports_of_one_type() {
         let crates = [library(
             "app",
