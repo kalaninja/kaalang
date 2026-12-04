@@ -1,0 +1,11 @@
+error[E0716]: temporary value dropped while borrowed
+ --> tests/flow/cycle/compile_fail/for_items_borrow_a_header_scope_temporary.rs:9:26
+  |
+8 |     #[kaa::cycle("Count the words of the lowercased text.")]
+  |     - borrow later used by call
+9 |     |&text| for _word in text.to_lowercase().split_whitespace() {
+  |                          ^^^^^^^^^^^^^^^^^^^                  - temporary value is freed at the end of this statement
+  |                          |
+  |                          creates a temporary value which is freed while still in use
+  |
+  = note: consider using a `let` binding to create a longer lived value
