@@ -6,6 +6,7 @@
 
 use std::{collections::BTreeMap, iter, path::Path};
 
+use quote::ToTokens;
 use syn::{
     ext::IdentExt,
     visit_mut::{self, VisitMut},
@@ -779,7 +780,11 @@ impl VisitMut for Normalize<'_, '_> {
             if path.qself.is_none()
                 && let Some(argument) = self.argument(&path.path)
             {
-                *expr = syn::parse_quote!(#argument);
+                // A type that is no expression, such as `Vec<u8>`, leaves the
+                // parameter as written.
+                if let Ok(argument) = syn::parse2(argument.to_token_stream()) {
+                    *expr = argument;
+                }
                 return;
             }
             // Constants are compared as written when their values are unknown.
@@ -986,6 +991,19 @@ mod tests {
                 "{query} against {written}",
             );
         }
+    }
+
+    #[test]
+    fn a_type_argument_for_a_const_parameter_is_not_substituted() {
+        let crates = [library("app", "type Buffer<const N: usize> = [u8; N];")];
+        let resolver = Resolver::new(&crates);
+        assert!(!resolver.types_match(
+            (0, 0),
+            &syn::parse_str("Buffer<Vec<u8>>").unwrap(),
+            (0, 0),
+            &syn::parse_str("Buffer<2>").unwrap(),
+            &syn::Generics::default(),
+        ));
     }
 
     #[test]
