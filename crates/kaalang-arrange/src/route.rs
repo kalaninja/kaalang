@@ -304,7 +304,6 @@ fn requirements(
 }
 
 /// Places the runs of one rank gap on lanes, lowest first.
-#[allow(clippy::too_many_arguments)]
 fn assign_gap(
     topology: &Topology,
     plan: &mut Plan,
