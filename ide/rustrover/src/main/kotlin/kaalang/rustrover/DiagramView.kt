@@ -34,6 +34,7 @@ import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.fileEditor.FileEditorManagerEvent
 import com.intellij.openapi.fileEditor.FileEditorManagerListener
 import com.intellij.openapi.fileEditor.TextEditor
+import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.roots.ProjectFileIndex
 import com.intellij.openapi.util.Disposer
@@ -399,7 +400,8 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                 .put("uri", file.url)
                 .apply { if (!known) put("text", document.text) }
                 .put("cursor", caret)
-                .put("waitForTarget", analyzed(project, file)),
+                // `target` answers only after indexing.
+                .put("waitForTarget", analyzed(project, file) && !DumbService.isDumb(project)),
         )
     }
 
