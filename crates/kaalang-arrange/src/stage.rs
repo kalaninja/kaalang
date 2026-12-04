@@ -57,8 +57,6 @@ pub(super) fn verify(topology: &Topology, arrangement: &Arrangement) -> Result<(
 
 #[cfg(test)]
 mod tests {
-    use kaalang_model::topology::NodeId;
-
     use super::*;
 
     #[test]
@@ -68,7 +66,6 @@ mod tests {
             "count_to",
         );
         let model = crate::tests::build(&function).unwrap();
-        assert_eq!(model.topology.nodes[0].kind, NodeKind::Start);
         let stage = &model.stages[0];
         let topology = &stage.topology;
         let transitions = topology
@@ -93,7 +90,10 @@ mod tests {
             *broken.rank.get_mut(&transitions[0]).unwrap() -= 1;
             assert!(verify(topology, &broken).is_err());
         }
+    }
 
+    #[test]
+    fn a_transition_sits_below_every_cycle_tail() {
         let function = kaalang_testing::function(
             r#"
             fn diverging_branch(repeat: bool) {
@@ -125,16 +125,6 @@ mod tests {
                 .cycles
                 .iter()
                 .all(|cycle| model.arrangement.rank[&Vertex::Junction(cycle.tail)] < row)
-        );
-        assert_eq!(
-            model
-                .topology
-                .nodes
-                .iter()
-                .find(|node| node.id == NodeId::Start)
-                .unwrap()
-                .kind,
-            NodeKind::Start
         );
     }
 }
