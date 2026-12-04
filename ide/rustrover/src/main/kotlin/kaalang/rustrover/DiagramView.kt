@@ -43,9 +43,11 @@ import com.intellij.openapi.vfs.VirtualFileManager
 import com.intellij.openapi.vfs.newvfs.BulkFileListener
 import com.intellij.openapi.vfs.newvfs.events.VFileContentChangeEvent
 import com.intellij.openapi.vfs.newvfs.events.VFileCopyEvent
+import com.intellij.openapi.vfs.newvfs.events.VFileCreateEvent
 import com.intellij.openapi.vfs.newvfs.events.VFileDeleteEvent
 import com.intellij.openapi.vfs.newvfs.events.VFileEvent
 import com.intellij.openapi.vfs.newvfs.events.VFileMoveEvent
+import com.intellij.openapi.vfs.newvfs.events.VFilePropertyChangeEvent
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
@@ -275,13 +277,15 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
             VirtualFileManager.VFS_CHANGES,
             object : BulkFileListener {
                 /**
-                 * Whether the batch deletes from the sources: a deleted file leaves the index
-                 * before `after`.
+                 * Whether the batch deletes what can change any module tree: a deleted file leaves
+                 * the index before `after`.
                  */
                 private var deleting = false
 
                 override fun before(events: List<VFileEvent>) {
-                    deleting = events.any { it is VFileDeleteEvent && followed(it.file) }
+                    deleting = events.any {
+                        it is VFileDeleteEvent && followed(it.file) && reshapes(it)
+                    }
                 }
 
                 override fun after(events: List<VFileEvent>) {
@@ -296,9 +300,7 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                             else -> !event.isFromSave && followed(event.file)
                         }
                     }
-                    // A file or a directory created, deleted, or moved can change any
-                    // module tree, and is reported alone, without the files in it.
-                    if (deleting || ours.any { it !is VFileContentChangeEvent }) {
+                    if (deleting || ours.any { it !is VFileContentChangeEvent && reshapes(it) }) {
                         modules.forget(null)
                         changed()
                         // A rename or move keeps the editor, under another URI.
@@ -346,6 +348,24 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
      */
     private fun followed(file: VirtualFile?) =
         inSources(project, file) || file != null && modules.knows(file.path)
+
+    /**
+     * Whether creating, deleting, or moving what `event` names can change any module tree: a `.rs`
+     * file, a file the trees read, or a directory, which is reported alone, without the files in
+     * it.
+     */
+    private fun reshapes(event: VFileEvent): Boolean {
+        val directory =
+            if (event is VFileCreateEvent) event.isDirectory else event.file?.isDirectory == true
+        val old =
+            when (event) {
+                is VFileMoveEvent -> event.oldPath
+                is VFilePropertyChangeEvent -> event.oldPath
+                else -> null
+            }
+        return directory ||
+            listOfNotNull(event.path, old).any { it.endsWith(".rs") || modules.knows(it) }
+    }
 
     /**
      * Hands on a burst once: one text for every caret of a multi-caret edit, one forget per file.
