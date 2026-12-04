@@ -178,8 +178,6 @@ impl Resolver<'_> {
                 generics,
             } => self.types_match((crate_index, 0), query, module(at), written, generics),
             Question::Same(left, left_path, right, right_path) => {
-                let last =
-                    |path: &syn::Path| path.segments.last().map(|segment| segment.ident.unraw());
                 let (left_crate, left_module) = left.map_or((crate_index, 0), module);
                 let (right_crate, right_module) = module(right);
                 let left_def = self.find(left_crate, left_module, left_path);
@@ -191,12 +189,7 @@ impl Resolver<'_> {
                 let right_def = self.find(right_crate, right_module, right_path);
                 // rustc has not checked a path written in the flow path.
                 let unchecked = left.is_none();
-                same_item(
-                    &left_def,
-                    unchecked,
-                    &right_def,
-                    last(left_path) == last(right_path),
-                )
+                same_item(&left_def, left_path, unchecked, &right_def, right_path)
             }
         })
     }

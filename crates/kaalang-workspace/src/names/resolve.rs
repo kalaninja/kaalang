@@ -258,8 +258,7 @@ impl<'a> Resolver<'a> {
                     .and_then(|identity| names.get(&identity.ident).cloned())
                     .unwrap_or(Def::Outside)
             };
-            let last = |path: &syn::Path| path.segments.last().map(|segment| segment.ident.unraw());
-            same_item(&def(left), true, &def(right), last(left) == last(right))
+            same_item(&def(left), left, true, &def(right), right)
         })
     }
 
@@ -634,16 +633,19 @@ struct Lookup {
     cyclic: bool,
 }
 
-/// Whether two resolved names name one item. A name `left` that rustc has not
-/// checked, as in a flow path, and that resolves to nothing names nothing. The
-/// source cannot tell what a name it cannot resolve is, nor which item outside
-/// the workspace a name is: there, `last_segments_match` decides.
+/// Whether the names `left_path` and `right_path`, resolved to `left` and
+/// `right`, name one item. A name `left_path` that rustc has not checked, as in
+/// a flow path, and that resolves to nothing names nothing. The source cannot
+/// tell what a name it cannot resolve is, nor which item outside the workspace
+/// a name is: there, the last segments of the paths decide.
 pub(super) fn same_item(
     left: &Def,
+    left_path: &syn::Path,
     unchecked: bool,
     right: &Def,
-    last_segments_match: bool,
+    right_path: &syn::Path,
 ) -> bool {
+    let last = |path: &syn::Path| path.segments.last().map(|segment| segment.ident.unraw());
     match (left, right) {
         (Def::Missing, _) if unchecked => false,
         (Def::Type(_), Def::Type(_))
@@ -651,7 +653,7 @@ pub(super) fn same_item(
         | (Def::Value(..), Def::Value(..)) => left == right,
         (Def::Outside, Def::Outside)
         | (Def::Missing | Def::Unknown(_), _)
-        | (_, Def::Missing | Def::Unknown(_)) => last_segments_match,
+        | (_, Def::Missing | Def::Unknown(_)) => last(left_path) == last(right_path),
         _ => false,
     }
 }
