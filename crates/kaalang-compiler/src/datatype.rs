@@ -13,7 +13,7 @@ use syn::{
 use crate::{
     conditional,
     configure::{cfg_attributes, is_cfg_attr, split_at_commas},
-    is_kaalang_attribute,
+    is_kaalang_attribute, names,
     parse::{annotation_name, description, literal_text, path_annotation_name},
 };
 
@@ -352,7 +352,7 @@ fn target_check(target: &Path, shadowing: &[Vec<Attribute>]) -> TokenStream {
     }
     let error = Error::new_spanned(target, TYPE_PARAMETER_TARGET).into_compile_error();
     let selection = conditional::select(
-        &Ident::new("__kaalang_relationship", Span::mixed_site()),
+        &names::relationship(),
         &import,
         &error,
         shadowing.iter().cloned(),

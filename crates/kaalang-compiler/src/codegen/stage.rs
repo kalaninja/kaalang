@@ -1,15 +1,11 @@
 //! Lowers locally verified stage plans into a bounded Rust dispatcher.
 
-use proc_macro2::{Ident, Span, TokenStream as TokenStream2};
+use proc_macro2::{Span, TokenStream as TokenStream2};
 use quote::{quote, quote_spanned};
-use syn::{ItemFn, Lifetime, Result};
+use syn::{ItemFn, Result};
 
 use super::{Bindings, block_body, input_bindings, parameters};
-use crate::{Analysis, ExecutionPlan, Flow, FlowKind};
-
-fn state_name() -> Ident {
-    Ident::new("__kaalang_state", Span::mixed_site())
-}
+use crate::{Analysis, ExecutionPlan, Flow, FlowKind, names};
 
 /// A balanced sum uses existing enum variants without introducing type names
 /// into authored scopes. The same path constructs and matches a stage payload.
@@ -30,8 +26,8 @@ fn variant(index: usize, count: usize, value: TokenStream2) -> TokenStream2 {
 }
 
 fn copy_value(value: &TokenStream2, span: Span) -> TokenStream2 {
-    let input = Ident::new("__kaalang_entry_value", Span::mixed_site().located_at(span));
-    let check = Ident::new("__kaalang_copy_entry", Span::mixed_site());
+    let input = names::entry_value(span);
+    let check = names::copy_entry();
     quote_spanned!(span=> {
         let #input = #value;
         {
@@ -39,14 +35,6 @@ fn copy_value(value: &TokenStream2, span: Span) -> TokenStream2 {
             #check(#input)
         }
     })
-}
-
-fn dispatch_label() -> Lifetime {
-    Lifetime::new("'__kaalang_dispatch", Span::mixed_site())
-}
-
-fn prepare_label() -> Lifetime {
-    Lifetime::new("'__kaalang_prepare", Span::mixed_site())
 }
 
 pub(super) fn transition(flow: &Flow, bindings: &Bindings, index: usize) -> TokenStream2 {
@@ -60,10 +48,10 @@ pub(super) fn transition(flow: &Flow, bindings: &Bindings, index: usize) -> Toke
         value
     };
     let destination = variant(target, bindings.stages, value);
-    let state = state_name();
+    let state = names::state();
     match &flow.kind {
         FlowKind::Preparation => {
-            let label = prepare_label();
+            let label = names::preparation();
             quote_spanned!(block.span=> {
                 #captures
                 let #state = #destination;
@@ -71,7 +59,7 @@ pub(super) fn transition(flow: &Flow, bindings: &Bindings, index: usize) -> Toke
             })
         }
         FlowKind::Stage { .. } => {
-            let label = dispatch_label();
+            let label = names::dispatch();
             quote_spanned!(block.span=> {
                 #captures
                 #state = #destination;
@@ -96,10 +84,7 @@ fn bindings(analysis: &Analysis, preparation: &Bindings, index: usize) -> Bindin
         {
             *value = outer.clone();
         } else if wire != "self" {
-            *value = Ident::new(
-                &format!("__kaalang_stage_{index}_{value}"),
-                Span::mixed_site().located_at(wire.span()),
-            );
+            *value = names::stage_wire(index, value, wire.span());
         }
     }
     bindings
@@ -125,8 +110,8 @@ pub(super) fn prepare(
     if index != *boundary {
         return body;
     }
-    let state = state_name();
-    let label = prepare_label();
+    let state = names::state();
+    let label = names::preparation();
     quote! {
         let mut #state = #label: { #body };
         #dispatcher
@@ -157,8 +142,8 @@ pub(super) fn expand(mut function: ItemFn, analysis: &Analysis, scope: Span) -> 
         );
     }
     let prologue = parameters::emit(&mut function, analysis, &prepared, scope);
-    let state = state_name();
-    let dispatch_label = dispatch_label();
+    let state = names::state();
+    let dispatch_label = names::dispatch();
     let order = crate::stage::visit_order(analysis, &analysis.stages);
     let arms = order.into_iter().map(|index| {
         let stage_analysis = &analysis.stages[index];
@@ -171,10 +156,7 @@ pub(super) fn expand(mut function: ItemFn, analysis: &Analysis, scope: Span) -> 
             &stage_analysis.analysis.execution_plan,
             &bindings,
         );
-        // Never targeted: inside a labeled block Rust rejects an unlabeled
-        // `break` or `continue`, so one that a macro in the stage body expands
-        // to cannot leave the dispatcher.
-        let arm_label = Lifetime::new("'__kaalang_stage_body", Span::mixed_site());
+        let arm_label = names::stage_body();
         quote!(#pattern => #arm_label: { #body })
     });
     let dispatcher = quote! {

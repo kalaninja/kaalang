@@ -118,13 +118,6 @@ pub struct Iteration {
     pub items: Expr,
 }
 
-impl Iteration {
-    /// The hygienic iterator a for cycle takes its items from.
-    pub(crate) fn iterator() -> Ident {
-        Ident::new("__kaalang_items", Span::mixed_site())
-    }
-}
-
 impl Block {
     /// The number of alternative control exits: a question's two answers, a
     /// choice's cases, or a cycle's declared outputs when it has several. A

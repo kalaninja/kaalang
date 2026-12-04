@@ -7,7 +7,7 @@ use quote::quote;
 use syn::{Attribute, Error, FnArg, Ident, ItemFn, Pat, PatIdent, ext::IdentExt};
 
 use super::Bindings;
-use crate::{Analysis, conditional, parse, resolve::UNKNOWN_INPUT};
+use crate::{Analysis, conditional, names, parse, resolve::UNKNOWN_INPUT};
 
 /// A wildcard parameter provides no wire. The receiver is its own wire: Rust
 /// forbids rebinding `self`, and no other spelling can reach it. A binding
@@ -66,7 +66,7 @@ pub(crate) fn emit(
         let (providers, capture) = (providers.as_ref()?, captures.get(name)?);
         let wire = bindings.wire(name);
         let error = Error::new(*capture, UNKNOWN_INPUT).into_compile_error();
-        let selector = Ident::new(&format!("{wire}_missing"), Span::mixed_site());
+        let selector = names::missing(wire);
         // The wire is an error unless a parameter providing it remains. It
         // binds ahead of the parameters' own bindings, which shadow it.
         Some(conditional::select(

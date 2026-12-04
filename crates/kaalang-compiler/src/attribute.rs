@@ -4,7 +4,7 @@ use proc_macro2::TokenStream;
 use quote::{ToTokens, quote};
 use syn::{AttrStyle, Attribute, Error, Item, Meta, Result};
 
-use crate::{configure, datatype, datatype::expand_type, expand, parse};
+use crate::{configure, datatype, datatype::expand_type, expand, names, parse};
 
 /// Whether `attribute` is kaalang's own: its path ends in `kaa`, as `#[kaa]`
 /// and `#[kaalang::kaa]` do.
@@ -61,7 +61,8 @@ pub fn expand_attribute(
             // rustc resolves the remaining attribute macros, and any of them
             // may be our macro under another name.
             let owner = defining_crate();
-            attrs.push(syn::parse_quote!(#[#owner::__kaa_applied]));
+            let applied = names::applied();
+            attrs.push(syn::parse_quote!(#[#owner::#applied]));
         }
     }
     match item {
@@ -97,7 +98,7 @@ pub(crate) fn already_applied(attributes: &[Attribute]) -> bool {
         let path = attr.path();
         path.segments.len() == 2
             && path.segments[0].ident == "$crate"
-            && path.segments[1].ident == "__kaa_applied"
+            && path.segments[1].ident == names::applied()
     })
 }
 
@@ -132,7 +133,7 @@ mod tests {
         expand_attribute(&quote!(), item, || quote!(::kaalang))
             .expect("the item expands")
             .to_string()
-            .contains("__kaa_applied")
+            .contains(&crate::names::applied().to_string())
     }
 
     #[test]

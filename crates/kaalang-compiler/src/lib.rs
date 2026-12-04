@@ -31,8 +31,7 @@ pub(crate) use self::{
     executions::Executions,
     model::{
         Branch, BranchSelection, CaptureDependency, CaptureId, ConvergenceGroup, Execution,
-        ExecutionOutcome, ExecutionPlan, Flow, FlowKind, Input, Iteration, Join, JoinTarget,
-        WireMerge,
+        ExecutionOutcome, ExecutionPlan, Flow, FlowKind, Input, Join, JoinTarget, WireMerge,
     },
 };
 
@@ -49,6 +48,7 @@ mod describe;
 mod executions;
 mod flows;
 mod model;
+mod names;
 mod parse;
 mod plan;
 mod resolve;

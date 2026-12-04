@@ -2,22 +2,13 @@
 
 use proc_macro2::{Ident, Span, TokenStream as TokenStream2};
 use quote::{quote, quote_spanned};
-use syn::Lifetime;
 
 use super::Bindings;
-use crate::{Flow, Join, JoinTarget};
-
-/// A verified yield names its destination directly, including enclosing joins.
-fn label(target: JoinTarget) -> Lifetime {
-    Lifetime::new(
-        &format!("'__kaalang_join_{}_{}", target.block, target.join),
-        Span::mixed_site(),
-    )
-}
+use crate::{Flow, Join, JoinTarget, names};
 
 /// Leaves the branch scope and hands its wires straight to the target binding.
 pub(super) fn yield_to(bindings: &Bindings, wires: &[Ident], target: JoinTarget) -> TokenStream2 {
-    let label = label(target);
+    let label = names::join(target);
     let wires = wires
         .iter()
         .map(|wire| bindings.wire_at(wire))
@@ -40,7 +31,7 @@ pub(crate) fn emit(
 ) -> TokenStream2 {
     let span = Span::mixed_site().located_at(flow.blocks[block].span);
     for (index, join) in joins.iter().enumerate() {
-        let label = label(JoinTarget { block, join: index });
+        let label = names::join(JoinTarget { block, join: index });
         let pattern = bindings.pattern(span, &join.wires);
         let continuation = super::flow(flow, &join.next, bindings);
         // A match arm supplies a coercion context: a bare labeled initializer

@@ -10,6 +10,7 @@ use syn::{Error, Result};
 use crate::{
     BlockKind,
     model::{Flow, FlowKind, Input},
+    names,
 };
 
 #[derive(Default)]
@@ -130,7 +131,7 @@ pub(crate) fn resolve(flow: &mut Flow) -> Result<()> {
                 if block.parent.is_none() && !shadows_entry {
                     return name.clone();
                 }
-                fresh(&name, &mut used, &mut serial)
+                names::scoped(&mut serial, name.span(), &mut used)
             });
             *output = key.clone();
             output.set_span(name.span());
@@ -179,16 +180,6 @@ fn derive_cycle_inputs(flow: &mut Flow) {
         .collect::<Vec<_>>();
     for (header, inputs) in derived {
         flow.blocks[header].inputs.extend(inputs);
-    }
-}
-
-fn fresh(name: &Ident, used: &mut BTreeSet<Ident>, serial: &mut usize) -> Ident {
-    loop {
-        let key = Ident::new(&format!("__kaalang_scoped_{serial}"), name.span());
-        *serial += 1;
-        if used.insert(key.clone()) {
-            return key;
-        }
     }
 }
 

@@ -6,12 +6,12 @@
 //! to be owned or borrow data that outlives the choice, and match bindings
 //! never reach downstream blocks.
 
-use proc_macro2::{Ident, Span, TokenStream as TokenStream2};
+use proc_macro2::TokenStream as TokenStream2;
 use quote::quote;
-use syn::{Expr, Lifetime};
+use syn::Expr;
 
 use super::{Bindings, input_bindings, join};
-use crate::{Block, Branch, Flow, Join, choice_match};
+use crate::{Block, Branch, Flow, Join, choice_match, names};
 
 /// Rebuilds the authored match, letting the caller decide what each arm
 /// evaluates to.
@@ -53,16 +53,10 @@ pub(crate) fn emit(
 ) -> TokenStream2 {
     let block = &flow.blocks[index];
     let cases = block.outputs.len();
-    // The hygienic binding that carries the selected case value out of its arm.
-    let value = Ident::new("__kaalang_case_value", Span::mixed_site());
-    let unreached = Ident::new("__kaalang_unreached", Span::mixed_site());
+    let value = names::case_value();
+    let unreached = names::unreached();
     let labels = (0..cases)
-        .map(|case| {
-            Lifetime::new(
-                &format!("'__kaalang_case_{index}_{case}"),
-                Span::mixed_site(),
-            )
-        })
+        .map(|case| names::choice_case(index, case))
         .collect::<Vec<_>>();
 
     // Each arm exits to its own binding, ending the match and input scopes

@@ -6,7 +6,7 @@ use proc_macro2::{Group, Ident, Span, TokenStream as TokenStream2, TokenTree};
 use quote::{ToTokens, quote, quote_spanned};
 use syn::{Expr, FnArg, ItemFn, Lifetime, Pat, Result, Stmt, ext::IdentExt, token::Mut};
 
-use crate::{Analysis, Block, BlockKind, Branch, ExecutionPlan, Flow, Input};
+use crate::{Analysis, Block, BlockKind, Branch, ExecutionPlan, Flow, Input, names};
 
 mod parameters;
 #[cfg(test)]
@@ -58,13 +58,7 @@ impl Bindings {
                     if wire == "self" {
                         wire.clone()
                     } else {
-                        let mut name = format!("__kaalang_wire_{index}");
-                        // Parameter bindings share generated hygiene. Reserve
-                        // their spellings before moving them into wire storage.
-                        while parameters.contains(&name) {
-                            name.push('_');
-                        }
-                        Ident::new(&name, Span::mixed_site().located_at(wire.span()))
+                        names::wire(index, wire.span(), |name| parameters.contains(name))
                     },
                 )
             })
@@ -75,12 +69,7 @@ impl Bindings {
         let gates = gates
             .iter()
             .enumerate()
-            .map(|(index, wire)| {
-                (
-                    wire.clone(),
-                    Ident::new(&format!("__kaalang_gate_{index}"), Span::mixed_site()),
-                )
-            })
+            .map(|(index, wire)| (wire.clone(), names::gate(index)))
             .collect();
         let mutable = analysis
             .flow
@@ -147,7 +136,7 @@ impl Bindings {
         let Some(gate) = self.gates.get(name) else {
             return TokenStream2::new();
         };
-        let check = Ident::new("__kaalang_same_type", Span::mixed_site());
+        let check = names::same_type();
         // Keep the helper item outside authored scopes: item names resolve at
         // the call site even under mixed-site hygiene, so a flow-level item
         // would be reachable from an authored body. The function marker carries
@@ -260,9 +249,9 @@ pub(crate) fn flow(flow: &Flow, plan: &ExecutionPlan, bindings: &Bindings) -> To
             // One output is the loop's own value; several leave by their own
             // result blocks.
             let label = if flow.blocks[*target].branch_count() > 0 {
-                cycle::exit_label(*target, flow.exported_output(*index))
+                names::cycle_exit(*target, flow.exported_output(*index))
             } else {
-                loop_label(*target, span)
+                names::cycle_loop(*target, span)
             };
             transfer(flow, bindings, *index, &quote_spanned!(span=> break #label))
         }
@@ -279,7 +268,7 @@ pub(crate) fn flow(flow: &Flow, plan: &ExecutionPlan, bindings: &Bindings) -> To
             let target = flow.blocks[*index]
                 .parent
                 .expect("a continue belongs to a cycle");
-            let label = loop_label(target, span);
+            let label = names::cycle_loop(target, span);
             transfer(
                 flow,
                 bindings,
@@ -337,13 +326,6 @@ pub(super) fn exits(
         };
     }
     dispatch
-}
-
-fn loop_label(index: usize, span: Span) -> Lifetime {
-    Lifetime::new(
-        &format!("'__kaalang_loop_{index}"),
-        Span::mixed_site().located_at(span),
-    )
 }
 
 /// Keeps a body's scope when a hoisted item can shadow a capture alias.

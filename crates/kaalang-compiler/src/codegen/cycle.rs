@@ -2,12 +2,11 @@
 //! result. A loop cycle's gate binds nothing; a for cycle's header captures
 //! bind only while its iterator is built.
 
-use proc_macro2::{Span, TokenStream};
+use proc_macro2::TokenStream;
 use quote::{ToTokens, quote_spanned};
-use syn::Lifetime;
 
-use super::{Bindings, input_bindings, loop_label};
-use crate::{Branch, ExecutionPlan, Flow, Iteration, Join};
+use super::{Bindings, input_bindings};
+use crate::{Branch, ExecutionPlan, Flow, Join, names};
 
 pub(super) fn emit(
     flow: &Flow,
@@ -19,12 +18,12 @@ pub(super) fn emit(
 ) -> TokenStream {
     let block = &flow.blocks[index];
     let body = super::flow(flow, body, bindings);
-    let label = loop_label(index, block.span);
+    let label = names::cycle_loop(index, block.span);
     let mut looped = quote_spanned! {block.span=>
         #label: loop { #body }
     };
     if let Some(iteration) = &block.iteration {
-        let iterator = Iteration::iterator();
+        let iterator = names::iterator();
         let captures = input_bindings(&block.inputs, bindings);
         let mut items = iteration.items.to_token_stream();
         if !captures.is_empty() {
@@ -41,7 +40,7 @@ pub(super) fn emit(
         // Several outputs each leave through their own labeled result block,
         // like the cases of a choice.
         let labels = (0..block.outputs.len())
-            .map(|output| exit_label(index, output))
+            .map(|output| names::cycle_exit(index, output))
             .collect::<Vec<_>>();
         let dispatch = super::exits(flow, bindings, index, &labels, branches, looped);
         return super::join::emit(flow, bindings, index, joins, dispatch);
@@ -57,12 +56,4 @@ pub(super) fn emit(
         #(#gates)*
         #next
     }
-}
-
-/// The labeled result block one output of a cycle with several outputs leaves by.
-pub(super) fn exit_label(index: usize, output: usize) -> Lifetime {
-    Lifetime::new(
-        &format!("'__kaalang_exit_{index}_{output}"),
-        Span::mixed_site(),
-    )
 }
