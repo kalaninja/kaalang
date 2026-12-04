@@ -29,11 +29,7 @@ impl ModuleFile {
     /// The directory the file's default submodules start in: its own, or
     /// `name/` beside a `name.rs`.
     pub(crate) fn directory(&self) -> ModuleDirectory {
-        let stem = self
-            .parts
-            .last()
-            .and_then(|file| file.strip_suffix(".rs"))
-            .filter(|_| !self.owns_directory);
+        let stem = self.parts.last().and_then(|file| file.strip_suffix(".rs"));
         ModuleDirectory::for_file(stem.unwrap_or(""), self.owns_directory)
     }
 }
