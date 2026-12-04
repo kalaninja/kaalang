@@ -175,3 +175,36 @@ fn specification(target: &str) -> bool {
 fn split(flags: &str) -> Vec<String> {
     flags.split_whitespace().map(str::to_owned).collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+
+    use super::Config;
+
+    /// The configuration of a single file in `project/.cargo`.
+    fn read(file: &str) -> Config {
+        Config(vec![(
+            PathBuf::from("project"),
+            file.parse().expect("the file parses"),
+        )])
+    }
+
+    #[test]
+    fn a_target_specification_path_starts_from_its_config_directory() {
+        let path = PathBuf::from("project").join("specs/board.json");
+        assert_eq!(
+            read("[build]\ntarget = \"specs/board.json\"\n").target(),
+            Ok(Some(path.display().to_string()))
+        );
+    }
+
+    #[test]
+    fn a_target_specification_takes_the_table_named_after_its_file() {
+        let config = read("[target.board]\nrustflags = [\"--cfg\", \"board\"]\n");
+        assert_eq!(
+            config.rustflags("project/specs/board.json", None),
+            ["--cfg", "board"]
+        );
+    }
+}
