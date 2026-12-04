@@ -7,8 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use kaalang_model::{
     Flow,
     geometry::{
-        Point, bundle_meetings, compatible, extents, on_segment, overlaps_itself, straighten,
-        turns_downward,
+        Point, bundle_meetings, compatible, contains, extents, on_segment, overlaps_itself,
+        straighten, turns_downward,
     },
     topology::{
         Connection, Cycle, Destination, ExitId, NodeId, Source, Topology, Vertex, may_share_run,
@@ -799,14 +799,17 @@ fn simple(
     if points.len() < 2 {
         return Err(format!("{what} has no corridor"));
     }
+    // Only a vertex within the polyline's extents can lie on a segment.
+    let bounds = extents(points);
+    let near = vertices
+        .iter()
+        .filter(|(vertex, p)| contains(bounds, (p.x, p.y, p.x, p.y)) && !joins.contains(vertex))
+        .collect::<Vec<_>>();
     for segment in points.windows(2) {
         if segment[0].x != segment[1].x && segment[0].y != segment[1].y {
             return Err(format!("{what} bends diagonally"));
         }
-        for &(vertex, point) in vertices {
-            if joins.contains(&vertex) {
-                continue;
-            }
+        for &&(vertex, point) in &near {
             if on_segment(point, segment) {
                 return Err(format!("{what} passes through {vertex:?}"));
             }
