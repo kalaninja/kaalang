@@ -310,20 +310,20 @@ impl Shape {
                 .into_iter()
                 .map(|block| {
                     let regions = super::regions::regions(flow, topology, reachable, block);
-                    let approaches =
-                        super::regions::continuations(topology, block, &regions.branches)
-                            .into_iter()
-                            .map(|(entry, first)| {
-                                let approaches = super::regions::first_branch_approaches(
-                                    topology,
-                                    &regions.branches,
-                                    block,
-                                    first,
-                                    entry,
-                                );
-                                (entry, approaches)
-                            })
-                            .collect();
+                    let approaches = regions
+                        .continuations
+                        .iter()
+                        .map(|(&entry, &first)| {
+                            let approaches = super::regions::first_branch_approaches(
+                                topology,
+                                &regions.branches,
+                                block,
+                                first,
+                                entry,
+                            );
+                            (entry, approaches)
+                        })
+                        .collect();
                     let mut reservations = Vec::new();
                     for (index, group) in regions.groups.iter().enumerate() {
                         for branch in regions.later_siblings(group) {

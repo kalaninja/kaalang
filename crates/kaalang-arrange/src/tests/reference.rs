@@ -311,8 +311,7 @@ impl<'a> Reference<'a> {
             for pair in branch_columns.windows(2) {
                 initial.before(pair[0], pair[1]);
             }
-            for (entry, first) in crate::regions::continuations(topology, block, &regions.branches)
-            {
+            for (&entry, &first) in &regions.continuations {
                 let approaches = crate::regions::first_branch_approaches(
                     topology,
                     &regions.branches,

@@ -113,11 +113,12 @@ fn branch_heads(topology: &Topology, flow: &Flow, block: usize, branch: usize) -
 
 /// Vertices dominated by this brancher but not shared by every branch.
 /// Includes partial merges; excludes full convergence and enclosing continuations.
-pub(super) fn footprint_vertices(
+fn footprint_vertices(
     flow: &Flow,
     topology: &Topology,
     block: usize,
     branches: &[BTreeSet<Vertex>],
+    bypassing: &BTreeSet<Vertex>,
 ) -> BTreeSet<Vertex> {
     let mut owned = BTreeSet::new();
     for set in branches {
@@ -134,7 +135,6 @@ pub(super) fn footprint_vertices(
         })
         .reduce(|common, set| common.intersection(&set).copied().collect())
         .unwrap_or_default();
-    let bypassing = bypassing(topology, Vertex::Node(NodeId::Block(block)));
     owned
         .difference(&converged)
         .copied()
@@ -181,6 +181,8 @@ pub(super) struct Regions {
     /// What the selection draws: dominated by it, not shared by every branch.
     pub(super) own: BTreeSet<Vertex>,
     pub(super) groups: Vec<Group>,
+    /// Shared continuations, each with its group's first branch.
+    pub(super) continuations: BTreeMap<Vertex, usize>,
 }
 
 impl Regions {
@@ -230,9 +232,11 @@ pub(super) fn regions(
     block: usize,
 ) -> Regions {
     let branches = branch_sets(topology, flow, reachable, block);
-    let own = footprint_vertices(flow, topology, block, &branches);
+    let bypassing = bypassing(topology, Vertex::Node(NodeId::Block(block)));
+    let own = footprint_vertices(flow, topology, block, &branches, &bypassing);
     Regions {
         groups: groups(&branches, &own),
+        continuations: continuations(&branches, &bypassing),
         branches,
         own,
     }
@@ -241,12 +245,10 @@ pub(super) fn regions(
 /// Shared computational continuations, paired with each group's first branch.
 /// Their incoming exits determine the current column, including any intervening
 /// nested selection. Wider, enclosing continuations are excluded.
-pub(super) fn continuations(
-    topology: &Topology,
-    block: usize,
+fn continuations(
     branches: &[BTreeSet<Vertex>],
+    bypassing: &BTreeSet<Vertex>,
 ) -> BTreeMap<Vertex, usize> {
-    let bypassing = bypassing(topology, Vertex::Node(NodeId::Block(block)));
     let mut members = BTreeMap::<Vertex, Vec<usize>>::new();
     for (branch, vertices) in branches.iter().enumerate() {
         for &vertex in vertices {
