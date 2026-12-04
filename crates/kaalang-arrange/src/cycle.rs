@@ -17,14 +17,12 @@ use super::{
 /// Body columns, independent of ranks: vertices below the tail still count.
 /// Nested back edges occupy lanes, checked separately by `nested_back_edges`.
 pub(super) fn body_columns(
-    topology: &Topology,
     arrangement: &Arrangement,
-    header: usize,
+    vertices: &BTreeSet<Vertex>,
 ) -> BTreeSet<i32> {
-    topology
-        .body_vertices(header)
-        .into_iter()
-        .map(|vertex| arrangement.column[&vertex])
+    vertices
+        .iter()
+        .map(|vertex| arrangement.column[vertex])
         .collect()
 }
 
@@ -136,7 +134,8 @@ pub(super) fn contours(
     for index in (0..topology.cycles.len()).rev() {
         let header = topology.cycles[index].header;
         let side = sides[index];
-        let body = body_columns(topology, arrangement, header);
+        let vertices = topology.body_vertices(header);
+        let body = body_columns(arrangement, &vertices);
         let nested = nested_back_edges(flow, topology, &grid, header, &chosen);
         let outermost = |columns: &BTreeSet<i32>| {
             match side {
@@ -164,7 +163,7 @@ pub(super) fn contours(
             // A route between two body vertices may run beyond every one of
             // them, down a branch column, where every lane nearer the body
             // crosses it.
-            let routed = routed_columns(topology, arrangement, header, &body);
+            let routed = routed_columns(topology, arrangement, &vertices, &body);
             if outermost(&routed) == outermost(&body) {
                 return Err(blocked);
             }
@@ -183,10 +182,9 @@ pub(super) fn contours(
 fn routed_columns(
     topology: &Topology,
     arrangement: &Arrangement,
-    header: usize,
+    vertices: &BTreeSet<Vertex>,
     body: &BTreeSet<i32>,
 ) -> BTreeSet<i32> {
-    let vertices = topology.body_vertices(header);
     let mut columns = body.clone();
     for (connection, route) in topology.connections.iter().zip(&arrangement.routes) {
         if vertices.contains(&Vertex::from(connection.source))

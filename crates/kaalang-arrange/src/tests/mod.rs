@@ -724,7 +724,8 @@ fn body_columns_do_not_shrink_when_a_body_vertex_moves_below_the_tail() {
     placed
         .rank
         .insert(vertex, placed.rank[&Vertex::Junction(cycle.tail)] + 1);
-    assert!(super::cycle::body_columns(&model.topology, &placed, cycle.header).contains(&column));
+    let body = model.topology.body_vertices(cycle.header);
+    assert!(super::cycle::body_columns(&placed, &body).contains(&column));
 }
 
 #[test]

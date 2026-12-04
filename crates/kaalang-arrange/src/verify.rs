@@ -275,9 +275,12 @@ pub(super) fn arrangement_with_shape(
     geometry_after_choice(flow, topology, arrangement, shape, |_| Ok(()))
 }
 
-/// Branch regions, computed once and reused across arrangement checks.
+/// Branch regions and cycle bodies, computed once and reused across
+/// arrangement checks.
 pub(super) struct Shape {
     branchers: Vec<Brancher>,
+    /// The vertices of each cycle's body, in [`Topology::cycles`] order.
+    bodies: Vec<BTreeSet<Vertex>>,
 }
 
 /// One selection's regions, with the continuation entries it owns and the
@@ -339,6 +342,11 @@ impl Shape {
                         reservations,
                     }
                 })
+                .collect(),
+            bodies: topology
+                .cycles
+                .iter()
+                .map(|cycle| topology.body_vertices(cycle.header))
                 .collect(),
         }
     }
@@ -421,7 +429,7 @@ fn geometry_after_choice(
     };
     additional(&geometry)?;
     routes(topology, &geometry)?;
-    back_edges(flow, topology, arrangement, &grid, &geometry)?;
+    back_edges(flow, topology, arrangement, &grid, &geometry, shape)?;
     branch_columns(flow, arrangement, shape)
 }
 
@@ -880,13 +888,14 @@ fn back_edges(
     arrangement: &Arrangement,
     grid: &Grid,
     geometry: &ArrangementGeometry,
+    shape: &Shape,
 ) -> Result<(), String> {
     let lines = &geometry.connections;
     let back_edges = &geometry.back_edges;
     let mut drawn: Vec<&Vec<Point>> = Vec::new();
     for (index, cycle) in topology.cycles.iter().enumerate() {
         let contour = arrangement.contours[index];
-        let body = super::cycle::body_columns(topology, arrangement, cycle.header);
+        let body = super::cycle::body_columns(arrangement, &shape.bodies[index]);
         let end = flow.blocks[cycle.header]
             .cycle_end
             .expect("a cycle owns a body");
