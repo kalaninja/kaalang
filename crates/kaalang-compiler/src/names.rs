@@ -29,6 +29,13 @@ pub(crate) fn cycle_loop(index: usize, at: Span) -> Lifetime {
     label(format_args!("loop_{index}"), at)
 }
 
+/// The block around the body of the cycle at `index`. Nothing targets it:
+/// inside a labeled block Rust rejects an unlabeled `break` or `continue`, so
+/// one that a macro in the body expands to cannot leave the cycle.
+pub(crate) fn cycle_body(index: usize, at: Span) -> Lifetime {
+    label(format_args!("cycle_body_{index}"), at)
+}
+
 /// The result block that output `output` of the cycle at `index` leaves by,
 /// when the cycle has several outputs.
 pub(crate) fn cycle_exit(index: usize, output: usize) -> Lifetime {
@@ -60,9 +67,8 @@ pub(crate) fn dispatch() -> Lifetime {
     label("dispatch", Span::call_site())
 }
 
-/// The block around a stage's body. Nothing targets it: inside a labeled block
-/// Rust rejects an unlabeled `break` or `continue`, so one that a macro in the
-/// body expands to cannot leave the dispatcher.
+/// The block around a stage's body, which nothing targets, so that, as with
+/// `cycle_body`, a macro's `break` or `continue` cannot leave the dispatcher.
 pub(crate) fn stage_body() -> Lifetime {
     label("stage_body", Span::call_site())
 }

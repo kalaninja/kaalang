@@ -18,9 +18,10 @@ pub(super) fn emit(
 ) -> TokenStream {
     let block = &flow.blocks[index];
     let body = super::flow(flow, body, bindings);
-    let label = names::cycle_loop(index, block.span);
+    let loop_label = names::cycle_loop(index, block.span);
+    let body_label = names::cycle_body(index, block.span);
     let mut looped = quote_spanned! {block.span=>
-        #label: loop { #body }
+        #loop_label: loop { #body_label: { #body } }
     };
     if let Some(iteration) = &block.iteration {
         let iterator = names::iterator();
