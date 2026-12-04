@@ -386,24 +386,17 @@ pub enum Vertex {
     Junction(usize),
 }
 
-impl Source {
-    /// Whether two sources are side exits of one node, which leave it along
-    /// one row.
-    #[must_use]
-    pub fn is_side_exit_beside(self, other: Self) -> bool {
-        matches!((self, other), (Self::Exit(left), Self::Exit(right))
-            if left.node == right.node
-                && left.branch.is_some_and(|branch| branch > 0)
-                && right.branch.is_some_and(|branch| branch > 0))
-    }
-}
-
 /// Whether the routes of two connections may share a run, and split or join
 /// where they touch: they leave one exit, reach one destination, or leave side
 /// exits of one node, which fan out along one row.
 #[must_use]
 pub fn may_share_run(left: (Source, Destination), right: (Source, Destination)) -> bool {
-    left.0 == right.0 || left.1 == right.1 || left.0.is_side_exit_beside(right.0)
+    left.0 == right.0
+        || left.1 == right.1
+        || matches!((left.0, right.0), (Source::Exit(one), Source::Exit(other))
+            if one.node == other.node
+                && one.branch.is_some_and(|branch| branch > 0)
+                && other.branch.is_some_and(|branch| branch > 0))
 }
 
 impl From<Source> for Vertex {

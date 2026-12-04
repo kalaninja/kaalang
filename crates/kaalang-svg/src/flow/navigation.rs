@@ -119,7 +119,7 @@ fn push_ribbons(
                 named
                     .entry(producer)
                     .or_insert_with(|| RibbonWire {
-                        name: flow.wire_name(flow.wire(producer)),
+                        name: flow.wire_name(producer),
                         binding: places.bindings[&producer].clone(),
                     })
                     .clone()

@@ -149,9 +149,6 @@ pub fn overlaps_itself(points: &[Point]) -> bool {
 pub fn straighten(points: Vec<Point>) -> Vec<Point> {
     let mut straight: Vec<Point> = Vec::with_capacity(points.len());
     for point in points {
-        if straight.last() == Some(&point) {
-            continue;
-        }
         while straight.len() >= 2 {
             let previous = straight[straight.len() - 2];
             let last = straight[straight.len() - 1];
@@ -163,7 +160,9 @@ pub fn straighten(points: Vec<Point>) -> Vec<Point> {
                 break;
             }
         }
-        straight.push(point);
+        if straight.last() != Some(&point) {
+            straight.push(point);
+        }
     }
     straight
 }
@@ -179,4 +178,18 @@ pub fn turns_downward(points: &[Point]) -> bool {
         .windows(2)
         .any(|segment| segment[0].x != segment[1].x && segment[0].y > points[0].y)
         && points[points.len() - 2].y != points[points.len() - 1].y
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Point, straighten};
+
+    #[test]
+    fn a_run_doubling_back_onto_a_kept_point_leaves_no_repeat() {
+        let point = |x, y| Point { x, y };
+        assert_eq!(
+            straighten(vec![point(0, 0), point(5, 0), point(0, 0)]),
+            [point(0, 0)]
+        );
+    }
 }
