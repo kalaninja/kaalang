@@ -276,23 +276,23 @@ pub(super) fn arrangement_with_shape(
 }
 
 /// Branch regions and cycle bodies, computed once and reused across
-/// arrangement checks.
+/// arrangement checks. The sweep derives its static column rules from them.
 pub(super) struct Shape {
-    branchers: Vec<Brancher>,
+    pub(super) branchers: Vec<Brancher>,
     /// The vertices of each cycle's body, in [`Topology::cycles`] order.
-    bodies: Vec<BTreeSet<Vertex>>,
+    pub(super) bodies: Vec<BTreeSet<Vertex>>,
 }
 
 /// One selection's regions, with the continuation entries it owns and the
 /// first-branch exits each of them is approached from.
-struct Brancher {
-    block: usize,
+pub(super) struct Brancher {
+    pub(super) block: usize,
     regions: super::regions::Regions,
-    continuations: Vec<(Vertex, BTreeSet<ExitId>)>,
+    pub(super) approaches: Vec<(Vertex, BTreeSet<ExitId>)>,
     /// Per convergence group and later sibling branch, what the group reserves
     /// and what that branch draws outside it. Only the columns these land in
     /// depend on a candidate.
-    reservations: Vec<(usize, usize, Vec<Vertex>, Vec<Vertex>)>,
+    pub(super) reservations: Vec<(usize, usize, Vec<Vertex>, Vec<Vertex>)>,
 }
 
 impl Shape {
@@ -310,7 +310,7 @@ impl Shape {
                 .into_iter()
                 .map(|block| {
                     let regions = super::regions::regions(flow, topology, reachable, block);
-                    let continuations =
+                    let approaches =
                         super::regions::continuations(topology, block, &regions.branches)
                             .into_iter()
                             .map(|(entry, first)| {
@@ -338,7 +338,7 @@ impl Shape {
                     Brancher {
                         block,
                         regions,
-                        continuations,
+                        approaches,
                         reservations,
                     }
                 })
@@ -719,7 +719,7 @@ fn branch_columns(flow: &Flow, arrangement: &Arrangement, shape: &Shape) -> Resu
                 block + 1
             ));
         }
-        for (entry, approaches) in &brancher.continuations {
+        for (entry, approaches) in &brancher.approaches {
             let entry = *entry;
             let column = approaches
                 .iter()

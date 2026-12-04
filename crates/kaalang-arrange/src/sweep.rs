@@ -12,7 +12,9 @@ use kaalang_model::{
     topology::{Connection, ExitId, NodeId, Source, Topology, Vertex},
 };
 
-use super::{Arrangement, Contour, Refusal, Route, Run, RunLine, Side, close_paths, index_of};
+use super::{
+    Arrangement, Contour, Refusal, Route, Run, RunLine, Side, close_paths, index_of, verify::Shape,
+};
 
 const MEMO_CACHE_BYTES: usize = 64 * 1024 * 1024;
 /// Estimated tree-node and allocation overhead beyond the key payload.
@@ -186,18 +188,19 @@ fn serial_identities(
 
 type Minimum = (usize, Vec<usize>);
 
+/// Column rules of the branch regions the checks derived.
 fn branch_rules(
     flow: &Flow,
     topology: &Topology,
+    shape: &Shape,
     raw_exits: &BTreeMap<ExitId, usize>,
     parent: &mut [usize],
 ) -> (Vec<(usize, usize)>, Vec<Minimum>) {
     let index = |v| index_of(topology, v);
-    let reachable = super::regions::reachable(topology);
     let mut inequalities = Vec::new();
     let mut minima = Vec::new();
-    for block in super::regions::branchers(flow, topology) {
-        let regions = super::regions::regions(flow, topology, &reachable, block);
+    for brancher in &shape.branchers {
+        let block = brancher.block;
         let starts = (0..flow.blocks[block].branches)
             .map(|branch| {
                 if flow.blocks[block].kind == BlockKind::Choice {
@@ -215,35 +218,27 @@ fn branch_rules(
             .collect::<Vec<_>>();
         unite(parent, index(Vertex::Node(NodeId::Block(block))), starts[0]);
         inequalities.extend(starts.windows(2).map(|pair| (pair[0], pair[1])));
-        for (entry, first) in super::regions::continuations(topology, block, &regions.branches) {
-            let approaches = super::regions::first_branch_approaches(
-                topology,
-                &regions.branches,
-                block,
-                first,
-                entry,
-            )
-            .into_iter()
-            .map(|exit| raw_exits[&exit])
-            .collect::<BTreeSet<_>>();
+        for (entry, approaches) in &brancher.approaches {
+            let approaches = approaches
+                .iter()
+                .map(|exit| raw_exits[exit])
+                .collect::<BTreeSet<_>>();
             if approaches.len() == 1 {
                 unite(
                     parent,
-                    index(entry),
+                    index(*entry),
                     *approaches.first().expect(
                         "projected topology contains the required vertex or cycle endpoint",
                     ),
                 );
             } else {
-                minima.push((index(entry), approaches.into_iter().collect::<Vec<_>>()));
+                minima.push((index(*entry), approaches.into_iter().collect::<Vec<_>>()));
             }
         }
-        for group in &regions.groups {
-            for branch in regions.later_siblings(group) {
-                for inside in regions.reserved(group, branch) {
-                    for outside in regions.outside(group, branch) {
-                        inequalities.push((index(inside), index(outside)));
-                    }
+        for (_, _, outside, reserved) in &brancher.reservations {
+            for &inside in reserved {
+                for &outside in outside {
+                    inequalities.push((index(inside), index(outside)));
                 }
             }
         }
@@ -262,7 +257,7 @@ fn branch_rules(
 
 impl Columns {
     #[allow(clippy::too_many_lines)] // Unifies column identities, then orders them by the static constraints.
-    fn of(flow: &Flow, topology: &Topology, flexible: bool) -> Option<Self> {
+    fn of(flow: &Flow, topology: &Topology, shape: &Shape, flexible: bool) -> Option<Self> {
         let index = |vertex| index_of(topology, vertex);
         let n = topology.vertices.len();
         let raw_exits = topology
@@ -284,7 +279,7 @@ impl Columns {
             }
         }
         serial_identities(topology, &raw_exits, &mut parent);
-        let (inequalities, minima) = branch_rules(flow, topology, &raw_exits, &mut parent);
+        let (inequalities, minima) = branch_rules(flow, topology, shape, &raw_exits, &mut parent);
         let mut ids = BTreeMap::new();
         let groups = (0..parent.len())
             .map(|i| {
@@ -334,15 +329,14 @@ impl Columns {
         let bodies = topology
             .cycles
             .iter()
-            .map(|cycle| {
+            .zip(&shape.bodies)
+            .map(|(cycle, body)| {
                 let end = flow.blocks[cycle.header]
                     .cycle_end
                     .expect("projected topology contains the required vertex or cycle endpoint");
                 std::array::from_fn(|side| {
-                    topology
-                        .body_vertices(cycle.header)
-                        .into_iter()
-                        .map(|vertex| groups[index(vertex)])
+                    body.iter()
+                        .map(|&vertex| groups[index(vertex)])
                         .chain(
                             topology
                                 .cycles
@@ -418,7 +412,7 @@ pub(super) fn search(flow: &Flow, topology: &Topology) -> Result<Arrangement, Re
     };
     match decide(&sweep) {
         Err(Refusal::Impossible { .. }) => {
-            sweep.columns = Columns::of(flow, topology, true)
+            sweep.columns = Columns::of(flow, topology, &sweep.checks.shape, true)
                 .expect("separating back edge bounds cannot contradict the static constraints");
             decide(&sweep)
         }
@@ -539,13 +533,15 @@ impl<'a> Sweep<'a> {
         });
         let mut events = super::choice::events(topology);
         super::stage::events(topology, &mut events);
+        let checks = super::ArrangementChecks::new(flow, topology);
+        let columns = Columns::of(flow, topology, &checks.shape, flexible)?;
         Some(Self {
             visit_order,
             events,
             flow,
             topology,
-            checks: super::ArrangementChecks::new(flow, topology),
-            columns: Columns::of(flow, topology, flexible)?,
+            checks,
+            columns,
             arrivals,
             predecessors: predecessors
                 .into_iter()
