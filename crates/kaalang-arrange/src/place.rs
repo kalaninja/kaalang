@@ -323,8 +323,11 @@ fn arrives_from(
     }
 }
 
-pub(super) fn footprints(topology: &Topology, flow: &Flow) -> Footprints {
-    let reachable = super::regions::reachable(topology);
+pub(super) fn footprints(
+    topology: &Topology,
+    flow: &Flow,
+    reachable: &BTreeMap<Vertex, BTreeSet<Vertex>>,
+) -> Footprints {
     let mut footprints = Footprints {
         offsets: BTreeMap::new(),
         width: BTreeMap::new(),
@@ -334,7 +337,7 @@ pub(super) fn footprints(topology: &Topology, flow: &Flow) -> Footprints {
     let mut ordered = super::regions::branchers(flow, topology);
     ordered.sort_by_key(|&block| reachable[&Vertex::Node(NodeId::Block(block))].len());
     for block in ordered {
-        let branches = super::regions::branch_sets(topology, flow, &reachable, block);
+        let branches = super::regions::branch_sets(topology, flow, reachable, block);
         let mut members = BTreeMap::<Vertex, Vec<usize>>::new();
         for (branch, set) in branches.iter().enumerate() {
             for &vertex in set {
@@ -355,7 +358,7 @@ pub(super) fn footprints(topology: &Topology, flow: &Flow) -> Footprints {
             // the next case, rather than only widening the enclosing brancher.
             for (members, set) in &groups {
                 if members.last() == Some(&branch) {
-                    width = width.max(offsets[members[0]] + width_of(set, &reachable, &footprints));
+                    width = width.max(offsets[members[0]] + width_of(set, reachable, &footprints));
                 }
             }
         }

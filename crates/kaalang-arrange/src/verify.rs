@@ -2,7 +2,7 @@
 //! on an abstract grid and checking diagram geometry. Rejecting a candidate
 //! says nothing about whether another arrangement exists.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use kaalang_model::{
     Flow,
@@ -294,12 +294,19 @@ struct Brancher {
 
 impl Shape {
     pub(super) fn of(flow: &Flow, topology: &Topology) -> Self {
-        let reachable = super::regions::reachable(topology);
+        Self::with(flow, topology, &super::regions::reachable(topology))
+    }
+
+    pub(super) fn with(
+        flow: &Flow,
+        topology: &Topology,
+        reachable: &BTreeMap<Vertex, BTreeSet<Vertex>>,
+    ) -> Self {
         Self {
             branchers: super::regions::branchers(flow, topology)
                 .into_iter()
                 .map(|block| {
-                    let regions = super::regions::regions(flow, topology, &reachable, block);
+                    let regions = super::regions::regions(flow, topology, reachable, block);
                     let continuations =
                         super::regions::continuations(topology, block, &regions.branches)
                             .into_iter()

@@ -260,11 +260,19 @@ enum Preferred {
 /// May panic if the inputs are not corresponding analyzed parts of one valid
 /// flow, for example if the implicit end block or referenced vertices are absent.
 pub fn construct(flow: &Flow, topology: &Topology) -> Result<Arrangement, Refusal> {
-    match preferred(flow, topology) {
-        Ok(arrangement) => match ArrangementChecks::new(flow, topology).verify(&arrangement) {
-            Ok(()) => return Ok(arrangement),
-            Err(reason) => disagreed(&reason),
-        },
+    let reachable = regions::reachable(topology);
+    match preferred(flow, topology, &reachable) {
+        Ok(arrangement) => {
+            let checks = ArrangementChecks {
+                flow,
+                topology,
+                shape: verify::Shape::with(flow, topology, &reachable),
+            };
+            match checks.verify(&arrangement) {
+                Ok(()) => return Ok(arrangement),
+                Err(reason) => disagreed(&reason),
+            }
+        }
         Err(Preferred::Inconsistent(reason)) => return Err(Refusal::Internal(reason)),
         Err(Preferred::Exhausted) => {}
     }
@@ -282,9 +290,13 @@ fn disagreed(reason: &str) {
 
 /// Conflict-guided search of the preferred shapes. Inconsistency indicates a
 /// projection defect.
-fn preferred(flow: &Flow, topology: &Topology) -> Result<Arrangement, Preferred> {
+fn preferred(
+    flow: &Flow,
+    topology: &Topology,
+    reachable: &BTreeMap<Vertex, BTreeSet<Vertex>>,
+) -> Result<Arrangement, Preferred> {
     // Branch widths depend on topology, not the ranks or contours tried below.
-    let footprints = place::footprints(topology, flow);
+    let footprints = place::footprints(topology, flow, reachable);
     let tails = topology
         .cycles
         .iter()
