@@ -35,7 +35,7 @@ impl ModuleFile {
 }
 
 /// The directory Rust searches from a file or an inline module within it.
-#[derive(Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct ModuleDirectory {
     parts: Vec<String>,
     /// At file scope an explicit path starts in the file's parent directory.
