@@ -159,11 +159,12 @@ relationship to `Payload` needs its own `refer(Payload, ...)` on another field.
 
 ### 2.5 The `kaa` namespace
 
-The attribute is `#[kaa]`, or `#[kaalang::kaa]` through the crate path, and each
-annotation is written under its path: `#[kaa::value(...)]`,
-`#[kaa::refer(...)]`, `#[kaa::case(...)]`. This RFC names an annotation by its
-last segment, so `value` means `#[kaa::value(...)]`. The language keeps its
-name; the attribute is short because a flow repeats it on every block.
+The attribute's path ends in `kaa`: `#[kaa]`, `#[kaalang::kaa]`, or one through
+a re-export, such as `#[facade::kaa]`. Each annotation is written under `kaa::`:
+`#[kaa::value(...)]`, `#[kaa::refer(...)]`, `#[kaa::case(...)]`. This RFC names
+an annotation by its last segment, so `value` means `#[kaa::value(...)]`. The
+language keeps its name; the attribute is short because a flow repeats it on
+every block.
 
 A type's fields and variants also carry the helper attributes of every derive on
 that type, and those take short common names: `#[derive(clap::ValueEnum)]` reads
