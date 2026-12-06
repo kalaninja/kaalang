@@ -48,7 +48,6 @@ import com.intellij.openapi.vfs.newvfs.events.VFileDeleteEvent
 import com.intellij.openapi.vfs.newvfs.events.VFileEvent
 import com.intellij.openapi.vfs.newvfs.events.VFileMoveEvent
 import com.intellij.openapi.vfs.newvfs.events.VFilePropertyChangeEvent
-import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
 import com.intellij.ui.jcef.JBCefBrowser
@@ -525,24 +524,26 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
         val captures = message["captures"]?.let(::ints).orEmpty()
         // An edit while the go-to waits for indexing moves what `offset` points at.
         val stamp = document.modificationStamp
-        ReadAction.nonBlocking<List<PsiElement>> {
+        ReadAction.nonBlocking<List<Choice>> {
                 logFailure(emptyList()) {
                     val psi = psiFile(project, file) ?: return@nonBlocking emptyList()
-                    if (definition) definitions(psi, offset)
-                    else typeDeclarations(psi, offset, captures, message["name"]?.asText())
+                    choices(
+                        if (definition) definitions(psi, offset)
+                        else typeDeclarations(psi, offset, captures, message["name"]?.asText()),
+                    )
                 }
             }
             .inSmartMode(project)
             .withDocumentsCommitted(project)
             .expireWith(this)
-            .finishOnUiThread(ModalityState.defaultModalityState()) { targets ->
+            .finishOnUiThread(ModalityState.defaultModalityState()) { found ->
                 if (click != clicks || document.modificationStamp != stamp) {
                     return@finishOnUiThread
                 }
                 val none = if (definition) "No definition found." else "No type definition found."
                 open(
                     project,
-                    targets.filter { it.isValid },
+                    found.filter { it.file.isValid },
                     source?.takeUnless { it.isDisposed },
                     none,
                 )

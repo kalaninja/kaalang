@@ -45,20 +45,23 @@ fun select(project: Project, file: VirtualFile, start: Int, end: Int) =
     }
 
 /**
- * A target as a choice lists it: a list of PSI elements would hand one to the platform's data
- * context on the UI thread, which the platform reports as an error.
+ * A target as a choice lists it, read off the UI thread with the targets: a list of PSI elements
+ * would hand one to the platform's data context on the UI thread, which the platform reports as an
+ * error, and a presentation can read the index, which would block that thread.
  */
-private class Choice(val text: String, val file: VirtualFile, val offset: Int)
+class Choice(val text: String, val file: VirtualFile, val offset: Int)
 
-/** Opens `targets`, offering a choice when there are several, or says that none was found. */
-fun open(project: Project, targets: List<PsiElement>, editor: Editor?, none: String) {
-    val choices = targets.mapNotNull { target ->
-        val file = target.containingFile?.virtualFile ?: return@mapNotNull null
-        val text =
-            (target as? NavigationItem)?.presentation?.presentableText
-                ?: target.text.lineSequence().first()
-        Choice(text, file, target.textOffset)
-    }
+/** The choices `targets` offer, read under the read action that found them. */
+fun choices(targets: List<PsiElement>): List<Choice> = targets.mapNotNull { target ->
+    val file = target.containingFile?.virtualFile ?: return@mapNotNull null
+    val text =
+        (target as? NavigationItem)?.presentation?.presentableText
+            ?: target.text.lineSequence().first()
+    Choice(text, file, target.textOffset)
+}
+
+/** Opens `choices`, offering a choice when there are several, or says that none was found. */
+fun open(project: Project, choices: List<Choice>, editor: Editor?, none: String) {
     fun go(choice: Choice) =
         navigation(project) {
             PsiNavigationSupport.getInstance()
