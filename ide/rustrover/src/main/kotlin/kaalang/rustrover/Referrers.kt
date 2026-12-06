@@ -66,7 +66,7 @@ fun referrers(
     reading(canonical(focusFile.path), focusRoot)?.get("place")?.let {
         answer.withObject("focus").set<JsonNode>("place", it)
     }
-    for (path in tree["referring"].orEmpty().map { it.asText() }) {
+    for (path in tree["referring"]?.map { it.asText() }.orEmpty()) {
         if (!current()) return null
         val (file, text, root) =
             smartRead<Triple<VirtualFile, String, String?>?>(project) {
@@ -99,8 +99,6 @@ fun referrers(
     }
     return answer
 }
-
-private fun JsonNode?.orEmpty(): List<JsonNode> = this?.toList().orEmpty()
 
 /**
  * The file at the real `path` as the project spells it. The module trees walk real paths, while a
