@@ -18,6 +18,23 @@ run=(
   --env RUST_BACKTRACE
   --env RUST_LOG
 )
+# Publishing credentials reach only the release image, never the dependencies'
+# build scripts and proc macros the other images run. They pass through when
+# set: registry tokens, the RustRover plugin's signing key, which its Gradle
+# plugin reads itself, and the GitHub Actions variables trusted publishing reads.
+if [[ "${image}" == kaalang-release ]]; then
+  run+=(
+    --env CARGO_REGISTRY_TOKEN
+    --env OVSX_PAT
+    --env PUBLISH_TOKEN
+    --env CERTIFICATE_CHAIN
+    --env PRIVATE_KEY
+    --env PRIVATE_KEY_PASSWORD
+    --env GITHUB_ACTIONS
+    --env ACTIONS_ID_TOKEN_REQUEST_URL
+    --env ACTIONS_ID_TOKEN_REQUEST_TOKEN
+  )
+fi
 # A server publishes its port on the loopback interface only.
 if [[ -n "${TOOLING_PORT:-}" ]]; then
   run+=(--publish "127.0.0.1:${TOOLING_PORT}:${TOOLING_PORT}")

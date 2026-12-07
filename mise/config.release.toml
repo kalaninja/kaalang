@@ -1,0 +1,5 @@
+# The publishing tools, selected by `release` in MISE_ENV: the VS Code
+# Marketplace's and Open VSX's.
+[tools]
+"npm:@vscode/vsce" = "4.1.1"
+"npm:ovsx" = "1.4.0"

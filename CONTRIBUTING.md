@@ -127,11 +127,10 @@ and `package-lock.json`, or in `ide/rustrover/build.gradle.kts`. The root
    compare links at its end updated.
 2. Run `just release package`, then commit the version and the date: the
    publishing recipes refuse an uncommitted tree.
-3. Run `just release publish-dry-run`, then `just release publish`.
-4. To resume a partial release, publish one crate at a time with
-   `just release publish-crate <crate>`, in dependency order: `kaalang-model`,
-   `kaalang-arrange`, `kaalang-compiler`, `kaalang-macros`, `kaalang-render`,
-   `kaalang-svg`, `kaalang-workspace`, `kaalang`, then `kaalang-cli`.
+3. Run `just release publish-dry-run`, then `just release publish-crates` with a
+   crates.io token in `CARGO_REGISTRY_TOKEN`.
+4. To resume a partial release, run `just release publish-crates` again: it
+   skips the crates crates.io already has.
 5. Tag the released commit and push the tag:
 
    ```sh

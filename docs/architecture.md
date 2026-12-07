@@ -57,12 +57,15 @@
 Recipes live in `justfile` and `just/` and run from the repository root with
 [just](https://just.systems); `just` and `just <module>` list them. Every recipe
 runs in a Docker image built from `Dockerfile`, so the host needs only just and
-Docker, but for three: the release recipes run cargo on the host for its
-crates.io credentials, `just ide vscode-open` opens the host's VS Code, and
-`just ide rustrover-open` the host's RustRover. The images install the tools
-pinned in `mise/` with [mise](https://mise.jdx.dev). A recipe rebuilds its image
-when those files change. Downloaded crates, npm packages, and Gradle's downloads
-stay in the ignored `.cache/`, and the VS Code extension's dependencies in
+Docker. The exceptions use the host's own programs:
+
+- `just ide vscode-open` opens the host's VS Code;
+- `just ide rustrover-open` opens the host's RustRover.
+
+The images install the tools pinned in `mise/` with
+[mise](https://mise.jdx.dev). A recipe rebuilds its image when those files
+change. Downloaded crates, npm packages, and Gradle's downloads stay in the
+ignored `.cache/`, and the VS Code extension's dependencies in
 `ide/vscode/node_modules/`.
 
 ## Compiler steps

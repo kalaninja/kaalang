@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 # The images the `just` recipes run in: `rust` builds and tests, `jvm` builds
-# the RustRover plugin, `fmt` formats and type-checks the VS Code extension.
+# the RustRover plugin, `release` adds the plugin's tools and the publishing
+# tools to `rust`, `fmt` formats and type-checks the VS Code extension.
 # Versions live in mise/; the base image tag pins mise itself.
 FROM ghcr.io/jdx/mise:2026.10.0-debian AS base
 
@@ -50,6 +51,19 @@ RUN mise install \
     && chmod -R a+rwX /mise \
     && mise exec -- java -version \
     && mise exec -- gradle --version
+
+FROM rust AS release
+
+ENV MISE_ENV=rust,wasm,jvm,release
+
+COPY mise/config.jvm.toml mise/config.release.toml mise/
+
+RUN mise install \
+    && chmod -R a+rwX /mise \
+    && mise exec -- java -version \
+    && mise exec -- gradle --version \
+    && mise exec -- vsce --version \
+    && mise exec -- ovsx --version
 
 FROM base AS fmt
 
