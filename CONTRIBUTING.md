@@ -115,15 +115,16 @@ the stress tier of the corpus budgets.
 
 The VS Code extension and the RustRover plugin are versioned apart from the
 crates and from each other: each sets its version in `ide/vscode/package.json`
-and `package-lock.json`, or in `ide/rustrover/build.gradle.kts`, and lists its
-changes under `## [Unreleased]` in `ide/vscode/CHANGELOG.md` or
-`ide/rustrover/CHANGELOG.md`, in the
-[Keep a Changelog](https://keepachangelog.com) format. Publication turns that
-section into the version and its date.
+and `package-lock.json`, or in `ide/rustrover/build.gradle.kts`. The root
+`CHANGELOG.md` for the crates, `ide/vscode/CHANGELOG.md`, and
+`ide/rustrover/CHANGELOG.md` follow the
+[Keep a Changelog](https://keepachangelog.com) format: changes go under
+`## [Unreleased]`, which publication turns into the version and its date.
 
 1. Set the version in the root `Cargo.toml`, in `[workspace.package]` and in
-   each path crate's entry in `[workspace.dependencies]`, and date its section
-   in `CHANGELOG.md`.
+   each path crate's entry in `[workspace.dependencies]`, and turn
+   `## [Unreleased]` in `CHANGELOG.md` into the version and its date, with the
+   compare links at its end updated.
 2. Run `just release package`, then commit the version and the date: the
    publishing recipes refuse an uncommitted tree.
 3. Run `just release publish-dry-run`, then `just release publish`.

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 - unreleased
+## [Unreleased]
 
 ### Breaking
 
@@ -13,7 +13,7 @@
 - `cargo kaalang diagram` takes its default target and the rustc flags from
   cargo's configuration, as cargo does.
 
-## 0.3.0 - 2026-11-12
+## [0.3.0] - 2026-11-12
 
 ### Breaking
 
@@ -37,7 +37,7 @@
 - Diagrams mark visibility before a name as UML does: `+` for `pub`, `~` for a
   restricted form, `-` for private.
 
-## 0.2.0 - 2026-10-05
+## [0.2.0] - 2026-10-05
 
 ### Breaking
 
@@ -65,6 +65,11 @@
   generates. See [RFC 0006](docs/rfcs/0006-stages.md).
 - Formatted descriptions, TeX formulas among them.
 
-## 0.1.0 - 2026-09-20
+## [0.1.0] - 2026-09-20
 
 Initial release.
+
+[Unreleased]: https://github.com/kalaninja/kaalang/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/kalaninja/kaalang/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/kalaninja/kaalang/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/kalaninja/kaalang/releases/tag/v0.1.0
