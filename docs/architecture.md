@@ -44,7 +44,10 @@
 - `ide/page/` is the page every supported IDE shows, in plain JavaScript.
   `ide/page/bench/` tries it in a browser with a stub host, and `checks.html`
   there plays its races.
-- `ide/icon.svg` is the icon every supported IDE shows for the diagram.
+- `ide/assets/` holds the icons: `diagram-icon.svg`, which every supported IDE
+  shows for the diagram, and `plugin-icon.svg`, the plugins' own, with
+  `plugin-icon.png`, its 256 px drawing for the VS Code Marketplace, which takes
+  no SVG.
 - `ide/sample/` is the Cargo workspace every supported IDE opens for manual
   checks; its README lists the cases, and `just ide sample-check` keeps it
   building.

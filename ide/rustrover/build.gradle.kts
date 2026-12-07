@@ -71,12 +71,12 @@ tasks {
             into("web/wasm")
         }
         from("src/main/web") { into("web") }
-        // The icon every supported IDE shows for the diagram, which is also the plugin's.
-        from("../icon.svg") {
+        // The icon every supported IDE shows for the diagram.
+        from("../assets/diagram-icon.svg") {
             into("icons")
             rename { "kaalang.svg" }
         }
-        from("../icon.svg") {
+        from("../assets/plugin-icon.svg") {
             into("META-INF")
             rename { "pluginIcon.svg" }
         }
