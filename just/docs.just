@@ -10,8 +10,8 @@ list:
 
 # Format Markdown in place.
 fmt: (tooling::build "fmt")
-    ./scripts/docker/run-tooling.sh kaalang-fmt prettier --write '**/*.md'
+    ./scripts/run-tooling.sh kaalang-fmt prettier --write '**/*.md'
 
 # Check Markdown formatting.
 fmt-check: (tooling::build "fmt")
-    ./scripts/docker/run-tooling.sh kaalang-fmt prettier --check '**/*.md'
+    ./scripts/run-tooling.sh kaalang-fmt prettier --check '**/*.md'

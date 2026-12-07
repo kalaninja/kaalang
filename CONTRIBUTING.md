@@ -51,6 +51,12 @@ line and external crates, each group alphabetical. Member crates inherit with
 `{ workspace = true }`, never with a version or path of their own, and may add
 features only they need.
 
+## Scripts
+
+A script in `scripts/` is there because a `just` recipe, a workflow, or a
+configuration file runs it; a command run by hand is a recipe. Its first comment
+says what it does and what it is for.
+
 ## Change workflow
 
 Move and rename tracked files with `git mv`, so review shows the rename.

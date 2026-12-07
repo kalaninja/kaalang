@@ -4,7 +4,7 @@ mod ide
 mod tooling
 mod wasm
 
-run := './scripts/docker/run-tooling.sh kaalang-release'
+run := './scripts/run-tooling.sh kaalang-release'
 crates := '--workspace --exclude kaalang-testing --exclude kaalang-js'
 
 # List the available recipes.

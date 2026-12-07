@@ -9,39 +9,39 @@ list:
 
 # Format the workspace in place.
 fmt: (tooling::build "fmt")
-    ./scripts/docker/run-tooling.sh kaalang-fmt cargo fmt --all
-    ./scripts/docker/run-tooling.sh kaalang-fmt cargo fmt --all --manifest-path ide/sample/Cargo.toml
+    ./scripts/run-tooling.sh kaalang-fmt cargo fmt --all
+    ./scripts/run-tooling.sh kaalang-fmt cargo fmt --all --manifest-path ide/sample/Cargo.toml
 
 # Check Rust formatting.
 fmt-check: (tooling::build "fmt")
-    ./scripts/docker/run-tooling.sh kaalang-fmt cargo fmt --all -- --check
-    ./scripts/docker/run-tooling.sh kaalang-fmt cargo fmt --all --manifest-path ide/sample/Cargo.toml -- --check
+    ./scripts/run-tooling.sh kaalang-fmt cargo fmt --all -- --check
+    ./scripts/run-tooling.sh kaalang-fmt cargo fmt --all --manifest-path ide/sample/Cargo.toml -- --check
 
 # Type-check the workspace, the quick local loop.
 check: (tooling::build "rust")
-    ./scripts/docker/run-tooling.sh kaalang-rust cargo check --workspace
+    ./scripts/run-tooling.sh kaalang-rust cargo check --workspace
 
 # Lint the workspace with warnings denied, the budgets too.
 clippy: (tooling::build "rust")
-    ./scripts/docker/run-tooling.sh kaalang-rust cargo clippy --workspace --all-targets -- -D warnings
-    ./scripts/docker/run-tooling.sh kaalang-rust cargo clippy --workspace --test performance -- -D warnings
+    ./scripts/run-tooling.sh kaalang-rust cargo clippy --workspace --all-targets -- -D warnings
+    ./scripts/run-tooling.sh kaalang-rust cargo clippy --workspace --test performance -- -D warnings
 
 # Run the workspace tests but the performance budgets.
 test: (tooling::build "rust")
-    ./scripts/docker/run-tooling.sh kaalang-rust cargo test --workspace
+    ./scripts/run-tooling.sh kaalang-rust cargo test --workspace
 
 # Draw the gallery examples through the CLI.
 gallery: (tooling::build "rust")
-    ./scripts/docker/run-tooling.sh kaalang-rust bash scripts/draw-gallery.sh
+    ./scripts/run-tooling.sh kaalang-rust bash scripts/draw-gallery.sh
 
 # Redraw fixture and gallery diagrams and show the diff to review.
 svg: gallery
-    ./scripts/docker/run-tooling.sh kaalang-rust cargo test -p kaalang --test diagrams -- --ignored
+    ./scripts/run-tooling.sh kaalang-rust cargo test -p kaalang --test diagrams -- --ignored
     git diff -- '*.svg'
 
 # Run the exhaustive comparisons `test` leaves out.
 test-exhaustive: (tooling::build "rust")
-    ./scripts/docker/run-tooling.sh kaalang-rust cargo test -p kaalang-compiler -p kaalang-arrange --lib -- --ignored --nocapture
+    ./scripts/run-tooling.sh kaalang-rust cargo test -p kaalang-compiler -p kaalang-arrange --lib -- --ignored --nocapture
 
 # Measure the performance budgets and print what they found.
 perf: (tooling::build "rust")
@@ -49,7 +49,7 @@ perf: (tooling::build "rust")
     set -uo pipefail
     for crate in kaalang-compiler kaalang-render kaalang-svg; do
         printf '\n%s\n' "$crate"
-        if ! measured=$(./scripts/docker/run-tooling.sh kaalang-rust cargo test -q -p "$crate" --test performance -- --nocapture --test-threads=1 2>&1); then
+        if ! measured=$(./scripts/run-tooling.sh kaalang-rust cargo test -q -p "$crate" --test performance -- --nocapture --test-threads=1 2>&1); then
             printf '%s\n' "$measured"
             exit 1
         fi
