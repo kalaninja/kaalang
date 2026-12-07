@@ -1,0 +1,34 @@
+# kaalang
+
+Language support for [kaalang](https://github.com/kalaninja/kaalang), a visual
+flow dialect of Rust. You write an algorithm as described steps, decisions, and
+cycles with explicit inputs and outputs; this extension draws it beside the code
+and redraws it as you type.
+
+## Features
+
+- **Flow diagrams.** The `#[kaa]` flow at the cursor, its blocks and the wires
+  between them. Each cycle collapses and expands on its own.
+- **Type diagrams.** The type at the cursor as a card of its fields and
+  variants, with the types it refers to and the types that refer to it.
+- **Navigation.** A click on a block, a wire, or a type goes to its code, and Go
+  Back returns.
+- **Wire types.** A click on a connection lists its wires with their Rust types.
+- **The target's code.** The diagram counts the code the editor shows as active,
+  under the target's `cfg` options and the package's features.
+
+## Getting started
+
+Add the crate with `cargo add kaalang`, mark a function `#[kaa]` as the
+[language overview](https://github.com/kalaninja/kaalang#a-first-flow-fizzbuzz)
+shows, then click **Show Diagram** above it or the diagram button in the
+editor's title bar. **kaalang: Show Source** in the diagram's title bar returns
+to the code.
+
+## Requirements
+
+- The package depends on a kaalang release the extension supports. Code on
+  another release gets a message in place of its diagram that names the
+  supported one.
+- rust-analyzer (`rust-lang.rust-analyzer`), which the extension offers to
+  install.

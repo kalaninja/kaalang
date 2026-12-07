@@ -4,11 +4,13 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     id("org.jetbrains.kotlin.jvm") version "2.4.21"
     id("org.jetbrains.intellij.platform") version "2.20.1"
+    // Fills the change notes with this version's section of CHANGELOG.md.
+    id("org.jetbrains.changelog") version "2.5.0"
 }
 
 group = "kaalang"
 
-version = "0.4.0"
+version = "0.1.0"
 
 repositories {
     mavenCentral()
@@ -49,6 +51,12 @@ intellijPlatform {
         }
     }
     pluginVerification { ides { current() } }
+}
+
+changelog {
+    // A release of the plugin is tagged `rustrover-v<version>`.
+    versionPrefix = "rustrover-v"
+    repositoryUrl = "https://github.com/kalaninja/kaalang"
 }
 
 tasks {

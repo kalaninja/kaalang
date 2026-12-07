@@ -1,8 +1,32 @@
 <idea-plugin>
-  <id>kaalang</id>
+  <id>com.github.kalaninja.kaalang</id>
   <name>kaalang</name>
-  <vendor>kaalang</vendor>
-  <description>Flow and type diagrams of kaalang code, drawn as you type.</description>
+  <vendor url="https://github.com/kalaninja/kaalang">kalaninja</vendor>
+  <description><![CDATA[
+    <p>Language support for <a href="https://github.com/kalaninja/kaalang">kaalang</a>,
+    a visual flow dialect of Rust. You write an algorithm as described steps,
+    decisions, and cycles with explicit inputs and outputs; this plugin draws it
+    beside the code and redraws it as you type.</p>
+    <ul>
+      <li><b>Flow diagrams.</b> The <code>#[kaa]</code> flow at the cursor, its
+      blocks and the wires between them. Each cycle collapses and expands on its
+      own.</li>
+      <li><b>Type diagrams.</b> The type at the cursor as a card of its fields and
+      variants, with the types it refers to and the types that refer to it.</li>
+      <li><b>Navigation.</b> A click on a block, a wire, or a type goes to its code,
+      and Back returns.</li>
+      <li><b>Wire types.</b> A click on a connection lists its wires with their
+      Rust types.</li>
+      <li><b>The target's code.</b> The diagram counts the code the editor shows as
+      active, under the target's <code>cfg</code> options and the package's
+      features.</li>
+    </ul>
+    <p>The gutter icon beside each <code>#[kaa]</code> flow and type, or
+    <b>Show Diagram</b> in the editor's context menu and tab toolbar, opens the
+    diagram. The package must depend on a kaalang release the plugin supports;
+    code on another release gets a message in place of its diagram that names the
+    supported one.</p>
+  ]]></description>
   <dependencies>
     <plugin id="com.intellij.modules.platform"/>
     <plugin id="com.jetbrains.rust"/>

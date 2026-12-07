@@ -9,8 +9,6 @@
 
 ### Added
 
-- The VS Code extension and the RustRover plugin show the flow or type at the
-  cursor as a diagram.
 - `cargo kaalang diagram --scale` multiplies the SVG's displayed size.
 - `cargo kaalang diagram` takes its default target and the rustc flags from
   cargo's configuration, as cargo does.

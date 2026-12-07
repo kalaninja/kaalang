@@ -1,16 +1,32 @@
 {
   "name": "kaalang",
   "displayName": "kaalang",
-  "description": "Flow and type diagrams of kaalang code, drawn as you type.",
-  "version": "0.4.0",
-  "publisher": "kaalang",
+  "description": "Language support for kaalang, a visual flow dialect of Rust: live diagrams of flows and types beside the code.",
+  "version": "0.1.0",
+  "publisher": "kalaninja",
   "private": true,
   "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kalaninja/kaalang"
+  },
+  "files": [
+    "out/**",
+    "CHANGELOG.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
   "engines": {
     "vscode": "^1.82.0"
   },
   "categories": [
+    "Programming Languages",
     "Visualization"
+  ],
+  "keywords": [
+    "rust",
+    "diagram",
+    "flowchart"
   ],
   "main": "./out/extension.js",
   "activationEvents": [

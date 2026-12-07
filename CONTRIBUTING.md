@@ -113,10 +113,17 @@ the stress tier of the corpus budgets.
 
 ### Packaging a release
 
+The VS Code extension and the RustRover plugin are versioned apart from the
+crates and from each other: each sets its version in `ide/vscode/package.json`
+and `package-lock.json`, or in `ide/rustrover/build.gradle.kts`, and lists its
+changes under `## [Unreleased]` in `ide/vscode/CHANGELOG.md` or
+`ide/rustrover/CHANGELOG.md`, in the
+[Keep a Changelog](https://keepachangelog.com) format. Publication turns that
+section into the version and its date.
+
 1. Set the version in the root `Cargo.toml`, in `[workspace.package]` and in
-   each path crate's entry in `[workspace.dependencies]`, in
-   `ide/vscode/package.json` and `ide/vscode/package-lock.json`, and in
-   `ide/rustrover/build.gradle.kts`, and date its section in `CHANGELOG.md`.
+   each path crate's entry in `[workspace.dependencies]`, and date its section
+   in `CHANGELOG.md`.
 2. Run `just release package`, then commit the version and the date: the
    publishing recipes refuse an uncommitted tree.
 3. Run `just release publish-dry-run`, then `just release publish`.
