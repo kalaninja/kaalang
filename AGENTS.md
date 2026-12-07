@@ -11,6 +11,8 @@
 - `docs/language.md` lists the RFC paragraphs in force by subject, and
   `docs/rfcs/` is the source of truth for kaalang syntax, semantics, scope, and
   design decisions. Read the relevant RFCs before conceptual or syntax changes.
+- `docs/releasing.md` describes versions and publishing each component. Read it
+  before changing a version or the release workflow.
 - `GLOSSARY.md` names the terms the RFCs, crates, diagnostics, and tests share.
   Read it before naming a new concept.
 

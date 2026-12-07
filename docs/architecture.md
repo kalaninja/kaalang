@@ -315,8 +315,8 @@ trees list as referring; a worker of the host's, in the same browser, walks the
 trees, reading the file system through the host synchronously. A click opens
 what it finds through the IDE's navigation, which Back returns from. The Rust
 plugin's classes carry no compatibility promise: the plugin loads only in the
-RustRover release it is built against, which `just ide rustrover-test` checks,
-and CI does not build it.
+RustRover release it is built against, which `just ide rustrover-test` checks.
+CI does not build it; the release workflow does.
 
 ## Performance budgets
 

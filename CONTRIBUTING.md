@@ -16,14 +16,18 @@ fixtures use the terminology of the relevant RFC. Do not duplicate the language
 contract in other documentation; link the RFC paragraph in force, which
 `docs/language.md` lists by subject.
 
-RFCs in `docs/rfcs/` describe syntax, semantics, observable behavior, and design
-decisions. Algorithms, transformation steps, their rationale, and correctness
-arguments belong in the RFC covering that subject. Crate choices, library
-versions, and build or runtime configuration belong in code or development
-documentation. So does the organization of the code: which crate or function
-does what, library interfaces, the names of types and functions, and tests. An
-RFC names none of them. `docs/architecture.md` describes the repository, its
-tooling, and the implementation.
+Each subject has one home:
+
+- `docs/rfcs/`: syntax, semantics, observable behavior, and design decisions,
+  with each subject's algorithms, transformation steps, rationale, and
+  correctness arguments.
+- `docs/language.md`: the RFC paragraphs in force, by subject.
+- Code and development documentation: crate choices, library versions, build and
+  runtime configuration, and the organization of the code: which crate or
+  function does what, library interfaces, the names of types and functions, and
+  tests. An RFC names none of them.
+- `docs/architecture.md`: the repository, its tooling, and the implementation.
+- `docs/releasing.md`: versions and publishing each component.
 
 Accepted RFCs are immutable. A new RFC changes an accepted decision by naming
 the provisions it supersedes, and takes precedence for them.
@@ -71,6 +75,11 @@ For syntax or semantic changes:
 5. Check terminology against `GLOSSARY.md` across documentation, Rust
    documentation, diagnostics, identifiers, and test names.
 
+A change goes under `## [Unreleased]` in its component's changelog:
+`CHANGELOG.md` for the crates, `ide/vscode/CHANGELOG.md`, or
+`ide/rustrover/CHANGELOG.md`. Each follows
+[Keep a Changelog](https://keepachangelog.com).
+
 ## Validation
 
 Every commit passes `just ci quick`: formatting, clippy, and the tests but the
@@ -116,33 +125,6 @@ Linux target from `crates/kaalang/tests/diagram-target.cfg`.
 Hand-written stress fixtures live in `crates/kaalang/tests/stress/<flow>/mod.rs`
 with their tests and diagrams. They combine language features heavily and get
 the stress tier of the corpus budgets.
-
-### Packaging a release
-
-The VS Code extension and the RustRover plugin are versioned apart from the
-crates and from each other: each sets its version in `ide/vscode/package.json`
-and `package-lock.json`, or in `ide/rustrover/build.gradle.kts`. The root
-`CHANGELOG.md` for the crates, `ide/vscode/CHANGELOG.md`, and
-`ide/rustrover/CHANGELOG.md` follow the
-[Keep a Changelog](https://keepachangelog.com) format: changes go under
-`## [Unreleased]`, which publication turns into the version and its date.
-
-1. Set the version in the root `Cargo.toml`, in `[workspace.package]` and in
-   each path crate's entry in `[workspace.dependencies]`, and turn
-   `## [Unreleased]` in `CHANGELOG.md` into the version and its date, with the
-   compare links at its end updated.
-2. Run `just release package`, then commit the version and the date: the
-   publishing recipes refuse an uncommitted tree.
-3. Run `just release publish-dry-run`, then `just release publish-crates` with a
-   crates.io token in `CARGO_REGISTRY_TOKEN`.
-4. To resume a partial release, run `just release publish-crates` again: it
-   skips the crates crates.io already has.
-5. Tag the released commit and push the tag:
-
-   ```sh
-   git tag -a v<version> -m "kaalang <version>"
-   git push origin v<version>
-   ```
 
 ## Performance budgets
 

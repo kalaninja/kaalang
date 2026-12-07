@@ -83,4 +83,12 @@ tasks {
     }
 
     test { useJUnitPlatform() }
+
+    // publishPlugin takes the signed zip only when signPlugin ran in the same build,
+    // and the unsigned one when it was up to date; without a key it fails instead.
+    publishPlugin { archiveFiles.setFrom(signPlugin.flatMap { it.signedArchiveFile }) }
+
+    // `-Pdistribution=<zip>` with `-x buildPlugin` signs and publishes a zip built
+    // before, on a machine that builds nothing.
+    signPlugin { providers.gradleProperty("distribution").orNull?.let { archiveFile = file(it) } }
 }

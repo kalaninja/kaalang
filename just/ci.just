@@ -2,6 +2,7 @@ set working-directory := '..'
 
 mod docs
 mod ide
+mod release
 mod rust
 mod wasm
 
@@ -11,7 +12,7 @@ list:
     @just --list ci
 
 # Run the quick checks every commit passes.
-quick: docs::fmt-check rust::fmt-check wasm::fmt-check ide::fmt-check rust::clippy rust::test ide::test wasm::test
+quick: docs::fmt-check rust::fmt-check wasm::fmt-check ide::fmt-check rust::clippy rust::test ide::test wasm::test release::test
     git diff --check
 
 # Run the full validation baseline.
