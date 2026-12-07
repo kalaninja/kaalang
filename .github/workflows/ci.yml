@@ -50,7 +50,7 @@ jobs:
             .cache/cargo
             target
             ide/sample/target
-          key: cargo-${{ hashFiles('Cargo.lock', 'mise/config.toml') }}
+          key: cargo-${{ hashFiles('Cargo.lock', 'mise/config.rust.toml') }}
       - uses: extractions/setup-just@v3
       - run: just rust::clippy test rust::test-exhaustive rust::perf rust::svg
       - run: git diff --check
@@ -65,6 +65,8 @@ jobs:
       matrix:
         os: [ windows-latest, macos-latest ]
     runs-on: ${{ matrix.os }}
+    env:
+      MISE_ENV: rust
     defaults:
       run:
         shell: bash

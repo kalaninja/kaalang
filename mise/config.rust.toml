@@ -1,3 +1,4 @@
+# The Rust toolchain, selected by `rust` in MISE_ENV.
 # Pinned: the compile-fail snapshots record rustc's own diagnostics, which drift
 # between releases. `rust-src` is part of the pin because a diagnostic that
 # quotes the standard library only shows the snippet when the source is present.

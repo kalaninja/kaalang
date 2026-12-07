@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-# The images the `just` recipes run in: `rust` builds and tests, `jvm` adds the
-# RustRover plugin's build, `fmt` formats and type-checks the VS Code extension.
+# The images the `just` recipes run in: `rust` builds and tests, `jvm` builds
+# the RustRover plugin, `fmt` formats and type-checks the VS Code extension.
 # Versions live in mise/; the base image tag pins mise itself.
 FROM ghcr.io/jdx/mise:2026.10.0-debian AS base
 
@@ -23,14 +23,14 @@ RUN mkdir -p /opt/cargo /workspace/.cache/cargo/git /workspace/.cache/cargo/regi
 
 FROM base AS rust
 
-ENV MISE_ENV=wasm
+ENV MISE_ENV=rust,wasm
 
 # Only a linker: no dependency builds C code.
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends gcc libc6-dev \
     && rm -rf /var/lib/apt/lists/*
 
-COPY mise/config.toml mise/config.wasm.toml mise/
+COPY mise/config.rust.toml mise/config.wasm.toml mise/
 
 # A token lifts GitHub's anonymous rate limit for the wasm-bindgen download.
 RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN mise install \
@@ -40,9 +40,9 @@ RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN mise install \
     && mise exec -- wasm-bindgen --version \
     && mise exec -- node --version
 
-FROM rust AS jvm
+FROM base AS jvm
 
-ENV MISE_ENV=wasm,jvm
+ENV MISE_ENV=jvm
 
 COPY mise/config.jvm.toml mise/
 
@@ -55,7 +55,7 @@ FROM base AS fmt
 
 ENV MISE_ENV=fmt
 
-COPY mise/config.toml mise/config.fmt.toml mise/
+COPY mise/config.fmt.toml mise/
 
 # A token lifts GitHub's anonymous rate limit for the ktfmt download.
 RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN mise install \

@@ -1,4 +1,4 @@
-# The formatting image, selected with MISE_ENV=fmt: nightly rustfmt for the
+# The formatting image, selected by `fmt` in MISE_ENV: nightly rustfmt for the
 # import options in `rustfmt.toml`, Node.js for Prettier and the VS Code
 # extension's TypeScript, and a JDK for ktfmt, a jar that needs the compiler's
 # `jdk.compiler` module.
