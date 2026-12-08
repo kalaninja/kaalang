@@ -749,6 +749,11 @@ fn block_closure(closure: &ExprClosure) -> Result<(Vec<Input>, Expr)> {
             return Err(decorated_body(block));
         }
         body @ Expr::Block(_) => body.clone(),
+        // As `{ () }`, a unit body would draw `clippy::unused_unit` on an
+        // author who wrote no block.
+        Expr::Tuple(unit) if unit.elems.is_empty() && unit.attrs.is_empty() => {
+            parse_quote_spanned!(unit.span()=> {})
+        }
         // rustfmt removes braces around a closure's single expression. Keep
         // one body shape for validation and lowering regardless of spelling.
         body => Expr::Block(ExprBlock {

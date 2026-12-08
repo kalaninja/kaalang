@@ -10,3 +10,4 @@ mod keep_tuple_in_single_output;
 mod split_nested_tuple;
 mod statement_from_a_macro;
 mod unbraced_output_without_captures;
+mod unit_literal_body;
