@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="864" height="788" viewBox="0 0 864 788" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description"><title id="kaalang-title">kaalang diagram for internal_stage_parameter_names</title><desc id="kaalang-description">The flow starts directly at stage first. Transitions return to the stage entry rail. Nodes: Start: internal_stage_parameter_names with parameters first: u32; __kaalang_wire_0: u32; r#__kaalang_wire_0_: u32 handing over __kaalang_wire_0, __kaalang_wire_0_. Stage first. Nodes: Stage: Forward the first input.; Action: Forward. capturing first; Stage transition: Keep the inputs.. Connections: Stage: Forward the first input. to Action: Forward.; Action: Forward. to Stage transition: Keep the inputs.. Transition to stage next. Stage next. Nodes: Stage: Keep the inputs.; Action: Collect the values. capturing next, __kaalang_wire_0, __kaalang_wire_0_ handing over result; End: (u32, u32, u32) capturing result. Connections: Stage: Keep the inputs. to Action: Collect the values.; Action: Collect the values. to End: (u32, u32, u32).</desc><rect width="100%" height="100%" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="785" viewBox="0 0 864 785" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description"><title id="kaalang-title">kaalang diagram for internal_stage_parameter_names</title><desc id="kaalang-description">The flow starts directly at stage first. Transitions return to the stage entry rail. Nodes: Start: internal_stage_parameter_names with parameters first: u32; __kaalang_wire_0: u32; r#__kaalang_wire_0_: u32. Stage first. Nodes: Stage: Forward the first input.; Action: Forward. capturing first; Stage transition: Keep the inputs.. Connections: Stage: Forward the first input. to Action: Forward.; Action: Forward. to Stage transition: Keep the inputs.. Transition to stage next. Stage next. Nodes: Stage: Keep the inputs.; Action: Collect the values. capturing next, __kaalang_wire_0, __kaalang_wire_0_ handing over result; End: (u32, u32, u32) capturing result. Connections: Stage: Keep the inputs. to Action: Collect the values.; Action: Collect the values. to End: (u32, u32, u32).</desc><rect width="100%" height="100%" fill="white"/>
 <defs><marker id="stage-return-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#1f2937"/></marker></defs>
 <g class="stage-connections" fill="none" stroke="#1f2937" stroke-width="1.75">
-<path d="M 232 131 L 232 179 "/>
-<path d="M 232 179 L 232 215 "/>
-<path d="M 232 696 L 232 764 "/>
-<path d="M 612 179 L 612 215 "/>
-<path d="M 232 179 L 612 179 "/>
-<path d="M 232 764 L 24 764 L 24 179 L 232 179 " marker-end="url(#stage-return-arrow)"/>
+<path d="M 232 131 L 232 176 "/>
+<path d="M 232 176 L 232 212 "/>
+<path d="M 232 693 L 232 761 "/>
+<path d="M 612 176 L 612 212 "/>
+<path d="M 232 176 L 612 176 "/>
+<path d="M 232 761 L 24 761 L 24 176 L 232 176 " marker-end="url(#stage-return-arrow)"/>
 </g>
-<g transform="translate(60 24)"><svg xmlns="http://www.w3.org/2000/svg" width="680" height="182" viewBox="0 0 680 182" role="img" aria-labelledby="kaalang-part-0-title" aria-describedby="kaalang-part-0-description">
+<g transform="translate(60 24)"><svg xmlns="http://www.w3.org/2000/svg" width="680" height="148" viewBox="0 0 680 148" role="img" aria-labelledby="kaalang-part-0-title" aria-describedby="kaalang-part-0-description">
   <title id="kaalang-part-0-title">kaalang diagram for internal_stage_parameter_names</title>
-  <desc id="kaalang-part-0-description">Nodes: Start: internal_stage_parameter_names with parameters first: u32; __kaalang_wire_0: u32; r#__kaalang_wire_0_: u32 handing over __kaalang_wire_0, __kaalang_wire_0_.</desc>
+  <desc id="kaalang-part-0-description">Nodes: Start: internal_stage_parameter_names with parameters first: u32; __kaalang_wire_0: u32; r#__kaalang_wire_0_: u32.</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -41,7 +41,6 @@
   <g class="connections">
     <path class="connection" d="
     "/>
-    <text class="connection-label code" x="185" y="125" xml:space="preserve"><tspan x="185" dy="0">__kaalang_wire_0, </tspan><tspan x="185" dy="14">__kaalang_wire_0_</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 74 L 408 74"/>
@@ -60,7 +59,7 @@
   </g>
 </svg>
 </g>
-<g transform="translate(60 183)"><svg xmlns="http://www.w3.org/2000/svg" width="344" height="545" viewBox="0 0 344 545" role="img" aria-labelledby="kaalang-part-1-title" aria-describedby="kaalang-part-1-description">
+<g transform="translate(60 180)"><svg xmlns="http://www.w3.org/2000/svg" width="344" height="545" viewBox="0 0 344 545" role="img" aria-labelledby="kaalang-part-1-title" aria-describedby="kaalang-part-1-description">
   <title id="kaalang-part-1-title">kaalang diagram for internal_stage_parameter_names</title>
   <desc id="kaalang-part-1-description">Nodes: Stage: Forward the first input.; Action: Forward. capturing first; Stage transition: Keep the inputs.. Connections: Stage: Forward the first input. to Action: Forward.; Action: Forward. to Stage transition: Keep the inputs..</desc>
   <defs>
@@ -119,7 +118,7 @@
   </g>
 </svg>
 </g>
-<g transform="translate(440 183)"><svg xmlns="http://www.w3.org/2000/svg" width="400" height="407" viewBox="0 0 400 407" role="img" aria-labelledby="kaalang-part-2-title" aria-describedby="kaalang-part-2-description">
+<g transform="translate(440 180)"><svg xmlns="http://www.w3.org/2000/svg" width="400" height="407" viewBox="0 0 400 407" role="img" aria-labelledby="kaalang-part-2-title" aria-describedby="kaalang-part-2-description">
   <title id="kaalang-part-2-title">kaalang diagram for internal_stage_parameter_names</title>
   <desc id="kaalang-part-2-description">Nodes: Stage: Keep the inputs.; Action: Collect the values. capturing next, __kaalang_wire_0, __kaalang_wire_0_ handing over result; End: (u32, u32, u32) capturing result. Connections: Stage: Keep the inputs. to Action: Collect the values.; Action: Collect the values. to End: (u32, u32, u32).</desc>
   <defs>

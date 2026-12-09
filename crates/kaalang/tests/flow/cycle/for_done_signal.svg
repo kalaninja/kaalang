@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="681" height="796" viewBox="0 0 681 796" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for for_done_signal</title>
-  <desc id="kaalang-description">Cycles: Add every value to the total. with inputs values, mut total and outputs added. Nodes: Start: for_done_signal with parameters values: &amp;[i64] handing over values; Action: Start with a total of zero. capturing nothing handing over mut total; For entry: Add every value to the total. capturing values handing over value; Action: Add the value. capturing value, &amp;mut total; For end: Add every value to the total. handing over added; End: i64 capturing total. Connections: Start: for_done_signal to Action: Start with a total of zero.; Action: Start with a total of zero. to For entry: Add every value to the total.; For entry: Add every value to the total. to Action: Add the value.; Action: Add the value. to For end: Add every value to the total.; For end: Add every value to the total. to End: i64.</desc>
+  <desc id="kaalang-description">Cycles: Add every value to the total. with inputs values, mut total and outputs added. Nodes: Start: for_done_signal with parameters values: &amp;[i64]; Action: Start with a total of zero. capturing nothing handing over mut total; For entry: Add every value to the total. capturing values handing over value; Action: Add the value. capturing value, &amp;mut total; For end: Add every value to the total. handing over added; End: i64 capturing total. Connections: Start: for_done_signal to Action: Start with a total of zero.; Action: Start with a total of zero. to For entry: Add every value to the total.; For entry: Add every value to the total. to Action: Add the value.; Action: Add the value. to For end: Add every value to the total.; For end: Add every value to the total. to End: i64.</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -39,7 +39,6 @@
       M 173 498 L 173 570
       M 173 634 L 173 706
     "/>
-    <text class="connection-label code" x="186" y="108" xml:space="preserve"><tspan x="186" dy="0">values</tspan></text>
     <text class="connection-label code" x="186" y="244" xml:space="preserve"><tspan x="186" dy="0">mut total</tspan></text>
     <text class="connection-label code" x="186" y="380" xml:space="preserve"><tspan x="186" dy="0">value</tspan></text>
     <text class="connection-label code" x="186" y="652" xml:space="preserve"><tspan x="186" dy="0">added</tspan></text>

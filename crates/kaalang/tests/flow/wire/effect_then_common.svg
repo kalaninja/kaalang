@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="704" height="1020" viewBox="0 0 704 1020" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for effect_then_common</title>
-  <desc id="kaalang-description">Nodes: Start: effect_then_common with parameters flag: bool handing over flag; Question: Choose. capturing flag handing over yes / no; Action: Yes value. capturing yes handing over value, local; Action: Local effect. capturing local; Action: No value. capturing no handing over value; Action: Common stamp. capturing nothing handing over stamp; Action: Finish. capturing value, stamp handing over end; End: u8 capturing end; Merge: value. Connections: Start: effect_then_common to Question: Choose.; Question: Choose. branch 1 to Action: Yes value.; Question: Choose. branch 2 to Action: No value.; Action: Yes value. to Action: Local effect.; Action: Local effect. to the value merge; Action: No value. to the value merge; Action: Common stamp. to Action: Finish.; Action: Finish. to End: u8; the value merge to Action: Common stamp..</desc>
+  <desc id="kaalang-description">Nodes: Start: effect_then_common with parameters flag: bool; Question: Choose. capturing flag handing over yes / no; Action: Yes value. capturing yes handing over value, local; Action: Local effect. capturing local; Action: No value. capturing no handing over value; Action: Common stamp. capturing nothing handing over stamp; Action: Finish. capturing value, stamp handing over end; End: u8 capturing end; Merge: value. Connections: Start: effect_then_common to Question: Choose.; Question: Choose. branch 1 to Action: Yes value.; Question: Choose. branch 2 to Action: No value.; Action: Yes value. to Action: Local effect.; Action: Local effect. to the value merge; Action: No value. to the value merge; Action: Common stamp. to Action: Finish.; Action: Finish. to End: u8; the value merge to Action: Common stamp..</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -41,13 +41,13 @@
       M 172 858 L 172 930
       M 172 582 L 172 658
     "/>
-    <text class="connection-label code" x="185" y="151" xml:space="preserve"><tspan x="185" dy="0">flag</tspan></text>
     <text class="connection-label code" x="185" y="295" xml:space="preserve"><tspan x="185" dy="0">yes</tspan></text>
     <text class="connection-label code" x="545" y="295" xml:space="preserve"><tspan x="545" dy="0">no</tspan></text>
     <text class="connection-label code" x="185" y="919" xml:space="preserve"><tspan x="185" dy="0">end</tspan></text>
     <text class="connection-label code" x="185" y="388" xml:space="preserve"><tspan x="185" dy="0">value, local</tspan></text>
     <text class="connection-label code" x="545" y="388" xml:space="preserve"><tspan x="545" dy="0">value</tspan></text>
     <text class="connection-label code" x="185" y="740" xml:space="preserve"><tspan x="185" dy="0">stamp</tspan></text>
+    <text class="connection-label code" x="185" y="151" xml:space="preserve"><tspan x="185" dy="0">flag</tspan></text>
     <text class="connection-label code" x="185" y="431" xml:space="preserve"><tspan x="185" dy="0">local</tspan></text>
     <text class="connection-label code" x="185" y="647" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>
     <text class="connection-label code" x="185" y="783" xml:space="preserve"><tspan x="185" dy="0">value, stamp</tspan></text>

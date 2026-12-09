@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="421" viewBox="0 0 680 421" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for internal_parameter_names</title>
-  <desc id="kaalang-description">Nodes: Start: internal_parameter_names with parameters first: u32; __kaalang_wire_0: u32; r#__kaalang_wire_0_: u32 handing over first, __kaalang_wire_0, __kaalang_wire_0_; Action: Keep the inputs. capturing first, __kaalang_wire_0, __kaalang_wire_0_ handing over result; End: (u32, u32, u32) capturing result. Connections: Start: internal_parameter_names to Action: Keep the inputs.; Action: Keep the inputs. to End: (u32, u32, u32).</desc>
+  <desc id="kaalang-description">Nodes: Start: internal_parameter_names with parameters first: u32; __kaalang_wire_0: u32; r#__kaalang_wire_0_: u32; Action: Keep the inputs. capturing first, __kaalang_wire_0, __kaalang_wire_0_ handing over result; End: (u32, u32, u32) capturing result. Connections: Start: internal_parameter_names to Action: Keep the inputs.; Action: Keep the inputs. to End: (u32, u32, u32).</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -34,8 +34,8 @@
       M 172 103 L 172 195
       M 172 259 L 172 331
     "/>
-    <text class="connection-label code" x="185" y="170" xml:space="preserve"><tspan x="185" dy="0">first, __kaalang_wire_0, </tspan><tspan x="185" dy="14">__kaalang_wire_0_</tspan></text>
     <text class="connection-label code" x="185" y="320" xml:space="preserve"><tspan x="185" dy="0">result</tspan></text>
+    <text class="connection-label code" x="185" y="170" xml:space="preserve"><tspan x="185" dy="0">first, __kaalang_wire_0, </tspan><tspan x="185" dy="14">__kaalang_wire_0_</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 74 L 408 74"/>

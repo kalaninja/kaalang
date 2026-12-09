@@ -637,9 +637,9 @@ arrangements. Inter-part links establish reachability and data provenance; local
 arrangements supply the drawn routes. The shared model owns these decisions, and
 rendering consumes the same stage graph as lowering.
 
-The upper rail clears the measured start node, parameter panel, and outgoing
-wire labels, including their text halo. Check the composed rails against each
-part's nodes, labels, parameter panel, and cycle boundaries after placement.
+The upper rail clears the measured start node and parameter panel. Check the
+composed rails against each part's nodes, labels, parameter panel, and cycle
+boundaries after placement.
 
 The shared topology keeps preparation's ordinary start; only stages receive
 entry nodes. It orders all other local sinks before each transition.

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="768" height="756" viewBox="0 0 768 756" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for for_on_each_branch</title>
-  <desc id="kaalang-description">Nodes: Start: for_on_each_branch with parameters values: &amp;[i64]; twice: bool handing over values, twice; Action: Start with a total of zero. capturing nothing handing over mut total; Question: Should every value count twice? capturing twice handing over double / single; Cycle: Add every value twice. capturing double, values, mut total handing over counted; Cycle: Add every value once. capturing single, values, mut total handing over counted; End: i64 capturing total; Merge: counted. Connections: Start: for_on_each_branch to Action: Start with a total of zero.; Action: Start with a total of zero. to Question: Should every value count twice?; Question: Should every value count twice? branch 1 to Cycle: Add every value twice.; Question: Should every value count twice? branch 2 to Cycle: Add every value once.; Cycle: Add every value twice. to the counted merge; Cycle: Add every value once. to the counted merge; the counted merge to End: i64.</desc>
+  <desc id="kaalang-description">Nodes: Start: for_on_each_branch with parameters values: &amp;[i64]; twice: bool; Action: Start with a total of zero. capturing nothing handing over mut total; Question: Should every value count twice? capturing twice handing over double / single; Cycle: Add every value twice. capturing double, values, mut total handing over counted; Cycle: Add every value once. capturing single, values, mut total handing over counted; End: i64 capturing total; Merge: counted. Connections: Start: for_on_each_branch to Action: Start with a total of zero.; Action: Start with a total of zero. to Question: Should every value count twice?; Question: Should every value count twice? branch 1 to Cycle: Add every value twice.; Question: Should every value count twice? branch 2 to Cycle: Add every value once.; Cycle: Add every value twice. to the counted merge; Cycle: Add every value once. to the counted merge; the counted merge to End: i64.</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -40,7 +40,6 @@
       M 172 590 L 172 666
     "/>
     <text class="connection-label code" x="185" y="608" xml:space="preserve"><tspan x="185" dy="0">counted</tspan></text>
-    <text class="connection-label code" x="185" y="112" xml:space="preserve"><tspan x="185" dy="0">values, twice</tspan></text>
     <text class="connection-label code" x="185" y="252" xml:space="preserve"><tspan x="185" dy="0">mut total</tspan></text>
     <text class="connection-label code" x="185" y="396" xml:space="preserve"><tspan x="185" dy="0">double</tspan></text>
     <text class="connection-label code" x="325" y="360" xml:space="preserve"><tspan x="325" dy="0">single</tspan></text>

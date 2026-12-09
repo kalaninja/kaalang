@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="681" height="932" viewBox="0 0 681 932" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for for_owned_items</title>
-  <desc id="kaalang-description">Cycles: Greet every name. with inputs names, mut greetings and outputs (). Nodes: Start: for_owned_items with parameters names: Vec&lt;String&gt; handing over names; Action: Start with no greetings. capturing nothing handing over mut greetings; For entry: Greet every name. capturing names handing over mut name; Action: Turn the name into a greeting. capturing mut name handing over greeting; Action: Keep the greeting. capturing greeting, &amp;mut greetings; For end: Greet every name.; End: Vec&lt;String&gt; capturing greetings. Connections: Start: for_owned_items to Action: Start with no greetings.; Action: Start with no greetings. to For entry: Greet every name.; For entry: Greet every name. to Action: Turn the name into a greeting.; Action: Turn the name into a greeting. to Action: Keep the greeting.; Action: Keep the greeting. to For end: Greet every name.; For end: Greet every name. to End: Vec&lt;String&gt;.</desc>
+  <desc id="kaalang-description">Cycles: Greet every name. with inputs names, mut greetings and outputs (). Nodes: Start: for_owned_items with parameters names: Vec&lt;String&gt;; Action: Start with no greetings. capturing nothing handing over mut greetings; For entry: Greet every name. capturing names handing over mut name; Action: Turn the name into a greeting. capturing mut name handing over greeting; Action: Keep the greeting. capturing greeting, &amp;mut greetings; For end: Greet every name.; End: Vec&lt;String&gt; capturing greetings. Connections: Start: for_owned_items to Action: Start with no greetings.; Action: Start with no greetings. to For entry: Greet every name.; For entry: Greet every name. to Action: Turn the name into a greeting.; Action: Turn the name into a greeting. to Action: Keep the greeting.; Action: Keep the greeting. to For end: Greet every name.; For end: Greet every name. to End: Vec&lt;String&gt;.</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -41,7 +41,6 @@
       M 173 770 L 173 842
     "/>
     <text class="connection-label code" x="186" y="423" xml:space="preserve"><tspan x="186" dy="0">mut name</tspan></text>
-    <text class="connection-label code" x="186" y="108" xml:space="preserve"><tspan x="186" dy="0">names</tspan></text>
     <text class="connection-label code" x="186" y="244" xml:space="preserve"><tspan x="186" dy="0">mut greetings</tspan></text>
     <text class="connection-label code" x="186" y="516" xml:space="preserve"><tspan x="186" dy="0">greeting</tspan></text>
     <text class="connection-label code" x="186" y="151" xml:space="preserve"><tspan x="186" dy="0">()</tspan></text>

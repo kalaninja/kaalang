@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="524" viewBox="0 0 680 524" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for build_a_self_value</title>
-  <desc id="kaalang-description">Nodes: Start: build_a_self_value with parameters side: u32 handing over side; Action: Square the side. capturing &amp;side handing over area; Action: Assemble the square. capturing side, area handing over end; End: Self capturing end. Connections: Start: build_a_self_value to Action: Square the side.; Action: Square the side. to Action: Assemble the square.; Action: Assemble the square. to End: Self.</desc>
+  <desc id="kaalang-description">Nodes: Start: build_a_self_value with parameters side: u32; Action: Square the side. capturing &amp;side handing over area; Action: Assemble the square. capturing side, area handing over end; End: Self capturing end. Connections: Start: build_a_self_value to Action: Square the side.; Action: Square the side. to Action: Assemble the square.; Action: Assemble the square. to End: Self.</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -36,7 +36,6 @@
       M 172 362 L 172 434
     "/>
     <text class="connection-label code" x="185" y="423" xml:space="preserve"><tspan x="185" dy="0">end</tspan></text>
-    <text class="connection-label code" x="185" y="108" xml:space="preserve"><tspan x="185" dy="0">side</tspan></text>
     <text class="connection-label code" x="185" y="244" xml:space="preserve"><tspan x="185" dy="0">area</tspan></text>
     <text class="connection-label code" x="185" y="151" xml:space="preserve"><tspan x="185" dy="0">&amp;side</tspan></text>
     <text class="connection-label code" x="185" y="287" xml:space="preserve"><tspan x="185" dy="0">side, area</tspan></text>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="704" height="650" viewBox="0 0 704 650" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for long_cycle_captions</title>
-  <desc id="kaalang-description">Nodes: Start: long_cycle_captions with parameters flag: bool handing over flag; Question: Choose a cycle. capturing flag handing over left / right; Cycle: Collect the available results from the source until there are enough items to complete the current request. capturing left handing over done; Cycle: Read the next item and prepare it for processing. capturing right handing over done; End: () capturing nothing; Merge: done. Connections: Start: long_cycle_captions to Question: Choose a cycle.; Question: Choose a cycle. branch 1 to Cycle: Collect the available results from the source until there are enough items to complete the current request.; Question: Choose a cycle. branch 2 to Cycle: Read the next item and prepare it for processing.; Cycle: Collect the available results from the source until there are enough items to complete the current request. to the done merge; Cycle: Read the next item and prepare it for processing. to the done merge; the done merge to End: ().</desc>
+  <desc id="kaalang-description">Nodes: Start: long_cycle_captions with parameters flag: bool; Question: Choose a cycle. capturing flag handing over left / right; Cycle: Collect the available results from the source until there are enough items to complete the current request. capturing left handing over done; Cycle: Read the next item and prepare it for processing. capturing right handing over done; End: () capturing nothing; Merge: done. Connections: Start: long_cycle_captions to Question: Choose a cycle.; Question: Choose a cycle. branch 1 to Cycle: Collect the available results from the source until there are enough items to complete the current request.; Question: Choose a cycle. branch 2 to Cycle: Read the next item and prepare it for processing.; Cycle: Collect the available results from the source until there are enough items to complete the current request. to the done merge; Cycle: Read the next item and prepare it for processing. to the done merge; the done merge to End: ().</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -39,9 +39,9 @@
       M 172 484 L 172 560
     "/>
     <text class="connection-label code" x="185" y="502" xml:space="preserve"><tspan x="185" dy="0">done</tspan></text>
-    <text class="connection-label code" x="185" y="151" xml:space="preserve"><tspan x="185" dy="0">flag</tspan></text>
     <text class="connection-label code" x="185" y="295" xml:space="preserve"><tspan x="185" dy="0">left</tspan></text>
     <text class="connection-label code" x="545" y="295" xml:space="preserve"><tspan x="545" dy="0">right</tspan></text>
+    <text class="connection-label code" x="185" y="151" xml:space="preserve"><tspan x="185" dy="0">flag</tspan></text>
     <text class="connection-label code" x="185" y="549" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>
   </g>
   <g class="nodes">

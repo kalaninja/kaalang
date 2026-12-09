@@ -1,9 +1,6 @@
 use std::collections::BTreeSet;
 
-use kaalang_model::{
-    SemanticModel,
-    topology::{ExitId, NodeId},
-};
+use kaalang_model::{SemanticModel, topology::NodeId};
 
 use super::{Captions, NamedWires, derive, handed_over};
 use crate::text::RichText;
@@ -24,9 +21,6 @@ pub(crate) fn derive_stage(
             NodeId::Start,
             RichText::markdown(&stages[index].description),
         );
-        captions
-            .handover
-            .insert(ExitId::of(NodeId::Start), NamedWires::default());
         if root.stages.iter().enumerate().any(|(from, stage)| {
             stage
                 .flow
@@ -61,7 +55,8 @@ pub(crate) fn derive_stage(
         .map(|input| input.wire.as_str())
         .collect::<BTreeSet<_>>();
     let is_signal = |producer| signals.contains(flow.wire(producer));
-    for exit in &model.topology.exits {
+    let exits = model.topology.exits.iter();
+    for exit in exits.filter(|exit| exit.id.node != NodeId::Start) {
         let listed: Vec<_> = handed_over(flow, exit).collect();
         captions
             .handover

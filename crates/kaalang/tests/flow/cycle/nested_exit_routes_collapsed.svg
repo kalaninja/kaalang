@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="416" viewBox="0 0 680 416" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for nested_exit_routes</title>
-  <desc id="kaalang-description">Nodes: Start: nested_exit_routes with parameters a: bool; b: bool; c: bool handing over a, b, c; Cycle: Leave from any nested question. capturing a, b, c handing over stop; End: () capturing nothing. Connections: Start: nested_exit_routes to Cycle: Leave from any nested question.; Cycle: Leave from any nested question. to End: ().</desc>
+  <desc id="kaalang-description">Nodes: Start: nested_exit_routes with parameters a: bool; b: bool; c: bool; Cycle: Leave from any nested question. capturing a, b, c handing over stop; End: () capturing nothing. Connections: Start: nested_exit_routes to Cycle: Leave from any nested question.; Cycle: Leave from any nested question. to End: ().</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -34,8 +34,8 @@
       M 172 103 L 172 188
       M 172 254 L 172 326
     "/>
-    <text class="connection-label code" x="185" y="177" xml:space="preserve"><tspan x="185" dy="0">a, b, c</tspan></text>
     <text class="connection-label code" x="185" y="272" xml:space="preserve"><tspan x="185" dy="0">stop</tspan></text>
+    <text class="connection-label code" x="185" y="177" xml:space="preserve"><tspan x="185" dy="0">a, b, c</tspan></text>
     <text class="connection-label code" x="185" y="315" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>
   </g>
   <g class="nodes">

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="681" height="800" viewBox="0 0 681 800" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for for_stepped_range</title>
-  <desc id="kaalang-description">Cycles: Add every even number up to the limit. with inputs limit, mut total and outputs (). Nodes: Start: for_stepped_range with parameters limit: u32 handing over limit; Action: Start with a total of zero. capturing nothing handing over mut total; For entry: Add every even number up to the limit. capturing limit handing over even; Action: Add the number. capturing even, &amp;mut total; For end: Add every even number up to the limit.; End: u32 capturing total. Connections: Start: for_stepped_range to Action: Start with a total of zero.; Action: Start with a total of zero. to For entry: Add every even number up to the limit.; For entry: Add every even number up to the limit. to Action: Add the number.; Action: Add the number. to For end: Add every even number up to the limit.; For end: Add every even number up to the limit. to End: u32.</desc>
+  <desc id="kaalang-description">Cycles: Add every even number up to the limit. with inputs limit, mut total and outputs (). Nodes: Start: for_stepped_range with parameters limit: u32; Action: Start with a total of zero. capturing nothing handing over mut total; For entry: Add every even number up to the limit. capturing limit handing over even; Action: Add the number. capturing even, &amp;mut total; For end: Add every even number up to the limit.; End: u32 capturing total. Connections: Start: for_stepped_range to Action: Start with a total of zero.; Action: Start with a total of zero. to For entry: Add every even number up to the limit.; For entry: Add every even number up to the limit. to Action: Add the number.; Action: Add the number. to For end: Add every even number up to the limit.; For end: Add every even number up to the limit. to End: u32.</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -39,7 +39,6 @@
       M 173 500 L 173 572
       M 173 638 L 173 710
     "/>
-    <text class="connection-label code" x="186" y="108" xml:space="preserve"><tspan x="186" dy="0">limit</tspan></text>
     <text class="connection-label code" x="186" y="244" xml:space="preserve"><tspan x="186" dy="0">mut total</tspan></text>
     <text class="connection-label code" x="186" y="382" xml:space="preserve"><tspan x="186" dy="0">even</tspan></text>
     <text class="connection-label code" x="186" y="151" xml:space="preserve"><tspan x="186" dy="0">()</tspan></text>

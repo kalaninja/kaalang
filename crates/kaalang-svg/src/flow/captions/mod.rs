@@ -304,6 +304,10 @@ pub(crate) fn derive(model: &SemanticModel, start: &str, return_type: &str) -> C
     }
 
     for exit in &topology.exits {
+        // The parameter panel names the flow inputs.
+        if exit.id.node == NodeId::Start {
+            continue;
+        }
         let wires = handed_over(flow, exit).map(produced).collect();
         captions.handover.insert(exit.id, wires);
         if let (NodeId::Block(block), Some(branch)) = (exit.id.node, exit.id.branch)

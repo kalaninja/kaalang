@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="396" viewBox="0 0 680 396" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for consume_a_receiver</title>
-  <desc id="kaalang-description">Nodes: Start: consume_a_receiver with parameters self; suffix: String handing over self, suffix; Action: Append the suffix to the text. capturing self, suffix handing over end; End: String capturing end. Connections: Start: consume_a_receiver to Action: Append the suffix to the text.; Action: Append the suffix to the text. to End: String.</desc>
+  <desc id="kaalang-description">Nodes: Start: consume_a_receiver with parameters self; suffix: String; Action: Append the suffix to the text. capturing self, suffix handing over end; End: String capturing end. Connections: Start: consume_a_receiver to Action: Append the suffix to the text.; Action: Append the suffix to the text. to End: String.</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -34,8 +34,8 @@
       M 172 94 L 172 170
       M 172 234 L 172 306
     "/>
-    <text class="connection-label code" x="185" y="159" xml:space="preserve"><tspan x="185" dy="0">self, suffix</tspan></text>
     <text class="connection-label code" x="185" y="295" xml:space="preserve"><tspan x="185" dy="0">end</tspan></text>
+    <text class="connection-label code" x="185" y="159" xml:space="preserve"><tspan x="185" dy="0">self, suffix</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 65 L 408 65"/>

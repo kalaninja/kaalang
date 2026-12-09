@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1541" height="5654" viewBox="0 0 1541 5654" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1541" height="5647" viewBox="0 0 1541 5647" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for cyclic_branching_with_work</title>
-  <desc id="kaalang-description">Cycles: Repeat before working. with inputs remaining, seed, config, events and outputs left or right. Nodes: Start: cyclic_branching_with_work with parameters seed: usize; config: usize; events: &amp;Cell&lt;usize&gt;; remaining: &amp;Cell&lt;usize&gt; handing over seed, config, events, remaining; Question: Repeat? capturing &amp;remaining handing over again / work; Action: Count the repeat. capturing again, &amp;remaining handing over repeated; Action: Prepare the seed. capturing work, seed handing over prepared; Question: Choose work 0. capturing &amp;prepared, &amp;config handing over case_0_0 / case_0_1; Action: Prepare branch 0/0. capturing case_0_0, &amp;prepared, &amp;config handing over data_0_0; Action: Record branch 0/0. capturing &amp;data_0_0, &amp;events handing over effect_0_0; Action: Finish branch 0/0. capturing data_0_0, effect_0_0 handing over step_0; Action: Prepare branch 0/1. capturing case_0_1, &amp;prepared, &amp;config handing over data_0_1; Call: Transform branch 0/1/0. capturing data_0_1 handing over data_0_1_0; Action: Record branch 0/1. capturing &amp;data_0_1_0, &amp;events handing over effect_0_1; Action: Finish branch 0/1. capturing data_0_1_0, effect_0_1 handing over step_0; Select: Choose work 1. capturing &amp;step_0, &amp;config; Case: First. handing over case_1_0; Case: Second. handing over case_1_1; Case: Third. handing over case_1_2; Action: Prepare branch 1/0. capturing case_1_0, &amp;step_0, &amp;config, &amp;prepared handing over data_1_0; Action: Record branch 1/0. capturing &amp;data_1_0, &amp;events handing over effect_1_0; Action: Finish branch 1/0. capturing data_1_0, effect_1_0 handing over step_1; Action: Prepare branch 1/1. capturing case_1_1, &amp;step_0, &amp;config, &amp;prepared handing over data_1_1; Call: Transform branch 1/1/0. capturing data_1_1 handing over data_1_1_0; Action: Record branch 1/1. capturing &amp;data_1_1_0, &amp;events handing over effect_1_1; Action: Finish branch 1/1. capturing data_1_1_0, effect_1_1 handing over step_1; Action: Prepare branch 1/2. capturing case_1_2, &amp;step_0, &amp;config, &amp;prepared handing over data_1_2; Call: Transform branch 1/2/0. capturing data_1_2 handing over data_1_2_0; Call: Transform branch 1/2/1. capturing data_1_2_0 handing over data_1_2_1; Action: Record branch 1/2. capturing &amp;data_1_2_1, &amp;events handing over effect_1_2; Action: Finish branch 1/2. capturing data_1_2_1, effect_1_2 handing over step_1; Question: Choose work 2. capturing &amp;step_1, &amp;config handing over case_2_0 / case_2_1; Action: Prepare branch 2/0. capturing case_2_0, &amp;step_1, &amp;config, &amp;step_0 handing over data_2_0; Action: Record branch 2/0. capturing &amp;data_2_0, &amp;events handing over effect_2_0; Action: Finish branch 2/0. capturing data_2_0, effect_2_0 handing over step_2; Action: Prepare branch 2/1. capturing case_2_1, &amp;step_1, &amp;config, &amp;step_0 handing over data_2_1; Call: Transform branch 2/1/0. capturing data_2_1 handing over data_2_1_0; Action: Record branch 2/1. capturing &amp;data_2_1_0, &amp;events handing over effect_2_1; Action: Finish branch 2/1. capturing data_2_1_0, effect_2_1 handing over step_2; Select: Choose work 3. capturing &amp;step_2, &amp;config; Case: First. handing over case_3_0; Case: Second. handing over case_3_1; Case: Third. handing over case_3_2; Action: Prepare branch 3/0. capturing case_3_0, &amp;step_2, &amp;config, &amp;step_0 handing over data_3_0; Action: Record branch 3/0. capturing &amp;data_3_0, &amp;events handing over effect_3_0; Action: Finish branch 3/0. capturing data_3_0, effect_3_0 handing over step_3; Action: Prepare branch 3/1. capturing case_3_1, &amp;step_2, &amp;config, &amp;step_0 handing over data_3_1; Call: Transform branch 3/1/0. capturing data_3_1 handing over data_3_1_0; Action: Record branch 3/1. capturing &amp;data_3_1_0, &amp;events handing over effect_3_1; Action: Finish branch 3/1. capturing data_3_1_0, effect_3_1 handing over step_3; Action: Prepare branch 3/2. capturing case_3_2, &amp;step_2, &amp;config, &amp;step_0 handing over data_3_2; Call: Transform branch 3/2/0. capturing data_3_2 handing over data_3_2_0; Call: Transform branch 3/2/1. capturing data_3_2_0 handing over data_3_2_1; Action: Record branch 3/2. capturing &amp;data_3_2_1, &amp;events handing over effect_3_2; Action: Finish branch 3/2. capturing data_3_2_1, effect_3_2 handing over step_3; Question: Choose work 4. capturing &amp;step_3, &amp;config handing over case_4_0 / case_4_1; Action: Prepare branch 4/0. capturing case_4_0, &amp;step_3, &amp;config, &amp;step_1 handing over data_4_0; Action: Record branch 4/0. capturing &amp;data_4_0, &amp;events handing over effect_4_0; Action: Finish branch 4/0. capturing data_4_0, effect_4_0 handing over step_4; Action: Prepare branch 4/1. capturing case_4_1, &amp;step_3, &amp;config, &amp;step_1 handing over data_4_1; Call: Transform branch 4/1/0. capturing data_4_1 handing over data_4_1_0; Action: Record branch 4/1. capturing &amp;data_4_1_0, &amp;events handing over effect_4_1; Action: Finish branch 4/1. capturing data_4_1_0, effect_4_1 handing over step_4; Question: Which result? capturing &amp;step_4, &amp;config handing over pick_left / pick_right; Action: Left result. capturing pick_left, step_4 handing over left; Action: Right result. capturing pick_right, step_4 handing over right; Action: Use the left result. capturing left handing over result; Action: Use the right result. capturing right handing over result; End: usize capturing result; Merge: step_0; Merge: step_1; Merge: step_2; Merge: step_3; Merge: step_4; Merge: result. Connections: Start: cyclic_branching_with_work to the entry of the cycle; Question: Repeat? branch 1 to Action: Count the repeat.; Question: Repeat? branch 2 to Action: Prepare the seed.; Action: Count the repeat. to the iteration tail of the cycle; Action: Prepare the seed. to Question: Choose work 0.; Question: Choose work 0. branch 1 to Action: Prepare branch 0/0.; Question: Choose work 0. branch 2 to Action: Prepare branch 0/1.; Action: Prepare branch 0/0. to Action: Record branch 0/0.; Action: Record branch 0/0. to Action: Finish branch 0/0.; Action: Finish branch 0/0. to the step_0 merge; Action: Prepare branch 0/1. to Call: Transform branch 0/1/0.; Call: Transform branch 0/1/0. to Action: Record branch 0/1.; Action: Record branch 0/1. to Action: Finish branch 0/1.; Action: Finish branch 0/1. to the step_0 merge; Select: Choose work 1. to Case: First.; Select: Choose work 1. to Case: Second.; Select: Choose work 1. to Case: Third.; Case: First. to Action: Prepare branch 1/0.; Case: Second. to Action: Prepare branch 1/1.; Case: Third. to Action: Prepare branch 1/2.; Action: Prepare branch 1/0. to Action: Record branch 1/0.; Action: Record branch 1/0. to Action: Finish branch 1/0.; Action: Finish branch 1/0. to the step_1 merge; Action: Prepare branch 1/1. to Call: Transform branch 1/1/0.; Call: Transform branch 1/1/0. to Action: Record branch 1/1.; Action: Record branch 1/1. to Action: Finish branch 1/1.; Action: Finish branch 1/1. to the step_1 merge; Action: Prepare branch 1/2. to Call: Transform branch 1/2/0.; Call: Transform branch 1/2/0. to Call: Transform branch 1/2/1.; Call: Transform branch 1/2/1. to Action: Record branch 1/2.; Action: Record branch 1/2. to Action: Finish branch 1/2.; Action: Finish branch 1/2. to the step_1 merge; Question: Choose work 2. branch 1 to Action: Prepare branch 2/0.; Question: Choose work 2. branch 2 to Action: Prepare branch 2/1.; Action: Prepare branch 2/0. to Action: Record branch 2/0.; Action: Record branch 2/0. to Action: Finish branch 2/0.; Action: Finish branch 2/0. to the step_2 merge; Action: Prepare branch 2/1. to Call: Transform branch 2/1/0.; Call: Transform branch 2/1/0. to Action: Record branch 2/1.; Action: Record branch 2/1. to Action: Finish branch 2/1.; Action: Finish branch 2/1. to the step_2 merge; Select: Choose work 3. to Case: First.; Select: Choose work 3. to Case: Second.; Select: Choose work 3. to Case: Third.; Case: First. to Action: Prepare branch 3/0.; Case: Second. to Action: Prepare branch 3/1.; Case: Third. to Action: Prepare branch 3/2.; Action: Prepare branch 3/0. to Action: Record branch 3/0.; Action: Record branch 3/0. to Action: Finish branch 3/0.; Action: Finish branch 3/0. to the step_3 merge; Action: Prepare branch 3/1. to Call: Transform branch 3/1/0.; Call: Transform branch 3/1/0. to Action: Record branch 3/1.; Action: Record branch 3/1. to Action: Finish branch 3/1.; Action: Finish branch 3/1. to the step_3 merge; Action: Prepare branch 3/2. to Call: Transform branch 3/2/0.; Call: Transform branch 3/2/0. to Call: Transform branch 3/2/1.; Call: Transform branch 3/2/1. to Action: Record branch 3/2.; Action: Record branch 3/2. to Action: Finish branch 3/2.; Action: Finish branch 3/2. to the step_3 merge; Question: Choose work 4. branch 1 to Action: Prepare branch 4/0.; Question: Choose work 4. branch 2 to Action: Prepare branch 4/1.; Action: Prepare branch 4/0. to Action: Record branch 4/0.; Action: Record branch 4/0. to Action: Finish branch 4/0.; Action: Finish branch 4/0. to the step_4 merge; Action: Prepare branch 4/1. to Call: Transform branch 4/1/0.; Call: Transform branch 4/1/0. to Action: Record branch 4/1.; Action: Record branch 4/1. to Action: Finish branch 4/1.; Action: Finish branch 4/1. to the step_4 merge; Question: Which result? branch 1 to Action: Left result.; Question: Which result? branch 2 to Action: Right result.; Action: Left result. to the left result of the cycle; Action: Right result. to the right result of the cycle; Action: Use the left result. to the result merge; Action: Use the right result. to the result merge; the step_0 merge to Select: Choose work 1.; the step_1 merge to Question: Choose work 2.; the step_2 merge to Select: Choose work 3.; the step_3 merge to Question: Choose work 4.; the step_4 merge to Question: Which result?; the result merge to End: usize; the entry of the cycle to Question: Repeat?; the left result of the cycle to Action: Use the left result.; the right result of the cycle to Action: Use the right result.; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
+  <desc id="kaalang-description">Cycles: Repeat before working. with inputs remaining, seed, config, events and outputs left or right. Nodes: Start: cyclic_branching_with_work with parameters seed: usize; config: usize; events: &amp;Cell&lt;usize&gt;; remaining: &amp;Cell&lt;usize&gt;; Question: Repeat? capturing &amp;remaining handing over again / work; Action: Count the repeat. capturing again, &amp;remaining handing over repeated; Action: Prepare the seed. capturing work, seed handing over prepared; Question: Choose work 0. capturing &amp;prepared, &amp;config handing over case_0_0 / case_0_1; Action: Prepare branch 0/0. capturing case_0_0, &amp;prepared, &amp;config handing over data_0_0; Action: Record branch 0/0. capturing &amp;data_0_0, &amp;events handing over effect_0_0; Action: Finish branch 0/0. capturing data_0_0, effect_0_0 handing over step_0; Action: Prepare branch 0/1. capturing case_0_1, &amp;prepared, &amp;config handing over data_0_1; Call: Transform branch 0/1/0. capturing data_0_1 handing over data_0_1_0; Action: Record branch 0/1. capturing &amp;data_0_1_0, &amp;events handing over effect_0_1; Action: Finish branch 0/1. capturing data_0_1_0, effect_0_1 handing over step_0; Select: Choose work 1. capturing &amp;step_0, &amp;config; Case: First. handing over case_1_0; Case: Second. handing over case_1_1; Case: Third. handing over case_1_2; Action: Prepare branch 1/0. capturing case_1_0, &amp;step_0, &amp;config, &amp;prepared handing over data_1_0; Action: Record branch 1/0. capturing &amp;data_1_0, &amp;events handing over effect_1_0; Action: Finish branch 1/0. capturing data_1_0, effect_1_0 handing over step_1; Action: Prepare branch 1/1. capturing case_1_1, &amp;step_0, &amp;config, &amp;prepared handing over data_1_1; Call: Transform branch 1/1/0. capturing data_1_1 handing over data_1_1_0; Action: Record branch 1/1. capturing &amp;data_1_1_0, &amp;events handing over effect_1_1; Action: Finish branch 1/1. capturing data_1_1_0, effect_1_1 handing over step_1; Action: Prepare branch 1/2. capturing case_1_2, &amp;step_0, &amp;config, &amp;prepared handing over data_1_2; Call: Transform branch 1/2/0. capturing data_1_2 handing over data_1_2_0; Call: Transform branch 1/2/1. capturing data_1_2_0 handing over data_1_2_1; Action: Record branch 1/2. capturing &amp;data_1_2_1, &amp;events handing over effect_1_2; Action: Finish branch 1/2. capturing data_1_2_1, effect_1_2 handing over step_1; Question: Choose work 2. capturing &amp;step_1, &amp;config handing over case_2_0 / case_2_1; Action: Prepare branch 2/0. capturing case_2_0, &amp;step_1, &amp;config, &amp;step_0 handing over data_2_0; Action: Record branch 2/0. capturing &amp;data_2_0, &amp;events handing over effect_2_0; Action: Finish branch 2/0. capturing data_2_0, effect_2_0 handing over step_2; Action: Prepare branch 2/1. capturing case_2_1, &amp;step_1, &amp;config, &amp;step_0 handing over data_2_1; Call: Transform branch 2/1/0. capturing data_2_1 handing over data_2_1_0; Action: Record branch 2/1. capturing &amp;data_2_1_0, &amp;events handing over effect_2_1; Action: Finish branch 2/1. capturing data_2_1_0, effect_2_1 handing over step_2; Select: Choose work 3. capturing &amp;step_2, &amp;config; Case: First. handing over case_3_0; Case: Second. handing over case_3_1; Case: Third. handing over case_3_2; Action: Prepare branch 3/0. capturing case_3_0, &amp;step_2, &amp;config, &amp;step_0 handing over data_3_0; Action: Record branch 3/0. capturing &amp;data_3_0, &amp;events handing over effect_3_0; Action: Finish branch 3/0. capturing data_3_0, effect_3_0 handing over step_3; Action: Prepare branch 3/1. capturing case_3_1, &amp;step_2, &amp;config, &amp;step_0 handing over data_3_1; Call: Transform branch 3/1/0. capturing data_3_1 handing over data_3_1_0; Action: Record branch 3/1. capturing &amp;data_3_1_0, &amp;events handing over effect_3_1; Action: Finish branch 3/1. capturing data_3_1_0, effect_3_1 handing over step_3; Action: Prepare branch 3/2. capturing case_3_2, &amp;step_2, &amp;config, &amp;step_0 handing over data_3_2; Call: Transform branch 3/2/0. capturing data_3_2 handing over data_3_2_0; Call: Transform branch 3/2/1. capturing data_3_2_0 handing over data_3_2_1; Action: Record branch 3/2. capturing &amp;data_3_2_1, &amp;events handing over effect_3_2; Action: Finish branch 3/2. capturing data_3_2_1, effect_3_2 handing over step_3; Question: Choose work 4. capturing &amp;step_3, &amp;config handing over case_4_0 / case_4_1; Action: Prepare branch 4/0. capturing case_4_0, &amp;step_3, &amp;config, &amp;step_1 handing over data_4_0; Action: Record branch 4/0. capturing &amp;data_4_0, &amp;events handing over effect_4_0; Action: Finish branch 4/0. capturing data_4_0, effect_4_0 handing over step_4; Action: Prepare branch 4/1. capturing case_4_1, &amp;step_3, &amp;config, &amp;step_1 handing over data_4_1; Call: Transform branch 4/1/0. capturing data_4_1 handing over data_4_1_0; Action: Record branch 4/1. capturing &amp;data_4_1_0, &amp;events handing over effect_4_1; Action: Finish branch 4/1. capturing data_4_1_0, effect_4_1 handing over step_4; Question: Which result? capturing &amp;step_4, &amp;config handing over pick_left / pick_right; Action: Left result. capturing pick_left, step_4 handing over left; Action: Right result. capturing pick_right, step_4 handing over right; Action: Use the left result. capturing left handing over result; Action: Use the right result. capturing right handing over result; End: usize capturing result; Merge: step_0; Merge: step_1; Merge: step_2; Merge: step_3; Merge: step_4; Merge: result. Connections: Start: cyclic_branching_with_work to the entry of the cycle; Question: Repeat? branch 1 to Action: Count the repeat.; Question: Repeat? branch 2 to Action: Prepare the seed.; Action: Count the repeat. to the iteration tail of the cycle; Action: Prepare the seed. to Question: Choose work 0.; Question: Choose work 0. branch 1 to Action: Prepare branch 0/0.; Question: Choose work 0. branch 2 to Action: Prepare branch 0/1.; Action: Prepare branch 0/0. to Action: Record branch 0/0.; Action: Record branch 0/0. to Action: Finish branch 0/0.; Action: Finish branch 0/0. to the step_0 merge; Action: Prepare branch 0/1. to Call: Transform branch 0/1/0.; Call: Transform branch 0/1/0. to Action: Record branch 0/1.; Action: Record branch 0/1. to Action: Finish branch 0/1.; Action: Finish branch 0/1. to the step_0 merge; Select: Choose work 1. to Case: First.; Select: Choose work 1. to Case: Second.; Select: Choose work 1. to Case: Third.; Case: First. to Action: Prepare branch 1/0.; Case: Second. to Action: Prepare branch 1/1.; Case: Third. to Action: Prepare branch 1/2.; Action: Prepare branch 1/0. to Action: Record branch 1/0.; Action: Record branch 1/0. to Action: Finish branch 1/0.; Action: Finish branch 1/0. to the step_1 merge; Action: Prepare branch 1/1. to Call: Transform branch 1/1/0.; Call: Transform branch 1/1/0. to Action: Record branch 1/1.; Action: Record branch 1/1. to Action: Finish branch 1/1.; Action: Finish branch 1/1. to the step_1 merge; Action: Prepare branch 1/2. to Call: Transform branch 1/2/0.; Call: Transform branch 1/2/0. to Call: Transform branch 1/2/1.; Call: Transform branch 1/2/1. to Action: Record branch 1/2.; Action: Record branch 1/2. to Action: Finish branch 1/2.; Action: Finish branch 1/2. to the step_1 merge; Question: Choose work 2. branch 1 to Action: Prepare branch 2/0.; Question: Choose work 2. branch 2 to Action: Prepare branch 2/1.; Action: Prepare branch 2/0. to Action: Record branch 2/0.; Action: Record branch 2/0. to Action: Finish branch 2/0.; Action: Finish branch 2/0. to the step_2 merge; Action: Prepare branch 2/1. to Call: Transform branch 2/1/0.; Call: Transform branch 2/1/0. to Action: Record branch 2/1.; Action: Record branch 2/1. to Action: Finish branch 2/1.; Action: Finish branch 2/1. to the step_2 merge; Select: Choose work 3. to Case: First.; Select: Choose work 3. to Case: Second.; Select: Choose work 3. to Case: Third.; Case: First. to Action: Prepare branch 3/0.; Case: Second. to Action: Prepare branch 3/1.; Case: Third. to Action: Prepare branch 3/2.; Action: Prepare branch 3/0. to Action: Record branch 3/0.; Action: Record branch 3/0. to Action: Finish branch 3/0.; Action: Finish branch 3/0. to the step_3 merge; Action: Prepare branch 3/1. to Call: Transform branch 3/1/0.; Call: Transform branch 3/1/0. to Action: Record branch 3/1.; Action: Record branch 3/1. to Action: Finish branch 3/1.; Action: Finish branch 3/1. to the step_3 merge; Action: Prepare branch 3/2. to Call: Transform branch 3/2/0.; Call: Transform branch 3/2/0. to Call: Transform branch 3/2/1.; Call: Transform branch 3/2/1. to Action: Record branch 3/2.; Action: Record branch 3/2. to Action: Finish branch 3/2.; Action: Finish branch 3/2. to the step_3 merge; Question: Choose work 4. branch 1 to Action: Prepare branch 4/0.; Question: Choose work 4. branch 2 to Action: Prepare branch 4/1.; Action: Prepare branch 4/0. to Action: Record branch 4/0.; Action: Record branch 4/0. to Action: Finish branch 4/0.; Action: Finish branch 4/0. to the step_4 merge; Action: Prepare branch 4/1. to Call: Transform branch 4/1/0.; Call: Transform branch 4/1/0. to Action: Record branch 4/1.; Action: Record branch 4/1. to Action: Finish branch 4/1.; Action: Finish branch 4/1. to the step_4 merge; Question: Which result? branch 1 to Action: Left result.; Question: Which result? branch 2 to Action: Right result.; Action: Left result. to the left result of the cycle; Action: Right result. to the right result of the cycle; Action: Use the left result. to the result merge; Action: Use the right result. to the result merge; the step_0 merge to Select: Choose work 1.; the step_1 merge to Question: Choose work 2.; the step_2 merge to Select: Choose work 3.; the step_3 merge to Question: Choose work 4.; the step_4 merge to Question: Which result?; the result merge to End: usize; the entry of the cycle to Question: Repeat?; the left result of the cycle to Action: Use the left result.; the right result of the cycle to Action: Use the right result.; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -30,209 +30,208 @@
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Repeat before working.</title>
-    <rect class="cycle-boundary" x="32" y="178" width="1477" height="5133" rx="12"/>
-    <text class="cycle-caption" x="1497" y="192" text-anchor="end" xml:space="preserve"><tspan x="1497" dy="0">Repeat before working.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="171" width="1477" height="5133" rx="12"/>
+    <text class="cycle-caption" x="1497" y="185" text-anchor="end" xml:space="preserve"><tspan x="1497" dy="0">Repeat before working.</tspan></text>
     </g>
   </g>
   <g class="connections">
     <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
     <path class="connection" d="
-      M 220 112 L 220 213
-      M 220 357 L 220 429
-      M 360 321 L 580 321 L 580 429
-      M 220 493 L 220 601
-      M 580 493 L 580 565
-      M 580 637 L 580 716
-      M 720 601 L 940 601 L 940 716
-      M 580 780 L 580 852
-      M 580 916 L 580 988
-      M 580 1052 L 580 1264
-      M 940 780 L 940 852
-      M 940 916 L 940 988
-      M 940 1052 L 940 1124
-      M 940 1188 L 940 1264 L 580 1264
-      M 580 1412 L 580 1484
-      M 708 1376 L 940 1376 L 940 1484
-      M 708 1376 L 1300 1376 L 1300 1484
-      M 580 1554 L 580 1633
-      M 940 1554 L 940 1633
-      M 1300 1554 L 1300 1633
-      M 580 1697 L 580 1769
-      M 580 1833 L 580 1905
-      M 580 1969 L 580 2317
-      M 940 1697 L 940 1769
-      M 940 1833 L 940 1905
-      M 940 1969 L 940 2041
-      M 940 2105 L 940 2317 L 580 2317
-      M 1300 1697 L 1300 1769
-      M 1300 1833 L 1300 1905
-      M 1300 1969 L 1300 2041
-      M 1300 2105 L 1300 2177
-      M 1300 2241 L 1300 2317 L 580 2317
-      M 580 2465 L 580 2544
-      M 720 2429 L 940 2429 L 940 2544
-      M 580 2608 L 580 2680
-      M 580 2744 L 580 2816
-      M 580 2880 L 580 3092
-      M 940 2608 L 940 2680
-      M 940 2744 L 940 2816
-      M 940 2880 L 940 2952
-      M 940 3016 L 940 3092 L 580 3092
-      M 580 3240 L 580 3312
-      M 708 3204 L 940 3204 L 940 3312
-      M 708 3204 L 1300 3204 L 1300 3312
-      M 580 3382 L 580 3461
-      M 940 3382 L 940 3461
-      M 1300 3382 L 1300 3461
-      M 580 3525 L 580 3597
-      M 580 3661 L 580 3733
-      M 580 3797 L 580 4145
-      M 940 3525 L 940 3597
-      M 940 3661 L 940 3733
-      M 940 3797 L 940 3869
-      M 940 3933 L 940 4145 L 580 4145
-      M 1300 3525 L 1300 3597
-      M 1300 3661 L 1300 3733
-      M 1300 3797 L 1300 3869
-      M 1300 3933 L 1300 4005
-      M 1300 4069 L 1300 4145 L 580 4145
-      M 580 4293 L 580 4372
-      M 720 4257 L 940 4257 L 940 4372
-      M 580 4436 L 580 4508
-      M 580 4572 L 580 4644
-      M 580 4708 L 580 4920
-      M 940 4436 L 940 4508
-      M 940 4572 L 940 4644
-      M 940 4708 L 940 4780
-      M 940 4844 L 940 4920 L 580 4920
-      M 580 5068 L 580 5140
-      M 720 5032 L 940 5032 L 940 5140
-      M 580 5204 L 580 5276
-      M 940 5204 L 940 5276
-      M 580 5412 L 580 5488
-      M 940 5412 L 940 5488 L 580 5488
-      M 580 1264 L 580 1340
-      M 580 2317 L 580 2393
-      M 580 3092 L 580 3168
-      M 580 4145 L 580 4221
-      M 580 4920 L 580 4996
-      M 580 5488 L 580 5564
-      M 220 213 L 220 285
-      M 580 5276 L 580 5348
-      M 940 5276 L 940 5348
+      M 220 112 L 220 206
+      M 220 350 L 220 422
+      M 360 314 L 580 314 L 580 422
+      M 220 486 L 220 594
+      M 580 486 L 580 558
+      M 580 630 L 580 709
+      M 720 594 L 940 594 L 940 709
+      M 580 773 L 580 845
+      M 580 909 L 580 981
+      M 580 1045 L 580 1257
+      M 940 773 L 940 845
+      M 940 909 L 940 981
+      M 940 1045 L 940 1117
+      M 940 1181 L 940 1257 L 580 1257
+      M 580 1405 L 580 1477
+      M 708 1369 L 940 1369 L 940 1477
+      M 708 1369 L 1300 1369 L 1300 1477
+      M 580 1547 L 580 1626
+      M 940 1547 L 940 1626
+      M 1300 1547 L 1300 1626
+      M 580 1690 L 580 1762
+      M 580 1826 L 580 1898
+      M 580 1962 L 580 2310
+      M 940 1690 L 940 1762
+      M 940 1826 L 940 1898
+      M 940 1962 L 940 2034
+      M 940 2098 L 940 2310 L 580 2310
+      M 1300 1690 L 1300 1762
+      M 1300 1826 L 1300 1898
+      M 1300 1962 L 1300 2034
+      M 1300 2098 L 1300 2170
+      M 1300 2234 L 1300 2310 L 580 2310
+      M 580 2458 L 580 2537
+      M 720 2422 L 940 2422 L 940 2537
+      M 580 2601 L 580 2673
+      M 580 2737 L 580 2809
+      M 580 2873 L 580 3085
+      M 940 2601 L 940 2673
+      M 940 2737 L 940 2809
+      M 940 2873 L 940 2945
+      M 940 3009 L 940 3085 L 580 3085
+      M 580 3233 L 580 3305
+      M 708 3197 L 940 3197 L 940 3305
+      M 708 3197 L 1300 3197 L 1300 3305
+      M 580 3375 L 580 3454
+      M 940 3375 L 940 3454
+      M 1300 3375 L 1300 3454
+      M 580 3518 L 580 3590
+      M 580 3654 L 580 3726
+      M 580 3790 L 580 4138
+      M 940 3518 L 940 3590
+      M 940 3654 L 940 3726
+      M 940 3790 L 940 3862
+      M 940 3926 L 940 4138 L 580 4138
+      M 1300 3518 L 1300 3590
+      M 1300 3654 L 1300 3726
+      M 1300 3790 L 1300 3862
+      M 1300 3926 L 1300 3998
+      M 1300 4062 L 1300 4138 L 580 4138
+      M 580 4286 L 580 4365
+      M 720 4250 L 940 4250 L 940 4365
+      M 580 4429 L 580 4501
+      M 580 4565 L 580 4637
+      M 580 4701 L 580 4913
+      M 940 4429 L 940 4501
+      M 940 4565 L 940 4637
+      M 940 4701 L 940 4773
+      M 940 4837 L 940 4913 L 580 4913
+      M 580 5061 L 580 5133
+      M 720 5025 L 940 5025 L 940 5133
+      M 580 5197 L 580 5269
+      M 940 5197 L 940 5269
+      M 580 5405 L 580 5481
+      M 940 5405 L 940 5481 L 580 5481
+      M 580 1257 L 580 1333
+      M 580 2310 L 580 2386
+      M 580 3085 L 580 3161
+      M 580 4138 L 580 4214
+      M 580 4913 L 580 4989
+      M 580 5481 L 580 5557
+      M 220 206 L 220 278
+      M 580 5269 L 580 5341
+      M 940 5269 L 940 5341
     "/>
     <path class="connection" d="
-      M 220 601 L 60 601 L 60 213 L 220 213
+      M 220 594 L 60 594 L 60 206 L 220 206
     " marker-end="url(#back-edge-arrow)"/>
-    <text class="connection-label code" x="593" y="1282" xml:space="preserve"><tspan x="593" dy="0">step_0</tspan></text>
-    <text class="connection-label code" x="593" y="2335" xml:space="preserve"><tspan x="593" dy="0">step_1</tspan></text>
-    <text class="connection-label code" x="593" y="3110" xml:space="preserve"><tspan x="593" dy="0">step_2</tspan></text>
-    <text class="connection-label code" x="593" y="4163" xml:space="preserve"><tspan x="593" dy="0">step_3</tspan></text>
-    <text class="connection-label code" x="593" y="4938" xml:space="preserve"><tspan x="593" dy="0">step_4</tspan></text>
-    <text class="connection-label code" x="593" y="5506" xml:space="preserve"><tspan x="593" dy="0">result</tspan></text>
-    <text class="connection-label code" x="953" y="841" xml:space="preserve"><tspan x="953" dy="0">data_0_1</tspan></text>
-    <text class="connection-label code" x="953" y="1758" xml:space="preserve"><tspan x="953" dy="0">data_1_1</tspan></text>
-    <text class="connection-label code" x="1313" y="1758" xml:space="preserve"><tspan x="1313" dy="0">data_1_2</tspan></text>
-    <text class="connection-label code" x="1313" y="1894" xml:space="preserve"><tspan x="1313" dy="0">data_1_2_0</tspan></text>
-    <text class="connection-label code" x="953" y="2669" xml:space="preserve"><tspan x="953" dy="0">data_2_1</tspan></text>
-    <text class="connection-label code" x="953" y="3586" xml:space="preserve"><tspan x="953" dy="0">data_3_1</tspan></text>
-    <text class="connection-label code" x="1313" y="3586" xml:space="preserve"><tspan x="1313" dy="0">data_3_2</tspan></text>
-    <text class="connection-label code" x="1313" y="3722" xml:space="preserve"><tspan x="1313" dy="0">data_3_2_0</tspan></text>
-    <text class="connection-label code" x="953" y="4497" xml:space="preserve"><tspan x="953" dy="0">data_4_1</tspan></text>
-    <text class="connection-label code" x="233" y="130" xml:space="preserve"><tspan x="233" dy="0">seed, config, events, </tspan><tspan x="233" dy="14">remaining</tspan></text>
-    <text class="connection-label code" x="233" y="375" xml:space="preserve"><tspan x="233" dy="0">again</tspan></text>
-    <text class="connection-label code" x="373" y="339" xml:space="preserve"><tspan x="373" dy="0">work</tspan></text>
-    <text class="connection-label code" x="233" y="511" xml:space="preserve"><tspan x="233" dy="0">repeated</tspan></text>
-    <text class="connection-label code" x="593" y="511" xml:space="preserve"><tspan x="593" dy="0">prepared</tspan></text>
-    <text class="connection-label code" x="593" y="655" xml:space="preserve"><tspan x="593" dy="0">case_0_0</tspan></text>
-    <text class="connection-label code" x="733" y="619" xml:space="preserve"><tspan x="733" dy="0">case_0_1</tspan></text>
-    <text class="connection-label code" x="593" y="798" xml:space="preserve"><tspan x="593" dy="0">data_0_0</tspan></text>
-    <text class="connection-label code" x="593" y="934" xml:space="preserve"><tspan x="593" dy="0">effect_0_0</tspan></text>
-    <text class="connection-label code" x="953" y="934" xml:space="preserve"><tspan x="953" dy="0">data_0_1_0</tspan></text>
-    <text class="connection-label code" x="953" y="1070" xml:space="preserve"><tspan x="953" dy="0">effect_0_1</tspan></text>
-    <text class="connection-label code" x="593" y="1572" xml:space="preserve"><tspan x="593" dy="0">case_1_0</tspan></text>
-    <text class="connection-label code" x="953" y="1572" xml:space="preserve"><tspan x="953" dy="0">case_1_1</tspan></text>
-    <text class="connection-label code" x="1313" y="1572" xml:space="preserve"><tspan x="1313" dy="0">case_1_2</tspan></text>
-    <text class="connection-label code" x="593" y="1715" xml:space="preserve"><tspan x="593" dy="0">data_1_0</tspan></text>
-    <text class="connection-label code" x="593" y="1851" xml:space="preserve"><tspan x="593" dy="0">effect_1_0</tspan></text>
-    <text class="connection-label code" x="953" y="1851" xml:space="preserve"><tspan x="953" dy="0">data_1_1_0</tspan></text>
-    <text class="connection-label code" x="953" y="1987" xml:space="preserve"><tspan x="953" dy="0">effect_1_1</tspan></text>
-    <text class="connection-label code" x="1313" y="1987" xml:space="preserve"><tspan x="1313" dy="0">data_1_2_1</tspan></text>
-    <text class="connection-label code" x="1313" y="2123" xml:space="preserve"><tspan x="1313" dy="0">effect_1_2</tspan></text>
-    <text class="connection-label code" x="593" y="2483" xml:space="preserve"><tspan x="593" dy="0">case_2_0</tspan></text>
-    <text class="connection-label code" x="733" y="2447" xml:space="preserve"><tspan x="733" dy="0">case_2_1</tspan></text>
-    <text class="connection-label code" x="593" y="2626" xml:space="preserve"><tspan x="593" dy="0">data_2_0</tspan></text>
-    <text class="connection-label code" x="593" y="2762" xml:space="preserve"><tspan x="593" dy="0">effect_2_0</tspan></text>
-    <text class="connection-label code" x="953" y="2762" xml:space="preserve"><tspan x="953" dy="0">data_2_1_0</tspan></text>
-    <text class="connection-label code" x="953" y="2898" xml:space="preserve"><tspan x="953" dy="0">effect_2_1</tspan></text>
-    <text class="connection-label code" x="593" y="3400" xml:space="preserve"><tspan x="593" dy="0">case_3_0</tspan></text>
-    <text class="connection-label code" x="953" y="3400" xml:space="preserve"><tspan x="953" dy="0">case_3_1</tspan></text>
-    <text class="connection-label code" x="1313" y="3400" xml:space="preserve"><tspan x="1313" dy="0">case_3_2</tspan></text>
-    <text class="connection-label code" x="593" y="3543" xml:space="preserve"><tspan x="593" dy="0">data_3_0</tspan></text>
-    <text class="connection-label code" x="593" y="3679" xml:space="preserve"><tspan x="593" dy="0">effect_3_0</tspan></text>
-    <text class="connection-label code" x="953" y="3679" xml:space="preserve"><tspan x="953" dy="0">data_3_1_0</tspan></text>
-    <text class="connection-label code" x="953" y="3815" xml:space="preserve"><tspan x="953" dy="0">effect_3_1</tspan></text>
-    <text class="connection-label code" x="1313" y="3815" xml:space="preserve"><tspan x="1313" dy="0">data_3_2_1</tspan></text>
-    <text class="connection-label code" x="1313" y="3951" xml:space="preserve"><tspan x="1313" dy="0">effect_3_2</tspan></text>
-    <text class="connection-label code" x="593" y="4311" xml:space="preserve"><tspan x="593" dy="0">case_4_0</tspan></text>
-    <text class="connection-label code" x="733" y="4275" xml:space="preserve"><tspan x="733" dy="0">case_4_1</tspan></text>
-    <text class="connection-label code" x="593" y="4454" xml:space="preserve"><tspan x="593" dy="0">data_4_0</tspan></text>
-    <text class="connection-label code" x="593" y="4590" xml:space="preserve"><tspan x="593" dy="0">effect_4_0</tspan></text>
-    <text class="connection-label code" x="953" y="4590" xml:space="preserve"><tspan x="953" dy="0">data_4_1_0</tspan></text>
-    <text class="connection-label code" x="953" y="4726" xml:space="preserve"><tspan x="953" dy="0">effect_4_1</tspan></text>
-    <text class="connection-label code" x="593" y="5086" xml:space="preserve"><tspan x="593" dy="0">pick_left</tspan></text>
-    <text class="connection-label code" x="733" y="5050" xml:space="preserve"><tspan x="733" dy="0">pick_right</tspan></text>
-    <text class="connection-label code" x="593" y="5222" xml:space="preserve"><tspan x="593" dy="0">left</tspan></text>
-    <text class="connection-label code" x="953" y="5222" xml:space="preserve"><tspan x="953" dy="0">right</tspan></text>
-    <text class="connection-label code" x="233" y="274" xml:space="preserve"><tspan x="233" dy="0">&amp;remaining</tspan></text>
-    <text class="connection-label code" x="233" y="418" xml:space="preserve"><tspan x="233" dy="0">again, &amp;remaining</tspan></text>
-    <text class="connection-label code" x="593" y="418" xml:space="preserve"><tspan x="593" dy="0">work, seed</tspan></text>
-    <text class="connection-label code" x="593" y="554" xml:space="preserve"><tspan x="593" dy="0">&amp;prepared, &amp;config</tspan></text>
-    <text class="connection-label code" x="593" y="691" xml:space="preserve"><tspan x="593" dy="0">case_0_0, &amp;prepared, </tspan><tspan x="593" dy="14">&amp;config</tspan></text>
-    <text class="connection-label code" x="593" y="841" xml:space="preserve"><tspan x="593" dy="0">&amp;data_0_0, &amp;events</tspan></text>
-    <text class="connection-label code" x="593" y="977" xml:space="preserve"><tspan x="593" dy="0">data_0_0, effect_0_0</tspan></text>
-    <text class="connection-label code" x="953" y="691" xml:space="preserve"><tspan x="953" dy="0">case_0_1, &amp;prepared, </tspan><tspan x="953" dy="14">&amp;config</tspan></text>
-    <text class="connection-label code" x="953" y="977" xml:space="preserve"><tspan x="953" dy="0">&amp;data_0_1_0, &amp;events</tspan></text>
-    <text class="connection-label code" x="953" y="1113" xml:space="preserve"><tspan x="953" dy="0">data_0_1_0, effect_0_1</tspan></text>
-    <text class="connection-label code" x="593" y="1329" xml:space="preserve"><tspan x="593" dy="0">&amp;step_0, &amp;config</tspan></text>
-    <text class="connection-label code" x="593" y="1608" xml:space="preserve"><tspan x="593" dy="0">case_1_0, &amp;step_0, </tspan><tspan x="593" dy="14">&amp;config, &amp;prepared</tspan></text>
-    <text class="connection-label code" x="593" y="1758" xml:space="preserve"><tspan x="593" dy="0">&amp;data_1_0, &amp;events</tspan></text>
-    <text class="connection-label code" x="593" y="1894" xml:space="preserve"><tspan x="593" dy="0">data_1_0, effect_1_0</tspan></text>
-    <text class="connection-label code" x="953" y="1608" xml:space="preserve"><tspan x="953" dy="0">case_1_1, &amp;step_0, </tspan><tspan x="953" dy="14">&amp;config, &amp;prepared</tspan></text>
-    <text class="connection-label code" x="953" y="1894" xml:space="preserve"><tspan x="953" dy="0">&amp;data_1_1_0, &amp;events</tspan></text>
-    <text class="connection-label code" x="953" y="2030" xml:space="preserve"><tspan x="953" dy="0">data_1_1_0, effect_1_1</tspan></text>
-    <text class="connection-label code" x="1313" y="1608" xml:space="preserve"><tspan x="1313" dy="0">case_1_2, &amp;step_0, </tspan><tspan x="1313" dy="14">&amp;config, &amp;prepared</tspan></text>
-    <text class="connection-label code" x="1313" y="2030" xml:space="preserve"><tspan x="1313" dy="0">&amp;data_1_2_1, &amp;events</tspan></text>
-    <text class="connection-label code" x="1313" y="2166" xml:space="preserve"><tspan x="1313" dy="0">data_1_2_1, effect_1_2</tspan></text>
-    <text class="connection-label code" x="593" y="2382" xml:space="preserve"><tspan x="593" dy="0">&amp;step_1, &amp;config</tspan></text>
-    <text class="connection-label code" x="593" y="2519" xml:space="preserve"><tspan x="593" dy="0">case_2_0, &amp;step_1, </tspan><tspan x="593" dy="14">&amp;config, &amp;step_0</tspan></text>
-    <text class="connection-label code" x="593" y="2669" xml:space="preserve"><tspan x="593" dy="0">&amp;data_2_0, &amp;events</tspan></text>
-    <text class="connection-label code" x="593" y="2805" xml:space="preserve"><tspan x="593" dy="0">data_2_0, effect_2_0</tspan></text>
-    <text class="connection-label code" x="953" y="2519" xml:space="preserve"><tspan x="953" dy="0">case_2_1, &amp;step_1, </tspan><tspan x="953" dy="14">&amp;config, &amp;step_0</tspan></text>
-    <text class="connection-label code" x="953" y="2805" xml:space="preserve"><tspan x="953" dy="0">&amp;data_2_1_0, &amp;events</tspan></text>
-    <text class="connection-label code" x="953" y="2941" xml:space="preserve"><tspan x="953" dy="0">data_2_1_0, effect_2_1</tspan></text>
-    <text class="connection-label code" x="593" y="3157" xml:space="preserve"><tspan x="593" dy="0">&amp;step_2, &amp;config</tspan></text>
-    <text class="connection-label code" x="593" y="3436" xml:space="preserve"><tspan x="593" dy="0">case_3_0, &amp;step_2, </tspan><tspan x="593" dy="14">&amp;config, &amp;step_0</tspan></text>
-    <text class="connection-label code" x="593" y="3586" xml:space="preserve"><tspan x="593" dy="0">&amp;data_3_0, &amp;events</tspan></text>
-    <text class="connection-label code" x="593" y="3722" xml:space="preserve"><tspan x="593" dy="0">data_3_0, effect_3_0</tspan></text>
-    <text class="connection-label code" x="953" y="3436" xml:space="preserve"><tspan x="953" dy="0">case_3_1, &amp;step_2, </tspan><tspan x="953" dy="14">&amp;config, &amp;step_0</tspan></text>
-    <text class="connection-label code" x="953" y="3722" xml:space="preserve"><tspan x="953" dy="0">&amp;data_3_1_0, &amp;events</tspan></text>
-    <text class="connection-label code" x="953" y="3858" xml:space="preserve"><tspan x="953" dy="0">data_3_1_0, effect_3_1</tspan></text>
-    <text class="connection-label code" x="1313" y="3436" xml:space="preserve"><tspan x="1313" dy="0">case_3_2, &amp;step_2, </tspan><tspan x="1313" dy="14">&amp;config, &amp;step_0</tspan></text>
-    <text class="connection-label code" x="1313" y="3858" xml:space="preserve"><tspan x="1313" dy="0">&amp;data_3_2_1, &amp;events</tspan></text>
-    <text class="connection-label code" x="1313" y="3994" xml:space="preserve"><tspan x="1313" dy="0">data_3_2_1, effect_3_2</tspan></text>
-    <text class="connection-label code" x="593" y="4210" xml:space="preserve"><tspan x="593" dy="0">&amp;step_3, &amp;config</tspan></text>
-    <text class="connection-label code" x="593" y="4347" xml:space="preserve"><tspan x="593" dy="0">case_4_0, &amp;step_3, </tspan><tspan x="593" dy="14">&amp;config, &amp;step_1</tspan></text>
-    <text class="connection-label code" x="593" y="4497" xml:space="preserve"><tspan x="593" dy="0">&amp;data_4_0, &amp;events</tspan></text>
-    <text class="connection-label code" x="593" y="4633" xml:space="preserve"><tspan x="593" dy="0">data_4_0, effect_4_0</tspan></text>
-    <text class="connection-label code" x="953" y="4347" xml:space="preserve"><tspan x="953" dy="0">case_4_1, &amp;step_3, </tspan><tspan x="953" dy="14">&amp;config, &amp;step_1</tspan></text>
-    <text class="connection-label code" x="953" y="4633" xml:space="preserve"><tspan x="953" dy="0">&amp;data_4_1_0, &amp;events</tspan></text>
-    <text class="connection-label code" x="953" y="4769" xml:space="preserve"><tspan x="953" dy="0">data_4_1_0, effect_4_1</tspan></text>
-    <text class="connection-label code" x="593" y="4985" xml:space="preserve"><tspan x="593" dy="0">&amp;step_4, &amp;config</tspan></text>
-    <text class="connection-label code" x="593" y="5129" xml:space="preserve"><tspan x="593" dy="0">pick_left, step_4</tspan></text>
-    <text class="connection-label code" x="953" y="5129" xml:space="preserve"><tspan x="953" dy="0">pick_right, step_4</tspan></text>
-    <text class="connection-label code" x="593" y="5337" xml:space="preserve"><tspan x="593" dy="0">left</tspan></text>
-    <text class="connection-label code" x="953" y="5337" xml:space="preserve"><tspan x="953" dy="0">right</tspan></text>
+    <text class="connection-label code" x="593" y="1275" xml:space="preserve"><tspan x="593" dy="0">step_0</tspan></text>
+    <text class="connection-label code" x="593" y="2328" xml:space="preserve"><tspan x="593" dy="0">step_1</tspan></text>
+    <text class="connection-label code" x="593" y="3103" xml:space="preserve"><tspan x="593" dy="0">step_2</tspan></text>
+    <text class="connection-label code" x="593" y="4156" xml:space="preserve"><tspan x="593" dy="0">step_3</tspan></text>
+    <text class="connection-label code" x="593" y="4931" xml:space="preserve"><tspan x="593" dy="0">step_4</tspan></text>
+    <text class="connection-label code" x="593" y="5499" xml:space="preserve"><tspan x="593" dy="0">result</tspan></text>
+    <text class="connection-label code" x="953" y="834" xml:space="preserve"><tspan x="953" dy="0">data_0_1</tspan></text>
+    <text class="connection-label code" x="953" y="1751" xml:space="preserve"><tspan x="953" dy="0">data_1_1</tspan></text>
+    <text class="connection-label code" x="1313" y="1751" xml:space="preserve"><tspan x="1313" dy="0">data_1_2</tspan></text>
+    <text class="connection-label code" x="1313" y="1887" xml:space="preserve"><tspan x="1313" dy="0">data_1_2_0</tspan></text>
+    <text class="connection-label code" x="953" y="2662" xml:space="preserve"><tspan x="953" dy="0">data_2_1</tspan></text>
+    <text class="connection-label code" x="953" y="3579" xml:space="preserve"><tspan x="953" dy="0">data_3_1</tspan></text>
+    <text class="connection-label code" x="1313" y="3579" xml:space="preserve"><tspan x="1313" dy="0">data_3_2</tspan></text>
+    <text class="connection-label code" x="1313" y="3715" xml:space="preserve"><tspan x="1313" dy="0">data_3_2_0</tspan></text>
+    <text class="connection-label code" x="953" y="4490" xml:space="preserve"><tspan x="953" dy="0">data_4_1</tspan></text>
+    <text class="connection-label code" x="233" y="368" xml:space="preserve"><tspan x="233" dy="0">again</tspan></text>
+    <text class="connection-label code" x="373" y="332" xml:space="preserve"><tspan x="373" dy="0">work</tspan></text>
+    <text class="connection-label code" x="233" y="504" xml:space="preserve"><tspan x="233" dy="0">repeated</tspan></text>
+    <text class="connection-label code" x="593" y="504" xml:space="preserve"><tspan x="593" dy="0">prepared</tspan></text>
+    <text class="connection-label code" x="593" y="648" xml:space="preserve"><tspan x="593" dy="0">case_0_0</tspan></text>
+    <text class="connection-label code" x="733" y="612" xml:space="preserve"><tspan x="733" dy="0">case_0_1</tspan></text>
+    <text class="connection-label code" x="593" y="791" xml:space="preserve"><tspan x="593" dy="0">data_0_0</tspan></text>
+    <text class="connection-label code" x="593" y="927" xml:space="preserve"><tspan x="593" dy="0">effect_0_0</tspan></text>
+    <text class="connection-label code" x="953" y="927" xml:space="preserve"><tspan x="953" dy="0">data_0_1_0</tspan></text>
+    <text class="connection-label code" x="953" y="1063" xml:space="preserve"><tspan x="953" dy="0">effect_0_1</tspan></text>
+    <text class="connection-label code" x="593" y="1565" xml:space="preserve"><tspan x="593" dy="0">case_1_0</tspan></text>
+    <text class="connection-label code" x="953" y="1565" xml:space="preserve"><tspan x="953" dy="0">case_1_1</tspan></text>
+    <text class="connection-label code" x="1313" y="1565" xml:space="preserve"><tspan x="1313" dy="0">case_1_2</tspan></text>
+    <text class="connection-label code" x="593" y="1708" xml:space="preserve"><tspan x="593" dy="0">data_1_0</tspan></text>
+    <text class="connection-label code" x="593" y="1844" xml:space="preserve"><tspan x="593" dy="0">effect_1_0</tspan></text>
+    <text class="connection-label code" x="953" y="1844" xml:space="preserve"><tspan x="953" dy="0">data_1_1_0</tspan></text>
+    <text class="connection-label code" x="953" y="1980" xml:space="preserve"><tspan x="953" dy="0">effect_1_1</tspan></text>
+    <text class="connection-label code" x="1313" y="1980" xml:space="preserve"><tspan x="1313" dy="0">data_1_2_1</tspan></text>
+    <text class="connection-label code" x="1313" y="2116" xml:space="preserve"><tspan x="1313" dy="0">effect_1_2</tspan></text>
+    <text class="connection-label code" x="593" y="2476" xml:space="preserve"><tspan x="593" dy="0">case_2_0</tspan></text>
+    <text class="connection-label code" x="733" y="2440" xml:space="preserve"><tspan x="733" dy="0">case_2_1</tspan></text>
+    <text class="connection-label code" x="593" y="2619" xml:space="preserve"><tspan x="593" dy="0">data_2_0</tspan></text>
+    <text class="connection-label code" x="593" y="2755" xml:space="preserve"><tspan x="593" dy="0">effect_2_0</tspan></text>
+    <text class="connection-label code" x="953" y="2755" xml:space="preserve"><tspan x="953" dy="0">data_2_1_0</tspan></text>
+    <text class="connection-label code" x="953" y="2891" xml:space="preserve"><tspan x="953" dy="0">effect_2_1</tspan></text>
+    <text class="connection-label code" x="593" y="3393" xml:space="preserve"><tspan x="593" dy="0">case_3_0</tspan></text>
+    <text class="connection-label code" x="953" y="3393" xml:space="preserve"><tspan x="953" dy="0">case_3_1</tspan></text>
+    <text class="connection-label code" x="1313" y="3393" xml:space="preserve"><tspan x="1313" dy="0">case_3_2</tspan></text>
+    <text class="connection-label code" x="593" y="3536" xml:space="preserve"><tspan x="593" dy="0">data_3_0</tspan></text>
+    <text class="connection-label code" x="593" y="3672" xml:space="preserve"><tspan x="593" dy="0">effect_3_0</tspan></text>
+    <text class="connection-label code" x="953" y="3672" xml:space="preserve"><tspan x="953" dy="0">data_3_1_0</tspan></text>
+    <text class="connection-label code" x="953" y="3808" xml:space="preserve"><tspan x="953" dy="0">effect_3_1</tspan></text>
+    <text class="connection-label code" x="1313" y="3808" xml:space="preserve"><tspan x="1313" dy="0">data_3_2_1</tspan></text>
+    <text class="connection-label code" x="1313" y="3944" xml:space="preserve"><tspan x="1313" dy="0">effect_3_2</tspan></text>
+    <text class="connection-label code" x="593" y="4304" xml:space="preserve"><tspan x="593" dy="0">case_4_0</tspan></text>
+    <text class="connection-label code" x="733" y="4268" xml:space="preserve"><tspan x="733" dy="0">case_4_1</tspan></text>
+    <text class="connection-label code" x="593" y="4447" xml:space="preserve"><tspan x="593" dy="0">data_4_0</tspan></text>
+    <text class="connection-label code" x="593" y="4583" xml:space="preserve"><tspan x="593" dy="0">effect_4_0</tspan></text>
+    <text class="connection-label code" x="953" y="4583" xml:space="preserve"><tspan x="953" dy="0">data_4_1_0</tspan></text>
+    <text class="connection-label code" x="953" y="4719" xml:space="preserve"><tspan x="953" dy="0">effect_4_1</tspan></text>
+    <text class="connection-label code" x="593" y="5079" xml:space="preserve"><tspan x="593" dy="0">pick_left</tspan></text>
+    <text class="connection-label code" x="733" y="5043" xml:space="preserve"><tspan x="733" dy="0">pick_right</tspan></text>
+    <text class="connection-label code" x="593" y="5215" xml:space="preserve"><tspan x="593" dy="0">left</tspan></text>
+    <text class="connection-label code" x="953" y="5215" xml:space="preserve"><tspan x="953" dy="0">right</tspan></text>
+    <text class="connection-label code" x="233" y="267" xml:space="preserve"><tspan x="233" dy="0">&amp;remaining</tspan></text>
+    <text class="connection-label code" x="233" y="411" xml:space="preserve"><tspan x="233" dy="0">again, &amp;remaining</tspan></text>
+    <text class="connection-label code" x="593" y="411" xml:space="preserve"><tspan x="593" dy="0">work, seed</tspan></text>
+    <text class="connection-label code" x="593" y="547" xml:space="preserve"><tspan x="593" dy="0">&amp;prepared, &amp;config</tspan></text>
+    <text class="connection-label code" x="593" y="684" xml:space="preserve"><tspan x="593" dy="0">case_0_0, &amp;prepared, </tspan><tspan x="593" dy="14">&amp;config</tspan></text>
+    <text class="connection-label code" x="593" y="834" xml:space="preserve"><tspan x="593" dy="0">&amp;data_0_0, &amp;events</tspan></text>
+    <text class="connection-label code" x="593" y="970" xml:space="preserve"><tspan x="593" dy="0">data_0_0, effect_0_0</tspan></text>
+    <text class="connection-label code" x="953" y="684" xml:space="preserve"><tspan x="953" dy="0">case_0_1, &amp;prepared, </tspan><tspan x="953" dy="14">&amp;config</tspan></text>
+    <text class="connection-label code" x="953" y="970" xml:space="preserve"><tspan x="953" dy="0">&amp;data_0_1_0, &amp;events</tspan></text>
+    <text class="connection-label code" x="953" y="1106" xml:space="preserve"><tspan x="953" dy="0">data_0_1_0, effect_0_1</tspan></text>
+    <text class="connection-label code" x="593" y="1322" xml:space="preserve"><tspan x="593" dy="0">&amp;step_0, &amp;config</tspan></text>
+    <text class="connection-label code" x="593" y="1601" xml:space="preserve"><tspan x="593" dy="0">case_1_0, &amp;step_0, </tspan><tspan x="593" dy="14">&amp;config, &amp;prepared</tspan></text>
+    <text class="connection-label code" x="593" y="1751" xml:space="preserve"><tspan x="593" dy="0">&amp;data_1_0, &amp;events</tspan></text>
+    <text class="connection-label code" x="593" y="1887" xml:space="preserve"><tspan x="593" dy="0">data_1_0, effect_1_0</tspan></text>
+    <text class="connection-label code" x="953" y="1601" xml:space="preserve"><tspan x="953" dy="0">case_1_1, &amp;step_0, </tspan><tspan x="953" dy="14">&amp;config, &amp;prepared</tspan></text>
+    <text class="connection-label code" x="953" y="1887" xml:space="preserve"><tspan x="953" dy="0">&amp;data_1_1_0, &amp;events</tspan></text>
+    <text class="connection-label code" x="953" y="2023" xml:space="preserve"><tspan x="953" dy="0">data_1_1_0, effect_1_1</tspan></text>
+    <text class="connection-label code" x="1313" y="1601" xml:space="preserve"><tspan x="1313" dy="0">case_1_2, &amp;step_0, </tspan><tspan x="1313" dy="14">&amp;config, &amp;prepared</tspan></text>
+    <text class="connection-label code" x="1313" y="2023" xml:space="preserve"><tspan x="1313" dy="0">&amp;data_1_2_1, &amp;events</tspan></text>
+    <text class="connection-label code" x="1313" y="2159" xml:space="preserve"><tspan x="1313" dy="0">data_1_2_1, effect_1_2</tspan></text>
+    <text class="connection-label code" x="593" y="2375" xml:space="preserve"><tspan x="593" dy="0">&amp;step_1, &amp;config</tspan></text>
+    <text class="connection-label code" x="593" y="2512" xml:space="preserve"><tspan x="593" dy="0">case_2_0, &amp;step_1, </tspan><tspan x="593" dy="14">&amp;config, &amp;step_0</tspan></text>
+    <text class="connection-label code" x="593" y="2662" xml:space="preserve"><tspan x="593" dy="0">&amp;data_2_0, &amp;events</tspan></text>
+    <text class="connection-label code" x="593" y="2798" xml:space="preserve"><tspan x="593" dy="0">data_2_0, effect_2_0</tspan></text>
+    <text class="connection-label code" x="953" y="2512" xml:space="preserve"><tspan x="953" dy="0">case_2_1, &amp;step_1, </tspan><tspan x="953" dy="14">&amp;config, &amp;step_0</tspan></text>
+    <text class="connection-label code" x="953" y="2798" xml:space="preserve"><tspan x="953" dy="0">&amp;data_2_1_0, &amp;events</tspan></text>
+    <text class="connection-label code" x="953" y="2934" xml:space="preserve"><tspan x="953" dy="0">data_2_1_0, effect_2_1</tspan></text>
+    <text class="connection-label code" x="593" y="3150" xml:space="preserve"><tspan x="593" dy="0">&amp;step_2, &amp;config</tspan></text>
+    <text class="connection-label code" x="593" y="3429" xml:space="preserve"><tspan x="593" dy="0">case_3_0, &amp;step_2, </tspan><tspan x="593" dy="14">&amp;config, &amp;step_0</tspan></text>
+    <text class="connection-label code" x="593" y="3579" xml:space="preserve"><tspan x="593" dy="0">&amp;data_3_0, &amp;events</tspan></text>
+    <text class="connection-label code" x="593" y="3715" xml:space="preserve"><tspan x="593" dy="0">data_3_0, effect_3_0</tspan></text>
+    <text class="connection-label code" x="953" y="3429" xml:space="preserve"><tspan x="953" dy="0">case_3_1, &amp;step_2, </tspan><tspan x="953" dy="14">&amp;config, &amp;step_0</tspan></text>
+    <text class="connection-label code" x="953" y="3715" xml:space="preserve"><tspan x="953" dy="0">&amp;data_3_1_0, &amp;events</tspan></text>
+    <text class="connection-label code" x="953" y="3851" xml:space="preserve"><tspan x="953" dy="0">data_3_1_0, effect_3_1</tspan></text>
+    <text class="connection-label code" x="1313" y="3429" xml:space="preserve"><tspan x="1313" dy="0">case_3_2, &amp;step_2, </tspan><tspan x="1313" dy="14">&amp;config, &amp;step_0</tspan></text>
+    <text class="connection-label code" x="1313" y="3851" xml:space="preserve"><tspan x="1313" dy="0">&amp;data_3_2_1, &amp;events</tspan></text>
+    <text class="connection-label code" x="1313" y="3987" xml:space="preserve"><tspan x="1313" dy="0">data_3_2_1, effect_3_2</tspan></text>
+    <text class="connection-label code" x="593" y="4203" xml:space="preserve"><tspan x="593" dy="0">&amp;step_3, &amp;config</tspan></text>
+    <text class="connection-label code" x="593" y="4340" xml:space="preserve"><tspan x="593" dy="0">case_4_0, &amp;step_3, </tspan><tspan x="593" dy="14">&amp;config, &amp;step_1</tspan></text>
+    <text class="connection-label code" x="593" y="4490" xml:space="preserve"><tspan x="593" dy="0">&amp;data_4_0, &amp;events</tspan></text>
+    <text class="connection-label code" x="593" y="4626" xml:space="preserve"><tspan x="593" dy="0">data_4_0, effect_4_0</tspan></text>
+    <text class="connection-label code" x="953" y="4340" xml:space="preserve"><tspan x="953" dy="0">case_4_1, &amp;step_3, </tspan><tspan x="953" dy="14">&amp;config, &amp;step_1</tspan></text>
+    <text class="connection-label code" x="953" y="4626" xml:space="preserve"><tspan x="953" dy="0">&amp;data_4_1_0, &amp;events</tspan></text>
+    <text class="connection-label code" x="953" y="4762" xml:space="preserve"><tspan x="953" dy="0">data_4_1_0, effect_4_1</tspan></text>
+    <text class="connection-label code" x="593" y="4978" xml:space="preserve"><tspan x="593" dy="0">&amp;step_4, &amp;config</tspan></text>
+    <text class="connection-label code" x="593" y="5122" xml:space="preserve"><tspan x="593" dy="0">pick_left, step_4</tspan></text>
+    <text class="connection-label code" x="953" y="5122" xml:space="preserve"><tspan x="953" dy="0">pick_right, step_4</tspan></text>
+    <text class="connection-label code" x="593" y="5330" xml:space="preserve"><tspan x="593" dy="0">left</tspan></text>
+    <text class="connection-label code" x="953" y="5330" xml:space="preserve"><tspan x="953" dy="0">right</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 360 83 L 456 83"/>
@@ -240,27 +239,27 @@
       <rect class="node-shape" x="-120" y="-51" width="240" height="102"/>
       <text class="label code" x="-104" y="-21" xml:space="preserve"><tspan x="-104" dy="0">seed: usize</tspan><tspan x="-104" dy="18">config: usize</tspan><tspan x="-104" dy="18">events: &amp;Cell&lt;usize&gt;</tspan><tspan x="-104" dy="18">remaining: &amp;Cell&lt;usize&gt;</tspan></text>
     </g>
-    <g class="node merge" transform="translate(580 1264)">
+    <g class="node merge" transform="translate(580 1257)">
       <title xml:space="preserve">the step_0 merge</title>
       <circle class="node-shape" r="4" style="fill: currentColor"/>
     </g>
-    <g class="node merge" transform="translate(580 2317)">
+    <g class="node merge" transform="translate(580 2310)">
       <title xml:space="preserve">the step_1 merge</title>
       <circle class="node-shape" r="4" style="fill: currentColor"/>
     </g>
-    <g class="node merge" transform="translate(580 3092)">
+    <g class="node merge" transform="translate(580 3085)">
       <title xml:space="preserve">the step_2 merge</title>
       <circle class="node-shape" r="4" style="fill: currentColor"/>
     </g>
-    <g class="node merge" transform="translate(580 4145)">
+    <g class="node merge" transform="translate(580 4138)">
       <title xml:space="preserve">the step_3 merge</title>
       <circle class="node-shape" r="4" style="fill: currentColor"/>
     </g>
-    <g class="node merge" transform="translate(580 4920)">
+    <g class="node merge" transform="translate(580 4913)">
       <title xml:space="preserve">the step_4 merge</title>
       <circle class="node-shape" r="4" style="fill: currentColor"/>
     </g>
-    <g class="node merge" transform="translate(580 5488)">
+    <g class="node merge" transform="translate(580 5481)">
       <title xml:space="preserve">the result merge</title>
       <circle class="node-shape" r="4" style="fill: currentColor"/>
     </g>
@@ -271,336 +270,336 @@
         <text x="-110.18" y="6" text-anchor="start" xml:space="preserve"><tspan class="md-code"> cyclic_branching_with_work</tspan></text>
       </g>
     </g>
-    <g class="node question" transform="translate(220 321)">
+    <g class="node question" transform="translate(220 314)">
       <title xml:space="preserve">Repeat?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Repeat?</tspan></text>
     </g>
-    <g class="node action" transform="translate(220 461)">
+    <g class="node action" transform="translate(220 454)">
       <title xml:space="preserve">Count the repeat.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Count the repeat.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 461)">
+    <g class="node action" transform="translate(580 454)">
       <title xml:space="preserve">Prepare the seed.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare the seed.</tspan></text>
     </g>
-    <g class="node question" transform="translate(580 601)">
+    <g class="node question" transform="translate(580 594)">
       <title xml:space="preserve">Choose work 0.</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Choose work 0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 748)">
+    <g class="node action" transform="translate(580 741)">
       <title xml:space="preserve">Prepare branch 0/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 0/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 884)">
+    <g class="node action" transform="translate(580 877)">
       <title xml:space="preserve">Record branch 0/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 0/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 1020)">
+    <g class="node action" transform="translate(580 1013)">
       <title xml:space="preserve">Finish branch 0/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 0/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 748)">
+    <g class="node action" transform="translate(940 741)">
       <title xml:space="preserve">Prepare branch 0/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 0/1.</tspan></text>
     </g>
-    <g class="node call" transform="translate(940 884)">
+    <g class="node call" transform="translate(940 877)">
       <title xml:space="preserve">Transform branch 0/1/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 0/1/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 1020)">
+    <g class="node action" transform="translate(940 1013)">
       <title xml:space="preserve">Record branch 0/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 0/1.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 1156)">
+    <g class="node action" transform="translate(940 1149)">
       <title xml:space="preserve">Finish branch 0/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 0/1.</tspan></text>
     </g>
-    <g class="node select" transform="translate(580 1376)">
+    <g class="node select" transform="translate(580 1369)">
       <title xml:space="preserve">Choose work 1.</title>
       <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Choose work 1.</tspan></text>
     </g>
-    <g class="node case" transform="translate(580 1519)">
+    <g class="node case" transform="translate(580 1512)">
       <title xml:space="preserve">First.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">First.</tspan></text>
     </g>
-    <g class="node case" transform="translate(940 1519)">
+    <g class="node case" transform="translate(940 1512)">
       <title xml:space="preserve">Second.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Second.</tspan></text>
     </g>
-    <g class="node case" transform="translate(1300 1519)">
+    <g class="node case" transform="translate(1300 1512)">
       <title xml:space="preserve">Third.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Third.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 1665)">
+    <g class="node action" transform="translate(580 1658)">
       <title xml:space="preserve">Prepare branch 1/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 1/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 1801)">
+    <g class="node action" transform="translate(580 1794)">
       <title xml:space="preserve">Record branch 1/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 1/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 1937)">
+    <g class="node action" transform="translate(580 1930)">
       <title xml:space="preserve">Finish branch 1/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 1/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 1665)">
+    <g class="node action" transform="translate(940 1658)">
       <title xml:space="preserve">Prepare branch 1/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 1/1.</tspan></text>
     </g>
-    <g class="node call" transform="translate(940 1801)">
+    <g class="node call" transform="translate(940 1794)">
       <title xml:space="preserve">Transform branch 1/1/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 1/1/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 1937)">
+    <g class="node action" transform="translate(940 1930)">
       <title xml:space="preserve">Record branch 1/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 1/1.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 2073)">
+    <g class="node action" transform="translate(940 2066)">
       <title xml:space="preserve">Finish branch 1/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 1/1.</tspan></text>
     </g>
-    <g class="node action" transform="translate(1300 1665)">
+    <g class="node action" transform="translate(1300 1658)">
       <title xml:space="preserve">Prepare branch 1/2.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 1/2.</tspan></text>
     </g>
-    <g class="node call" transform="translate(1300 1801)">
+    <g class="node call" transform="translate(1300 1794)">
       <title xml:space="preserve">Transform branch 1/2/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 1/2/0.</tspan></text>
     </g>
-    <g class="node call" transform="translate(1300 1937)">
+    <g class="node call" transform="translate(1300 1930)">
       <title xml:space="preserve">Transform branch 1/2/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 1/2/1.</tspan></text>
     </g>
-    <g class="node action" transform="translate(1300 2073)">
+    <g class="node action" transform="translate(1300 2066)">
       <title xml:space="preserve">Record branch 1/2.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 1/2.</tspan></text>
     </g>
-    <g class="node action" transform="translate(1300 2209)">
+    <g class="node action" transform="translate(1300 2202)">
       <title xml:space="preserve">Finish branch 1/2.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 1/2.</tspan></text>
     </g>
-    <g class="node question" transform="translate(580 2429)">
+    <g class="node question" transform="translate(580 2422)">
       <title xml:space="preserve">Choose work 2.</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Choose work 2.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 2576)">
+    <g class="node action" transform="translate(580 2569)">
       <title xml:space="preserve">Prepare branch 2/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 2/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 2712)">
+    <g class="node action" transform="translate(580 2705)">
       <title xml:space="preserve">Record branch 2/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 2/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 2848)">
+    <g class="node action" transform="translate(580 2841)">
       <title xml:space="preserve">Finish branch 2/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 2/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 2576)">
+    <g class="node action" transform="translate(940 2569)">
       <title xml:space="preserve">Prepare branch 2/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 2/1.</tspan></text>
     </g>
-    <g class="node call" transform="translate(940 2712)">
+    <g class="node call" transform="translate(940 2705)">
       <title xml:space="preserve">Transform branch 2/1/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 2/1/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 2848)">
+    <g class="node action" transform="translate(940 2841)">
       <title xml:space="preserve">Record branch 2/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 2/1.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 2984)">
+    <g class="node action" transform="translate(940 2977)">
       <title xml:space="preserve">Finish branch 2/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 2/1.</tspan></text>
     </g>
-    <g class="node select" transform="translate(580 3204)">
+    <g class="node select" transform="translate(580 3197)">
       <title xml:space="preserve">Choose work 3.</title>
       <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Choose work 3.</tspan></text>
     </g>
-    <g class="node case" transform="translate(580 3347)">
+    <g class="node case" transform="translate(580 3340)">
       <title xml:space="preserve">First.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">First.</tspan></text>
     </g>
-    <g class="node case" transform="translate(940 3347)">
+    <g class="node case" transform="translate(940 3340)">
       <title xml:space="preserve">Second.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Second.</tspan></text>
     </g>
-    <g class="node case" transform="translate(1300 3347)">
+    <g class="node case" transform="translate(1300 3340)">
       <title xml:space="preserve">Third.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Third.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 3493)">
+    <g class="node action" transform="translate(580 3486)">
       <title xml:space="preserve">Prepare branch 3/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 3/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 3629)">
+    <g class="node action" transform="translate(580 3622)">
       <title xml:space="preserve">Record branch 3/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 3/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 3765)">
+    <g class="node action" transform="translate(580 3758)">
       <title xml:space="preserve">Finish branch 3/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 3/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 3493)">
+    <g class="node action" transform="translate(940 3486)">
       <title xml:space="preserve">Prepare branch 3/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 3/1.</tspan></text>
     </g>
-    <g class="node call" transform="translate(940 3629)">
+    <g class="node call" transform="translate(940 3622)">
       <title xml:space="preserve">Transform branch 3/1/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 3/1/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 3765)">
+    <g class="node action" transform="translate(940 3758)">
       <title xml:space="preserve">Record branch 3/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 3/1.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 3901)">
+    <g class="node action" transform="translate(940 3894)">
       <title xml:space="preserve">Finish branch 3/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 3/1.</tspan></text>
     </g>
-    <g class="node action" transform="translate(1300 3493)">
+    <g class="node action" transform="translate(1300 3486)">
       <title xml:space="preserve">Prepare branch 3/2.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 3/2.</tspan></text>
     </g>
-    <g class="node call" transform="translate(1300 3629)">
+    <g class="node call" transform="translate(1300 3622)">
       <title xml:space="preserve">Transform branch 3/2/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 3/2/0.</tspan></text>
     </g>
-    <g class="node call" transform="translate(1300 3765)">
+    <g class="node call" transform="translate(1300 3758)">
       <title xml:space="preserve">Transform branch 3/2/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 3/2/1.</tspan></text>
     </g>
-    <g class="node action" transform="translate(1300 3901)">
+    <g class="node action" transform="translate(1300 3894)">
       <title xml:space="preserve">Record branch 3/2.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 3/2.</tspan></text>
     </g>
-    <g class="node action" transform="translate(1300 4037)">
+    <g class="node action" transform="translate(1300 4030)">
       <title xml:space="preserve">Finish branch 3/2.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 3/2.</tspan></text>
     </g>
-    <g class="node question" transform="translate(580 4257)">
+    <g class="node question" transform="translate(580 4250)">
       <title xml:space="preserve">Choose work 4.</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Choose work 4.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 4404)">
+    <g class="node action" transform="translate(580 4397)">
       <title xml:space="preserve">Prepare branch 4/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 4/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 4540)">
+    <g class="node action" transform="translate(580 4533)">
       <title xml:space="preserve">Record branch 4/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 4/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 4676)">
+    <g class="node action" transform="translate(580 4669)">
       <title xml:space="preserve">Finish branch 4/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 4/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 4404)">
+    <g class="node action" transform="translate(940 4397)">
       <title xml:space="preserve">Prepare branch 4/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 4/1.</tspan></text>
     </g>
-    <g class="node call" transform="translate(940 4540)">
+    <g class="node call" transform="translate(940 4533)">
       <title xml:space="preserve">Transform branch 4/1/0.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 4/1/0.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 4676)">
+    <g class="node action" transform="translate(940 4669)">
       <title xml:space="preserve">Record branch 4/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 4/1.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 4812)">
+    <g class="node action" transform="translate(940 4805)">
       <title xml:space="preserve">Finish branch 4/1.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 4/1.</tspan></text>
     </g>
-    <g class="node question" transform="translate(580 5032)">
+    <g class="node question" transform="translate(580 5025)">
       <title xml:space="preserve">Which result?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Which result?</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 5172)">
+    <g class="node action" transform="translate(580 5165)">
       <title xml:space="preserve">Left result.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Left result.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 5172)">
+    <g class="node action" transform="translate(940 5165)">
       <title xml:space="preserve">Right result.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Right result.</tspan></text>
     </g>
-    <g class="node action" transform="translate(580 5380)">
+    <g class="node action" transform="translate(580 5373)">
       <title xml:space="preserve">Use the left result.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Use the left result.</tspan></text>
     </g>
-    <g class="node action" transform="translate(940 5380)">
+    <g class="node action" transform="translate(940 5373)">
       <title xml:space="preserve">Use the right result.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Use the right result.</tspan></text>
     </g>
-    <g class="node end" transform="translate(580 5593)">
+    <g class="node end" transform="translate(580 5586)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
       <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">usize</tspan></text>
     </g>

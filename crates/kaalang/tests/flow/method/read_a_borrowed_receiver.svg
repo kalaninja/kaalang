@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="532" viewBox="0 0 680 532" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for read_a_borrowed_receiver</title>
-  <desc id="kaalang-description">Nodes: Start: read_a_borrowed_receiver with parameters &amp;self; scale: u32 handing over self, scale; Action: Scale the width. capturing &amp;self, scale handing over scaled; Action: Add the height. capturing &amp;self, scaled handing over end; End: u32 capturing end. Connections: Start: read_a_borrowed_receiver to Action: Scale the width.; Action: Scale the width. to Action: Add the height.; Action: Add the height. to End: u32.</desc>
+  <desc id="kaalang-description">Nodes: Start: read_a_borrowed_receiver with parameters &amp;self; scale: u32; Action: Scale the width. capturing &amp;self, scale handing over scaled; Action: Add the height. capturing &amp;self, scaled handing over end; End: u32 capturing end. Connections: Start: read_a_borrowed_receiver to Action: Scale the width.; Action: Scale the width. to Action: Add the height.; Action: Add the height. to End: u32.</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -36,7 +36,6 @@
       M 172 370 L 172 442
     "/>
     <text class="connection-label code" x="185" y="431" xml:space="preserve"><tspan x="185" dy="0">end</tspan></text>
-    <text class="connection-label code" x="185" y="112" xml:space="preserve"><tspan x="185" dy="0">self, scale</tspan></text>
     <text class="connection-label code" x="185" y="252" xml:space="preserve"><tspan x="185" dy="0">scaled</tspan></text>
     <text class="connection-label code" x="185" y="159" xml:space="preserve"><tspan x="185" dy="0">&amp;self, scale</tspan></text>
     <text class="connection-label code" x="185" y="295" xml:space="preserve"><tspan x="185" dy="0">&amp;self, scaled</tspan></text>

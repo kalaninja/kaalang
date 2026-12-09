@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="704" height="612" viewBox="0 0 704 612" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for inner_routes_before_a_question</title>
-  <desc id="kaalang-description">Nodes: Start: inner_routes_before_a_question with parameters value: u8; flag: u8 handing over value, flag; Cycle: Classify the value. capturing value, flag handing over first / second; Action: Keep the first class. capturing first handing over result; Action: Scale the second class. capturing second handing over result; End: u8 capturing result; Merge: result. Connections: Start: inner_routes_before_a_question to Cycle: Classify the value.; Cycle: Classify the value. output first to Action: Keep the first class.; Cycle: Classify the value. output second to Action: Scale the second class.; Action: Keep the first class. to the result merge; Action: Scale the second class. to the result merge; the result merge to End: u8.</desc>
+  <desc id="kaalang-description">Nodes: Start: inner_routes_before_a_question with parameters value: u8; flag: u8; Cycle: Classify the value. capturing value, flag handing over first / second; Action: Keep the first class. capturing first handing over result; Action: Scale the second class. capturing second handing over result; End: u8 capturing result; Merge: result. Connections: Start: inner_routes_before_a_question to Cycle: Classify the value.; Cycle: Classify the value. output first to Action: Keep the first class.; Cycle: Classify the value. output second to Action: Scale the second class.; Action: Keep the first class. to the result merge; Action: Scale the second class. to the result merge; the result merge to End: u8.</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -39,9 +39,9 @@
       M 172 446 L 172 522
     "/>
     <text class="connection-label code" x="185" y="464" xml:space="preserve"><tspan x="185" dy="0">result</tspan></text>
-    <text class="connection-label code" x="185" y="159" xml:space="preserve"><tspan x="185" dy="0">value, flag</tspan></text>
     <text class="connection-label code" x="185" y="295" xml:space="preserve"><tspan x="185" dy="0">first</tspan></text>
     <text class="connection-label code" x="545" y="295" xml:space="preserve"><tspan x="545" dy="0">second</tspan></text>
+    <text class="connection-label code" x="185" y="159" xml:space="preserve"><tspan x="185" dy="0">value, flag</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 65 L 408 65"/>

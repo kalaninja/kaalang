@@ -715,10 +715,6 @@ fn the_description_names_every_role_and_label_once() {
     );
 
     for (label, what) in [
-        // A flow input nothing captures is still handed over, once. `_spare`
-        // itself also appears inside the start node's signature, so the
-        // hand-over is what gets counted.
-        ("handing over seed, _spare", "an unused hand-over"),
         // A borrowed capture keeps its `&`, escaped, and is drawn once however
         // many connections arrive.
         ("capturing &amp;width", "a borrowed capture"),

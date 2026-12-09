@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="546" viewBox="0 0 680 546" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for call_a_qualified_path</title>
-  <desc id="kaalang-description">Nodes: Start: call_a_qualified_path with parameters text: &amp;str handing over text; Call: &lt;u32 as core::str::FromStr&gt;::from_str capturing text handing over parsed; Action: Take the parsed number, or zero when the text is not one. capturing parsed handing over end; End: u32 capturing end. Connections: Start: call_a_qualified_path to Call: &lt;u32 as core::str::FromStr&gt;::from_str; Call: &lt;u32 as core::str::FromStr&gt;::from_str to Action: Take the parsed number, or zero when the text is not one.; Action: Take the parsed number, or zero when the text is not one. to End: u32.</desc>
+  <desc id="kaalang-description">Nodes: Start: call_a_qualified_path with parameters text: &amp;str; Call: &lt;u32 as core::str::FromStr&gt;::from_str capturing text handing over parsed; Action: Take the parsed number, or zero when the text is not one. capturing parsed handing over end; End: u32 capturing end. Connections: Start: call_a_qualified_path to Call: &lt;u32 as core::str::FromStr&gt;::from_str; Call: &lt;u32 as core::str::FromStr&gt;::from_str to Action: Take the parsed number, or zero when the text is not one.; Action: Take the parsed number, or zero when the text is not one. to End: u32.</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -35,9 +35,9 @@
       M 172 246 L 172 318
       M 172 384 L 172 456
     "/>
-    <text class="connection-label code" x="185" y="151" xml:space="preserve"><tspan x="185" dy="0">text</tspan></text>
     <text class="connection-label code" x="185" y="307" xml:space="preserve"><tspan x="185" dy="0">parsed</tspan></text>
     <text class="connection-label code" x="185" y="445" xml:space="preserve"><tspan x="185" dy="0">end</tspan></text>
+    <text class="connection-label code" x="185" y="151" xml:space="preserve"><tspan x="185" dy="0">text</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 61 L 408 61"/>

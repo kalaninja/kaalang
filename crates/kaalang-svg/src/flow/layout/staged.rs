@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use kaalang_model::{
     SemanticModel,
-    topology::{NodeId, NodeKind, Vertex},
+    topology::{NodeId, NodeKind},
 };
 
 use super::{CONNECTION_LABEL_HALO, Point, Scene, label_rect, layout_with_stage_rows, route};
@@ -129,13 +129,7 @@ fn first_body_y(parts: &[Scene], direct_entry: Option<usize>) -> i32 {
         .iter()
         .filter(|node| node.id != NodeId::Start)
         .map(Scene::bounds)
-        .chain(
-            scene
-                .labels
-                .iter()
-                .filter(|label| label.owner != Vertex::Node(NodeId::Start))
-                .map(label_rect),
-        )
+        .chain(scene.labels.iter().map(label_rect))
         .chain(scene.cycle_regions.iter().map(super::CycleRegion::bounds))
         .collect::<Vec<_>>();
     let mut shift = 0;
@@ -177,12 +171,7 @@ fn rail_y(scene: &Scene) -> i32 {
         .parameters
         .as_ref()
         .map_or(start.height, |panel| panel.height.max(start.height));
-    scene
-        .labels
-        .iter()
-        .filter(|label| label.owner == Vertex::Node(NodeId::Start))
-        .map(|label| label_rect(label).3 + CONNECTION_LABEL_HALO)
-        .fold(start.y + start_height / 2 + RAIL_GAP, i32::max)
+    start.y + start_height / 2 + RAIL_GAP
 }
 
 fn verify(diagram: &StagedScene) -> Result<(), String> {
@@ -412,20 +401,16 @@ mod tests {
     }
 
     #[test]
-    fn stage_rail_clears_multiline_start_handovers() {
+    fn stage_rail_clears_a_tall_parameter_panel() {
         let source = include_str!("../../../../kaalang/tests/flow/stage/sum_inputs.rs");
         let (model, direct_entry, parameters) = compacted(source, false);
         let diagram =
             layout_staged(&model, direct_entry, "sum_inputs", &parameters, "u32").unwrap();
         let (preparation, placement) = &diagram.parts[0];
         let rail_y = diagram.return_route.as_ref().unwrap()[3].y;
-        let handover = preparation
-            .labels
-            .iter()
-            .find(|label| label.owner == Vertex::Node(NodeId::Start))
-            .unwrap();
-        assert!(handover.lines.len() >= 4);
-        assert!(placement.y + label_rect(handover).3 < rail_y);
+        let panel = preparation.parameters.as_ref().unwrap();
+        assert!(panel.lines.len() >= 4);
+        assert!(placement.y + Scene::parameter_bounds(panel).3 < rail_y);
     }
 
     #[test]
@@ -454,13 +439,7 @@ mod tests {
                 .iter()
                 .filter(|node| node.id != NodeId::Start)
                 .map(Scene::bounds)
-                .chain(
-                    preparation
-                        .labels
-                        .iter()
-                        .filter(|label| label.owner != Vertex::Node(NodeId::Start))
-                        .map(label_rect),
-                )
+                .chain(preparation.labels.iter().map(label_rect))
                 .chain(
                     preparation
                         .cycle_regions
@@ -490,9 +469,12 @@ mod tests {
                 "{name}"
             );
             if name == "prepared_two_line_capture" {
-                assert!(preparation.labels.iter().any(|label| {
-                    label.owner != Vertex::Node(NodeId::Start) && label.lines.len() >= 2
-                }));
+                assert!(
+                    preparation
+                        .labels
+                        .iter()
+                        .any(|label| label.lines.len() >= 2)
+                );
             } else {
                 assert!(!preparation.cycle_regions.is_empty());
             }

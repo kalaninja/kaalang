@@ -110,10 +110,6 @@ fn labels_belong_to_exits_and_nodes_including_unused_names() {
         }
     "#,
     );
-    assert_eq!(
-        captions.handover(ExitId::of(NodeId::Start)),
-        ["type", "_spare"]
-    );
     assert_eq!(captions.capture(NodeId::Block(0)), ["type"]);
     assert_eq!(
         captions.handover(ExitId::of(NodeId::Block(1))),
@@ -218,15 +214,21 @@ fn end_names_the_transferred_value_instead_of_all_return_captures() {
 #[test]
 fn a_tuple_return_shares_the_producers_ordered_wire_label() {
     let (model, captions) = read(
-        r"
-        fn example(left: u8, right: u8) -> (u8, u8) {
+        r#"
+        fn example(value: u8) -> (u8, u8) {
+            #[kaa::action("Split the value.")]
+            let (left, right) = |value| (value, value);
+
             |left, right| return (left, right);
         }
-        ",
+        "#,
     );
-    let [connection] = model.topology.connections.as_slice() else {
-        panic!("the zero-computation flow connects start directly to end");
-    };
+    let connection = model
+        .topology
+        .connections
+        .iter()
+        .find(|connection| connection.source == Source::Exit(ExitId::of(NodeId::Block(0))))
+        .expect("the action leads to end");
     assert!(captions.shares_label(&model.topology, connection));
 }
 
@@ -333,6 +335,26 @@ fn a_question_branch_description_replaces_its_output_label() {
     // time rather than removing it.
     assert_eq!(captions.handover(yes), ["yes"]);
     assert_eq!(captions.handover(no), ["no"]);
+}
+
+#[test]
+fn start_hands_over_no_label() {
+    let (model, captions) = read(
+        r#"fn example(value: u8) -> u8 {
+            #[kaa::action("Double the value.")]
+            let end = |value| value * 2;
+
+            |end| return end;
+        }"#,
+    );
+    assert_eq!(
+        captions.handover(ExitId::of(NodeId::Start)),
+        Vec::<String>::new()
+    );
+    assert_eq!(captions.capture_label(NodeId::Block(0)), ["value"]);
+    let entry = &model.topology.connections[0];
+    assert_eq!(entry.source, Source::Exit(ExitId::of(NodeId::Start)));
+    assert!(!captions.shares_label(&model.topology, entry));
 }
 
 /// A question whose answers are described, or not, followed by a block that

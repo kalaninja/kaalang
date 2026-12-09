@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="704" height="756" viewBox="0 0 704 756" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for question_value</title>
-  <desc id="kaalang-description">Nodes: Start: question_value with parameters condition: bool; shared_runs: &amp;mut usize handing over condition, shared_runs; Question: Choose a value. capturing condition handing over yes / no; Action: Build the yes value. capturing yes handing over selected; Action: Build the no value. capturing no handing over selected; Action: Use the selected value once. capturing selected, shared_runs handing over end; End: u32 capturing end; Merge: selected. Connections: Start: question_value to Question: Choose a value.; Question: Choose a value. branch 1 to Action: Build the yes value.; Question: Choose a value. branch 2 to Action: Build the no value.; Action: Build the yes value. to the selected merge; Action: Build the no value. to the selected merge; Action: Use the selected value once. to End: u32; the selected merge to Action: Use the selected value once..</desc>
+  <desc id="kaalang-description">Nodes: Start: question_value with parameters condition: bool; shared_runs: &amp;mut usize; Question: Choose a value. capturing condition handing over yes / no; Action: Build the yes value. capturing yes handing over selected; Action: Build the no value. capturing no handing over selected; Action: Use the selected value once. capturing selected, shared_runs handing over end; End: u32 capturing end; Merge: selected. Connections: Start: question_value to Question: Choose a value.; Question: Choose a value. branch 1 to Action: Build the yes value.; Question: Choose a value. branch 2 to Action: Build the no value.; Action: Build the yes value. to the selected merge; Action: Build the no value. to the selected merge; Action: Use the selected value once. to End: u32; the selected merge to Action: Use the selected value once..</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -43,7 +43,6 @@
     <text class="connection-label code" x="185" y="303" xml:space="preserve"><tspan x="185" dy="0">yes</tspan></text>
     <text class="connection-label code" x="545" y="303" xml:space="preserve"><tspan x="545" dy="0">no</tspan></text>
     <text class="connection-label code" x="185" y="655" xml:space="preserve"><tspan x="185" dy="0">end</tspan></text>
-    <text class="connection-label code" x="185" y="112" xml:space="preserve"><tspan x="185" dy="0">condition, shared_runs</tspan></text>
     <text class="connection-label code" x="185" y="159" xml:space="preserve"><tspan x="185" dy="0">condition</tspan></text>
     <text class="connection-label code" x="185" y="519" xml:space="preserve"><tspan x="185" dy="0">selected, shared_runs</tspan></text>
   </g>

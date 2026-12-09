@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="539" viewBox="0 0 680 539" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for for_inside_loop</title>
-  <desc id="kaalang-description">Nodes: Start: for_inside_loop with parameters mut rounds: u32; values: &amp;[u32] handing over mut rounds, values; Action: Start with a total of zero. capturing nothing handing over mut total; Cycle: Repeat the rounds. capturing mut rounds, values, mut total handing over finished; End: u32 capturing total. Connections: Start: for_inside_loop to Action: Start with a total of zero.; Action: Start with a total of zero. to Cycle: Repeat the rounds.; Cycle: Repeat the rounds. to End: u32.</desc>
+  <desc id="kaalang-description">Nodes: Start: for_inside_loop with parameters mut rounds: u32; values: &amp;[u32]; Action: Start with a total of zero. capturing nothing handing over mut total; Cycle: Repeat the rounds. capturing mut rounds, values, mut total handing over finished; End: u32 capturing total. Connections: Start: for_inside_loop to Action: Start with a total of zero.; Action: Start with a total of zero. to Cycle: Repeat the rounds.; Cycle: Repeat the rounds. to End: u32.</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -35,7 +35,6 @@
       M 172 234 L 172 313
       M 172 377 L 172 449
     "/>
-    <text class="connection-label code" x="185" y="112" xml:space="preserve"><tspan x="185" dy="0">mut rounds, values</tspan></text>
     <text class="connection-label code" x="185" y="252" xml:space="preserve"><tspan x="185" dy="0">mut total</tspan></text>
     <text class="connection-label code" x="185" y="395" xml:space="preserve"><tspan x="185" dy="0">finished</tspan></text>
     <text class="connection-label code" x="185" y="159" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>

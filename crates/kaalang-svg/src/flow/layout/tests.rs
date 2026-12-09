@@ -146,7 +146,14 @@ fn shared_wire_labels_stay_at_the_receiving_node() {
 fn cycle_entry_labels_use_the_same_padding_when_shared() {
     let fixture = fixture!("flow/cycle", "conditional_nested_cycle");
     for name in ["flag".to_owned(), "a_long_input_wire_name".repeat(8)] {
-        let source = fixture.0.replace("flag", &name);
+        // An action ahead of the outer cycle hands over what its entry captures.
+        let source = fixture
+            .0
+            .replace(
+                "(flag: bool) -> usize {",
+                "(input: bool) -> usize {\n    #[kaa::action(\"Read the input.\")]\n    let flag = |input| input;\n",
+            )
+            .replace("flag", &name);
         let scene = drawn((&source, fixture.1));
         for (boundary, region) in scene
             .topology

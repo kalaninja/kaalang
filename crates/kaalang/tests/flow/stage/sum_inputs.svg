@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="877" viewBox="0 0 860 877" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description"><title id="kaalang-title">kaalang diagram for sum_inputs</title><desc id="kaalang-description">The leftmost flow selects the initial stage. Transitions return to the stage entry rail without repeating the initial flow. Nodes: Start: sum_inputs with parameters first_input_value: u32; second_input_value: u32; third_input_value: u32; fourth_input_value: u32 handing over first_input_value, second_input_value, third_input_value, fourth_input_value; Action: Begin. capturing nothing; Stage transition: Return the sum.. Connections: Start: sum_inputs to Action: Begin.; Action: Begin. to Stage transition: Return the sum.. Transition to stage go. Stage go. Nodes: Stage: Return the sum.; Action: Add the inputs. capturing first_input_value, second_input_value, third_input_value, fourth_input_value handing over sum; End: u32 capturing sum. Connections: Stage: Return the sum. to Action: Add the inputs.; Action: Add the inputs. to End: u32.</desc><rect width="100%" height="100%" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="834" height="859" viewBox="0 0 834 859" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description"><title id="kaalang-title">kaalang diagram for sum_inputs</title><desc id="kaalang-description">The leftmost flow selects the initial stage. Transitions return to the stage entry rail without repeating the initial flow. Nodes: Start: sum_inputs with parameters first_input_value: u32; second_input_value: u32; third_input_value: u32; fourth_input_value: u32; Action: Begin. capturing nothing; Stage transition: Return the sum.. Connections: Start: sum_inputs to Action: Begin.; Action: Begin. to Stage transition: Return the sum.. Transition to stage go. Stage go. Nodes: Stage: Return the sum.; Action: Add the inputs. capturing first_input_value, second_input_value, third_input_value, fourth_input_value handing over sum; End: u32 capturing sum. Connections: Stage: Return the sum. to Action: Add the inputs.; Action: Add the inputs. to End: u32.</desc><rect width="100%" height="100%" fill="white"/>
 <defs><marker id="stage-return-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#1f2937"/></marker></defs>
 <g class="stage-connections" fill="none" stroke="#1f2937" stroke-width="1.75">
-<path d="M 232 785 L 232 853 "/>
-<path d="M 638 212 L 638 248 "/>
-<path d="M 232 212 L 638 212 "/>
-<path d="M 232 853 L 24 853 L 24 212 L 232 212 " marker-end="url(#stage-return-arrow)"/>
+<path d="M 232 767 L 232 835 "/>
+<path d="M 612 194 L 612 230 "/>
+<path d="M 232 194 L 612 194 "/>
+<path d="M 232 835 L 24 835 L 24 194 L 232 194 " marker-end="url(#stage-return-arrow)"/>
 </g>
-<g transform="translate(60 24)"><svg xmlns="http://www.w3.org/2000/svg" width="680" height="793" viewBox="0 0 680 793" role="img" aria-labelledby="kaalang-part-0-title" aria-describedby="kaalang-part-0-description">
+<g transform="translate(60 24)"><svg xmlns="http://www.w3.org/2000/svg" width="680" height="775" viewBox="0 0 680 775" role="img" aria-labelledby="kaalang-part-0-title" aria-describedby="kaalang-part-0-description">
   <title id="kaalang-part-0-title">kaalang diagram for sum_inputs</title>
-  <desc id="kaalang-part-0-description">Nodes: Start: sum_inputs with parameters first_input_value: u32; second_input_value: u32; third_input_value: u32; fourth_input_value: u32 handing over first_input_value, second_input_value, third_input_value, fourth_input_value; Action: Begin. capturing nothing; Stage transition: Return the sum.. Connections: Start: sum_inputs to Action: Begin.; Action: Begin. to Stage transition: Return the sum..</desc>
+  <desc id="kaalang-part-0-description">Nodes: Start: sum_inputs with parameters first_input_value: u32; second_input_value: u32; third_input_value: u32; fourth_input_value: u32; Action: Begin. capturing nothing; Stage transition: Return the sum.. Connections: Start: sum_inputs to Action: Begin.; Action: Begin. to Stage transition: Return the sum..</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -41,11 +41,10 @@
   </g>
   <g class="connections">
     <path class="connection" d="
-      M 172 112 L 172 269
-      M 172 333 L 172 691
+      M 172 112 L 172 206
+      M 172 270 L 172 673
     "/>
-    <text class="connection-label code" x="185" y="130" xml:space="preserve"><tspan x="185" dy="0">first_input_value, </tspan><tspan x="185" dy="14">second_input_value, </tspan><tspan x="185" dy="14">third_input_value, </tspan><tspan x="185" dy="14">fourth_input_value</tspan></text>
-    <text class="connection-label code" x="185" y="258" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>
+    <text class="connection-label code" x="185" y="195" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 83 L 408 83"/>
@@ -60,12 +59,12 @@
         <text x="-40.74" y="6" text-anchor="start" xml:space="preserve"><tspan class="md-code"> sum_inputs</tspan></text>
       </g>
     </g>
-    <g class="node action" transform="translate(172 301)">
+    <g class="node action" transform="translate(172 238)">
       <title xml:space="preserve">Begin.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Begin.</tspan></text>
     </g>
-    <g class="node stage-transition" transform="translate(172 726)">
+    <g class="node stage-transition" transform="translate(172 708)">
       <title xml:space="preserve">Return the sum.</title>
       <polygon class="node-shape" points="0,-35 120,-17 120,35 -120,35 -120,-17"/>
       <text class="label" y="15" xml:space="preserve"><tspan x="0" dy="0">Return the sum.</tspan></text>
@@ -73,7 +72,7 @@
   </g>
 </svg>
 </g>
-<g transform="translate(466 216)"><svg xmlns="http://www.w3.org/2000/svg" width="370" height="463" viewBox="0 0 370 463" role="img" aria-labelledby="kaalang-part-1-title" aria-describedby="kaalang-part-1-description">
+<g transform="translate(440 198)"><svg xmlns="http://www.w3.org/2000/svg" width="370" height="463" viewBox="0 0 370 463" role="img" aria-labelledby="kaalang-part-1-title" aria-describedby="kaalang-part-1-description">
   <title id="kaalang-part-1-title">kaalang diagram for sum_inputs</title>
   <desc id="kaalang-part-1-description">Nodes: Stage: Return the sum.; Action: Add the inputs. capturing first_input_value, second_input_value, third_input_value, fourth_input_value handing over sum; End: u32 capturing sum. Connections: Stage: Return the sum. to Action: Add the inputs.; Action: Add the inputs. to End: u32.</desc>
   <defs>

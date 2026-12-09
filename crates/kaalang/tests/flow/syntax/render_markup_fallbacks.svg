@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="1504" viewBox="0 0 680 1504" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for render_markup_fallbacks</title>
-  <desc id="kaalang-description">Nodes: Start: render_markup_fallbacks with parameters condition: bool handing over condition; Action: &lt;b&gt;warning&lt;/b&gt; &lt;b&gt;x&lt;/b&gt; outside capturing condition handing over crossing; Action: &lt;b&gt;foo&lt;/b&gt; after
+  <desc id="kaalang-description">Nodes: Start: render_markup_fallbacks with parameters condition: bool; Action: &lt;b&gt;warning&lt;/b&gt; &lt;b&gt;x&lt;/b&gt; outside capturing condition handing over crossing; Action: &lt;b&gt;foo&lt;/b&gt; after
 &lt;b&gt;foo&lt;/b&gt; after capturing crossing handing over overlapping; Action: &lt;b&gt;&lt;i&gt;x&lt;/b&gt;y&lt;/i&gt; capturing overlapping handing over noncanonical; Action: &lt;B&gt;warning&lt;/b&gt;
 &lt;u&gt;foo&lt;/u &gt; capturing noncanonical handing over enclosing; Action: &lt;b&gt;foo&lt;/b&gt; capturing enclosing handing over indented; Action:    “quote  ” capturing indented handing over colors; Action: $\color{not-a-color}x$, $^{14}\mathrm{C}$ and $\frac{}{}$ capturing colors handing over carriage_returns; Action: **Two&#13;&#13;paragraphs** stay literal.
 One&#13;paragraph keeps its style. capturing carriage_returns handing over empty_tags; Action: &lt;u&gt;&lt;/u&gt;
@@ -78,7 +78,6 @@ One&#13;paragraph keeps its style. to Action: &lt;u&gt;&lt;/u&gt;
       M 172 1186 L 172 1258
       M 172 1342 L 172 1414
     "/>
-    <text class="connection-label code" x="185" y="151" xml:space="preserve"><tspan x="185" dy="0">condition</tspan></text>
     <text class="connection-label code" x="185" y="287" xml:space="preserve"><tspan x="185" dy="0">crossing</tspan></text>
     <text class="connection-label code" x="185" y="425" xml:space="preserve"><tspan x="185" dy="0">overlapping</tspan></text>
     <text class="connection-label code" x="185" y="561" xml:space="preserve"><tspan x="185" dy="0">noncanonical</tspan></text>
@@ -88,6 +87,7 @@ One&#13;paragraph keeps its style. to Action: &lt;u&gt;&lt;/u&gt;
     <text class="connection-label code" x="185" y="1109" xml:space="preserve"><tspan x="185" dy="0">carriage_returns</tspan></text>
     <text class="connection-label code" x="185" y="1247" xml:space="preserve"><tspan x="185" dy="0">empty_tags</tspan></text>
     <text class="connection-label code" x="185" y="1360" xml:space="preserve"><tspan x="185" dy="0">tested</tspan></text>
+    <text class="connection-label code" x="185" y="151" xml:space="preserve"><tspan x="185" dy="0">condition</tspan></text>
     <text class="connection-label code" x="185" y="1403" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>
   </g>
   <g class="nodes">

@@ -219,11 +219,9 @@ Structural junctions that merge no wire have no marker.
 ## 5. Flow inputs and outputs
 
 The parameter panel shows every flow input with its Rust type, a receiver as the
-signature spells it. Every named flow input is also shown as an output of the
-start node, even if no block captures it; a receiver is shown as `self`. A
-wildcard flow input produces no wire label. A zero-computation flow with an
-explicit return connects start to end through that return's route and any
-capture dependency.
+signature spells it, and it is their only label at start: start has no hand-over
+label. A zero-computation flow with an explicit return connects start to end
+through that return's route and any capture dependency.
 
 ## 6. Wires and labels
 
@@ -241,22 +239,21 @@ An authored question-branch description replaces that branch's output hand-over
 label. It appears beside the branch's exit and remains there when the connection
 is shared with a later capture or moved to an implicit merge.
 
-Every named flow input and every block output is normally labeled once at the
-exit that provides it, or by a shared label as defined below, except for a
-question output replaced by its branch description. An expanded cycle is the
-exception: neither structural interface repeats the cycle's input or output
-list. Intentionally unused outputs whose names begin with `_` retain their
-labels. The start node hands over its named flow inputs in signature order, an
-action, a call, and a collapsed cycle hand over all their outputs in declaration
-order, and an undescribed question branch or case hands over its branch output.
-A block declaring no outputs therefore carries no hand-over label. A hand-over
-names newly provided wires only; it neither lists wires that remain available
-nor implies that the next node captures every named wire.
+Every block output is normally labeled once at the exit that provides it, or by
+a shared label as defined below, except for a question output replaced by its
+branch description. An expanded cycle is the exception: neither structural
+interface repeats the cycle's input or output list. Intentionally unused outputs
+whose names begin with `_` retain their labels. An action, a call, and a
+collapsed cycle hand over all their outputs in declaration order, and an
+undescribed question branch or case hands over its branch output. A block
+declaring no outputs therefore carries no hand-over label. A hand-over names
+newly provided wires only; it neither lists wires that remain available nor
+implies that the next node captures every named wire.
 
 A hand-over displays each producer's authored mutability as `name` or
-`mut name`, including named flow inputs. This is permission to mutably borrow
-the wire, not a capture. Alternative producers declare the same mutability and
-retain it in shared merge labels.
+`mut name`. This is permission to mutably borrow the wire, not a capture.
+Alternative producers declare the same mutability and retain it in shared merge
+labels.
 
 Every computational block input and collapsed-cycle input is labeled beside its
 receiving node. An expanded cycle adds no label for its structural entry. A

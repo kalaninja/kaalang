@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1424" height="1024" viewBox="0 0 1424 1024" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1424" height="1017" viewBox="0 0 1424 1017" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for bypass_merges_with_outputs</title>
-  <desc id="kaalang-description">Nodes: Start: bypass_merges_with_outputs with parameters cached: bool; response: u8; mut retries: u8 handing over cached, response, mut retries; Question: Is the record cached? capturing cached handing over hit_cache / query; Cycle: Query the source until it answers or the retries run out. capturing query, response, mut retries handing over found / missing / gave_up; Action: Use the cached record. capturing hit_cache handing over record; Action: Use the fetched record. capturing found handing over record; Action: Use an empty record. capturing missing handing over record; Action: Format the record. capturing record handing over answer; Action: Report that the source gave up. capturing gave_up handing over answer; End: u8 capturing answer; Merge: record; Merge: answer. Connections: Start: bypass_merges_with_outputs to Question: Is the record cached?; Question: Is the record cached? branch 1 to Action: Use the cached record.; Question: Is the record cached? branch 2 to Cycle: Query the source until it answers or the retries run out.; Cycle: Query the source until it answers or the retries run out. output found to Action: Use the fetched record.; Cycle: Query the source until it answers or the retries run out. output missing to Action: Use an empty record.; Cycle: Query the source until it answers or the retries run out. output gave_up to Action: Report that the source gave up.; Action: Use the cached record. to the record merge; Action: Use the fetched record. to the record merge; Action: Use an empty record. to the record merge; Action: Format the record. to the answer merge; Action: Report that the source gave up. to the answer merge; the record merge to Action: Format the record.; the answer merge to End: u8.</desc>
+  <desc id="kaalang-description">Nodes: Start: bypass_merges_with_outputs with parameters cached: bool; response: u8; mut retries: u8; Question: Is the record cached? capturing cached handing over hit_cache / query; Cycle: Query the source until it answers or the retries run out. capturing query, response, mut retries handing over found / missing / gave_up; Action: Use the cached record. capturing hit_cache handing over record; Action: Use the fetched record. capturing found handing over record; Action: Use an empty record. capturing missing handing over record; Action: Format the record. capturing record handing over answer; Action: Report that the source gave up. capturing gave_up handing over answer; End: u8 capturing answer; Merge: record; Merge: answer. Connections: Start: bypass_merges_with_outputs to Question: Is the record cached?; Question: Is the record cached? branch 1 to Action: Use the cached record.; Question: Is the record cached? branch 2 to Cycle: Query the source until it answers or the retries run out.; Cycle: Query the source until it answers or the retries run out. output found to Action: Use the fetched record.; Cycle: Query the source until it answers or the retries run out. output missing to Action: Use an empty record.; Cycle: Query the source until it answers or the retries run out. output gave_up to Action: Report that the source gave up.; Action: Use the cached record. to the record merge; Action: Use the fetched record. to the record merge; Action: Use an empty record. to the record merge; Action: Format the record. to the answer merge; Action: Report that the source gave up. to the answer merge; the record merge to Action: Format the record.; the answer merge to End: u8.</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -31,30 +31,29 @@
   </g>
   <g class="connections">
     <path class="connection" d="
-      M 172 103 L 172 195
-      M 172 267 L 172 346
-      M 312 231 L 532 231 L 532 346
-      M 532 430 L 532 502
-      M 672 388 L 892 388 L 892 502
-      M 672 388 L 1252 388 L 1252 502
-      M 172 430 L 172 642
-      M 532 566 L 532 642 L 172 642
-      M 892 566 L 892 642 L 172 642
-      M 172 782 L 172 858
-      M 1252 566 L 1252 858 L 172 858
-      M 172 642 L 172 718
-      M 172 858 L 172 934
+      M 172 103 L 172 188
+      M 172 260 L 172 339
+      M 312 224 L 532 224 L 532 339
+      M 532 423 L 532 495
+      M 672 381 L 892 381 L 892 495
+      M 672 381 L 1252 381 L 1252 495
+      M 172 423 L 172 635
+      M 532 559 L 532 635 L 172 635
+      M 892 559 L 892 635 L 172 635
+      M 172 775 L 172 851
+      M 1252 559 L 1252 851 L 172 851
+      M 172 635 L 172 711
+      M 172 851 L 172 927
     "/>
-    <text class="connection-label code" x="185" y="660" xml:space="preserve"><tspan x="185" dy="0">record</tspan></text>
-    <text class="connection-label code" x="185" y="876" xml:space="preserve"><tspan x="185" dy="0">answer</tspan></text>
-    <text class="connection-label code" x="185" y="335" xml:space="preserve"><tspan x="185" dy="0">hit_cache</tspan></text>
-    <text class="connection-label code" x="545" y="491" xml:space="preserve"><tspan x="545" dy="0">found</tspan></text>
-    <text class="connection-label code" x="905" y="491" xml:space="preserve"><tspan x="905" dy="0">missing</tspan></text>
-    <text class="connection-label code" x="1265" y="491" xml:space="preserve"><tspan x="1265" dy="0">gave_up</tspan></text>
-    <text class="connection-label code" x="185" y="121" xml:space="preserve"><tspan x="185" dy="0">cached, response, mut </tspan><tspan x="185" dy="14">retries</tspan></text>
-    <text class="connection-label code" x="325" y="249" xml:space="preserve"><tspan x="325" dy="0">query</tspan></text>
-    <text class="connection-label code" x="185" y="184" xml:space="preserve"><tspan x="185" dy="0">cached</tspan></text>
-    <text class="connection-label code" x="545" y="321" xml:space="preserve"><tspan x="545" dy="0">query, response, mut </tspan><tspan x="545" dy="14">retries</tspan></text>
+    <text class="connection-label code" x="185" y="653" xml:space="preserve"><tspan x="185" dy="0">record</tspan></text>
+    <text class="connection-label code" x="185" y="869" xml:space="preserve"><tspan x="185" dy="0">answer</tspan></text>
+    <text class="connection-label code" x="185" y="328" xml:space="preserve"><tspan x="185" dy="0">hit_cache</tspan></text>
+    <text class="connection-label code" x="545" y="484" xml:space="preserve"><tspan x="545" dy="0">found</tspan></text>
+    <text class="connection-label code" x="905" y="484" xml:space="preserve"><tspan x="905" dy="0">missing</tspan></text>
+    <text class="connection-label code" x="1265" y="484" xml:space="preserve"><tspan x="1265" dy="0">gave_up</tspan></text>
+    <text class="connection-label code" x="325" y="242" xml:space="preserve"><tspan x="325" dy="0">query</tspan></text>
+    <text class="connection-label code" x="185" y="177" xml:space="preserve"><tspan x="185" dy="0">cached</tspan></text>
+    <text class="connection-label code" x="545" y="314" xml:space="preserve"><tspan x="545" dy="0">query, response, mut </tspan><tspan x="545" dy="14">retries</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 74 L 408 74"/>
@@ -62,11 +61,11 @@
       <rect class="node-shape" x="-120" y="-42" width="240" height="84"/>
       <text class="label code" x="-104" y="-12" xml:space="preserve"><tspan x="-104" dy="0">cached: bool</tspan><tspan x="-104" dy="18">response: u8</tspan><tspan x="-104" dy="18">mut retries: u8</tspan></text>
     </g>
-    <g class="node merge" transform="translate(172 642)">
+    <g class="node merge" transform="translate(172 635)">
       <title xml:space="preserve">the record merge</title>
       <circle class="node-shape" r="4" style="fill: currentColor"/>
     </g>
-    <g class="node merge" transform="translate(172 858)">
+    <g class="node merge" transform="translate(172 851)">
       <title xml:space="preserve">the answer merge</title>
       <circle class="node-shape" r="4" style="fill: currentColor"/>
     </g>
@@ -77,43 +76,43 @@
         <text x="-110.18" y="6" text-anchor="start" xml:space="preserve"><tspan class="md-code"> bypass_merges_with_outputs</tspan></text>
       </g>
     </g>
-    <g class="node question" transform="translate(172 231)">
+    <g class="node question" transform="translate(172 224)">
       <title xml:space="preserve">Is the record cached?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is the record cached?</tspan></text>
     </g>
-    <g class="node cycle" transform="translate(532 388)">
+    <g class="node cycle" transform="translate(532 381)">
       <title xml:space="preserve">Query the source until it answers or the retries run out.</title>
       <rect class="node-shape" x="-140" y="-42" width="280" height="84" rx="8"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="-12" xml:space="preserve"><tspan x="-96" dy="0">Query the source until it </tspan><tspan x="-96" dy="18">answers or the retries run </tspan><tspan x="-96" dy="18">out.</tspan></text>
     </g>
-    <g class="node action" transform="translate(172 388)">
+    <g class="node action" transform="translate(172 381)">
       <title xml:space="preserve">Use the cached record.</title>
       <rect class="node-shape" x="-140" y="-42" width="280" height="84"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Use the cached record.</tspan></text>
     </g>
-    <g class="node action" transform="translate(532 534)">
+    <g class="node action" transform="translate(532 527)">
       <title xml:space="preserve">Use the fetched record.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Use the fetched record.</tspan></text>
     </g>
-    <g class="node action" transform="translate(892 534)">
+    <g class="node action" transform="translate(892 527)">
       <title xml:space="preserve">Use an empty record.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Use an empty record.</tspan></text>
     </g>
-    <g class="node action" transform="translate(172 750)">
+    <g class="node action" transform="translate(172 743)">
       <title xml:space="preserve">Format the record.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Format the record.</tspan></text>
     </g>
-    <g class="node action" transform="translate(1252 534)">
+    <g class="node action" transform="translate(1252 527)">
       <title xml:space="preserve">Report that the source gave up.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Report that the source gave up.</tspan></text>
     </g>
-    <g class="node end" transform="translate(172 963)">
+    <g class="node end" transform="translate(172 956)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
       <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">u8</tspan></text>
     </g>

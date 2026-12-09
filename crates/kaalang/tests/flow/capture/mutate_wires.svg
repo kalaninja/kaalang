@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="949" viewBox="0 0 680 949" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for mutate_wires</title>
-  <desc id="kaalang-description">Nodes: Start: mutate_wires with parameters mut r#type: String; count: u32 handing over mut type, count; Action: Increment a local copy. capturing mut count handing over incremented; Action: Append to the original text. capturing &amp;mut type; Action: Measure the changed text. capturing &amp;type handing over length; Action: Move the text and keep the original count. capturing mut type, count, incremented handing over mut text, mut total; Action: Change both action outputs. capturing &amp;mut text, &amp;mut total; End: (String, u32, usize) capturing text, total, length. Connections: Start: mutate_wires to Action: Increment a local copy.; Action: Increment a local copy. to Action: Append to the original text.; Action: Append to the original text. to Action: Measure the changed text.; Action: Measure the changed text. to Action: Move the text and keep the original count.; Action: Move the text and keep the original count. to Action: Change both action outputs.; Action: Change both action outputs. to End: (String, u32, usize).</desc>
+  <desc id="kaalang-description">Nodes: Start: mutate_wires with parameters mut r#type: String; count: u32; Action: Increment a local copy. capturing mut count handing over incremented; Action: Append to the original text. capturing &amp;mut type; Action: Measure the changed text. capturing &amp;type handing over length; Action: Move the text and keep the original count. capturing mut type, count, incremented handing over mut text, mut total; Action: Change both action outputs. capturing &amp;mut text, &amp;mut total; End: (String, u32, usize) capturing text, total, length. Connections: Start: mutate_wires to Action: Increment a local copy.; Action: Increment a local copy. to Action: Append to the original text.; Action: Append to the original text. to Action: Measure the changed text.; Action: Measure the changed text. to Action: Move the text and keep the original count.; Action: Move the text and keep the original count. to Action: Change both action outputs.; Action: Change both action outputs. to End: (String, u32, usize).</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -38,7 +38,6 @@
       M 172 651 L 172 723
       M 172 787 L 172 859
     "/>
-    <text class="connection-label code" x="185" y="112" xml:space="preserve"><tspan x="185" dy="0">mut type, count</tspan></text>
     <text class="connection-label code" x="185" y="252" xml:space="preserve"><tspan x="185" dy="0">incremented</tspan></text>
     <text class="connection-label code" x="185" y="524" xml:space="preserve"><tspan x="185" dy="0">length</tspan></text>
     <text class="connection-label code" x="185" y="669" xml:space="preserve"><tspan x="185" dy="0">mut text, mut total</tspan></text>

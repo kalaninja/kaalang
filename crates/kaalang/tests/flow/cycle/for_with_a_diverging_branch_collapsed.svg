@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="534" viewBox="0 0 680 534" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for for_with_a_diverging_branch</title>
-  <desc id="kaalang-description">Nodes: Start: for_with_a_diverging_branch with parameters values: &amp;[u32] handing over values; Action: Start with a total of zero. capturing nothing handing over mut total; Cycle: Add the values, spinning forever on a zero. capturing values, mut total; End: u32 capturing total. Connections: Start: for_with_a_diverging_branch to Action: Start with a total of zero.; Action: Start with a total of zero. to Cycle: Add the values, spinning forever on a zero.; Cycle: Add the values, spinning forever on a zero. to End: u32.</desc>
+  <desc id="kaalang-description">Nodes: Start: for_with_a_diverging_branch with parameters values: &amp;[u32]; Action: Start with a total of zero. capturing nothing handing over mut total; Cycle: Add the values, spinning forever on a zero. capturing values, mut total; End: u32 capturing total. Connections: Start: for_with_a_diverging_branch to Action: Start with a total of zero.; Action: Start with a total of zero. to Cycle: Add the values, spinning forever on a zero.; Cycle: Add the values, spinning forever on a zero. to End: u32.</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -35,7 +35,6 @@
       M 172 234 L 172 306
       M 172 372 L 172 444
     "/>
-    <text class="connection-label code" x="185" y="116" xml:space="preserve"><tspan x="185" dy="0">values</tspan></text>
     <text class="connection-label code" x="185" y="252" xml:space="preserve"><tspan x="185" dy="0">mut total</tspan></text>
     <text class="connection-label code" x="185" y="159" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>
     <text class="connection-label code" x="185" y="295" xml:space="preserve"><tspan x="185" dy="0">values, mut total</tspan></text>

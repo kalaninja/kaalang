@@ -613,8 +613,8 @@ fn a_returned_wire_keeps_its_hotspot_under_another_raw_spelling() {
             .filter(|hotspot| hotspot.source == binding)
             .count()
     };
-    // Each name stands in the hand-over below start and in the label above end.
-    assert_eq!((named("first"), named("second")), (2, 2));
+    // Each name stands in the label above end.
+    assert_eq!((named("first"), named("second")), (1, 1));
 }
 
 #[test]

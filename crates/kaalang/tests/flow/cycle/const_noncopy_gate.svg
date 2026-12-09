@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="708" height="388" viewBox="0 0 708 388" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for const_noncopy_gate</title>
-  <desc id="kaalang-description">Cycles: Read an owned gate without moving it. with inputs gate and outputs result. Nodes: Start: const const_noncopy_gate with parameters gate: Gate handing over gate; Action: Borrow the original gate. capturing &amp;gate handing over result; End: u8 capturing result. Connections: Start: const const_noncopy_gate to Action: Borrow the original gate.; Action: Borrow the original gate. to End: u8.</desc>
+  <desc id="kaalang-description">Cycles: Read an owned gate without moving it. with inputs gate and outputs result. Nodes: Start: const const_noncopy_gate with parameters gate: Gate; Action: Borrow the original gate. capturing &amp;gate handing over result; End: u8 capturing result. Connections: Start: const const_noncopy_gate to Action: Borrow the original gate.; Action: Borrow the original gate. to End: u8.</desc>
   <defs>
     <style>
       svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
@@ -39,7 +39,6 @@
       M 200 90 L 200 162
       M 200 226 L 200 298
     "/>
-    <text class="connection-label code" x="213" y="108" xml:space="preserve"><tspan x="213" dy="0">gate</tspan></text>
     <text class="connection-label code" x="213" y="244" xml:space="preserve"><tspan x="213" dy="0">result</tspan></text>
     <text class="connection-label code" x="213" y="151" xml:space="preserve"><tspan x="213" dy="0">&amp;gate</tspan></text>
     <text class="connection-label code" x="213" y="287" xml:space="preserve"><tspan x="213" dy="0">result</tspan></text>
