@@ -35,8 +35,8 @@
     </g>
     <g>
       <title xml:space="preserve">Collect the second steps.</title>
-    <rect class="cycle-boundary" x="449" y="663" width="1216" height="814" rx="12"/>
-    <text class="cycle-caption" x="1653" y="677" text-anchor="end" xml:space="preserve"><tspan x="1653" dy="0">Collect the second steps.</tspan></text>
+    <rect class="cycle-boundary" x="449" y="663" width="1190" height="814" rx="12"/>
+    <text class="cycle-caption" x="1627" y="677" text-anchor="end" xml:space="preserve"><tspan x="1627" dy="0">Collect the second steps.</tspan></text>
     </g>
   </g>
   <g class="connections">
@@ -87,8 +87,8 @@
     <text class="connection-label code" x="233" y="511" xml:space="preserve"><tspan x="233" dy="0">&amp;initial_log, &amp;limit</tspan></text>
     <text class="connection-label code" x="233" y="791" xml:space="preserve"><tspan x="233" dy="0">&amp;mut initial_log, step</tspan></text>
     <text class="connection-label code" x="650" y="791" xml:space="preserve"><tspan x="650" dy="0">&amp;initial_log, &amp;limit</tspan></text>
-    <text class="connection-label code" x="1484" y="935" xml:space="preserve"><tspan x="1484" dy="0">leave_2, initial_log</tspan></text>
-    <text class="connection-label code" x="650" y="935" xml:space="preserve"><tspan x="650" dy="0">iterate_2, &amp;initial_log</tspan></text>
+    <text class="connection-label code" x="1484" y="935" xml:space="preserve"><tspan x="1484" dy="0">initial_log</tspan></text>
+    <text class="connection-label code" x="650" y="935" xml:space="preserve"><tspan x="650" dy="0">&amp;initial_log</tspan></text>
     <text class="connection-label code" x="650" y="1295" xml:space="preserve"><tspan x="650" dy="0">&amp;mut initial_log, step</tspan></text>
   </g>
   <g class="nodes">

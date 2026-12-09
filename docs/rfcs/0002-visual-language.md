@@ -259,14 +259,18 @@ the wire, not a capture. Alternative producers declare the same mutability and
 retain it in shared merge labels.
 
 Every computational block input and collapsed-cycle input is labeled beside its
-receiving node. An expanded cycle adds no label for its structural entry. Value
-captures are shown as `name` or `mut name`, and borrowed captures as `&name` or
-`&mut name`, as authored. The captures are drawn once however many connections
-arrive, because the list belongs to the block rather than to an incoming
-connection. All forms establish execution dependencies. A wire that remains
-available for a later capture may pass virtually along a transitive connection
-path without appearing in intermediate hand-overs. This version does not show
-wire lifetimes or assign a wire to one particular sequence of connections.
+receiving node. An expanded cycle adds no label for its structural entry. A
+question output whose answer carries a description is not named there either:
+the description at the question's exit is its only label, as for a cycle in
+§4.8, and a node whose captures are all such outputs has no receiving label.
+Past a merge the wire is named like any other. Value captures are shown as
+`name` or `mut name`, and borrowed captures as `&name` or `&mut name`, as
+authored. The captures are drawn once however many connections arrive, because
+the list belongs to the block rather than to an incoming connection. All forms
+establish execution dependencies. A wire that remains available for a later
+capture may pass virtually along a transitive connection path without appearing
+in intermediate hand-overs. This version does not show wire lifetimes or assign
+a wire to one particular sequence of connections.
 
 A computational node with an incoming connection and no authored inputs shows
 `()` beside its receiving end. This marks an empty capture list, not a wire or a
@@ -298,9 +302,9 @@ reach that merge. The displayed lists must match in both names and order; a
 different hand-over remains at its own exit. The shared label represents the
 alternative hand-overs, not a new producer at the merge node. If the merge has
 one outgoing connection, it is the sole connection entering its consumer, and
-that consumer's capture list matches the shared hand-over, the same label also
-represents the capture. A cycle-result junction shares a wire label only when it
-is also an ordinary wire merge.
+that consumer's displayed capture list matches the shared hand-over, the same
+label also represents the capture. A cycle-result junction shares a wire label
+only when it is also an ordinary wire merge.
 
 Wire labels use logical wire names. A raw identifier appears without its `r#`:
 the raw and ordinary spellings of one wire name the same wire, and only the

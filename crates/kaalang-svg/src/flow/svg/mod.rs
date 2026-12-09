@@ -252,10 +252,11 @@ fn describe(scene: &Scene) -> String {
                     "; ",
                 );
             }
-            let capture = scene.captions.capture_label(node.id);
-            if capture == ["()"] {
+            if scene.captions.capture_label(node.id) == ["()"] {
                 described.push_str(" capturing nothing");
             } else {
+                // A listener hears the wires a described answer's label stands for.
+                let capture = scene.captions.capture(node.id);
                 push_phrase(&mut described, " capturing ", capture, ", ");
             }
             let (mut handovers, mut branches) = (Vec::new(), Vec::new());

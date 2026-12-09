@@ -106,7 +106,7 @@
     <text class="connection-label branch-label" style="font-size: 14px" x="185" y="266" xml:space="preserve"><tspan x="185" dy="0">YES</tspan></text>
     <text class="connection-label branch-label" style="font-size: 14px" x="325" y="198" xml:space="preserve"><tspan x="325" dy="0">NO</tspan></text>
     <text class="connection-label code" x="185" y="163" xml:space="preserve"><tspan x="185" dy="0">&amp;values</tspan></text>
-    <text class="connection-label code" x="185" y="307" xml:space="preserve"><tspan x="185" dy="0">split, values</tspan></text>
+    <text class="connection-label code" x="185" y="307" xml:space="preserve"><tspan x="185" dy="0">values</tspan></text>
   </g>
   <g class="nodes">
     <g class="node stage-entry" transform="translate(172 67)">

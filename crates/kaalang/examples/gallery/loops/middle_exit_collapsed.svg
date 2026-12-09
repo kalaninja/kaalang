@@ -44,7 +44,7 @@
     <text class="connection-label branch-label" style="font-size: 14px" x="185" y="254" xml:space="preserve"><tspan x="185" dy="0">YES</tspan></text>
     <text class="connection-label branch-label" style="font-size: 14px" x="325" y="186" xml:space="preserve"><tspan x="325" dy="0">NO</tspan></text>
     <text class="connection-label code" x="185" y="390" xml:space="preserve"><tspan x="185" dy="0">mut guess</tspan></text>
-    <text class="connection-label code" x="185" y="295" xml:space="preserve"><tspan x="185" dy="0">positive, number</tspan></text>
+    <text class="connection-label code" x="185" y="295" xml:space="preserve"><tspan x="185" dy="0">number</tspan></text>
     <text class="connection-label code" x="185" y="433" xml:space="preserve"><tspan x="185" dy="0">mut guess, number</tspan></text>
   </g>
   <g class="nodes">

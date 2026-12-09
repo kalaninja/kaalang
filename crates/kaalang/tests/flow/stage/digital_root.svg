@@ -122,11 +122,11 @@
     <text class="connection-label code" x="545" y="764" xml:space="preserve"><tspan x="545" dy="0">moved</tspan></text>
     <text class="connection-label code" x="905" y="764" xml:space="preserve"><tspan x="905" dy="0">n</tspan></text>
     <text class="connection-label code" x="185" y="175" xml:space="preserve"><tspan x="185" dy="0">n</tspan></text>
-    <text class="connection-label code" x="185" y="319" xml:space="preserve"><tspan x="185" dy="0">single, n</tspan></text>
-    <text class="connection-label code" x="545" y="319" xml:space="preserve"><tspan x="545" dy="0">several, n</tspan></text>
+    <text class="connection-label code" x="185" y="319" xml:space="preserve"><tspan x="185" dy="0">n</tspan></text>
+    <text class="connection-label code" x="545" y="319" xml:space="preserve"><tspan x="545" dy="0">n</tspan></text>
     <text class="connection-label code" x="545" y="527" xml:space="preserve"><tspan x="545" dy="0">rest</tspan></text>
-    <text class="connection-label code" x="545" y="671" xml:space="preserve"><tspan x="545" dy="0">more, &amp;mut rest, &amp;mut sum</tspan></text>
-    <text class="connection-label code" x="905" y="671" xml:space="preserve"><tspan x="905" dy="0">done, sum</tspan></text>
+    <text class="connection-label code" x="545" y="671" xml:space="preserve"><tspan x="545" dy="0">&amp;mut rest, &amp;mut sum</tspan></text>
+    <text class="connection-label code" x="905" y="671" xml:space="preserve"><tspan x="905" dy="0">sum</tspan></text>
   </g>
   <g class="nodes">
     <g class="node stage-entry" transform="translate(172 73)">

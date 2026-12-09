@@ -50,7 +50,7 @@
     <text class="connection-label branch-label" style="font-size: 14px" x="233" y="334" xml:space="preserve"><tspan x="233" dy="0">YES</tspan></text>
     <text class="connection-label branch-label" style="font-size: 14px" x="373" y="266" xml:space="preserve"><tspan x="373" dy="0">NO</tspan></text>
     <text class="connection-label code" x="233" y="231" xml:space="preserve"><tspan x="233" dy="0">&amp;start, &amp;self</tspan></text>
-    <text class="connection-label code" x="233" y="375" xml:space="preserve"><tspan x="233" dy="0">climb, &amp;mut start</tspan></text>
+    <text class="connection-label code" x="233" y="375" xml:space="preserve"><tspan x="233" dy="0">&amp;mut start</tspan></text>
     <text class="connection-label code" x="593" y="583" xml:space="preserve"><tspan x="593" dy="0">start</tspan></text>
   </g>
   <g class="nodes">

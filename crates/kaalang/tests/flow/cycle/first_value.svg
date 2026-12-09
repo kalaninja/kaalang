@@ -47,7 +47,7 @@
     <text class="connection-label code" x="213" y="151" xml:space="preserve"><tspan x="213" dy="0">values</tspan></text>
     <text class="connection-label branch-label" style="font-size: 14px" x="213" y="254" xml:space="preserve"><tspan x="213" dy="0">YES</tspan></text>
     <text class="connection-label branch-label" style="font-size: 14px" x="353" y="186" xml:space="preserve"><tspan x="353" dy="0">NO</tspan></text>
-    <text class="connection-label code" x="213" y="295" xml:space="preserve"><tspan x="213" dy="0">iterate_1, values</tspan></text>
+    <text class="connection-label code" x="213" y="295" xml:space="preserve"><tspan x="213" dy="0">values</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 340 61 L 436 61"/>

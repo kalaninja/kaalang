@@ -200,7 +200,7 @@
     <text class="connection-label code" x="233" y="177" xml:space="preserve"><tspan x="233" dy="0">&amp;mut self</tspan></text>
     <text class="connection-label code" x="233" y="313" xml:space="preserve"><tspan x="233" dy="0">jobs</tspan></text>
     <text class="connection-label code" x="233" y="523" xml:space="preserve"><tspan x="233" dy="0">policy, &amp;report</tspan></text>
-    <text class="connection-label code" x="233" y="667" xml:space="preserve"><tspan x="233" dy="0">poll, &amp;mut pending</tspan></text>
+    <text class="connection-label code" x="233" y="667" xml:space="preserve"><tspan x="233" dy="0">&amp;mut pending</tspan></text>
     <text class="connection-label code" x="233" y="1089" xml:space="preserve"><tspan x="233" dy="0">&amp;job, &amp;report, &amp;mut self</tspan></text>
     <text class="connection-label code" x="233" y="1227" xml:space="preserve"><tspan x="233" dy="0">job</tspan></text>
     <text class="connection-label code" x="233" y="1980" xml:space="preserve"><tspan x="233" dy="0">prepared, origin, index, </tspan><tspan x="233" dy="14">&amp;mut self</tspan></text>

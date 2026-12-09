@@ -64,7 +64,7 @@
     <text class="connection-label branch-label" style="font-size: 14px" x="713" y="482" xml:space="preserve"><tspan x="713" dy="0">NO</tspan></text>
     <text class="connection-label code" x="213" y="231" xml:space="preserve"><tspan x="213" dy="0">&amp;count, &amp;limit</tspan></text>
     <text class="connection-label code" x="573" y="447" xml:space="preserve"><tspan x="573" dy="0">&amp;count, &amp;limit</tspan></text>
-    <text class="connection-label code" x="573" y="591" xml:space="preserve"><tspan x="573" dy="0">iterate_2, &amp;mut count</tspan></text>
+    <text class="connection-label code" x="573" y="591" xml:space="preserve"><tspan x="573" dy="0">&amp;mut count</tspan></text>
     <text class="connection-label code" x="213" y="834" xml:space="preserve"><tspan x="213" dy="0">count</tspan></text>
   </g>
   <g class="nodes">

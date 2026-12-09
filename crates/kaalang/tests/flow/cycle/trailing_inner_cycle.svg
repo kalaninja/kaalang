@@ -80,7 +80,7 @@
     <text class="connection-label code" x="241" y="151" xml:space="preserve"><tspan x="241" dy="0">()</tspan></text>
     <text class="connection-label code" x="241" y="359" xml:space="preserve"><tspan x="241" dy="0">&amp;mut outer</tspan></text>
     <text class="connection-label code" x="241" y="567" xml:space="preserve"><tspan x="241" dy="0">&amp;inner</tspan></text>
-    <text class="connection-label code" x="601" y="711" xml:space="preserve"><tspan x="601" dy="0">iterate_1, &amp;mut inner</tspan></text>
+    <text class="connection-label code" x="601" y="711" xml:space="preserve"><tspan x="601" dy="0">&amp;mut inner</tspan></text>
     <text class="connection-label code" x="601" y="847" xml:space="preserve"><tspan x="601" dy="0">incremented, &amp;inner</tspan></text>
     <text class="connection-label code" x="601" y="991" xml:space="preserve"><tspan x="601" dy="0">done, outer</tspan></text>
     <text class="connection-label code" x="241" y="1207" xml:space="preserve"><tspan x="241" dy="0">&amp;inner_result</tspan></text>

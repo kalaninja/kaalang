@@ -56,10 +56,10 @@
     <text class="connection-label branch-label" style="font-size: 14px" x="325" y="338" xml:space="preserve"><tspan x="325" dy="0">NO</tspan></text>
     <text class="connection-label branch-label" style="font-size: 14px" x="185" y="768" xml:space="preserve"><tspan x="185" dy="0">YES</tspan></text>
     <text class="connection-label branch-label" style="font-size: 14px" x="325" y="700" xml:space="preserve"><tspan x="325" dy="0">NO</tspan></text>
-    <text class="connection-label code" x="185" y="303" xml:space="preserve"><tspan x="185" dy="0">large, value</tspan></text>
-    <text class="connection-label code" x="185" y="447" xml:space="preserve"><tspan x="185" dy="0">even, value</tspan></text>
-    <text class="connection-label code" x="545" y="447" xml:space="preserve"><tspan x="545" dy="0">odd, value</tspan></text>
-    <text class="connection-label code" x="185" y="809" xml:space="preserve"><tspan x="185" dy="0">shrunk, halved</tspan></text>
+    <text class="connection-label code" x="185" y="303" xml:space="preserve"><tspan x="185" dy="0">value</tspan></text>
+    <text class="connection-label code" x="185" y="447" xml:space="preserve"><tspan x="185" dy="0">value</tspan></text>
+    <text class="connection-label code" x="545" y="447" xml:space="preserve"><tspan x="545" dy="0">value</tspan></text>
+    <text class="connection-label code" x="185" y="809" xml:space="preserve"><tspan x="185" dy="0">halved</tspan></text>
     <text class="connection-label code" x="545" y="809" xml:space="preserve"><tspan x="545" dy="0">kept, value</tspan></text>
   </g>
   <g class="nodes">

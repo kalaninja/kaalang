@@ -1,6 +1,6 @@
 use kaalang_model::{
     SemanticModel,
-    topology::{Connection, Destination, ExitId, NodeId, Source, Vertex},
+    topology::{Connection, Destination, ExitId, NodeId, NodeKind, Source, Vertex},
 };
 
 use super::{Captions, derive};
@@ -333,6 +333,132 @@ fn a_question_branch_description_replaces_its_output_label() {
     // time rather than removing it.
     assert_eq!(captions.handover(yes), ["yes"]);
     assert_eq!(captions.handover(no), ["no"]);
+}
+
+/// A question whose answers are described, or not, followed by a block that
+/// captures its yes answer and a value, and one that captures only its no answer.
+fn answered(answers: &str) -> Captions {
+    read(&format!(
+        "fn example(ready: bool, value: u8) -> u8 {{
+            #[kaa::question(\"Is it ready?\")]
+            {answers}
+            let (go, wait) = |ready| ready;
+
+            #[kaa::action(\"Use the value.\")]
+            let end = |go, value| value;
+
+            #[kaa::action(\"Use zero.\")]
+            let end = |wait| 0;
+
+            |end| return end;
+        }}"
+    ))
+    .1
+}
+
+#[test]
+fn a_described_answer_is_named_in_no_capture_label() {
+    let captions = answered(r#"#[kaa::yes("YES")] #[kaa::no("NO")]"#);
+    assert_eq!(captions.capture(NodeId::Block(1)), ["go", "value"]);
+    assert_eq!(captions.capture_label(NodeId::Block(1)), ["value"]);
+}
+
+#[test]
+fn an_undescribed_answer_keeps_its_name_in_capture_labels() {
+    let captions = answered("");
+    assert_eq!(captions.capture_label(NodeId::Block(1)), ["go", "value"]);
+}
+
+#[test]
+fn a_block_capturing_only_described_answers_has_no_capture_label() {
+    let captions = answered(r#"#[kaa::yes("YES")] #[kaa::no("NO")]"#);
+    assert_eq!(
+        captions.capture_label(NodeId::Block(2)),
+        Vec::<String>::new()
+    );
+}
+
+#[test]
+fn a_capture_without_its_described_answer_shares_the_previous_hand_over() {
+    let (model, captions) = read(
+        r#"fn example(ready: bool) -> u8 {
+            #[kaa::question("Is it ready?")]
+            #[kaa::yes("YES")]
+            #[kaa::no("NO")]
+            let (go, stop) = |ready| ready;
+
+            #[kaa::action("Make x.")]
+            let x = |go| 1;
+
+            #[kaa::action("Use x.")]
+            let y = |go, x| x + 1;
+
+            #[kaa::action("Use zero.")]
+            let y = |stop| 0;
+
+            |y| return y;
+        }"#,
+    );
+    let make_to_use = model
+        .topology
+        .connections
+        .iter()
+        .find(|connection| {
+            connection.source == Source::Exit(ExitId::of(NodeId::Block(1)))
+                && connection.destination == Destination::Node(NodeId::Block(2))
+        })
+        .expect("Make x. leads to Use x.");
+    assert!(captions.shares_label(&model.topology, make_to_use));
+}
+
+#[test]
+fn end_names_a_returned_described_answer() {
+    let (model, captions) = read(
+        r#"fn example(ready: bool) {
+            #[kaa::question("Is it ready?")]
+            #[kaa::yes("YES")]
+            #[kaa::no("NO")]
+            let (go, wait) = |ready| ready;
+
+            #[kaa::cycle("Wait forever.")]
+            |wait| loop {
+                continue;
+            };
+
+            |go| return go;
+        }"#,
+    );
+    let end = model
+        .topology
+        .nodes
+        .iter()
+        .find(|node| node.kind == NodeKind::End)
+        .expect("the flow finishes");
+    assert_eq!(captions.capture_label(end.id), ["go"]);
+}
+
+#[test]
+fn a_merged_described_answer_keeps_its_name() {
+    let (_, captions) = read(
+        r#"fn example(fragile: bool, mut price: u8) -> u8 {
+            #[kaa::question("Is it fragile?")]
+            #[kaa::no("NO")]
+            #[kaa::yes("YES")]
+            let (priced, extra) = |fragile| fragile;
+
+            #[kaa::action("Add the surcharge.")]
+            let priced = |extra, &mut price| *price += 1;
+
+            #[kaa::action("Quote the price.")]
+            let end = |priced, price| price;
+
+            |end| return end;
+        }"#,
+    );
+    assert_eq!(
+        captions.capture_label(NodeId::Block(2)),
+        ["priced", "price"]
+    );
 }
 
 #[test]

@@ -74,8 +74,8 @@
     <text class="connection-label code" x="213" y="519" xml:space="preserve"><tspan x="213" dy="0">&amp;early_result</tspan></text>
     <text class="connection-label code" x="213" y="663" xml:space="preserve"><tspan x="213" dy="0">finish_early, early_result</tspan></text>
     <text class="connection-label code" x="612" y="799" xml:space="preserve"><tspan x="612" dy="0">&amp;count</tspan></text>
-    <text class="connection-label code" x="612" y="943" xml:space="preserve"><tspan x="612" dy="0">leave, count</tspan></text>
-    <text class="connection-label code" x="1011" y="943" xml:space="preserve"><tspan x="1011" dy="0">iterate, &amp;mut count</tspan></text>
+    <text class="connection-label code" x="612" y="943" xml:space="preserve"><tspan x="612" dy="0">count</tspan></text>
+    <text class="connection-label code" x="1011" y="943" xml:space="preserve"><tspan x="1011" dy="0">&amp;mut count</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 340 65 L 436 65"/>

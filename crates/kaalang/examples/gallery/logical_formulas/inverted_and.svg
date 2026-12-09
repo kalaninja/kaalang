@@ -74,8 +74,8 @@
     <text class="connection-label branch-label" style="font-size: 14px" x="905" y="568" xml:space="preserve"><tspan x="905" dy="0">NO</tspan></text>
     <text class="connection-label branch-label" style="font-size: 14px" x="1045" y="500" xml:space="preserve"><tspan x="1045" dy="0">YES</tspan></text>
     <text class="connection-label code" x="185" y="177" xml:space="preserve"><tspan x="185" dy="0">a</tspan></text>
-    <text class="connection-label code" x="545" y="321" xml:space="preserve"><tspan x="545" dy="0">check_b, b</tspan></text>
-    <text class="connection-label code" x="905" y="465" xml:space="preserve"><tspan x="905" dy="0">check_c, c</tspan></text>
+    <text class="connection-label code" x="545" y="321" xml:space="preserve"><tspan x="545" dy="0">b</tspan></text>
+    <text class="connection-label code" x="905" y="465" xml:space="preserve"><tspan x="905" dy="0">c</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 74 L 408 74"/>

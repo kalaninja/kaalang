@@ -70,7 +70,7 @@
     <text class="connection-label code" x="261" y="151" xml:space="preserve"><tspan x="261" dy="0">()</tspan></text>
     <text class="connection-label code" x="261" y="359" xml:space="preserve"><tspan x="261" dy="0">()</tspan></text>
     <text class="connection-label code" x="261" y="567" xml:space="preserve"><tspan x="261" dy="0">&amp;inner, &amp;outer</tspan></text>
-    <text class="connection-label code" x="261" y="711" xml:space="preserve"><tspan x="261" dy="0">iterate_1, &amp;mut inner</tspan></text>
+    <text class="connection-label code" x="261" y="711" xml:space="preserve"><tspan x="261" dy="0">&amp;mut inner</tspan></text>
     <text class="connection-label code" x="621" y="711" xml:space="preserve"><tspan x="621" dy="0">leave_1, &amp;outer, &amp;limit</tspan></text>
     <text class="connection-label code" x="981" y="855" xml:space="preserve"><tspan x="981" dy="0">again, &amp;mut outer</tspan></text>
     <text class="connection-label code" x="621" y="1063" xml:space="preserve"><tspan x="621" dy="0">outer</tspan></text>

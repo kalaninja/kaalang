@@ -43,8 +43,8 @@
     <text class="connection-label branch-label" style="font-size: 14px" x="185" y="262" xml:space="preserve"><tspan x="185" dy="0">YES</tspan></text>
     <text class="connection-label branch-label" style="font-size: 14px" x="325" y="194" xml:space="preserve"><tspan x="325" dy="0">NO</tspan></text>
     <text class="connection-label code" x="185" y="159" xml:space="preserve"><tspan x="185" dy="0">&amp;self, &amp;value</tspan></text>
-    <text class="connection-label code" x="185" y="303" xml:space="preserve"><tspan x="185" dy="0">above, &amp;self</tspan></text>
-    <text class="connection-label code" x="545" y="303" xml:space="preserve"><tspan x="545" dy="0">below, value</tspan></text>
+    <text class="connection-label code" x="185" y="303" xml:space="preserve"><tspan x="185" dy="0">&amp;self</tspan></text>
+    <text class="connection-label code" x="545" y="303" xml:space="preserve"><tspan x="545" dy="0">value</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 65 L 408 65"/>

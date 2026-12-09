@@ -106,7 +106,7 @@
     <text class="connection-label branch-label" style="font-size: 14px" x="185" y="266" xml:space="preserve"><tspan x="185" dy="0">YES</tspan></text>
     <text class="connection-label branch-label" style="font-size: 14px" x="325" y="198" xml:space="preserve"><tspan x="325" dy="0">NO</tspan></text>
     <text class="connection-label code" x="185" y="163" xml:space="preserve"><tspan x="185" dy="0">&amp;values</tspan></text>
-    <text class="connection-label code" x="185" y="307" xml:space="preserve"><tspan x="185" dy="0">split, values</tspan></text>
+    <text class="connection-label code" x="185" y="307" xml:space="preserve"><tspan x="185" dy="0">values</tspan></text>
   </g>
   <g class="nodes">
     <g class="node stage-entry" transform="translate(172 67)">
@@ -209,7 +209,7 @@
     <text class="connection-label code" x="953" y="912" xml:space="preserve"><tspan x="953" dy="0">greater</tspan></text>
     <text class="connection-label code" x="233" y="163" xml:space="preserve"><tspan x="233" dy="0">partition</tspan></text>
     <text class="connection-label code" x="233" y="380" xml:space="preserve"><tspan x="233" dy="0">cursor, upper</tspan></text>
-    <text class="connection-label code" x="233" y="531" xml:space="preserve"><tspan x="233" dy="0">select, &amp;range, cursor</tspan></text>
+    <text class="connection-label code" x="233" y="531" xml:space="preserve"><tspan x="233" dy="0">&amp;range, cursor</tspan></text>
     <text class="connection-label code" x="233" y="669" xml:space="preserve"><tspan x="233" dy="0">value, &amp;range, pivot</tspan></text>
     <text class="connection-label code" x="233" y="948" xml:space="preserve"><tspan x="233" dy="0">less, &amp;mut range, &amp;mut </tspan><tspan x="233" dy="14">lower, &amp;mut cursor</tspan></text>
     <text class="connection-label code" x="593" y="962" xml:space="preserve"><tspan x="593" dy="0">equal, &amp;mut cursor</tspan></text>

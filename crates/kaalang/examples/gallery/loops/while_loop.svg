@@ -54,8 +54,8 @@
     <text class="connection-label code" x="213" y="470" xml:space="preserve"><tspan x="213" dy="0">divisor</tspan></text>
     <text class="connection-label code" x="573" y="470" xml:space="preserve"><tspan x="573" dy="0">remainder</tspan></text>
     <text class="connection-label code" x="213" y="231" xml:space="preserve"><tspan x="213" dy="0">b</tspan></text>
-    <text class="connection-label code" x="213" y="375" xml:space="preserve"><tspan x="213" dy="0">done, a</tspan></text>
-    <text class="connection-label code" x="573" y="375" xml:space="preserve"><tspan x="573" dy="0">again, a, b</tspan></text>
+    <text class="connection-label code" x="213" y="375" xml:space="preserve"><tspan x="213" dy="0">a</tspan></text>
+    <text class="connection-label code" x="573" y="375" xml:space="preserve"><tspan x="573" dy="0">a, b</tspan></text>
     <text class="connection-label code" x="573" y="513" xml:space="preserve"><tspan x="573" dy="0">remainder, &amp;mut a, &amp;mut b</tspan></text>
     <text class="connection-label code" x="213" y="723" xml:space="preserve"><tspan x="213" dy="0">divisor</tspan></text>
   </g>

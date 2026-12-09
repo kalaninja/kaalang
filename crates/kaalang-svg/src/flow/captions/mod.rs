@@ -90,9 +90,11 @@ impl Captions {
         self.names(WireList::Capture(node))
     }
 
-    /// Derived cycle inputs may share a hand-over regardless of order.
+    /// Whether the node's displayed captures are this hand-over: a described
+    /// answer they leave out does not keep them apart. Derived cycle inputs may
+    /// share a hand-over regardless of order.
     pub(crate) fn matches_capture(&self, node: &Node, handover: &[String]) -> bool {
-        let capture = self.capture(node.id);
+        let capture = self.capture_label(node.id);
         capture == handover
             || (node.kind == NodeKind::Cycle
                 && capture.len() == handover.len()
@@ -239,6 +241,11 @@ pub(crate) fn derive(model: &SemanticModel, start: &str, return_type: &str) -> C
             NodeId::Start | NodeId::Case { .. } => Vec::new(),
         };
         let capture: NamedWires = capture.into_iter().collect();
+        // End shows the returned value, not captures.
+        let mut shown = capture.clone();
+        if node.kind != NodeKind::End {
+            shown.retain_at(|position| !described_answer(flow, capture.producers[position]));
+        }
         let displayed = if capture.names.is_empty()
             && !matches!(
                 node.kind,
@@ -254,7 +261,7 @@ pub(crate) fn derive(model: &SemanticModel, start: &str, return_type: &str) -> C
                 producers: vec![None],
             }
         } else {
-            capture.clone()
+            shown
         };
         captions.capture.insert(node.id, capture.names);
         captions.capture_label.insert(node.id, displayed);
@@ -338,6 +345,22 @@ fn handed_over<'a>(flow: &'a Flow, exit: &'a Exit) -> impl Iterator<Item = Produ
             }
             ProducerId::FlowInput(_) => true,
         })
+}
+
+/// Whether a producer is a question output whose answer carries a description:
+/// the description at the question's exit is its only label, so no receiving
+/// label names it. Past a merge the wire is named like any other.
+fn described_answer(flow: &Flow, producer: Option<ProducerId>) -> bool {
+    let Some(ProducerId::BlockOutput { block, output }) = producer else {
+        return false;
+    };
+    flow.blocks[block]
+        .question_branches
+        .get(output)
+        .is_some_and(|answer| answer.description.is_some())
+        && !flow
+            .merges
+            .contains(&ProducerId::BlockOutput { block, output })
 }
 
 /// The value transferred into end, each wire with its producer.
