@@ -1,11 +1,13 @@
 //! The README is the crate's page on crates.io and docs.rs: its links into the
-//! repository must resolve, and its compiled examples must be the gallery's
-//! code, whose diagrams it shows.
+//! repository must resolve, its compiled examples must be the gallery's code,
+//! whose diagrams it shows, and it installs the skill of the crate's version.
 
 use std::{
     fs,
     path::{Path, PathBuf},
 };
+
+use kaalang_testing::documents::{assert_examples_come_from, release_branch, texts};
 
 #[test]
 fn readme_links_into_the_repository_name_existing_files() {
@@ -38,31 +40,18 @@ fn readme_links_into_the_repository_name_existing_files() {
 }
 
 #[test]
-fn readme_examples_are_gallery_code() {
-    let mut gallery = Vec::new();
-    sources(
-        &repository().join("crates/kaalang/examples/gallery"),
-        &mut gallery,
+fn readme_installs_the_skill_of_the_workspace_line() {
+    let install = format!("npx skills add kalaninja/kaalang#{}", release_branch());
+    assert!(
+        readme().contains(&install),
+        "the README does not show `{install}`"
     );
-    let readme = readme();
-    let blocks: Vec<&str> = readme
-        .split("```rust\n")
-        .skip(1)
-        .map(|rest| &rest[..rest.find("```").expect("the block closes")])
-        .collect();
-    assert!(!blocks.is_empty(), "the README has no compiled example");
-    for block in blocks {
-        let lines: Vec<&str> = block
-            .lines()
-            .filter(|line| !line.trim().is_empty())
-            .collect();
-        assert!(
-            gallery
-                .iter()
-                .any(|source| lines.iter().all(|line| source.contains(line))),
-            "no gallery file has this README example:\n{block}"
-        );
-    }
+}
+
+#[test]
+fn readme_examples_are_gallery_code() {
+    let gallery = texts(&repository().join("crates/kaalang/examples/gallery"), "rs");
+    assert_examples_come_from(&readme(), &gallery);
 }
 
 fn repository() -> PathBuf {
@@ -71,16 +60,4 @@ fn repository() -> PathBuf {
 
 fn readme() -> String {
     fs::read_to_string(repository().join("README.md")).expect("the README exists")
-}
-
-/// The text of every Rust file under `directory`.
-fn sources(directory: &Path, found: &mut Vec<String>) {
-    for entry in fs::read_dir(directory).expect("the gallery exists") {
-        let path = entry.expect("readable directory entry").path();
-        if path.is_dir() {
-            sources(&path, found);
-        } else if path.extension().is_some_and(|extension| extension == "rs") {
-            found.push(fs::read_to_string(path).expect("readable source"));
-        }
-    }
 }

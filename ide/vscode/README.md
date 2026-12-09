@@ -20,10 +20,9 @@ and redraws it as you type.
 ## Getting started
 
 Add the crate with `cargo add kaalang`, mark a function `#[kaa]` as the
-[language overview](https://github.com/kalaninja/kaalang#a-first-flow-fizzbuzz)
-shows, then click **Show Diagram** above it or the diagram button in the
-editor's title bar. **kaalang: Show Source** in the diagram's title bar returns
-to the code.
+[language overview](https://github.com/kalaninja/kaalang#introduction) shows,
+then click **Show Diagram** above it or the diagram button in the editor's title
+bar. **kaalang: Show Source** in the diagram's title bar returns to the code.
 
 ## Requirements
 

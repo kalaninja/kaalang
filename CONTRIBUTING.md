@@ -74,6 +74,8 @@ For syntax or semantic changes:
 4. Add behavior and compile-fail coverage as appropriate.
 5. Check terminology against `GLOSSARY.md` across documentation, Rust
    documentation, diagnostics, identifiers, and test names.
+6. Update `skills/kaalang/` where it states the changed rule or quotes the
+   changed diagnostic.
 
 A change goes under `## [Unreleased]` in its component's changelog:
 `CHANGELOG.md` for the crates, `ide/vscode/CHANGELOG.md`, or

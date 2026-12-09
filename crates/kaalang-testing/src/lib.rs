@@ -7,6 +7,7 @@ pub use kaalang_compiler;
 pub use syn::ItemFn;
 
 pub mod corpus;
+pub mod documents;
 pub mod performance;
 pub mod probes;
 pub mod shapes;

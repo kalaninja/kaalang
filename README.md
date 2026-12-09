@@ -1,25 +1,31 @@
+<div align="center">
+
 # kaalang
+
+**A visual flow dialect of Rust.**
 
 [![crates.io][crates-io-badge]][crates-io] [![docs.rs][docs-rs-badge]][docs-rs]
 [![CI][ci-badge]][ci]
+
+[Introduction](#introduction) · [Flows](#flows) · [Types](#types) ·
+[Try it](#try-it) · [AI skills](#ai-skills)
+
+</div>
 
 > We be of one blood, thou and I - man and snake together.
 >
 > Kaa - from Rudyard Kipling's [“The Spring Running”][spring-running], _The
 > Second Jungle Book_
 
-kaalang is a visual flow dialect of Rust for understanding what a program does
-and how its parts fit together. Inspired by DRAKON, it makes the structure of an
-algorithm explicit in code.
+Inspired by DRAKON, kaalang makes the structure of an algorithm explicit in
+code, to show what a program does and how its parts fit together.
 
 You write an algorithm as described steps, decisions, and cycles, with explicit
 inputs and outputs, and Rust expressions implement the computations inside those
 blocks. The same validated flow becomes ordinary Rust code and a readable
 diagram, whether a person or AI wrote it.
 
-_Work in progress._
-
-## A first flow: `FizzBuzz`
+## Introduction
 
 A flow is a Rust function marked with `#[kaa]`.
 
@@ -60,7 +66,7 @@ fn fizzbuzz(number: u32) -> String {
 
 [Source](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/fizzbuzz/mod.rs)
 
-## Reading the flow
+### Reading the flow
 
 A **wire** is a named value passed between blocks. The function parameter
 provides the first wire, `number`. Each block lists the wires it captures
@@ -81,7 +87,9 @@ and control flow. Blocks execute in source order along the selected path. Rust
 checks types, ownership, borrowing, and lifetimes. kaalang checks that the flow
 admits a diagram under its visual rules before compiling it.
 
-## Anatomy of a block
+## Flows
+
+### Blocks
 
 Here is the last action from `FizzBuzz`, with its Rust body wrapped in braces:
 
@@ -124,7 +132,7 @@ Captures express how an action accesses a wire:
 | `&name`     | Borrow the value.                          |
 | `&mut name` | Mutably borrow a wire declared mutable.    |
 
-## Formatting descriptions
+### Descriptions
 
 Descriptions accept a small inline notation:
 
@@ -148,7 +156,7 @@ a raw one. Diagrams show
 and
 [literal fallbacks](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/tests/flow/syntax/render_markup_fallbacks.svg).
 
-## Block kinds
+### Block kinds
 
 | Kind       | Role in a flow                                                               |
 | ---------- | ---------------------------------------------------------------------------- |
@@ -175,7 +183,7 @@ for-entry node holds the description and hands over the item, and every
 iteration ends at a for-end node below it, which repeats the description and
 from which the flow continues once the items run out.
 
-### Putting it together: binary search
+#### Example: binary search
 
 ```rust
 use std::cmp::Ordering;
@@ -262,7 +270,7 @@ with stages for in-place partitioning and recursion, and
 [KMP search](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/kmp_search/mod.rs),
 with stages for comparison, advancement, and prefix fallback.
 
-## Stages
+### Stages
 
 Stages make the steps of a state machine explicit. The compiler generates the
 dispatch loop, and the diagram labels transitions between stages. A stage's
@@ -283,7 +291,7 @@ current state:
 
 [Source](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/tests/flow/stage/state_machine_without_stages.rs)
 
-### Stages in practice: quicksort
+#### Example: quicksort
 
 ```rust
 use core::cmp::Ordering;
@@ -464,6 +472,20 @@ cargo kaalang diagram --type order::Order
 A flow or a type is named by its path from the crate root; `--collapse-cycles`
 draws the collapsed cycle view, and `--scale` multiplies the displayed size. The
 output is a standalone SVG that needs no external rendering tools.
+
+## AI skills
+
+The
+[kaalang skill](https://github.com/kalaninja/kaalang/tree/main/skills/kaalang)
+teaches an AI agent to write kaalang: its syntax, its diagnostics, and how to
+shape a flow so that its diagram reads as a story whose main route runs straight
+down. Install it into the project from the branch of the kaalang version the
+project uses, which serves every version with the same major and minor number;
+`npx skills update` brings its fixes:
+
+```sh
+npx skills add kalaninja/kaalang#release/0.3.x
+```
 
 ## Read more
 
