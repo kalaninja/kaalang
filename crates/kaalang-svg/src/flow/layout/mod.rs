@@ -153,6 +153,8 @@ pub(crate) struct ParameterPanel {
     pub(crate) width: i32,
     pub(crate) height: i32,
     pub(crate) lines: Vec<RichText>,
+    /// How many of `lines` each parameter wraps onto, in order.
+    pub(crate) rows: Vec<usize>,
 }
 
 /// One placed node. Its role and caption stay in the topology; only geometry
@@ -971,16 +973,18 @@ fn parameter_panel(parameters: &[String]) -> Option<ParameterPanel> {
     if parameters.is_empty() {
         return None;
     }
-    let lines = parameters
-        .iter()
-        .flat_map(|parameter| {
-            wrap_text(
-                &RichText::code(parameter),
-                PARAMETER_LABEL_WIDTH,
-                LABEL_FONT,
-            )
-        })
-        .collect::<Vec<_>>();
+    let wrapped = parameters.iter().map(|parameter| {
+        wrap_text(
+            &RichText::code(parameter),
+            PARAMETER_LABEL_WIDTH,
+            LABEL_FONT,
+        )
+    });
+    let (mut lines, mut rows) = (Vec::new(), Vec::new());
+    for parameter in wrapped {
+        rows.push(parameter.len());
+        lines.extend(parameter);
+    }
     Some(ParameterPanel {
         parameters: parameters.to_vec(),
         x: 0,
@@ -988,6 +992,7 @@ fn parameter_panel(parameters: &[String]) -> Option<ParameterPanel> {
         width: PARAMETER_PANEL_WIDTH,
         height: 2 * NODE_LABEL_PADDING_Y + lines.len() as i32 * LINE_HEIGHT,
         lines,
+        rows,
     })
 }
 

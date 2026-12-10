@@ -112,8 +112,9 @@ pub enum HotspotKind {
     /// A call node: a node whose call names `callee`, the last segment of the
     /// callee path.
     Call { callee: Range<usize> },
-    /// One wire name in a label. Its range is where its producer binds the
-    /// wire, as [`Places::bindings`] places it.
+    /// One wire name in a label, or the lines of one parameter in the
+    /// parameter panel. Its range is where its producer binds the wire, as
+    /// [`Places::bindings`] places it.
     Wire,
     /// A strip centred on one segment of a drawn connection, with its ribbon,
     /// as [`Places::ribbons`] gives it. It reaches past a corner or a

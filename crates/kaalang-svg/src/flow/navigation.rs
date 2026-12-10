@@ -1,6 +1,6 @@
 //! The hotspots of a drawn flow: its nodes, its cycle boundaries, the wire
-//! names in its labels, each with the source it stands for, and its
-//! connections and merges, each with its ribbon.
+//! names in its labels and its parameters, each with the source it stands
+//! for, and its connections and merges, each with its ribbon.
 
 use std::{collections::BTreeMap, ops::Range};
 
@@ -9,8 +9,8 @@ use kaalang_model::{
     topology::{NodeId, NodeKind, Source, Vertex},
 };
 
-use super::layout::{LabelKind, MARKER_INSET_X, Point, Scene, name_rects};
-use crate::{Hotspot, HotspotKind, RibbonWire};
+use super::layout::{LabelKind, MARKER_INSET_X, NODE_LABEL_PADDING_Y, Point, Scene, name_rects};
+use crate::{Hotspot, HotspotKind, RibbonWire, text::LINE_HEIGHT};
 
 /// How far a connection's strip reaches either side of its line, and a merge's
 /// square from its centre: a pointer target 24 px across at the diagram's own
@@ -18,11 +18,13 @@ use crate::{Hotspot, HotspotKind, RibbonWire};
 const REACH: i32 = 12;
 
 /// Appends the hotspots of one scene drawn at `origin` on the canvas: the local
-/// flow `model`, whose parts stand at `places`.
+/// flow `model`, whose parts stand at `places`, and the flow input each of its
+/// panel's parameters provides.
 pub(crate) fn collect(
     scene: &Scene,
     model: &SemanticModel,
     places: &Places,
+    parameter_producers: &[Option<ProducerId>],
     origin: Point,
     hotspots: &mut Vec<Hotspot>,
 ) {
@@ -91,6 +93,24 @@ pub(crate) fn collect(
                     HotspotKind::Wire,
                     rect,
                     Some(places.bindings[&producer].clone()),
+                );
+            }
+        }
+    }
+
+    // Each parameter's lines stand for its wire, as a wire name does.
+    if let Some(panel) = &scene.parameters {
+        let (left, top, right, _) = Scene::parameter_bounds(panel);
+        let line_top = |line: usize| top + NODE_LABEL_PADDING_Y + line as i32 * LINE_HEIGHT;
+        let mut line = 0;
+        for (&rows, producer) in panel.rows.iter().zip(parameter_producers) {
+            let bounds = (left, line_top(line), right, line_top(line + rows));
+            line += rows;
+            if let Some(producer) = producer {
+                push(
+                    HotspotKind::Wire,
+                    bounds,
+                    Some(places.bindings[producer].clone()),
                 );
             }
         }

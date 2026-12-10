@@ -16,6 +16,7 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
         mut model,
         header,
         parameters,
+        parameter_producers,
         return_type,
         places,
         parameter_positions,
@@ -52,7 +53,14 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
             .map_err(unroutable)?;
         let parts = std::iter::once(&model).chain(&model.stages).zip(&places);
         for ((local, placement), (part, places)) in scene.parts.iter().zip(parts) {
-            navigation::collect(local, part, places, *placement, &mut hotspots);
+            navigation::collect(
+                local,
+                part,
+                places,
+                &parameter_producers,
+                *placement,
+                &mut hotspots,
+            );
         }
         return Ok((svg::serialize_staged(&scene, &model, &name), hotspots));
     }
@@ -62,7 +70,14 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
     let captions = Rc::new(captions::derive(&model, &start, &return_type));
     let scene = layout::layout(&model, &captions, &parameters).map_err(unroutable)?;
     let origin = layout::Point { x: 0, y: 0 };
-    navigation::collect(&scene, &model, &places[0], origin, &mut hotspots);
+    navigation::collect(
+        &scene,
+        &model,
+        &places[0],
+        &parameter_producers,
+        origin,
+        &mut hotspots,
+    );
 
     Ok((svg::serialize(&scene, &name, None), hotspots))
 }

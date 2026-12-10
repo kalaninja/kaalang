@@ -316,6 +316,16 @@ impl<'a> SourceFile<'a> {
                 .iter()
                 .map(|parameter| self.collapsed(parameter.span()))
                 .collect(),
+            parameter_producers: signature
+                .inputs
+                .iter()
+                .map(|parameter| {
+                    let wire = crate::parse::flow_input(parameter).ok()?;
+                    let flow_inputs = &analysis.flow.flow_inputs;
+                    let index = flow_inputs.iter().position(|input| *input == wire)?;
+                    Some(ProducerId::FlowInput(index))
+                })
+                .collect(),
             return_type: match &signature.output {
                 ReturnType::Default => "()".to_owned(),
                 ReturnType::Type(_, ty) => self.collapsed(ty.span()),

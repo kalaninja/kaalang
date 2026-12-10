@@ -41,8 +41,25 @@ struct Drawn {
     calls: Vec<(i32, i32, i32, i32)>,
     boundaries: Vec<(i32, i32, i32, i32)>,
     labels: Vec<((i32, i32), Vec<String>)>,
+    panel: Option<Panel>,
     merges: Vec<(i32, i32)>,
     segments: Vec<((i32, i32), (i32, i32))>,
+}
+
+/// The parameter panel's bounds and lines.
+struct Panel {
+    bounds: (i32, i32, i32, i32),
+    lines: Vec<String>,
+}
+
+impl Panel {
+    fn holds(&self, hotspot: &Located) -> bool {
+        let (left, top, right, bottom) = self.bounds;
+        left <= hotspot.left
+            && hotspot.right <= right
+            && top <= hotspot.top
+            && hotspot.bottom <= bottom
+    }
 }
 
 fn drawn(svg: &str) -> Drawn {
@@ -53,6 +70,7 @@ fn drawn(svg: &str) -> Drawn {
         calls: Vec::new(),
         boundaries: Vec::new(),
         labels: Vec::new(),
+        panel: None,
         merges: Vec::new(),
         segments: Vec::new(),
     };
@@ -118,15 +136,35 @@ fn drawn(svg: &str) -> Drawn {
                 part.0 + numbers(line, " x")[0],
                 part.1 + numbers(line, " y")[0],
             );
-            let text = line.split("<tspan").skip(1).map(|line| {
-                let (_, line) = line.split_once('>').expect("a line opens");
-                let (line, _) = line.split_once("</tspan>").expect("a line closes");
-                line.replace("&amp;", "&")
+            drawn.labels.push((at, tspans(line)));
+        } else if line.contains("<g class=\"parameter-panel\"") {
+            let center = numbers(line, "transform");
+            let shape = lines.next().expect("a panel draws its shape");
+            let (left, top) = (
+                part.0 + center[0] + numbers(shape, " x")[0],
+                part.1 + center[1] + numbers(shape, " y")[0],
+            );
+            let (width, height) = (numbers(shape, "width")[0], numbers(shape, "height")[0]);
+            let text = lines.next().expect("a panel lists its parameters");
+            drawn.panel = Some(Panel {
+                bounds: (left, top, left + width, top + height),
+                lines: tspans(text),
             });
-            drawn.labels.push((at, text.collect()));
         }
     }
     drawn
+}
+
+/// The lines of one drawn text element.
+fn tspans(line: &str) -> Vec<String> {
+    line.split("<tspan")
+        .skip(1)
+        .map(|line| {
+            let (_, line) = line.split_once('>').expect("a line opens");
+            let (line, _) = line.split_once("</tspan>").expect("a line closes");
+            line.replace("&amp;", "&")
+        })
+        .collect()
 }
 
 /// A wire name without its capture form or `mut`.
@@ -309,7 +347,7 @@ fn assert_hotspots_match_the_drawing(what: &str, source: &str, svg: &str, hotspo
 
     assert_every_node_has_one_hotspot(what, &drawn, hotspots);
 
-    let mut wires = hotspots.iter().filter(|hotspot| hotspot.kind == Kind::Wire);
+    let mut wires = assert_parameters_match_the_panel(what, source, &drawn, hotspots).into_iter();
     // What separates two names on one line is the same everywhere.
     let mut separator = None;
     for ((x, y), lines) in &drawn.labels {
@@ -370,6 +408,49 @@ fn assert_hotspots_match_the_drawing(what: &str, source: &str, svg: &str, hotspo
         }
     }
     assert_eq!(wires.next(), None, "{what}: a hotspot without a wire name");
+}
+
+/// Checks that a parameter's hotspot spans the panel across its own lines, in
+/// order, and returns the wire hotspots outside the panel.
+fn assert_parameters_match_the_panel<'a>(
+    what: &str,
+    source: &str,
+    drawn: &Drawn,
+    hotspots: &'a [Located],
+) -> Vec<&'a Located> {
+    let (parameters, wires): (Vec<&Located>, Vec<&Located>) = hotspots
+        .iter()
+        .filter(|hotspot| hotspot.kind == Kind::Wire)
+        .partition(|hotspot| {
+            drawn
+                .panel
+                .as_ref()
+                .is_some_and(|panel| panel.holds(hotspot))
+        });
+    let mut below = None;
+    for hotspot in parameters {
+        let panel = drawn.panel.as_ref().expect("a panel holds them");
+        let (left, top, right, _) = panel.bounds;
+        assert_eq!(
+            (hotspot.left, hotspot.right),
+            (left, right),
+            "{what}: a parameter row"
+        );
+        assert!(
+            hotspot.top >= below.unwrap_or(top),
+            "{what}: parameter rows overlap"
+        );
+        below = Some(hotspot.bottom);
+        let bound = &source[hotspot.source.clone()];
+        assert!(
+            panel
+                .lines
+                .concat()
+                .contains(bound.strip_prefix("r#").unwrap_or(bound)),
+            "{what}: `{bound}` names a drawn parameter"
+        );
+    }
+    wires
 }
 
 /// The SVG and hotspots of the flow at `position` for the fixture target,
@@ -613,8 +694,37 @@ fn a_returned_wire_keeps_its_hotspot_under_another_raw_spelling() {
             .filter(|hotspot| hotspot.source == binding)
             .count()
     };
-    // Each name stands in the label above end.
-    assert_eq!((named("first"), named("second")), (1, 1));
+    // Each name stands in the parameter panel and in the label above end.
+    assert_eq!((named("first"), named("second")), (2, 2));
+}
+
+#[test]
+fn each_named_parameter_leads_to_its_binding_from_the_panel() {
+    let long = "_a_parameter_name_far_too_long_for_one_line_of_the_panel";
+    let source = format!(
+        "#[kaa]\nfn panel(first: u8, _: u8, {long}: u8) -> u8 {{\n    |first| return first;\n}}\n"
+    );
+    let (svg, hotspots) = draw(&source, 0, false).unwrap();
+    assert_hotspots_match_the_drawing("a panel", &source, &svg, &hotspots);
+    let bound = |name| {
+        let binding = first(&source, name);
+        hotspots
+            .iter()
+            .filter(|hotspot| hotspot.source == binding)
+            .collect::<Vec<_>>()
+    };
+    // `first` stands in the panel and above end; the wildcard binds nothing.
+    assert_eq!(bound("first").len(), 2);
+    let panel = drawn(&svg).panel.expect("the flow has parameters");
+    let in_panel = hotspots.iter().filter(|hotspot| panel.holds(hotspot));
+    assert_eq!(in_panel.count(), 2);
+    let [wrapped] = bound(long)[..] else {
+        panic!("an unused parameter is reached from the panel alone");
+    };
+    assert!(
+        wrapped.bottom - wrapped.top > 18,
+        "a wrapped parameter spans its lines"
+    );
 }
 
 #[test]
