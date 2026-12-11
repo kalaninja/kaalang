@@ -66,7 +66,8 @@ jobs:
         os: [ windows-latest, macos-latest ]
     runs-on: ${{ matrix.os }}
     env:
-      MISE_ENV: rust
+      # Node comes with the bindings' tools, as in the rust image.
+      MISE_ENV: rust,wasm
     defaults:
       run:
         shell: bash
@@ -84,6 +85,9 @@ jobs:
       - run: cargo test --workspace
       - run: cargo test --workspace --test performance
       - run: cargo test -p kaalang --test diagrams -- --ignored
+      # The RustRover plugin's tests stay off CI: its IDE is a 1.4 GB download.
+      - run: npm ci && npx tsc && node --test tests/*.test.mjs
+        working-directory: ide/vscode
       - run: git add -A && git diff --cached --exit-code
 
   msrv:
