@@ -484,7 +484,7 @@ project uses, which serves every version with the same major and minor number;
 `npx skills update` brings its fixes:
 
 ```sh
-npx skills add kalaninja/kaalang#release/0.3.x
+npx skills add kalaninja/kaalang#main
 ```
 
 ## Read more

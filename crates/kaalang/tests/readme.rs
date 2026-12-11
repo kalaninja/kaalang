@@ -41,11 +41,22 @@ fn readme_links_into_the_repository_name_existing_files() {
 
 #[test]
 fn readme_installs_the_skill_of_the_workspace_line() {
-    let install = format!("npx skills add kalaninja/kaalang#{}", release_branch());
+    let install = format!("npx skills add kalaninja/kaalang#{}", skill_branch());
     assert!(
         readme().contains(&install),
         "the README does not show `{install}`"
     );
+}
+
+// TODO: after 0.4.0 is released, use `release_branch()` instead: the 0.3 line
+// has no branch and no skill, so until then the README installs main's.
+fn skill_branch() -> String {
+    let branch = release_branch();
+    if branch == "release/0.3.x" {
+        "main".to_owned()
+    } else {
+        branch
+    }
 }
 
 #[test]
