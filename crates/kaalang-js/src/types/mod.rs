@@ -409,7 +409,6 @@ fn headers(
     incoming: &[Incoming],
     place: Option<&Place>,
 ) -> (String, Vec<String>) {
-    // The path from the crate root, and the module it is in.
     let rooted = |ty: &SourceType, place: &Place| {
         let module = if place.module.is_empty() {
             String::new()

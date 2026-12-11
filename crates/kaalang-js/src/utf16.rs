@@ -45,7 +45,6 @@ pub(crate) fn bytes(text: &str, offsets: &[u32]) -> Vec<usize> {
     let mut found = Vec::with_capacity(offsets.len());
     let mut units = 0;
     for (byte, character) in text.char_indices() {
-        // Nothing left to find, as when no offset is asked for.
         if wanted.peek().is_none() {
             break;
         }

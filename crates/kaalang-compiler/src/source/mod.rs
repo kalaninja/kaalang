@@ -918,7 +918,6 @@ mod tests {
             .flow(0, &|_| false)
             .unwrap_or_else(|error| panic!("{error}"));
         let stage = &flow.places[1];
-        // The bytes of `word` where `context` first stands in the source.
         let at = |context: &str, word: &str| {
             let start = source.find(context).unwrap() + context.find(word).unwrap();
             start..start + word.len()

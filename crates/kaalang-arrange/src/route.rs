@@ -285,8 +285,6 @@ fn requirements(
                 continue;
             };
             let b = groups[b];
-            // If both ends lie inside this run's span, the other route must
-            // leave it.
             if over_descent && over_arrival {
                 return Err(Blocked {
                     connection: mover(topology, other.connection, run.connection),

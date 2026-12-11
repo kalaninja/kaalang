@@ -570,7 +570,6 @@ fn block_statement(statement: &Stmt) -> Result<(&[Attribute], Pat, Option<Closur
         {
             Ok((&group.attrs, parse_quote_spanned!(group.span()=> ()), None))
         }
-        // A closure statement written the same way.
         Stmt::Expr(Expr::Group(group), _)
             if !group.attrs.is_empty()
                 && matches!(ungrouped(&group.expr), Expr::Closure(closure) if closure.attrs.is_empty()) =>

@@ -271,7 +271,6 @@ pub(super) fn layout<K: PartialEq>(
         });
     }
     for &bus in &built.buses {
-        // A bus below the card leaves it through no port.
         if bus < built.height {
             ports.push(Point {
                 x: around.right,

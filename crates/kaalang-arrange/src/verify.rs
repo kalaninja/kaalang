@@ -189,7 +189,6 @@ pub(super) fn back_edge_polyline(
             y: grid.rank(arrangement.rank[&vertex]),
         }
     };
-    // Without recorded runs the climb is straight, up the contour's own column.
     let straight = super::Route {
         departure: contour.column,
         arrival: contour.column,

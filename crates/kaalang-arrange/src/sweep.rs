@@ -509,7 +509,6 @@ impl<'a> Sweep<'a> {
         close_paths(&mut paths);
         close_paths(&mut precedence);
         for v in 0..n {
-            // A vertex stands on its own path, never before itself.
             paths[v][v] = true;
             precedence[v][v] = false;
         }

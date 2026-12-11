@@ -132,7 +132,6 @@ export function createBindings(wasm) {
     try {
       module = await compiled;
     } catch (error) {
-      // The next call fetches the module again.
       compiled = null;
       throw new Crash(`the module did not load: ${error.message}`);
     }
