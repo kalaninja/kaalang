@@ -67,7 +67,10 @@ runs in a Docker image built from `Dockerfile`, so the host needs only just and
 Docker. The exceptions use the host's own programs:
 
 - `just ide vscode-open` opens the host's VS Code;
-- `just ide rustrover-open` opens the host's RustRover.
+- `just ide rustrover-open` opens the host's RustRover;
+- `just release crates-start`, `vscode-start`, and `rustrover-start` push the
+  release's branches and tag with the host's bash 4.4 or later, git, and
+  Node.js, as their user.
 
 The images install the tools pinned in `mise/` with
 [mise](https://mise.jdx.dev). A recipe rebuilds its image when those files

@@ -12,9 +12,15 @@ crates := '--workspace --exclude kaalang-testing --exclude kaalang-js'
 list:
     @just --list release
 
-# Check the release script's tag reading, changelog dating, and release notes in a scratch repository.
+# Check the release script's tag reading, changelog checks, release notes, and release start in a scratch repository.
 test: (tooling::build "rust")
     ./scripts/run-tooling.sh kaalang-rust bash scripts/release-test.sh
+
+# Fetch the branches and tags the checks and the release start read.
+[private]
+fetch:
+    # A tag deleted to start a release again takes its new commit.
+    git fetch --quiet --tags --force origin
 
 # Package and verify the crates, the VS Code extension, and the RustRover plugin.
 package: crates-package vscode-package rustrover-package
@@ -23,9 +29,13 @@ package: crates-package vscode-package rustrover-package
 publish-dry-run: (tooling::build "rust") vscode-package rustrover-package
     ./scripts/run-tooling.sh kaalang-rust cargo publish {{ crates }} --dry-run
 
-# Check that CHANGELOG.md dates the crates' version.
+# Check that CHANGELOG.md dates the crates' version, and that a final one's changelogs date every plugin version without a tag, which the release publishes too.
 crates-check: (tooling::build "release")
     {{ run }} scripts/release.sh check crates
+
+# Release the crates and, for a final version, every plugin whose version has no tag yet: push the crates' tag on the line's release branch, which takes main's tree first when HEAD is on main, with the branch HEAD is on. Runs the host's git, as you.
+crates-start: fetch crates-check
+    bash scripts/release.sh start crates
 
 # Package and verify every publishable crate together, in an image no token reaches: building runs the dependencies' build scripts and proc macros.
 crates-package: (tooling::build "rust")
@@ -35,7 +45,11 @@ crates-package: (tooling::build "rust")
 crates-publish: (tooling::build "release")
     {{ run }} scripts/release.sh publish crates
 
-# Check that the VS Code extension's changelog has unreleased changes for a new version, and that its bindings are a released kaalang's.
+# Release the VS Code extension alone: push its tag on the line's release branch, which takes main's tree first when HEAD is on main, with the branch HEAD is on. Runs the host's git, as you.
+vscode-start: fetch vscode-check
+    bash scripts/release.sh start vscode
+
+# Check that the VS Code extension's changelog dates its version, and that its bindings are a released kaalang's.
 vscode-check: (tooling::build "release")
     {{ run }} scripts/release.sh check vscode
 
@@ -50,7 +64,11 @@ vscode-publish: (tooling::build "release")
     {{ run }} sh -c 'vsce publish --oidc --skip-duplicate --packagePath target/vscode/*.vsix'
     {{ run }} sh -c 'ovsx publish --skip-duplicate target/vscode/*.vsix'
 
-# Check that the RustRover plugin's changelog has unreleased changes for a new version, and that its bindings are a released kaalang's.
+# Release the RustRover plugin alone: push its tag on the line's release branch, which takes main's tree first when HEAD is on main, with the branch HEAD is on. Runs the host's git, as you.
+rustrover-start: fetch rustrover-check
+    bash scripts/release.sh start rustrover
+
+# Check that the RustRover plugin's changelog dates its version, and that its bindings are a released kaalang's.
 rustrover-check: (tooling::build "release")
     {{ run }} scripts/release.sh check rustrover
 

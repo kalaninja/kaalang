@@ -1,6 +1,7 @@
 //! The README is the crate's page on crates.io and docs.rs: its links into the
-//! repository must resolve, its compiled examples must be the gallery's code,
-//! whose diagrams it shows, and it installs the skill of the crate's version.
+//! repository, on `main` or on its release branch, must resolve, its compiled
+//! examples must be the gallery's code, whose diagrams it shows, and it installs
+//! the skill of the crate's version.
 
 use std::{
     fs,
@@ -12,13 +13,23 @@ use kaalang_testing::documents::{assert_examples_come_from, release_branch, text
 #[test]
 fn readme_links_into_the_repository_name_existing_files() {
     let readme = readme();
+    let prefixes: Vec<String> = ["main".to_owned(), release_branch()]
+        .iter()
+        .flat_map(|branch| {
+            [
+                format!("blob/{branch}/"),
+                format!("tree/{branch}/"),
+                format!("{branch}/"),
+            ]
+        })
+        .collect();
     let links: Vec<&str> = readme
         .match_indices("/kaalang/")
         .filter_map(|(start, slash)| {
             let rest = &readme[start + slash.len()..];
-            let path = ["blob/main/", "tree/main/", "main/"]
+            let path = prefixes
                 .iter()
-                .find_map(|branch| rest.strip_prefix(branch))?;
+                .find_map(|prefix| rest.strip_prefix(prefix.as_str()))?;
             let end = path
                 .find(|c: char| c.is_whitespace() || matches!(c, ')' | '"' | '#' | '?' | '>'))
                 .unwrap_or(path.len());
@@ -36,6 +47,19 @@ fn readme_links_into_the_repository_name_existing_files() {
     assert!(
         missing.is_empty(),
         "the README links to missing files: {missing:?}"
+    );
+}
+
+#[test]
+fn readme_links_the_skill_of_the_workspace_line() {
+    // A first visitor reads the skill they would install, not main's.
+    let link = format!(
+        "https://github.com/kalaninja/kaalang/tree/{}/skills/kaalang)",
+        skill_branch()
+    );
+    assert!(
+        readme().contains(&link),
+        "the README does not link `{link}`"
     );
 }
 

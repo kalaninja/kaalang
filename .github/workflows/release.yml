@@ -1,19 +1,19 @@
 name: Release
 
-# A release published on GitHub publishes the component its tag names, as
-# docs/releasing.md describes. Run by hand, the workflow is a dry run: it
-# packages every component and publishes nothing.
+# A pushed tag publishes the components it names and creates their GitHub
+# Release, as docs/releasing.md describes: a final crates tag, the crates and
+# every plugin whose version has no tag yet. Run by hand, the workflow is a dry run:
+# it packages every component and publishes nothing.
 on:
-  release:
-    types: [ published ]
+  push:
+    tags: [ 'v[0-9]*', 'vscode-v*', 'rustrover-v*' ]
   workflow_dispatch:
 
 # The recipes skip their image builds; the steps below build the images from
 # the GitHub Actions layer cache, as in ci.yml.
 env:
   SKIP_IMAGE_BUILD: '1'
-  TAG: ${{ github.event.release.tag_name }}
-  PUBLISHED_AT: ${{ github.event.release.published_at }}
+  TAG: ${{ github.ref_name }}
 
 jobs:
   # Runs the dependencies' build scripts, proc macros, and install scripts, so
@@ -24,9 +24,7 @@ jobs:
     permissions:
       contents: read
     outputs:
-      component: ${{ steps.target.outputs.component }}
-      version: ${{ steps.target.outputs.version }}
-      branch: ${{ steps.target.outputs.branch }}
+      components: ${{ steps.target.outputs.components }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,35 +66,34 @@ jobs:
 
       - name: Read the tag
         id: target
-        if: github.event_name == 'release'
+        if: github.event_name == 'push'
         run: scripts/release.sh target "$TAG" >> "$GITHUB_OUTPUT"
       - name: Check
         if: steps.target.outcome == 'success'
-        run: just release ${{ steps.target.outputs.component }}-check
+        env:
+          COMPONENTS: ${{ steps.target.outputs.components }}
+        run: for component in $COMPONENTS; do just release "$component-check"; done
 
       - name: Verify the crates
-        if: steps.target.outputs.component == 'crates'
+        if: contains(steps.target.outputs.components, 'crates')
         run: just release crates-package
-      - name: Date the plugin's changelog
-        if: steps.target.outputs.component == 'vscode' || steps.target.outputs.component == 'rustrover'
-        run: scripts/release.sh date ${{ steps.target.outputs.component }} "$PUBLISHED_AT"
       - name: Package the VS Code extension
-        if: steps.target.outputs.component == 'vscode'
+        if: contains(steps.target.outputs.components, 'vscode')
         run: just release vscode-package
       - uses: actions/upload-artifact@v4
-        if: steps.target.outputs.component == 'vscode'
+        if: contains(steps.target.outputs.components, 'vscode')
         with:
-          name: package
+          name: vscode
           path: target/vscode/
           # A re-run of every job uploads it again.
           overwrite: true
       - name: Package the RustRover plugin
-        if: steps.target.outputs.component == 'rustrover'
+        if: contains(steps.target.outputs.components, 'rustrover')
         run: just release rustrover-package
       - uses: actions/upload-artifact@v4
-        if: steps.target.outputs.component == 'rustrover'
+        if: contains(steps.target.outputs.components, 'rustrover')
         with:
-          name: package
+          name: rustrover
           path: ide/rustrover/build/distributions/
           overwrite: true
 
@@ -104,22 +101,17 @@ jobs:
   # build code, only the release image's publishing tools.
   publish:
     needs: build
-    if: github.event_name == 'release'
+    if: github.event_name == 'push' && needs.build.outputs.components != ''
     runs-on: ubuntu-latest
     environment: release
     permissions:
       contents: write
-      pull-requests: write
       id-token: write
     env:
       GH_TOKEN: ${{ github.token }}
-      COMPONENT: ${{ needs.build.outputs.component }}
-      VERSION: ${{ needs.build.outputs.version }}
+      COMPONENTS: ${{ needs.build.outputs.components }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          # The last step reads the tags.
-          fetch-depth: 0
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with:
@@ -134,76 +126,71 @@ jobs:
       - uses: extractions/setup-just@v3
 
       - name: Publish the crates
-        if: env.COMPONENT == 'crates'
+        if: contains(env.COMPONENTS, 'crates')
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: just release crates-publish
 
-      # The build job's date: both take it from the release.
-      - name: Date the plugin's changelog
-        if: env.COMPONENT != 'crates'
-        run: scripts/release.sh date "$COMPONENT" "$PUBLISHED_AT"
-      # A plugin's package is attached to the release before publishing, so a
-      # version a registry refuses, such as a first one, can be uploaded by hand.
       - uses: actions/download-artifact@v4
-        if: env.COMPONENT == 'vscode'
+        if: contains(env.COMPONENTS, 'vscode')
         with:
-          name: package
+          name: vscode
           path: target/vscode/
-      - name: Attach the VS Code extension
-        if: env.COMPONENT == 'vscode'
-        run: gh release upload "$TAG" target/vscode/*.vsix --clobber
       - uses: actions/download-artifact@v4
-        if: env.COMPONENT == 'rustrover'
+        if: contains(env.COMPONENTS, 'rustrover')
         with:
-          name: package
+          name: rustrover
           path: ide/rustrover/build/distributions/
-      - name: Sign and attach the RustRover plugin
-        if: env.COMPONENT == 'rustrover'
+      - name: Sign the RustRover plugin
+        if: contains(env.COMPONENTS, 'rustrover')
         env:
           CERTIFICATE_CHAIN: ${{ secrets.CERTIFICATE_CHAIN }}
           PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
           PRIVATE_KEY_PASSWORD: ${{ secrets.PRIVATE_KEY_PASSWORD }}
-        run: |
-          just release rustrover-sign
-          gh release upload "$TAG" ide/rustrover/build/distributions/*-signed.zip --clobber
+        run: just release rustrover-sign
 
-      - name: Fill the release notes
+      # Before the plugins are published, so that a version a registry refuses,
+      # such as a first one, can be uploaded by hand from it. Once: a re-run
+      # finds it published, or the draft a failed upload left.
+      - name: Create the GitHub Release
         run: |
-          scripts/release.sh notes "$COMPONENT" "$VERSION" > "$RUNNER_TEMP/notes.md"
-          gh release edit "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2> /dev/null || true)
+          [[ $draft != false ]] || exit 0
+          [[ $draft != true ]] || gh release delete "$TAG" --yes
+          scripts/release.sh notes $COMPONENTS > "$RUNNER_TEMP/notes.md"
+          arguments=()
+          [[ $COMPONENTS != *vscode* ]] || arguments+=(target/vscode/*.vsix)
+          [[ $COMPONENTS != *rustrover* ]] || arguments+=(ide/rustrover/build/distributions/*-signed.zip)
+          [[ $TAG != v[0-9]*-* ]] || arguments+=(--prerelease)
+          gh release create "$TAG" --verify-tag --latest=false --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" "${arguments[@]}"
 
+      # Each plugin is tagged once published, so that a later crates release
+      # does not take its version again, and a release deleted to start again
+      # leaves no tag of a plugin it did not publish.
       - name: Publish to the VS Code Marketplace and Open VSX
-        if: env.COMPONENT == 'vscode'
+        if: contains(env.COMPONENTS, 'vscode')
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: just release vscode-publish
+        run: |
+          just release vscode-publish
+          scripts/release.sh tag vscode
       # Without the key signPlugin is skipped, and the zip signed above goes.
       - name: Publish to JetBrains Marketplace
-        if: env.COMPONENT == 'rustrover'
+        if: contains(env.COMPONENTS, 'rustrover')
         env:
           PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
-        run: just release rustrover-publish
-
-      - name: Open a pull request with the dated changelog
-        if: env.COMPONENT != 'crates'
-        env:
-          BASE: ${{ needs.build.outputs.branch }}
         run: |
-          branch="changelog/$TAG"
-          git switch --create "$branch"
-          git -c user.name='github-actions[bot]' \
-            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit --quiet --message "docs: date the $TAG changelog" -- "ide/$COMPONENT/CHANGELOG.md"
-          git push --force origin "$branch"
-          if [[ -z "$(gh pr list --head "$branch" --json number --jq '.[].number')" ]]; then
-            gh pr create --base "$BASE" --head "$branch" --title "docs: date the $TAG changelog" \
-              --body "The changelog as $TAG published it."
-          fi
+          just release rustrover-publish
+          scripts/release.sh tag rustrover
 
-      # The repository's latest release is the newest crates release, which a
-      # plugin's release or a crate patch release from an older branch would
+      # The repository's latest release is the newest final crates release, which
+      # a plugin's release or a crate patch release from an older branch would
       # take otherwise. Last, so that a missing release blocks nothing.
       - name: Mark the newest crates release latest
         if: ${{ !cancelled() }}
-        run: gh release edit "$(git tag --list 'v[0-9]*' --sort=-v:refname | grep -m 1 -v -- -)" --latest
+        # With pipefail, so that a failed list fails the step.
+        shell: bash
+        run: |
+          latest=$(gh release list --exclude-drafts --exclude-pre-releases --limit 100 --json tagName \
+            --jq '.[].tagName | select(test("^v[0-9]"))' | sort -V | tail -n 1)
+          [[ -z $latest ]] || gh release edit "$latest" --latest
