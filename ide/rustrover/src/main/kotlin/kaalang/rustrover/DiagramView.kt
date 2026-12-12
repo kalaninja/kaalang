@@ -5,9 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.node.ObjectNode
 import com.intellij.ide.ui.LafManagerListener
 import com.intellij.openapi.Disposable
-import com.intellij.openapi.actionSystem.ActionManager
-import com.intellij.openapi.actionSystem.ActionPlaces
-import com.intellij.openapi.actionSystem.IdeActions
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.application.ReadAction
@@ -34,6 +31,7 @@ import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.fileEditor.FileEditorManagerEvent
 import com.intellij.openapi.fileEditor.FileEditorManagerListener
 import com.intellij.openapi.fileEditor.TextEditor
+import com.intellij.openapi.fileEditor.ex.IdeDocumentHistory
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.roots.ProjectFileIndex
@@ -231,11 +229,17 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                                 // The editor's history overtakes a pending go-to.
                                 "back" -> {
                                     ++clicks
-                                    run(IdeActions.ACTION_GOTO_BACK)
+                                    val history = IdeDocumentHistory.getInstance(project)
+                                    if (history.isBackAvailable) {
+                                        fromCode(project, code(), history::back)
+                                    }
                                 }
                                 "forward" -> {
                                     ++clicks
-                                    run(IdeActions.ACTION_GOTO_FORWARD)
+                                    val history = IdeDocumentHistory.getInstance(project)
+                                    if (history.isForwardAvailable) {
+                                        fromCode(project, code(), history::forward)
+                                    }
                                 }
                                 else -> navigate(message)
                             }
@@ -401,13 +405,11 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
 
     /** Hands the page the document, as on every change. */
     private fun send() {
-        source
-            ?.takeUnless { it.isDisposed }
-            ?.let { editor ->
-                editor.virtualFile?.let {
-                    latest = Triple(it, editor.document, editor.caretModel.offset)
-                }
+        code()?.let { editor ->
+            editor.virtualFile?.let {
+                latest = Triple(it, editor.document, editor.caretModel.offset)
             }
+        }
         val (file, document, caret) = latest ?: return
         if (!ready || !visible || !file.isValid) return
         val shown = Triple(file.url, document, document.modificationStamp)
@@ -516,7 +518,9 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
         }
         if (message.string("type") == "reveal") {
             val (start, end) = message.int("start") to message.int("end")
-            if (start in 0..end && end <= document.textLength) select(project, file, start, end)
+            if (start in 0..end && end <= document.textLength) {
+                select(project, file, start, end, code())
+            }
             return
         }
         val offset = message.int("offset").takeIf { it in 0..document.textLength } ?: return
@@ -541,22 +545,13 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
                     return@finishOnUiThread
                 }
                 val none = if (definition) "No definition found." else "No type definition found."
-                open(
-                    project,
-                    found.filter { it.file.isValid },
-                    source?.takeUnless { it.isDisposed },
-                    none,
-                )
+                open(project, found.filter { it.file.isValid }, code(), none)
             }
             .submit(AppExecutorUtil.getAppExecutorService())
     }
 
-    private fun run(action: String) {
-        ActionManager.getInstance().getAction(action)?.let {
-            ActionManager.getInstance()
-                .tryToExecute(it, null, component, ActionPlaces.UNKNOWN, true)
-        }
-    }
+    /** The editor of the code the diagram follows, while it is open. */
+    private fun code() = source?.takeUnless { it.isDisposed }
 
     private fun background(executor: Executor, task: () -> Unit) = executor.execute {
         try {
