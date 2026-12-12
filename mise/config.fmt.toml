@@ -3,7 +3,7 @@
 # extension's TypeScript, and a JDK for ktfmt, a jar that needs the compiler's
 # `jdk.compiler` module.
 [tools]
-rust = { version = "nightly-2026-10-01", profile = "minimal", components = "rustfmt" }
+rust = { version = "nightly-2026-12-11", profile = "minimal", components = "rustfmt" }
 node = "24.21.0"
 "npm:prettier" = "3.6.2"
 java = "temurin-25.0.5.1+2.0.LTS"

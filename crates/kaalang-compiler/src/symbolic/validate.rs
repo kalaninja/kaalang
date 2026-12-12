@@ -189,8 +189,7 @@ impl Executions {
                 .collect();
             carried[block] = flow.blocks[block]
                 .parent
-                .map(|parent| carried[parent].clone())
-                .unwrap_or_default();
+                .map_or_default(|parent| carried[parent].clone());
             for when in carried[block].values_mut() {
                 *when = self.conditions.and(*when, self.runs[block]);
             }

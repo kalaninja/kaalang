@@ -111,8 +111,7 @@ pub(super) fn crates(package: Option<&str>, options: &TargetOptions) -> Result<V
                 continue;
             }
             let features: Vec<String> = resolved
-                .map(|node| node.features.iter().map(ToString::to_string).collect())
-                .unwrap_or_default();
+                .map_or_default(|node| node.features.iter().map(ToString::to_string).collect());
             let cfg = cfg_set(target, &printed, &features)?;
             let root = target.src_path.clone().into_std_path_buf();
             let mut sources = Sources::default();

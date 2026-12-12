@@ -153,9 +153,7 @@ fn variable(key: &[&str]) -> Vec<String> {
     let name = format!("CARGO_{}", key.join("_"))
         .to_uppercase()
         .replace(['-', '.'], "_");
-    env::var(name)
-        .map(|flags| split(&flags))
-        .unwrap_or_default()
+    env::var(name).map_or_default(|flags| split(&flags))
 }
 
 /// Whether a `target` table named `cfg(…)` applies, as cargo decides one.

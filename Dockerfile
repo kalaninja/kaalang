@@ -3,7 +3,7 @@
 # the RustRover plugin, `release` adds the plugin's tools and the publishing
 # tools to `rust`, `fmt` formats and type-checks the VS Code extension.
 # Versions live in mise/; the base image tag pins mise itself.
-FROM ghcr.io/jdx/mise:2026.10.0-debian AS base
+FROM ghcr.io/jdx/mise:2026.12.6-debian AS base
 
 ENV CARGO_HOME=/opt/cargo
 ENV RUSTUP_HOME=/opt/rustup
@@ -77,7 +77,7 @@ RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN mise install \
     && mise exec -- cargo fmt --version \
     && mise exec -- node --version \
     && mise exec -- prettier --version \
-    && mise exec -- sh -c 'java -jar "$(mise where aqua:facebook/ktfmt)/ktfmt" --version'
+    && mise exec -- ktfmt --version
 
 # Runtime settings, after the installs so changing them reinstalls nothing.
 ENV NPM_CONFIG_CACHE=/workspace/.cache/npm

@@ -90,8 +90,7 @@ fn carried_in(flow: &Flow, execution: &Execution) -> Vec<BTreeSet<BranchSelectio
     for &block in &execution.blocks {
         let mut selections = flow.blocks[block]
             .parent
-            .map(|parent| carried[parent].clone())
-            .unwrap_or_default();
+            .map_or_default(|parent| carried[parent].clone());
         selections.extend(item_case(flow, block));
         for &(producer, output) in &captured[block] {
             selections.extend(occurrence(flow, &carried[producer], producer, output));

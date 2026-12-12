@@ -6,7 +6,7 @@ mod wasm
 port := '8080'
 rustrover := env('RUSTROVER', 'rustrover')
 web := "'ide/**/*.{js,mjs,css,html,ts}'"
-ktfmt := 'java -jar "$(mise where aqua:facebook/ktfmt)/ktfmt" --kotlinlang-style'
+ktfmt := 'ktfmt --kotlinlang-style'
 
 # List the available recipes.
 [default]

@@ -6,5 +6,6 @@ module-items-ordered-within-groupings = "none"
 module-item-order-groupings = [
     ["crates", ["extern_crate"]],
     ["imports", ["use"]],
-    ["items", ["mod", "foreign_mod", "macro", "global_asm", "static", "const", "ty_alias", "enum", "struct", "union", "trait", "trait_alias", "impl", "fn"]],
+    # Clippy wants every item kind named, rustc's internal test_binder_constraints too.
+    ["items", ["mod", "foreign_mod", "macro", "global_asm", "static", "const", "ty_alias", "enum", "struct", "union", "trait", "trait_alias", "impl", "fn", "test_binder_constraints"]],
 ]

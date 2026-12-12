@@ -11,7 +11,7 @@ use kaalang_compiler::{CfgSet, FlowItem};
 use kaalang_model::SourceType;
 use syn::ItemFn;
 
-/// The cfg of `x86_64-unknown-linux-gnu` printed by rustc 1.99.1, plus `test`.
+/// The cfg rustc prints for `x86_64-unknown-linux-gnu`, plus `test`.
 pub const TARGET_CFG: &str = include_str!("../../kaalang/tests/diagram-target.cfg");
 
 /// The target used to compile and draw fixture source in the corpus.
