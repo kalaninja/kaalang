@@ -106,9 +106,10 @@ function area(hotspot) {
 /**
  * What a navigating click on `hotspot` asks of the host: a call goes to its
  * callee's definition, a wire name to its value's type, a path in a card or a
- * relationship's target to its definition, any other node to its block's code,
- * and an incoming card's header to its type's name. Each names the text its
- * offsets count in, even if the editor has switched documents since the click.
+ * parameter's type or a relationship's target to its definition, any other
+ * node to its block's code, and an incoming card's header to its type's name.
+ * Each names the text its offsets count in, even if the editor has switched
+ * documents since the click.
  *
  * @param {Hotspot} hotspot
  * @param {string[]} uris
@@ -150,6 +151,24 @@ export function request(hotspot, uris, texts, focus) {
         end: hotspot.end,
       };
   }
+}
+
+/**
+ * The hotspots of a flow drawn from `text` that lead somewhere: a path in a
+ * parameter's type only where it names a type in its `typeParts`, as in a
+ * ribbon's list, so that a primitive leads nowhere.
+ *
+ * @param {Hotspot[]} hotspots
+ * @param {string} text
+ */
+export function flowLinks(hotspots, text) {
+  return hotspots.filter(
+    (hotspot) =>
+      hotspot.kind !== "path" ||
+      typeParts(text.slice(hotspot.start, hotspot.end)).some(
+        (part) => part.name,
+      ),
+  );
 }
 
 /** A type a type's text names, capitalized, as Rust writes types. */

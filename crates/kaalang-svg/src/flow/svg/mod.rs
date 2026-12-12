@@ -6,8 +6,7 @@ pub(crate) use self::staged::serialize_staged;
 use crate::{
     flow::layout::{
         CONNECTION_LABEL_FONT, CONNECTION_LABEL_HALO, CYCLE_CAPTION_FONT, Connection, Label,
-        LabelKind, MERGE_RADIUS, NODE_LABEL_PADDING_X, NODE_LABEL_PADDING_Y, Node, ParameterPanel,
-        Point, Scene,
+        LabelKind, MERGE_RADIUS, NODE_LABEL_PADDING_X, Node, ParameterPanel, Point, Scene,
     },
     markup::{
         BADGE_STYLE, BASE_STYLE, FONT_WEIGHT_BOLD, FONT_WEIGHT_MEDIUM, FONT_WEIGHT_REGULAR,
@@ -364,8 +363,7 @@ fn write_parameter_panel(svg: &mut String, start: &Node, parameters: &ParameterP
         parameters.width,
         parameters.height
     );
-    let first_y = NODE_LABEL_PADDING_Y - parameters.lines.len() as i32 * LINE_HEIGHT / 2;
-    let x = NODE_LABEL_PADDING_X - parameters.width / 2;
+    let Point { x, y: first_y } = parameters.text_offset();
     let source = source(&parameters.lines);
     let (class, lines) = match &source {
         Some(lines) => ("label code", lines.as_slice()),

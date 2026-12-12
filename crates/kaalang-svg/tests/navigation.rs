@@ -12,6 +12,9 @@ use kaalang_testing::corpus::{self, Suite};
 
 /// Font size of a wire label, which lifts a name's hotspot above its baseline.
 const WIRE_FONT: i32 = 12;
+/// Font size of the parameter panel, which lifts a path's hotspot above its
+/// baseline.
+const PANEL_FONT: i32 = 14;
 /// How far a connection's strip reaches either side of its line, and a merge's
 /// square from its centre.
 const REACH: i32 = 12;
@@ -46,10 +49,13 @@ struct Drawn {
     segments: Vec<((i32, i32), (i32, i32))>,
 }
 
-/// The parameter panel's bounds and lines.
+/// The parameter panel's bounds, and where its text starts, its lines and
+/// their baselines.
 struct Panel {
     bounds: (i32, i32, i32, i32),
+    x: i32,
     lines: Vec<String>,
+    baselines: Vec<i32>,
 }
 
 impl Panel {
@@ -146,9 +152,20 @@ fn drawn(svg: &str) -> Drawn {
             );
             let (width, height) = (numbers(shape, "width")[0], numbers(shape, "height")[0]);
             let text = lines.next().expect("a panel lists its parameters");
+            let mut baseline = part.1 + center[1] + numbers(text, " y")[0];
+            let baselines = text
+                .split("<tspan")
+                .skip(1)
+                .map(|line| {
+                    baseline += numbers(line, " dy")[0];
+                    baseline
+                })
+                .collect();
             drawn.panel = Some(Panel {
                 bounds: (left, top, left + width, top + height),
+                x: part.0 + center[0] + numbers(text, " x")[0],
                 lines: tspans(text),
+                baselines,
             });
         }
     }
@@ -162,7 +179,11 @@ fn tspans(line: &str) -> Vec<String> {
         .map(|line| {
             let (_, line) = line.split_once('>').expect("a line opens");
             let (line, _) = line.split_once("</tspan>").expect("a line closes");
-            line.replace("&amp;", "&")
+            line.replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&apos;", "'")
+                .replace("&quot;", "\"")
+                .replace("&amp;", "&")
         })
         .collect()
 }
@@ -179,6 +200,7 @@ enum Kind {
     Cycle { collapsed: bool },
     Call,
     Wire,
+    Path,
     Connection,
     Merge,
 }
@@ -196,6 +218,8 @@ struct Located {
     source: Range<usize>,
     /// A ribbon: each wire's name, and the bytes where its producer binds it.
     ribbon: Vec<(String, Range<usize>)>,
+    /// A path's panel line, its text, and the path's bytes in it.
+    field: Option<(usize, String, Range<usize>)>,
     /// A cycle node's loop marker centre.
     marker: Option<(i32, i32)>,
 }
@@ -205,7 +229,12 @@ struct Located {
 fn assert_every_node_has_one_hotspot(what: &str, drawn: &Drawn, hotspots: &[Located]) {
     let mut unmatched: Vec<&Located> = hotspots
         .iter()
-        .filter(|hotspot| !matches!(hotspot.kind, Kind::Wire | Kind::Connection | Kind::Merge))
+        .filter(|hotspot| {
+            !matches!(
+                hotspot.kind,
+                Kind::Wire | Kind::Path | Kind::Connection | Kind::Merge
+            )
+        })
         .collect();
     let mut take = |matches: &dyn Fn(&Located) -> bool, what_on: String| {
         let at = unmatched
@@ -347,7 +376,8 @@ fn assert_hotspots_match_the_drawing(what: &str, source: &str, svg: &str, hotspo
 
     assert_every_node_has_one_hotspot(what, &drawn, hotspots);
 
-    let mut wires = assert_parameters_match_the_panel(what, source, &drawn, hotspots).into_iter();
+    assert_paths_match_the_panel(what, source, &drawn, hotspots);
+    let mut wires = hotspots.iter().filter(|hotspot| hotspot.kind == Kind::Wire);
     // What separates two names on one line is the same everywhere.
     let mut separator = None;
     for ((x, y), lines) in &drawn.labels {
@@ -410,47 +440,88 @@ fn assert_hotspots_match_the_drawing(what: &str, source: &str, svg: &str, hotspo
     assert_eq!(wires.next(), None, "{what}: a hotspot without a wire name");
 }
 
-/// Checks that a parameter's hotspot spans the panel across its own lines, in
-/// order, and returns the wire hotspots outside the panel.
-fn assert_parameters_match_the_panel<'a>(
-    what: &str,
-    source: &str,
-    drawn: &Drawn,
-    hotspots: &'a [Located],
-) -> Vec<&'a Located> {
-    let (parameters, wires): (Vec<&Located>, Vec<&Located>) = hotspots
+/// Checks that each path a parameter's type names covers, on the panel line
+/// its field text names, a whole path the line draws, or a piece of it on each
+/// line it wraps onto, in source order.
+fn assert_paths_match_the_panel(what: &str, source: &str, drawn: &Drawn, hotspots: &[Located]) {
+    // Past ASCII, an identifier may hold marks and joiners that are not alphanumeric.
+    let in_name = |character: char| {
+        character.is_ascii_alphanumeric()
+            || "_#".contains(character)
+            || !character.is_ascii() && !character.is_whitespace()
+    };
+    let paths: Vec<&Located> = hotspots
         .iter()
-        .filter(|hotspot| hotspot.kind == Kind::Wire)
-        .partition(|hotspot| {
-            drawn
-                .panel
-                .as_ref()
-                .is_some_and(|panel| panel.holds(hotspot))
-        });
-    let mut below = None;
-    for hotspot in parameters {
-        let panel = drawn.panel.as_ref().expect("a panel holds them");
-        let (left, top, right, _) = panel.bounds;
-        assert_eq!(
-            (hotspot.left, hotspot.right),
-            (left, right),
-            "{what}: a parameter row"
-        );
+        .filter(|hotspot| hotspot.kind == Kind::Path)
+        .collect();
+    let mut last = 0;
+    for pieces in paths.chunk_by(|one, next| one.source == next.source) {
+        let panel = drawn.panel.as_ref().expect("a path stands in the panel");
+        assert!(last <= pieces[0].source.start, "{what}: paths out of order");
+        last = pieces[0].source.start;
+        let mut path = String::new();
+        let mut previous = None;
+        for (index, hotspot) in pieces.iter().enumerate() {
+            let (line, text, range) = hotspot.field.clone().expect("a path has field text");
+            assert_eq!(
+                text, panel.lines[line],
+                "{what}: {hotspot:?} quotes its line"
+            );
+            assert_eq!(
+                (hotspot.top, hotspot.bottom),
+                (
+                    panel.baselines[line] - PANEL_FONT,
+                    panel.baselines[line] + PANEL_FONT / 2
+                ),
+                "{what}: {hotspot:?} stands on its line"
+            );
+            assert!(
+                panel.holds(hotspot) && panel.x <= hotspot.left,
+                "{what}: {hotspot:?} leaves the panel's text"
+            );
+            if let Some(previous) = previous {
+                assert_eq!(line, previous + 1, "{what}: {hotspot:?} skips a line");
+                assert_eq!(
+                    (range.start, hotspot.left),
+                    (0, panel.x),
+                    "{what}: {hotspot:?} goes on at its line's start"
+                );
+            }
+            if index + 1 < pieces.len() {
+                assert_eq!(range.end, text.len(), "{what}: {hotspot:?} wraps early");
+            }
+            previous = Some(line);
+            let (before, covered, after) = (
+                // A path that starts a wrapped line may have begun on the line before.
+                if index == 0 && range.start == 0 && line > 0 {
+                    &panel.lines[line - 1]
+                } else {
+                    &text[..range.start]
+                },
+                &text[range.clone()],
+                &text[range.end..],
+            );
+            assert!(
+                !covered.is_empty()
+                    && covered
+                        .chars()
+                        .all(|character| in_name(character) || character == ':')
+                    && !before.ends_with(in_name)
+                    && !after.starts_with(in_name)
+                    // Generic arguments and `<T as Trait>` end a path before `::`.
+                    && before
+                        .strip_suffix("::")
+                        .is_none_or(|rest| rest.is_empty() || rest.ends_with('>')),
+                "{what}: {hotspot:?} covers `{covered}` of `{text}`, not a path"
+            );
+            path.push_str(covered);
+        }
+        let name = &source[pieces[0].source.clone()];
         assert!(
-            hotspot.top >= below.unwrap_or(top),
-            "{what}: parameter rows overlap"
-        );
-        below = Some(hotspot.bottom);
-        let bound = &source[hotspot.source.clone()];
-        assert!(
-            panel
-                .lines
-                .concat()
-                .contains(bound.strip_prefix("r#").unwrap_or(bound)),
-            "{what}: `{bound}` names a drawn parameter"
+            path.ends_with(name),
+            "{what}: `{path}` does not end in `{name}`"
         );
     }
-    wires
 }
 
 /// The SVG and hotspots of the flow at `position` for the fixture target,
@@ -475,9 +546,10 @@ fn draw(
                 HotspotKind::Wire => Kind::Wire,
                 HotspotKind::Connection { .. } => Kind::Connection,
                 HotspotKind::Merge { .. } => Kind::Merge,
-                HotspotKind::Path { .. }
-                | HotspotKind::Target { .. }
-                | HotspotKind::Header { .. } => unreachable!("a flow draws no card"),
+                HotspotKind::Path { .. } => Kind::Path,
+                HotspotKind::Target { .. } | HotspotKind::Header { .. } => {
+                    unreachable!("a flow draws no card")
+                }
             },
             callee: match &hotspot.kind {
                 HotspotKind::Call { callee } => Some(callee.clone()),
@@ -499,6 +571,10 @@ fn draw(
             right: hotspot.right,
             bottom: hotspot.bottom,
             source: hotspot.range.clone().unwrap_or(0..0),
+            field: hotspot
+                .field_text
+                .as_ref()
+                .map(|field| (field.line, field.text.clone(), field.range.clone())),
         })
         .collect();
     Ok((svg, located))
@@ -694,37 +770,52 @@ fn a_returned_wire_keeps_its_hotspot_under_another_raw_spelling() {
             .filter(|hotspot| hotspot.source == binding)
             .count()
     };
-    // Each name stands in the parameter panel and in the label above end.
-    assert_eq!((named("first"), named("second")), (2, 2));
+    // Each name stands in the label above end.
+    assert_eq!((named("first"), named("second")), (1, 1));
 }
 
 #[test]
-fn each_named_parameter_leads_to_its_binding_from_the_panel() {
-    let long = "_a_parameter_name_far_too_long_for_one_line_of_the_panel";
+fn each_path_a_parameter_type_names_has_its_own_hotspot_in_the_panel() {
+    let long = "crate::alpha::beta::gamma::delta::epsilon::zeta::eta::Kappa";
     let source = format!(
-        "#[kaa]\nfn panel(first: u8, _: u8, {long}: u8) -> u8 {{\n    |first| return first;\n}}\n"
+        "struct Panel;\nimpl Panel {{\n    #[kaa]\n    fn panel(self: Box<Self>, first: u8, _order: &Order, _: Option<Hold>, _item: <Vec<Order> as IntoIterator>::Item, _wide: Option<AVeryLongTypeNameBeyondOneLine>, _数: Order, _last: {long}) -> u8 {{\n        |self, first| return first;\n    }}\n}}\n"
     );
     let (svg, hotspots) = draw(&source, 0, false).unwrap();
     assert_hotspots_match_the_drawing("a panel", &source, &svg, &hotspots);
-    let bound = |name| {
-        let binding = first(&source, name);
-        hotspots
-            .iter()
-            .filter(|hotspot| hotspot.source == binding)
-            .collect::<Vec<_>>()
-    };
-    // `first` stands in the panel and above end; the wildcard binds nothing.
-    assert_eq!(bound("first").len(), 2);
-    let panel = drawn(&svg).panel.expect("the flow has parameters");
-    let in_panel = hotspots.iter().filter(|hotspot| panel.holds(hotspot));
-    assert_eq!(in_panel.count(), 2);
-    let [wrapped] = bound(long)[..] else {
-        panic!("an unused parameter is reached from the panel alone");
-    };
-    assert!(
-        wrapped.bottom - wrapped.top > 18,
-        "a wrapped parameter spans its lines"
+    let mut paths: Vec<&str> = hotspots
+        .iter()
+        .filter(|hotspot| hotspot.kind == Kind::Path)
+        .map(|hotspot| &source[hotspot.source.clone()])
+        .collect();
+    let pieces = paths.iter().filter(|path| **path == "Kappa").count();
+    paths.dedup();
+    // A parameter's name stands for nothing.
+    assert_eq!(
+        paths,
+        [
+            "Box",
+            "Self",
+            "u8",
+            "Order",
+            "Option",
+            "Hold",
+            "Vec",
+            "Order",
+            "IntoIterator",
+            "Item",
+            "Option",
+            "AVeryLongTypeNameBeyondOneLine",
+            "Order",
+            "Kappa"
+        ]
     );
+    assert!(
+        pieces > 1,
+        "the long path has a hotspot on each of its lines"
+    );
+    let panel = drawn(&svg).panel.expect("the flow has parameters");
+    let mut in_panel = hotspots.iter().filter(|hotspot| panel.holds(hotspot));
+    assert!(in_panel.all(|hotspot| hotspot.kind == Kind::Path));
 }
 
 #[test]

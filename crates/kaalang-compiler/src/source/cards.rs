@@ -1,14 +1,13 @@
-//! Where the text of a type's card stands in its source, and which of a file's
-//! relationships an engine's references to a type reach: facts a renderer and
-//! an editor's page report, with no say in what a reader does with them.
+//! Where the text of a type's card and the paths a flow parameter's type names
+//! stand in their source, and which of a file's relationships an engine's
+//! references to a type reach: facts a renderer and an editor's page report,
+//! with no say in what a reader does with them.
 
 use std::{collections::BTreeSet, ops::Range};
 
 use kaalang_model::NamedPath;
 use proc_macro2::Span;
-use syn::{
-    Item, Path, PathSegment, QSelf, Type, UseTree, ext::IdentExt, spanned::Spanned, visit::Visit,
-};
+use syn::{Item, Path, PathSegment, QSelf, Type, UseTree, ext::IdentExt, visit::Visit};
 
 use super::SourceFile;
 use crate::{TypeDeclaration, type_declaration};
@@ -16,8 +15,9 @@ use crate::{TypeDeclaration, type_declaration};
 impl SourceFile<'_> {
     /// Every path `ty` names, in the order it writes them: an outer path before
     /// those in its generic arguments, and in `<T as Trait>::Item` the paths of
-    /// `T`, then `Trait`, then `Item`.
-    pub(super) fn named_paths(&self, ty: &Type) -> Vec<NamedPath> {
+    /// `T`, then `Trait`, then `Item`, placed in the collapsed text quoted from
+    /// the start of `quoted`.
+    pub(super) fn named_paths(&self, quoted: Span, ty: &Type) -> Vec<NamedPath> {
         #[derive(Default)]
         struct Paths {
             ranges: Vec<(Range<usize>, Span)>,
@@ -65,8 +65,8 @@ impl SourceFile<'_> {
         let mut paths = Paths::default();
         paths.visit_type(ty);
         paths.ranges.sort_unstable_by_key(|(range, _)| range.start);
-        // Count each whitespace run once as the card's quoted text does.
-        let mut byte = ty.span().byte_range().start;
+        // Count each whitespace run once as the quoted text does.
+        let mut byte = quoted.byte_range().start;
         let mut collapsed = 0;
         let mut space = true;
         let mut advance = |end| {

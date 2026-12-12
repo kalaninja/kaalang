@@ -212,9 +212,11 @@ returns beside the SVG from the verified scene in
 [`flow/navigation.rs`](../crates/kaalang-svg/src/flow/navigation.rs), each with
 its range from the places. What a node draws and where a producer binds its wire
 are the compiler's facts, in
-[`source/spans.rs`](../crates/kaalang-compiler/src/source/spans.rs), and so is
+[`source/spans.rs`](../crates/kaalang-compiler/src/source/spans.rs), and so are
 the ribbon of each connection and merge, in
-[`source/ribbons.rs`](../crates/kaalang-compiler/src/source/ribbons.rs). Neither
+[`source/ribbons.rs`](../crates/kaalang-compiler/src/source/ribbons.rs), and
+each path a parameter's type names, in
+[`source/cards.rs`](../crates/kaalang-compiler/src/source/cards.rs). Neither
 crate decides what a click does: that is the reader's. `Captions` keeps the
 producer of every wire name a label draws; a wire label records which list it
 draws, and the label module finds each name's rectangle on its lines. A caller

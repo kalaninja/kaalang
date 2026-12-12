@@ -148,8 +148,9 @@ function open(overrides = {}) {
     visible: (shown) => {
       root.style.display = shown ? "" : "none";
     },
-    clickType(field, name) {
-      const line = root.querySelectorAll(".field-type")[field];
+    /** A Ctrl+click on `name` in the line `field` of `lines`, from the end when negative. */
+    clickType(field, name, lines = ".field-type") {
+      const line = [...root.querySelectorAll(lines)].at(field);
       const box = line.getExtentOfChar(line.textContent.lastIndexOf(name));
       const at = new DOMPoint(
         box.x + box.width / 2,
@@ -369,6 +370,30 @@ const checks = {
       if (jump.type !== "definition" || jump.offset !== offset) return false;
     }
     return true;
+  },
+  async "a click on a parameter's type in the panel uses the browser's glyph geometry"() {
+    // Spaced letters stand far from the renderer's estimate in any font.
+    const spaced = document.createElement("style");
+    spaced.textContent = ".parameter-panel text { letter-spacing: 4px; }";
+    document.head.append(spaced);
+    try {
+      const page = open();
+      const source = flow.replace(
+        "first: u8",
+        "first: u8, _held: std::vec::Vec<X>",
+      );
+      page.visible(false);
+      page.show(source, source.indexOf("return"));
+      await settled();
+      page.visible(true);
+      page.clickType(-1, "X", ".parameter-panel tspan");
+      const jump = page.requests.at(-1);
+      return (
+        jump?.type === "definition" && jump.offset === source.indexOf("X>")
+      );
+    } finally {
+      spaced.remove();
+    }
   },
   async "a document without its text moves the cursor in the text the page has"() {
     const page = open();

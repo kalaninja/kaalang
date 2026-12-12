@@ -29,8 +29,8 @@ pub struct SourceFlow {
     pub header: String,
     /// The authored parameters the target keeps, in order.
     pub parameters: Vec<String>,
-    /// The flow input each of those parameters provides: none for a wildcard.
-    pub parameter_producers: Vec<Option<ProducerId>>,
+    /// The paths each of those parameters' types names, in its quoted text.
+    pub parameter_paths: Vec<Vec<NamedPath>>,
     /// The authored return type, or `()` when the signature has none.
     pub return_type: String,
     /// Where each local flow's drawn parts stand: the flow itself or its
@@ -185,7 +185,8 @@ pub enum Visibility {
     Inherited,
 }
 
-/// One path a type's text names, as a card quotes the text.
+/// One path a type's text names, as a card or a parameter panel quotes the
+/// text.
 #[derive(Clone, Debug)]
 pub struct NamedPath {
     /// Where the path stands in the collapsed text, without generic arguments.

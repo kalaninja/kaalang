@@ -292,14 +292,7 @@ fn drawn(
                     .expect("a card's hotspot has a range"),
             );
             Spot {
-                field_text: hotspot.field_text.as_ref().map(|field| {
-                    let (start, end) = utf16::Offsets::new(&field.text).range(&field.range);
-                    [
-                        u32::try_from(field.line).expect("a diagram has few lines"),
-                        start,
-                        end,
-                    ]
-                }),
+                field_text: hotspot.field_text.as_ref().map(utf16::field_text),
                 kind,
                 focus: matches!(hotspot.kind, HotspotKind::Target { focus: true, .. }),
                 left: hotspot.left,

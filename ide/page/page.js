@@ -10,6 +10,7 @@ import { Crash, createBindings } from "./bindings.js";
 import { carry } from "./collapsed.js";
 import {
   carryingAt,
+  flowLinks,
   innermost,
   request,
   typeParts,
@@ -305,6 +306,7 @@ export function start(root, host) {
           cycles,
           shown.path,
         );
+        if (result) result.hotspots = flowLinks(result.hotspots, text);
       } else {
         const context = type.sources(state.uri, text);
         uris = context.uris;
@@ -340,8 +342,8 @@ export function start(root, host) {
         redraw(result.svg);
         const svg = diagram.querySelector("svg");
         outlines = outline(svg, result.hotspots);
-        if (result.cards) measured = measureFieldText(svg, outlines);
-        else addToggles(svg, result.hotspots);
+        measured = measureFieldText(svg, outlines);
+        if (!result.cards) addToggles(svg, result.hotspots);
       }
       const drawable = result?.cycles ?? [];
       collapseAll.disabled = drawable.every((at) => cycles.includes(at));
@@ -859,15 +861,24 @@ export function start(root, host) {
   };
 }
 
-/** Fit the clickable source ranges to the glyphs the browser drew. */
+/**
+ * Fit the clickable source ranges to the glyphs the browser drew, in a card's
+ * field types or a flow's parameter panel.
+ */
 function measureFieldText(svg, outlines) {
+  const spots = [...outlines.keys()].filter((spot) => spot.fieldText);
+  if (spots.length === 0) return true;
   if (!svg.getClientRects().length) return false;
-  const lines = svg.querySelectorAll(".field-type > tspan[x]");
-  for (const spot of outlines.keys()) {
-    if (!spot.fieldText) continue;
+  const lines = svg.querySelectorAll(
+    ".field-type > tspan[x], .parameter-panel tspan[x]",
+  );
+  // A panel's text stands in a moved group: its glyphs count in the group's units.
+  const units = svg.getScreenCTM().inverse();
+  for (const spot of spots) {
     const [index, start, end] = spot.fieldText;
     const line = lines[index];
     if (!line || end > line.getNumberOfChars()) continue;
+    const toSvg = units.multiply(line.getScreenCTM());
     let left = Infinity;
     let right = -Infinity;
     for (let at = start; at < end; ++at) {
@@ -876,13 +887,13 @@ function measureFieldText(svg, outlines) {
       right = Math.max(right, glyph.x + glyph.width);
     }
     if (left < right) {
-      spot.left = left;
-      spot.right = right;
+      spot.left = new DOMPoint(left, 0).matrixTransform(toSvg).x;
+      spot.right = new DOMPoint(right, 0).matrixTransform(toSvg).x;
     }
   }
   // Finish reading layout before changing any live SVG rectangle.
-  for (const [spot, rect] of outlines) {
-    if (!spot.fieldText) continue;
+  for (const spot of spots) {
+    const rect = outlines.get(spot);
     rect.setAttribute("x", spot.left);
     rect.setAttribute("width", spot.right - spot.left);
   }

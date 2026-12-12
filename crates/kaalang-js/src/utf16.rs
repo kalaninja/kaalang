@@ -35,6 +35,16 @@ impl Offsets {
     }
 }
 
+/// A path's `fieldText`: its line, and its UTF-16 range on that line.
+pub(crate) fn field_text(field: &kaalang_svg::FieldText) -> [u32; 3] {
+    let (start, end) = Offsets::new(&field.text).range(&field.range);
+    [
+        u32::try_from(field.line).expect("a diagram has few lines"),
+        start,
+        end,
+    ]
+}
+
 /// The byte where the character holding each of the UTF-16 code units
 /// `offsets` starts, or the end of `text` just past its last unit, in one pass
 /// over it, in no particular order. An offset further on has none.

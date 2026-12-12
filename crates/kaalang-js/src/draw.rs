@@ -56,6 +56,9 @@ struct Spot {
     /// A wire name's captures, as [`Wire::captures`].
     #[serde(skip_serializing_if = "Option::is_none")]
     captures: Option<Vec<u32>>,
+    /// A path's panel line and its UTF-16 range on that line.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    field_text: Option<[u32; 3]>,
 }
 
 /// A [`kaalang_svg::RibbonWire`] with its binding as a UTF-16 range.
@@ -143,9 +146,10 @@ pub(crate) fn flow(
                 HotspotKind::Wire => ("wire", None, None),
                 HotspotKind::Connection { ribbon } => ("connection", None, Some(list(ribbon))),
                 HotspotKind::Merge { ribbon } => ("merge", None, Some(list(ribbon))),
-                HotspotKind::Path { .. }
-                | HotspotKind::Target { .. }
-                | HotspotKind::Header { .. } => unreachable!("a flow draws no card"),
+                HotspotKind::Path { .. } => ("path", None, None),
+                HotspotKind::Target { .. } | HotspotKind::Header { .. } => {
+                    unreachable!("a flow draws no card")
+                }
             };
             Spot {
                 kind,
@@ -164,6 +168,7 @@ pub(crate) fn flow(
                     .and_then(|(start, _)| descriptions.get(&start).cloned()),
                 ribbon,
                 captures: extent.filter(|_| wire).map(captured),
+                field_text: hotspot.field_text.as_ref().map(utf16::field_text),
             }
         })
         .collect();

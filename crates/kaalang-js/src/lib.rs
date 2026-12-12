@@ -45,9 +45,12 @@ fn read<'a>(text: &'a str, cfg: &CfgSet) -> Result<SourceFile<'a>, kaalang_compi
 /// that draws one, its loop "marker" centre `[x, y]`, and for a connection or
 /// a merge "ribbon", its positions in the answer's "wires", instead of "start"
 /// and "end"}], "wires": [{"name", "start", "end", "captures"}], "cycles":
-/// [start]}`. `kind` is `node`, `cycle`, `call`, `wire`, `connection`, or
-/// `merge`; a rectangle is in the SVG's user units, a wire's range is its
-/// binding, and its `captures` are where blocks capture it, in source order.
+/// [start]}`. `kind` is `node`, `cycle`, `call`, `wire`, `path` for a path a
+/// parameter's type names, `connection`, or `merge`; a rectangle is in the
+/// SVG's user units, a wire's range is its binding, a path's its last
+/// segment, and a wire's `captures` are where blocks capture it, in source
+/// order. A path's `fieldText` gives its panel line and UTF-16 range on that
+/// line.
 /// `cycles` lists where every cycle of the flow starts, those inside a
 /// collapsed one too, and a `collapsed` offset that starts none is ignored.
 /// `cfg` is the target's cfg set as `rustc --print cfg` prints it, empty for

@@ -1,16 +1,19 @@
 //! The hotspots of a drawn flow: its nodes, its cycle boundaries, the wire
-//! names in its labels and its parameters, each with the source it stands
-//! for, and its connections and merges, each with its ribbon.
+//! names in its labels and the paths its parameters' types name, each with the
+//! source it stands for, and its connections and merges, each with its ribbon.
 
 use std::{collections::BTreeMap, ops::Range};
 
 use kaalang_model::{
-    Places, ProducerId, SemanticModel,
+    NamedPath, Places, ProducerId, SemanticModel,
     topology::{NodeId, NodeKind, Source, Vertex},
 };
 
-use super::layout::{LabelKind, MARKER_INSET_X, NODE_LABEL_PADDING_Y, Point, Scene, name_rects};
-use crate::{Hotspot, HotspotKind, RibbonWire, text::LINE_HEIGHT};
+use super::layout::{LabelKind, MARKER_INSET_X, ParameterPanel, Point, Scene, name_rects};
+use crate::{
+    FieldText, Hotspot, HotspotKind, RibbonWire,
+    text::{LABEL_FONT, LINE_HEIGHT, block_metrics, code_ranges},
+};
 
 /// How far a connection's strip reaches either side of its line, and a merge's
 /// square from its centre: a pointer target 24 px across at the diagram's own
@@ -18,13 +21,13 @@ use crate::{Hotspot, HotspotKind, RibbonWire, text::LINE_HEIGHT};
 const REACH: i32 = 12;
 
 /// Appends the hotspots of one scene drawn at `origin` on the canvas: the local
-/// flow `model`, whose parts stand at `places`, and the flow input each of its
-/// panel's parameters provides.
+/// flow `model`, whose parts stand at `places`, and the paths each of its
+/// panel's parameters' types names.
 pub(crate) fn collect(
     scene: &Scene,
     model: &SemanticModel,
     places: &Places,
-    parameter_producers: &[Option<ProducerId>],
+    parameter_paths: &[Vec<NamedPath>],
     origin: Point,
     hotspots: &mut Vec<Hotspot>,
 ) {
@@ -98,25 +101,49 @@ pub(crate) fn collect(
         }
     }
 
-    // Each parameter's lines stand for its wire, as a wire name does.
-    if let Some(panel) = &scene.parameters {
-        let (left, top, right, _) = Scene::parameter_bounds(panel);
-        let line_top = |line: usize| top + NODE_LABEL_PADDING_Y + line as i32 * LINE_HEIGHT;
-        let mut line = 0;
-        for (&rows, producer) in panel.rows.iter().zip(parameter_producers) {
-            let bounds = (left, line_top(line), right, line_top(line + rows));
-            line += rows;
-            if let Some(producer) = producer {
-                push(
-                    HotspotKind::Wire,
-                    bounds,
-                    Some(places.bindings[producer].clone()),
-                );
-            }
-        }
-    }
-
     push_ribbons(scene, model, places, &mut push);
+    if let Some(panel) = &scene.parameters {
+        push_parameter_paths(panel, parameter_paths, origin, hotspots);
+    }
+}
+
+/// Appends a hotspot on each line of `panel`, drawn at `origin`, for each path
+/// each of its parameters' types names.
+fn push_parameter_paths(
+    panel: &ParameterPanel,
+    parameter_paths: &[Vec<NamedPath>],
+    origin: Point,
+    hotspots: &mut Vec<Hotspot>,
+) {
+    let offset = panel.text_offset();
+    let (x, y) = (origin.x + panel.x + offset.x, origin.y + panel.y + offset.y);
+    let baselines = block_metrics(&panel.lines, LABEL_FONT, LINE_HEIGHT).baselines;
+    let mut first = 0;
+    for (&rows, paths) in panel.rows.iter().zip(parameter_paths) {
+        code_ranges(
+            &panel.lines[first..first + rows],
+            LABEL_FONT,
+            paths.iter().map(|path| path.range.clone()),
+            |index, line, bytes, left, right| {
+                let line = first + line;
+                let baseline = y + baselines[line] - baselines[0];
+                hotspots.push(Hotspot {
+                    kind: HotspotKind::Path { card: 0 },
+                    left: x + left,
+                    top: baseline - LABEL_FONT,
+                    right: x + right,
+                    bottom: baseline + LABEL_FONT / 2,
+                    range: Some(paths[index].segment.clone()),
+                    field_text: Some(FieldText {
+                        line,
+                        text: panel.lines[line].as_ref().to_owned(),
+                        range: bytes,
+                    }),
+                });
+            },
+        );
+        first += rows;
+    }
 }
 
 /// Hands `push` a strip along each segment of each drawn connection and a square

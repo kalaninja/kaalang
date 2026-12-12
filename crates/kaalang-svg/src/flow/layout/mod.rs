@@ -157,6 +157,16 @@ pub(crate) struct ParameterPanel {
     pub(crate) rows: Vec<usize>,
 }
 
+impl ParameterPanel {
+    /// Where its text starts from its centre: the first line's baseline.
+    pub(crate) fn text_offset(&self) -> Point {
+        Point {
+            x: NODE_LABEL_PADDING_X - self.width / 2,
+            y: NODE_LABEL_PADDING_Y - self.lines.len() as i32 * LINE_HEIGHT / 2,
+        }
+    }
+}
+
 /// One placed node. Its role and caption stay in the topology; only geometry
 /// and the wrapped caption lines live here.
 #[derive(Clone)]

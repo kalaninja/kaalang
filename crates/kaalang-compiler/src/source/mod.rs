@@ -14,8 +14,8 @@ use kaalang_model::{
 };
 use proc_macro2::{Ident, Span};
 use syn::{
-    Attribute, Fields, Generics, ImplItem, Item, Meta, ReturnType, Signature, TraitItem,
-    Visibility, ext::IdentExt, spanned::Spanned,
+    Attribute, Fields, FnArg, Generics, ImplItem, Item, Meta, PatType, Receiver, ReceiverKind,
+    ReturnType, Signature, TraitItem, Visibility, ext::IdentExt, spanned::Spanned,
 };
 
 use crate::{
@@ -316,14 +316,17 @@ impl<'a> SourceFile<'a> {
                 .iter()
                 .map(|parameter| self.collapsed(parameter.span()))
                 .collect(),
-            parameter_producers: signature
+            parameter_paths: signature
                 .inputs
                 .iter()
-                .map(|parameter| {
-                    let wire = crate::parse::flow_input(parameter).ok()?;
-                    let flow_inputs = &analysis.flow.flow_inputs;
-                    let index = flow_inputs.iter().position(|input| *input == wire)?;
-                    Some(ProducerId::FlowInput(index))
+                .map(|parameter| match parameter {
+                    FnArg::Typed(PatType { ty, .. })
+                    | FnArg::Receiver(Receiver {
+                        kind: ReceiverKind::Typed(_, ty),
+                        ..
+                    }) => self.named_paths(parameter.span(), ty),
+                    // `self` and `&self` write no type.
+                    FnArg::Receiver(_) => Vec::new(),
                 })
                 .collect(),
             return_type: match &signature.output {
@@ -467,7 +470,7 @@ impl<'a> SourceFile<'a> {
                 visibility: visibility_of(visibility),
                 description: description.cloned(),
                 ty: self.collapsed(ty.span()),
-                paths: self.named_paths(ty),
+                paths: self.named_paths(ty.span(), ty),
                 relationship: refers.map(&mut *relationship),
             };
         let mut fields = |declared: &[Field]| -> Vec<kaalang_model::Field> {

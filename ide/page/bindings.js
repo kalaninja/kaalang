@@ -42,7 +42,8 @@ export const WORKER_IDLE = 10_000;
  * @property {number[]} [captures] A wire name's captures, as a `Wire`'s.
  * @property {number} [source] In a type diagram, the text `start` and `end`
  *   count in: 0 for the one drawn, then the files of its context.
- * @property {number[]} [fieldText] Field-type line, start and end in its UTF-16 text.
+ * @property {number[]} [fieldText] A path's line among the field-type or the
+ *   parameter panel's lines, then its start and end in that line's UTF-16 text.
  * @property {boolean} [focus] A relationship target whose line leads to the focus.
  */
 

@@ -16,7 +16,7 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
         mut model,
         header,
         parameters,
-        parameter_producers,
+        parameter_paths,
         return_type,
         places,
         parameter_positions,
@@ -57,7 +57,7 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
                 local,
                 part,
                 places,
-                &parameter_producers,
+                &parameter_paths,
                 *placement,
                 &mut hotspots,
             );
@@ -74,7 +74,7 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
         &scene,
         &model,
         &places[0],
-        &parameter_producers,
+        &parameter_paths,
         origin,
         &mut hotspots,
     );

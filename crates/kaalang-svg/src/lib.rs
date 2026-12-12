@@ -112,9 +112,8 @@ pub enum HotspotKind {
     /// A call node: a node whose call names `callee`, the last segment of the
     /// callee path.
     Call { callee: Range<usize> },
-    /// One wire name in a label, or the lines of one parameter in the
-    /// parameter panel. Its range is where its producer binds the wire, as
-    /// [`Places::bindings`] places it.
+    /// One wire name in a label. Its range is where its producer binds the
+    /// wire, as [`Places::bindings`] places it.
     Wire,
     /// A strip centred on one segment of a drawn connection, with its ribbon,
     /// as [`Places::ribbons`] gives it. It reaches past a corner or a
@@ -126,10 +125,12 @@ pub enum HotspotKind {
     /// gives it. It overlaps the strips of the connections that meet there,
     /// and has no range.
     Merge { ribbon: Vec<RibbonWire> },
-    /// One path a tile's type names, on one line it is drawn on, of the type
-    /// `card` draws: 0 for the focus, then the incoming cards in the order
-    /// [`render_type`] takes them. Its range is the path's last segment, as
-    /// [`kaalang_model::Field::paths`] places it.
+    /// One path a tile's type or a flow parameter's type names, on one line it
+    /// is drawn on. In a type diagram `card` is the type that draws it: 0 for
+    /// the focus, then the incoming cards in the order [`render_type`] takes
+    /// them; in a flow it is 0. Its range is the path's last segment, as
+    /// [`kaalang_model::Field::paths`] or
+    /// [`kaalang_model::SourceFlow::parameter_paths`] places it.
     Path { card: usize },
     /// A relationship's target, of the type `card` draws. Its range names the
     /// target's type, as [`kaalang_model::SourceRelationship::target_range`]
@@ -162,15 +163,17 @@ pub struct Hotspot {
     /// The source the element stands for, in bytes of the text the flow or
     /// the type was read from, as given, or none for a connection or a merge.
     pub range: Option<Range<usize>>,
-    /// For a field-type path, where it stands in the SVG's field-type text,
-    /// so that a browser can measure the glyphs it draws in its own font.
+    /// For a path in a field's or a parameter's type, where it stands in the
+    /// SVG's text, so that a browser can measure the glyphs it draws in its own
+    /// font.
     pub field_text: Option<FieldText>,
 }
 
-/// Where a path stands on one line of a type diagram's field-type text.
+/// Where a path stands on one line of a type diagram's field-type text or of a
+/// flow's parameter panel.
 #[derive(Clone, Debug)]
 pub struct FieldText {
-    /// The line among the SVG's field-type lines.
+    /// The line among the SVG's field-type lines, or among the panel's.
     pub line: usize,
     /// The text of that line.
     pub text: String,

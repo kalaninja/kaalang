@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   carryingAt,
+  flowLinks,
   innermost,
   request,
   typeParts,
@@ -251,4 +252,25 @@ test("a type's text names each capitalized type once, a path by its last segment
     { text: ">; 2])" },
   ]);
   assert.deepStrictEqual(typeParts("u8"), [{ text: "u8" }]);
+});
+
+test("a flow's parameter panel links only the capitalized types it names", () => {
+  const text = "fn f(a: u8, b: &Order, c: Option<r#Hold>, d: T)";
+  const path = (name) => {
+    const start = text.indexOf(name);
+    return { kind: "path", start, end: start + name.length };
+  };
+  const node = { kind: "node", start: 0, end: 2 };
+  const linked = flowLinks(
+    [
+      node,
+      path("u8"),
+      path("Order"),
+      path("Option"),
+      path("r#Hold"),
+      path("T"),
+    ],
+    text,
+  ).map((hotspot) => text.slice(hotspot.start, hotspot.end));
+  assert.deepStrictEqual(linked, ["fn", "Order", "Option", "r#Hold", "T"]);
 });
