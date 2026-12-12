@@ -102,7 +102,8 @@ fun psiFile(project: Project, file: VirtualFile): PsiFile? =
  * out a click with the IDE's navigation, and answers what the page asks of the engine: the wires'
  * types and the files that refer to a type.
  */
-class DiagramView(private val project: Project, parent: Disposable) : Disposable {
+class DiagramView(private val project: Project, parent: Disposable, file: DiagramFile) :
+    Disposable {
     private val browser = JBCefBrowser()
     private val query = JBCefJSQuery.create(browser as JBCefBrowserBase)
     private val modules = Modules(::post)
@@ -116,9 +117,10 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
     private var missed = false
     /** The URI, document, and stamp whose text the page has. */
     private var sent: Triple<String, Document, Long>? = null
-    private var source: Editor? = null
-    /** The followed file, its document and the caret last read, which outlive a closed editor. */
-    private var latest: Triple<VirtualFile, Document, Int>? = null
+    private var source by file::followed
+    /** The document this page last followed: another page of the diagram may set `source` first. */
+    private var followedDocument = source?.document
+    private var latest by file::latest
     /** A newer click, Back or Forward, or another document overtakes a pending go-to. */
     private var clicks = 0
     /** A newer search for referrers overtakes a running one. */
@@ -396,10 +398,11 @@ class DiagramView(private val project: Project, parent: Disposable) : Disposable
     /** Follows a Rust editor of the project's sources. */
     private fun follow(editor: Editor?) {
         // Another document overtakes a pending go-to, as a click does.
-        if (editor != null && editor.document != source?.document) ++clicks
+        if (editor != null && editor.document != followedDocument) ++clicks
         val file = editor?.virtualFile ?: return
         if (file.extension != "rs" || !inSources(project, file)) return
         source = editor
+        followedDocument = editor.document
         send()
     }
 

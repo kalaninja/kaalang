@@ -6,6 +6,8 @@ import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
+import com.intellij.openapi.editor.Document
+import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.markup.GutterIconRenderer
 import com.intellij.openapi.fileEditor.FileEditor
 import com.intellij.openapi.fileEditor.FileEditorManager
@@ -56,6 +58,13 @@ private object DiagramFileType : FileType {
 
 /** What the diagram's tab opens: one per project. */
 class DiagramFile : LightVirtualFile(NAME, DiagramFileType, "") {
+    // What the diagram follows outlives its view: the IDE opens the tab in a new editor as it moves
+    // it to another window.
+    /** The editor the diagram follows. */
+    var followed: Editor? = null
+    /** The followed file, its document and the caret last read, which outlive a closed editor. */
+    var latest: Triple<VirtualFile, Document, Int>? = null
+
     init {
         isWritable = false
     }
@@ -65,18 +74,18 @@ class DiagramEditorProvider : FileEditorProvider, DumbAware {
     override fun accept(project: Project, file: VirtualFile) = file is DiagramFile
 
     override fun createEditor(project: Project, file: VirtualFile): FileEditor =
-        DiagramEditor(project, file)
+        DiagramEditor(project, file as DiagramFile)
 
     override fun getEditorTypeId() = "kaalang-diagram"
 
     override fun getPolicy() = FileEditorPolicy.HIDE_DEFAULT_EDITOR
 }
 
-private class DiagramEditor(project: Project, private val file: VirtualFile) :
+private class DiagramEditor(project: Project, private val file: DiagramFile) :
     UserDataHolderBase(), FileEditor {
     private val component: JComponent =
         if (JBCefApp.isSupported()) {
-            DiagramView(project, this).component
+            DiagramView(project, this, file).component
         } else {
             JBLabel("Diagrams need JCEF, which this IDE does not provide.", SwingConstants.CENTER)
         }
