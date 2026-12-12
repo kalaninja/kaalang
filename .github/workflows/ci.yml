@@ -15,9 +15,9 @@ jobs:
   fmt:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
         with:
           context: .
           target: fmt
@@ -26,16 +26,16 @@ jobs:
           secrets: github_token=${{ secrets.GITHUB_TOKEN }}
           cache-from: type=gha,scope=fmt
           cache-to: type=gha,scope=fmt,mode=max
-      - uses: extractions/setup-just@v3
+      - uses: extractions/setup-just@v4
       - run: just fmt-check
 
   validate:
     needs: fmt
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
         with:
           context: .
           target: rust
@@ -44,14 +44,14 @@ jobs:
           secrets: github_token=${{ secrets.GITHUB_TOKEN }}
           cache-from: type=gha,scope=rust
           cache-to: type=gha,scope=rust,mode=max
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             .cache/cargo
             target
             ide/sample/target
           key: cargo-${{ hashFiles('Cargo.lock', 'mise/config.rust.toml') }}
-      - uses: extractions/setup-just@v3
+      - uses: extractions/setup-just@v4
       - run: just rust::clippy test rust::test-exhaustive rust::perf rust::svg
       - run: git diff --check
       - run: git add -A && git diff --cached --exit-code
@@ -74,8 +74,8 @@ jobs:
     steps:
       - if: runner.os == 'Windows'
         run: git config --global core.autocrlf false
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
         with:
           # The same mise as the base image tag in Dockerfile.
           version: 2026.10.0
@@ -96,7 +96,7 @@ jobs:
     env:
       RUSTUP_TOOLCHAIN: '1.99'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: rustup toolchain install 1.99 --profile minimal
       - uses: Swatinem/rust-cache@v2
       # The compile-fail snapshots record the pinned toolchain's own diagnostics,
