@@ -37,20 +37,20 @@ kaalang-workspace = { version = "0.3.0", path = "crates/kaalang-workspace" }
 
 cargo-platform = "0.3.3"
 cargo_metadata = "0.23.1"
-clap = "4.6.7"
+clap = "4.6.10"
 # Pin formula layout and SVG output; upgrades may change glyph geometry.
 latex-rust = "=3.0.3"
 proc-macro2 = "1.0.107"
 pulldown-cmark = { version = "0.13.6", default-features = false }
 quote = "1.0.47"
 same-file = "1.0.6"
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 syn = { version = "3.0.10", features = ["full"] }
-tempfile = "3.27"
-toml = "1.2.1"
-trybuild = "1.0.122"
-unicode-segmentation = "1.13.3"
+tempfile = "3.27.0"
+toml = "1.2.3"
+trybuild = "1.0.127"
+unicode-segmentation = "1.14.0"
 # Pinned: the wasm-bindgen CLI in mise/ must be this exact version.
 wasm-bindgen = "=0.2.130"
 
