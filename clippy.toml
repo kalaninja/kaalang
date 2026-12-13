@@ -1,5 +1,6 @@
 allow-mixed-uninlined-format-args = false
 allow-unwrap-in-tests = true
+doc-valid-idents = ["JetBrains", "RustRover", ".."]
 # Imports open a module; everything else, `mod` included, follows in any order.
 source-item-ordering = ["module"]
 module-items-ordered-within-groupings = "none"

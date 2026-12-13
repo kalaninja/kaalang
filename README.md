@@ -8,7 +8,7 @@
 [![CI][ci-badge]][ci]
 
 [Introduction](#introduction) · [Flows](#flows) · [Types](#types) ·
-[Try it](#try-it) · [AI skills](#ai-skills)
+[Try it](#try-it)
 
 </div>
 
@@ -454,38 +454,71 @@ node (except a trait method's), carry a UML visibility marker: `+` for `pub`,
 
 ## Try it
 
+Add kaalang to the crate's dependencies; the crate must use edition 2024 and
+build on Rust 1.99 or later:
+
 ```sh
-cargo add kaalang                        # the macro
-cargo install kaalang-cli                # the CLI, from crates.io
+cargo add kaalang
+```
+
+### CLI
+
+Installs on the system as `cargo kaalang`, for every project:
+
+```sh
+cargo install kaalang-cli                # from crates.io
 cargo install --path crates/kaalang-cli  # or from a repository checkout
 ```
 
-In a repository checkout, run the gallery and its checks, then draw a flow and a
-type through the CLI:
+`cargo kaalang diagram` writes a flow or a type as a standalone SVG, which needs
+no rendering tools. In a repository checkout:
 
 ```sh
-cargo run -p kaalang --example gallery
-cargo kaalang diagram --flow fizzbuzz::fizzbuzz -o fizzbuzz.svg
-cargo kaalang diagram --type order::Order
+cargo run -p kaalang --example gallery           # the gallery and its checks
+cargo kaalang diagram --flow fizzbuzz::fizzbuzz  # ./fizzbuzz.svg
+cargo kaalang diagram --type order::Order        # ./Order.svg
 ```
 
-A flow or a type is named by its path from the crate root; `--collapse-cycles`
-draws the collapsed cycle view, and `--scale` multiplies the displayed size. The
-output is a standalone SVG that needs no external rendering tools.
+| Option                      | Does                                                                                   |
+| --------------------------- | -------------------------------------------------------------------------------------- |
+| `--flow <FLOW>`             | draws the flow at this Rust path from the crate root                                   |
+| `--type <TYPE>`             | draws the type at this Rust path from the crate root                                   |
+| `-p, --package <PACKAGE>`   | takes it from this package                                                             |
+| `-o <OUTPUT>`               | writes the SVG there instead of `./NAME.svg`                                           |
+| `--collapse-cycles`         | draws each cycle as one described node, into `./NAME_collapsed.svg`                    |
+| `--columns <COLUMNS>`       | puts this many incoming types in a row, instead of as many as fit a Full HD screen     |
+| `--scale <SCALE>`           | multiplies the SVG's displayed size; the drawing keeps its units                       |
+| `--target <TARGET>`         | reads the code for this target triple, instead of cargo's `build.target` or the host's |
+| `-F, --features <FEATURES>` | enables these features, as cargo does                                                  |
+| `--all-features`            | enables every feature                                                                  |
+| `--no-default-features`     | leaves out the default features                                                        |
 
-## AI skills
+### IDEs
+
+- **VS Code:** `kaalang` from VS Code Marketplace or Open VSX; it needs
+  rust-analyzer and offers to install it.
+- **RustRover:** `kaalang` from JetBrains Marketplace.
+
+The plugin draws the flow or the type at the cursor beside the code and redraws
+it as the code changes; Ctrl+click (Cmd+click on macOS) on a block, a wire, or a
+type goes to its code.
+
+### AI skills
 
 The
 [kaalang skill](https://github.com/kalaninja/kaalang/tree/main/skills/kaalang)
 teaches an AI agent to write kaalang: its syntax, its diagnostics, and how to
 shape a flow so that its diagram reads as a story whose main route runs straight
-down. Install it into the project from the branch of the kaalang version the
-project uses, which serves every version with the same major and minor number;
-`npx skills update` brings its fixes:
+down. It installs into the project, for the agents working there, from the
+branch of the kaalang version the project uses, which serves every version with
+the same major and minor number; `npx skills update` brings its fixes:
 
 ```sh
 npx skills add kalaninja/kaalang#main
 ```
+
+Installing it adds neither the crate nor the CLI: the agent checks for both once
+and draws what it writes with the CLI.
 
 ## Read more
 
