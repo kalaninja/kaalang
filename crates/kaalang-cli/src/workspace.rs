@@ -289,9 +289,10 @@ fn metadata(
     if !features.is_empty() {
         command.features(CargoOpt::SomeFeatures(features));
     }
-    command
-        .exec()
-        .map_err(|error| format!("could not read the cargo workspace: {error}"))
+    command.exec().map_err(|error| {
+        let error = error.to_string();
+        format!("could not read the cargo workspace: {}", error.trim_end())
+    })
 }
 
 /// What `rustc --print cfg` prints for `triple` with the flags cargo passes.
