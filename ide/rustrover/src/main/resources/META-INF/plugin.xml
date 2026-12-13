@@ -13,8 +13,8 @@
       own.</li>
       <li><b>Type diagrams.</b> The type at the cursor as a card of its fields and
       variants, with the types it refers to and the types that refer to it.</li>
-      <li><b>Navigation.</b> A click on a block, a wire, or a type goes to its code,
-      and Back returns.</li>
+      <li><b>Navigation.</b> Ctrl+click (Cmd+click on macOS) on a block, a wire,
+      or a type goes to its code, and Back returns.</li>
       <li><b>Wire types.</b> A click on a connection lists its wires with their
       Rust types.</li>
       <li><b>The target's code.</b> The diagram counts the code the editor shows as

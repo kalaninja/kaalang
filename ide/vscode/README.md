@@ -11,8 +11,8 @@ and redraws it as you type.
   between them. Each cycle collapses and expands on its own.
 - **Type diagrams.** The type at the cursor as a card of its fields and
   variants, with the types it refers to and the types that refer to it.
-- **Navigation.** A click on a block, a wire, or a type goes to its code, and Go
-  Back returns.
+- **Navigation.** Ctrl+click (Cmd+click on macOS) on a block, a wire, or a type
+  goes to its code, and Go Back returns.
 - **Wire types.** A click on a connection lists its wires with their Rust types.
 - **The target's code.** The diagram counts the code the editor shows as active,
   under the target's `cfg` options and the package's features.
