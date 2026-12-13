@@ -82,6 +82,10 @@ tasks {
         }
     }
 
+    prepareSandbox {
+        from("../assets/THIRD-PARTY-NOTICES.txt") { into(pluginName) }
+    }
+
     test { useJUnitPlatform() }
 
     // publishPlugin takes the signed zip only when signPlugin ran in the same build,
