@@ -93,7 +93,7 @@ fun select(project: Project, file: VirtualFile, start: Int, end: Int, from: Edit
         FileEditorManager.getInstance(project)
             .requestOpenTextEditor(
                 OpenFileDescriptor(project, file, start),
-                FileEditorOpenRequest.withFocus(true),
+                FileEditorOpenRequest.withFocus(true).withReuseOpen(true),
             )
             .thenAccept { editor ->
                 ApplicationManager.getApplication().invokeLater {
