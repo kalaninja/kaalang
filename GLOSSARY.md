@@ -72,10 +72,9 @@
   is one run of its body, with fresh local wires.
 - **transition**: ends a route by selecting the next stage; its **signal** names
   that stage and carries the value it receives.
-- **entry**: names four things. An entry block starts a shared continuation; a
-  stage entry is the wire a stage receives and the node that draws it; a cycle
-  entry is where its body begins and its back edge returns; a for-entry is a for
-  cycle's top cap.
+- **entry**: an entry block starts a shared continuation; a stage entry is the
+  wire a stage receives and the node that draws it; a cycle entry is where its
+  body begins and its back edge returns; a for-entry is a for cycle's top cap.
 - **datatype**: a struct, enum, union, or type alias marked `#[kaa]`; a **plain
   type** is one without the mark.
 - **relationship**: one `refer` annotation, from a field or an alias to the type
@@ -121,8 +120,7 @@
 - **iteration back edge**, also **back edge**: the climb that repeats a loop
   cycle, from its **iteration tail**, where an iteration ends, to the cycle
   entry.
-- **loop marker**: the sign on an expanded loop cycle's boundary and on every
-  collapsed cycle node.
+- **loop marker**: the sign on every collapsed cycle node and on a for-entry.
 - **footprint**: the columns a convergence group's branches and shared
   continuation occupy.
 - **formula**, **restricted Markdown**: the notation a description may use.

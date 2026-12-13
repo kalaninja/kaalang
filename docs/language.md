@@ -112,8 +112,9 @@ The RFC paragraphs in force, by subject.
   replace the break of §4.9.
 - Cycles:
   [RFC 0007 §6.1](rfcs/0007-language-refinements.md#61-cycles-and-continue) and
-  [§6.2](rfcs/0007-language-refinements.md#62-result-junctions-and-construction);
-  for cycles by [RFC 0008 §6](rfcs/0008-cycle-forms.md#6-visual-representation).
+  [§6.2](rfcs/0007-language-refinements.md#62-result-junctions-and-construction),
+  superseding RFC 0002 and RFC 0003 where they differ; for cycles by
+  [RFC 0008 §6](rfcs/0008-cycle-forms.md#6-visual-representation).
 - Row heights:
   [RFC 0007 §6.3](rfcs/0007-language-refinements.md#63-aligning-node-heights).
 - Stages: [RFC 0006 §7](rfcs/0006-stages.md#7-visual-representation).

@@ -156,7 +156,7 @@ a raw one. Diagrams show
 and
 [literal fallbacks](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/tests/flow/syntax/render_markup_fallbacks.svg).
 
-### Block kinds
+### Kinds
 
 | Kind       | Role in a flow                                                               |
 | ---------- | ---------------------------------------------------------------------------- |
@@ -448,9 +448,9 @@ The diagram combines self-references, a tuple identifier with
 `repr(transparent)`, generic events, a borrowed receipt, an enum with `repr(u8)`
 and both tuple and named fields, and an alias.
 
-A type's name and its fields, like a flow's name in its start node, carry a UML
-visibility marker: `+` for `pub`, `~` for `pub(crate)` and other restricted
-forms, and `-` for private.
+A type's name and a struct's or union's fields, like a flow's name in its start
+node (except a trait method's), carry a UML visibility marker: `+` for `pub`,
+`~` for `pub(crate)` and other restricted forms, and `-` for private.
 
 ## Try it
 
