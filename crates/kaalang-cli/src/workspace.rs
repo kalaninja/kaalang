@@ -12,7 +12,7 @@ use std::{
     process::Command,
 };
 
-use cargo_metadata::{CargoOpt, DependencyKind, MetadataCommand, Target};
+use cargo_metadata::{CargoOpt, DependencyKind, MetadataCommand, Target, semver::Version};
 use kaalang_workspace::{
     Files, crate_name,
     names::{Crate as CompiledCrate, FlowPath, FoundFlow, ModuleTree, Resolver},
@@ -55,6 +55,9 @@ pub(super) struct Crate {
     pub(super) sources: BTreeSet<PathBuf>,
     /// Each file that could not be read or parsed, with the reason.
     pub(super) skipped: Vec<String>,
+    /// The error for drawing a flow or type the crate declares, when its
+    /// package uses a kaalang release this CLI does not support.
+    pub(super) unsupported: Option<String>,
     pub(super) names: CompiledCrate,
 }
 
@@ -96,16 +99,17 @@ pub(super) fn crates(package: Option<&str>, options: &TargetOptions) -> Result<V
     packages.sort_by(|left, right| left.name.cmp(&right.name));
     let mut crates = Vec::new();
     for package in packages {
+        let resolved = metadata
+            .resolve
+            .as_ref()
+            .and_then(|resolve| resolve.nodes.iter().find(|node| node.id == package.id));
+        let unsupported = unsupported(package, resolved, &metadata);
         // A build script draws no cards.
         let targets = package.targets.iter().filter_map(|target| {
             let kinds: Vec<String> = target.kind.iter().map(ToString::to_string).collect();
             Some((target, target_group(&kinds)?))
         });
         for (target, group) in targets {
-            let resolved = metadata
-                .resolve
-                .as_ref()
-                .and_then(|resolve| resolve.nodes.iter().find(|node| node.id == package.id));
             // Cargo builds no target whose required features are off.
             if !required_features(&target.required_features, package, resolved, &metadata) {
                 continue;
@@ -142,11 +146,45 @@ pub(super) fn crates(package: Option<&str>, options: &TargetOptions) -> Result<V
                 target: target_label(target),
                 sources: sources.0,
                 skipped: tree.skipped,
+                unsupported: unsupported.clone(),
                 names,
             });
         }
     }
     Ok(crates)
+}
+
+/// The error for drawing from `package` when it depends on a kaalang release
+/// this CLI does not support, naming the command that installs one that does.
+fn unsupported(
+    package: &cargo_metadata::Package,
+    resolved: Option<&cargo_metadata::Node>,
+    metadata: &cargo_metadata::Metadata,
+) -> Option<String> {
+    let own = Version::parse(env!("CARGO_PKG_VERSION")).expect("cargo versions are semver");
+    let used = resolved
+        .into_iter()
+        .flat_map(|node| &node.deps)
+        .map(|dependency| &metadata[&dependency.pkg])
+        .find(|dependency| *dependency.name == "kaalang")?;
+    (!compatible(&used.version, &own)).then(|| {
+        format!(
+            "package `{}` uses kaalang {}, but this cargo-kaalang supports kaalang {}.{}\n\
+             install one that supports it with `cargo install kaalang-cli --version \"^{}.{}\"`",
+            package.name,
+            used.version,
+            own.major,
+            own.minor,
+            used.version.major,
+            used.version.minor,
+        )
+    })
+}
+
+/// Whether Cargo takes `used` for a compatible release of `own`, so that
+/// before 1.0 a minor release changes the language and a patch does not.
+fn compatible(used: &Version, own: &Version) -> bool {
+    used.major == own.major && (own.major > 0 || used.minor == own.minor)
 }
 
 /// Whether every local or dependency-qualified requirement is enabled.
@@ -373,6 +411,9 @@ pub(super) fn find<'a>(
         let message = format!("`#[kaa]` function `{path}` was not found");
         return Err(with_skipped(message, &skipped));
     };
+    if let Some(unsupported) = &crates[found.crate_index].unsupported {
+        return Err(unsupported.clone());
+    }
     warn_skipped(path, &skipped);
     // Read for the crate whose file declares it.
     let declaring = file(&found);
@@ -475,4 +516,21 @@ impl Files for Sources {
 fn target_label(target: &Target) -> String {
     let kinds: Vec<String> = target.kind.iter().map(ToString::to_string).collect();
     format!("{} `{}`", kinds.join(", "), target.name)
+}
+
+#[cfg(test)]
+mod tests {
+    use cargo_metadata::semver::Version;
+
+    use super::compatible;
+
+    #[test]
+    fn kaalang_releases_are_compatible_as_cargo_reads_them() {
+        let version = |text| Version::parse(text).expect("the version is semver");
+        assert!(compatible(&version("0.4.2"), &version("0.4.0")));
+        assert!(!compatible(&version("0.3.9"), &version("0.4.0")));
+        assert!(!compatible(&version("1.4.0"), &version("0.4.0")));
+        assert!(compatible(&version("1.7.0"), &version("1.2.0")));
+        assert!(!compatible(&version("2.0.0"), &version("1.2.0")));
+    }
 }

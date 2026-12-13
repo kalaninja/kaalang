@@ -1085,6 +1085,69 @@ fn an_unknown_package_fails() {
     }
 }
 
+/// A fresh workspace named for one test, whose member `app` declares the flow
+/// `route` and the type `Ticket` and depends on a stub `kaalang` package of
+/// `version`, and whose member `plain` declares the flow `plain` and does not.
+fn on_kaalang(name: &str, version: &str) -> PathBuf {
+    let app = format!("{SOURCE}\npub struct Ticket;\n");
+    let plain = SOURCE.replace("fn route", "fn plain");
+    let directory = workspace(name, &[("app", &app), ("plain", &plain)]);
+    write(
+        &directory,
+        "app/Cargo.toml",
+        &format!(
+            "{}\n[dependencies]\nkaalang = {{ path = \"../kaalang\" }}\n",
+            manifest("app")
+        ),
+    );
+    write(
+        &directory,
+        "kaalang/Cargo.toml",
+        &manifest("kaalang").replace("0.0.0", version),
+    );
+    write(&directory, "kaalang/src/lib.rs", "");
+    directory
+}
+
+#[test]
+fn drawing_from_a_package_on_another_kaalang_line_fails_naming_the_cli_to_install() {
+    let major: u64 = env!("CARGO_PKG_VERSION_MAJOR").parse().unwrap();
+    let line = format!("{}.0", major + 1);
+    let directory = on_kaalang("cli-kaalang-other-line", &format!("{line}.0"));
+    for (item, output) in [
+        ("--flow route", "route.svg"),
+        ("--type Ticket", "Ticket.svg"),
+    ] {
+        let failed = run(&directory, &format!("diagram {item}"));
+        assert!(!failed.status.success(), "{item}");
+        let stderr = String::from_utf8_lossy(&failed.stderr);
+        for expected in [
+            format!("package `app` uses kaalang {line}.0"),
+            format!("cargo install kaalang-cli --version \"^{line}\""),
+        ] {
+            assert!(stderr.contains(&expected), "{item}: {stderr}");
+        }
+        assert!(!directory.join(output).exists(), "{item}");
+    }
+}
+
+#[test]
+fn a_member_on_another_kaalang_line_does_not_stop_drawing_from_another() {
+    let major: u64 = env!("CARGO_PKG_VERSION_MAJOR").parse().unwrap();
+    let directory = on_kaalang("cli-kaalang-mixed-lines", &format!("{}.0.0", major + 1));
+    let rendered = run(&directory, "diagram --flow plain");
+    assert!(rendered.status.success(), "{:?}", rendered.stderr);
+    assert!(directory.join("plain.svg").is_file());
+}
+
+#[test]
+fn a_package_on_the_clis_kaalang_line_is_drawn() {
+    let directory = on_kaalang("cli-kaalang-same-line", env!("CARGO_PKG_VERSION"));
+    let rendered = run(&directory, "diagram --flow route");
+    assert!(rendered.status.success(), "{:?}", rendered.stderr);
+    assert!(directory.join("route.svg").is_file());
+}
+
 #[test]
 fn a_module_that_includes_its_own_file_is_read_once() {
     let directory = package(

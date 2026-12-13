@@ -31,6 +31,9 @@ pub(super) fn draw(
         }
         message
     })?;
+    if let Some(unsupported) = &crates[focus.crate_index].unsupported {
+        return Err(unsupported.clone());
+    }
     workspace::warn_skipped(path, &skipped);
     warn("warning: these types could not be read:", &unreadable);
     let drawn = relationships(crates, &resolver, &declarations, focus)?;
