@@ -32,6 +32,7 @@ import com.intellij.openapi.fileEditor.FileEditorManagerEvent
 import com.intellij.openapi.fileEditor.FileEditorManagerListener
 import com.intellij.openapi.fileEditor.TextEditor
 import com.intellij.openapi.fileEditor.ex.IdeDocumentHistory
+import com.intellij.openapi.project.DumbModeBlockedFunctionality
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.roots.ProjectFileIndex
@@ -525,6 +526,15 @@ class DiagramView(private val project: Project, parent: Disposable, file: Diagra
             if (start in 0..end && end <= document.textLength) {
                 select(project, file, start, end, code())
             }
+            return
+        }
+        // A go-to that waited for indexing would jump minutes after the click.
+        if (DumbService.isDumb(project)) {
+            DumbService.getInstance(project)
+                .showDumbModeNotificationForFunctionality(
+                    "Navigation is not available, analyzing the project…",
+                    DumbModeBlockedFunctionality.GotoDeclaration,
+                )
             return
         }
         val offset = message.int("offset").takeIf { it in 0..document.textLength } ?: return
