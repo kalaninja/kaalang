@@ -383,22 +383,36 @@ pub(crate) fn input_bindings(inputs: &[Input], bindings: &Bindings) -> TokenStre
 
 /// Compiles a kaalang flow to Rust, preserving its signature and replacing its body.
 ///
+/// A flow rejected only for a wire no block captures lowers too, under that
+/// error: an editor reads the bodies from the expansion, and the block its
+/// author is writing has no consumer yet.
+///
 /// # Errors
 ///
 /// Returns the errors [`crate::build`] returns for the flow read without the
-/// parameters under `cfg` it leaves out; an error that depends on such a
-/// parameter stands in the expansion under its `cfg`.
-pub fn expand(mut function: ItemFn) -> Result<ItemFn> {
+/// parameters under `cfg` it leaves out, but a wire no block captures; an
+/// error that depends on such a parameter stands in the expansion under its
+/// `cfg`.
+pub fn expand(function: ItemFn) -> Result<ItemFn> {
+    let (analysis, mut errors, unconsumed) = crate::conditional::analyze(&function)?;
+    let Some(unconsumed) = unconsumed else {
+        return lower(function, &analysis, &errors);
+    };
+    errors.extend(unconsumed.to_compile_error());
+    lower(function, &analysis, &errors).map_err(|_| unconsumed)
+}
+
+/// Replaces the body of `function` with its lowered flow, under `errors`.
+fn lower(mut function: ItemFn, analysis: &Analysis, errors: &TokenStream2) -> Result<ItemFn> {
     // The span the signature gives the parameters' identifiers.
     let scope = Span::mixed_site();
-    let (analysis, errors) = crate::conditional::analyze(&function)?;
     if analysis.stages.is_empty() {
         // Diagram realizability is required even when compilation discards the arrangement.
-        let topology = crate::project(&analysis, &|_| false);
-        crate::construct(&analysis, &topology)?;
+        let topology = crate::project(analysis, &|_| false);
+        crate::construct(analysis, &topology)?;
 
-        let bindings = Bindings::new(&analysis);
-        let parameters = parameters::emit(&mut function, &analysis, &bindings, scope);
+        let bindings = Bindings::new(analysis);
+        let parameters = parameters::emit(&mut function, analysis, &bindings, scope);
         let body = flow(&analysis.flow, &analysis.execution_plan, &bindings);
         // Lower in place to preserve `Self`, enclosing generics, and receiver scope.
         *function.block = syn::parse2(quote!({
@@ -408,11 +422,11 @@ pub fn expand(mut function: ItemFn) -> Result<ItemFn> {
             }
         }))?;
     } else {
-        function = stage::expand(function, &analysis, scope)?;
+        function = stage::expand(function, analysis, scope)?;
     }
     if !errors.is_empty() {
-        let body = &function.block;
-        *function.block = syn::parse2(quote!({ #errors #body }))?;
+        let body = function.block.to_token_stream();
+        function.block.stmts = vec![Stmt::Expr(Expr::Verbatim(quote!(#errors #body)), None)];
     }
     Ok(function)
 }

@@ -94,7 +94,8 @@ ignored `.cache/`, and the VS Code extension's dependencies in
 [`analyze`](../crates/kaalang-compiler/src/lib.rs) returns an `Analysis` with a
 verified plan without checking diagram realizability. `expand` checks the
 expanded diagram before emitting Rust, then discards its arrangement; macro
-expansion runs no compaction or SVG layout.
+expansion runs no compaction or SVG layout. A flow rejected only for a wire no
+block captures is lowered too, under its error.
 
 The macro reads a parameter under `cfg` as present, unless the flow rejects its
 pattern, and puts its `cfg` on what it emits for it, so rustc decides which

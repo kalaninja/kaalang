@@ -31,17 +31,29 @@ fn compare(function: &syn::ItemFn) -> bool {
 #[allow(clippy::too_many_lines)] // Compares all observable phases with the complete reference.
 fn compare_flow(function: &syn::ItemFn, parsed: &Flow, existing: Option<&crate::Analysis>) -> bool {
     let ident = &function.sig.ident;
-    let ordinary = crate::analyze::flow(parsed, true);
-    let symbolic = analyze(parsed, true);
+    let ordinary = crate::analyze::flow(parsed, Unconsumed::Reject);
+    let symbolic = analyze(parsed, Unconsumed::Reject);
     match (ordinary, symbolic) {
         (Err(expected), Err(actual)) => {
             assert_eq!(actual.to_string(), expected.to_string(), "{ident}");
+            // A reporting analysis finds the same error first, beside a whole
+            // result or in place of it.
+            let report = |reported: Result<Option<Error>>| {
+                let whole = reported.is_ok();
+                let first = reported.unwrap_or_else(Some);
+                (whole, first.map(|error| error.to_string()))
+            };
+            let ordinary = crate::analyze::flow(parsed, Unconsumed::Report);
+            let ordinary = report(ordinary.map(|result| result.4));
+            let symbolic = report(analyze(parsed, Unconsumed::Report).map(|result| result.3));
+            assert_eq!(ordinary.1, Some(expected.to_string()), "{ident}: reported");
+            assert_eq!(symbolic, ordinary, "{ident}: reported");
         }
         (Err(error), Ok(_)) => panic!("{ident}: symbolic analysis accepted: {error}"),
         (Ok(_), Err(error)) => panic!("{ident}: symbolic analysis rejected: {error}"),
         (
-            Ok((executions, expected_groups, expected_merges, passes)),
-            Ok((symbolic, groups, merges)),
+            Ok((executions, expected_groups, expected_merges, passes, _)),
+            Ok((symbolic, groups, merges, _)),
         ) => {
             assert_eq!(groups, expected_groups, "{ident}: groups");
             assert_eq!(merges, expected_merges, "{ident}: merges");
@@ -272,7 +284,8 @@ fn the_symbolic_verifier_rejects_a_join_dropping_its_binding() {
     let mut parsed = crate::parse::flow(&function).expect("the probe parses");
     crate::scope::resolve(&mut parsed).expect("the probe resolves");
     crate::resolve::flow(&parsed).expect("the probe validates its names");
-    let (mut symbolic, _, merges) = analyze(&parsed, true).expect("the probe analyzes");
+    let (mut symbolic, _, merges, _) =
+        analyze(&parsed, Unconsumed::Reject).expect("the probe analyzes");
     let mut plan = symbolic.plan(&parsed, &merges);
     let crate::ExecutionPlan::End { body, .. } = &mut plan else {
         unreachable!()

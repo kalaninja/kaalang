@@ -6,7 +6,9 @@ use proc_macro2::Ident;
 use syn::{Error, FnArg, ItemFn, Pat, Result};
 
 use crate::{
-    ProducerId, analyze_local,
+    ProducerId,
+    analyze::Unconsumed,
+    analyze_local,
     model::{Analysis, Execution, ExecutionOutcome, ExecutionPlan, Flow, StageAnalysis},
     parse::ParsedStaged,
     plan, resolve, scope,
@@ -140,11 +142,30 @@ fn mutable_outer(function: &ItemFn, preparation: &Flow, name: &Ident) -> bool {
     }
 }
 
+/// Analyzes preparation and every stage. The first producer no block consumes
+/// is reported before any error found after it.
+pub(crate) fn analyze(
+    function: &ItemFn,
+    parsed: ParsedStaged,
+    unconsumed: Unconsumed,
+) -> Result<(Analysis, Option<Error>)> {
+    let mut reported = None;
+    match parts(function, parsed, unconsumed, &mut reported) {
+        Ok(analysis) => Ok((analysis, reported)),
+        Err(later) => Err(reported.unwrap_or(later)),
+    }
+}
+
 #[allow(clippy::too_many_lines)] // Coordinates local analyses with the shared preparation boundary.
-pub(crate) fn analyze(function: &ItemFn, mut parsed: ParsedStaged) -> Result<Analysis> {
+fn parts(
+    function: &ItemFn,
+    mut parsed: ParsedStaged,
+    unconsumed: Unconsumed,
+    reported: &mut Option<Error>,
+) -> Result<Analysis> {
     scope::resolve(&mut parsed.preparation)?;
     resolve::flow(&parsed.preparation)?;
-    let preliminary = analyze_local(function, parsed.preparation, false)?;
+    let (preliminary, _) = analyze_local(function, parsed.preparation, Unconsumed::Accept)?;
     let (outer, _) = preparation_scope(&preliminary.flow, &preliminary.execution_plan);
     let mut preparation = preliminary.flow;
     let candidates = preparation
@@ -218,7 +239,8 @@ pub(crate) fn analyze(function: &ItemFn, mut parsed: ParsedStaged) -> Result<Ana
                 .filter(|name| common.contains(*name))
                 .cloned(),
         );
-        let analysis = analyze_local(function, stage.flow, true)?;
+        let (analysis, here) = analyze_local(function, stage.flow, unconsumed)?;
+        *reported = reported.take().or(here);
         stages.push(StageAnalysis {
             description: stage.description,
             entry: stage.entry,
@@ -244,7 +266,8 @@ pub(crate) fn analyze(function: &ItemFn, mut parsed: ParsedStaged) -> Result<Ana
         }
     }
     resolve::flow(&preparation)?;
-    let mut preparation = analyze_local(function, preparation, true)?;
+    let (mut preparation, here) = analyze_local(function, preparation, unconsumed)?;
+    *reported = reported.take().or(here);
     let order = visit_order(&preparation, &stages);
     if let Some(index) = (0..stages.len()).find(|stage| !order.contains(stage)) {
         return Err(Error::new(

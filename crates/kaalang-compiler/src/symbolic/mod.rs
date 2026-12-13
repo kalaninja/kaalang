@@ -8,7 +8,7 @@ use self::condition::{Condition, Conditions, NEVER};
 pub(crate) use self::walk::flow as histories;
 use crate::{
     BranchSelection, CaptureDependency, CaptureId, ConvergenceGroup, Execution, ExecutionOutcome,
-    Flow, ProducerId, WireMerge,
+    Flow, ProducerId, WireMerge, analyze::Unconsumed,
 };
 
 mod condition;
@@ -54,19 +54,23 @@ pub(crate) fn worth_factoring(flow: &Flow) -> bool {
         > ENUMERATED_HISTORY_LIMIT
 }
 
+type Validated = (
+    Executions,
+    Vec<ConvergenceGroup>,
+    Vec<WireMerge>,
+    Option<Error>,
+);
+
 #[cfg(test)]
-pub(crate) fn analyze(
-    flow: &Flow,
-    check_usage: bool,
-) -> Result<(Executions, Vec<ConvergenceGroup>, Vec<WireMerge>)> {
-    validate(flow, check_usage, histories(flow)?)
+pub(crate) fn analyze(flow: &Flow, unconsumed: Unconsumed) -> Result<Validated> {
+    validate(flow, unconsumed, histories(flow)?)
 }
 
 pub(crate) fn validate(
     flow: &Flow,
-    check_usage: bool,
+    unconsumed: Unconsumed,
     mut executions: Executions,
-) -> Result<(Executions, Vec<ConvergenceGroup>, Vec<WireMerge>)> {
+) -> Result<Validated> {
     let incomplete = executions.has(executions.runs[flow.blocks.len() - 1]);
     let completing = executions
         .outcomes
@@ -86,17 +90,20 @@ pub(crate) fn validate(
             return Err(crate::analyze::unreachable(flow, index));
         }
     }
-    if check_usage {
-        executions.captured(flow)?;
+    let reported = unconsumed.check(|| executions.captured(flow))?;
+    let mut rest = || {
+        executions.branch_outputs(flow, &merges)?;
+        let captures = executions.predecessors(flow, &[]);
+        executions.participation(flow, &frames, &captures)?;
+        executions.validate_merges(flow, &merges, &owners, &ancestry, &frames)?;
+        cycle::output_order(&mut executions, flow, &frames)?;
+        let precedence = executions.predecessors(flow, &merges);
+        executions.convergence(flow, &precedence, &ancestry, &frames)
+    };
+    match rest() {
+        Ok(groups) => Ok((executions, groups, merges, reported)),
+        Err(later) => Err(reported.unwrap_or(later)),
     }
-    executions.branch_outputs(flow, &merges)?;
-    let captures = executions.predecessors(flow, &[]);
-    executions.participation(flow, &frames, &captures)?;
-    executions.validate_merges(flow, &merges, &owners, &ancestry, &frames)?;
-    cycle::output_order(&mut executions, flow, &frames)?;
-    let precedence = executions.predecessors(flow, &merges);
-    let groups = executions.convergence(flow, &precedence, &ancestry, &frames)?;
-    Ok((executions, groups, merges))
 }
 
 impl Executions {

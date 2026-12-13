@@ -26,6 +26,10 @@
     opens the diagram. The package must depend on a kaalang release the plugin
     supports; code on another release gets a message in place of its diagram
     that names the supported one.</p>
+    <p>Completion and hover work inside a flow the macro accepts, or rejects
+    only for an output nothing captures yet. So sketch a new flow's blocks and
+    its <code>return</code> with <code>todo!()</code> bodies first, then fill
+    them in.</p>
   ]]></description>
   <dependencies>
     <plugin id="com.intellij.modules.platform"/>

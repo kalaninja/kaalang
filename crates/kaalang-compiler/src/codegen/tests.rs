@@ -34,6 +34,116 @@ fn preserves_the_authored_function_signature() {
     assert_eq!(lowered.sig.to_token_stream().to_string(), signature);
 }
 
+const UNCONSUMED: &str = "every kaalang action output must have a consumer";
+
+/// A flow with stages whose first stage leaves `extra` without a consumer and
+/// ends its last stage with `terminal`.
+fn staged_with_an_unconsumed_output(terminal: &[syn::Stmt]) -> ItemFn {
+    parse_quote! {
+        fn measure(name: String) -> usize {
+            #[kaa::action("Keep the name.")]
+            let (count, text) = |name| ((), name);
+
+            #[kaa::stage("Measure.")]
+            let finish = |count| {
+                #[kaa::action("Measure the name.")]
+                let size = |&text| __kaalang_body_marker(text);
+
+                #[kaa::action("Count one more.")]
+                let extra = |size| size + 1;
+
+                #[kaa::action("Hand the size over.")]
+                let finish = |size| size;
+            };
+
+            #[kaa::stage("Finish.")]
+            |finish| {
+                #(#terminal)*
+            };
+        }
+    }
+}
+
+#[test]
+fn a_flow_with_an_unconsumed_output_lowers_under_its_error() {
+    let enumerated: ItemFn = parse_quote! {
+        fn measure(name: String) -> usize {
+            #[kaa::action("Measure the name.")]
+            let size = |name| __kaalang_body_marker(name);
+
+            #[kaa::action("Count one more.")]
+            let extra = |size| size + 1;
+
+            |size| return size;
+        }
+    };
+    let staged = staged_with_an_unconsumed_output(&[parse_quote!(|finish| return finish;)]);
+    let mut factored =
+        kaalang_testing::probes::flow(&kaalang_testing::probes::branching_with_work(8));
+    factored.block.stmts.insert(
+        0,
+        parse_quote! {
+            #[kaa::action("Count one more.")]
+            let extra = __kaalang_body_marker();
+        },
+    );
+    let (analysis, _) = crate::analyze_unconsumed(&factored, crate::analyze::Unconsumed::Report)
+        .expect("the probe analyzes");
+    assert!(analysis.executions.symbolic().is_some());
+
+    for function in [enumerated, staged, factored] {
+        let lowered = expand(function).expect("the flow lowers");
+        let expansion = lowered.to_token_stream().to_string();
+        assert!(expansion.contains(UNCONSUMED));
+        assert!(expansion.contains("__kaalang_body_marker"));
+    }
+}
+
+#[test]
+fn an_unconsumed_output_is_reported_before_an_error_found_after_it() {
+    let mut crossing = fixture(
+        include_str!("../../../kaalang/tests/flow/wire/compile_fail/groups_cross_inside_a_case.rs"),
+        "invalid",
+    );
+    crossing.block.stmts.insert(
+        0,
+        parse_quote! {
+            #[kaa::action("Count one more.")]
+            let extra = 1;
+        },
+    );
+    let staged = staged_with_an_unconsumed_output(&[
+        parse_quote! {
+            #[kaa::action("Add what no block produces.")]
+            let total = |finish, missing| finish + missing;
+        },
+        parse_quote!(|total| return total;),
+    ]);
+
+    for function in [crossing, staged] {
+        let error = expand(function).err().expect("the flow is rejected");
+        assert_eq!(error.to_string(), UNCONSUMED);
+    }
+}
+
+#[test]
+fn a_flow_without_a_return_does_not_lower() {
+    let function: ItemFn = parse_quote! {
+        fn measure(name: String) -> usize {
+            #[kaa::action("Measure the name.")]
+            let size = |name| name.len();
+        }
+    };
+
+    assert_eq!(
+        expand(function)
+            .err()
+            .expect("the flow is rejected")
+            .to_string(),
+        "this kaalang execution reaches the end of the flow without `return`"
+    );
+}
+
 #[test]
 fn emits_one_dispatcher_when_an_initial_transition_bypasses_a_join() {
     let function = fixture(
@@ -292,8 +402,9 @@ fn nested_partial_joins_emit_each_body_once_without_routing_values() {
 #[test]
 fn conditional_stage_histories_preserve_constructor_order_and_dispatcher_rust() {
     fn enumerate(local: &mut crate::Analysis) {
-        let (executions, _, merges, passes) =
-            crate::analyze::flow(&local.flow, true).expect("the reference analyzes");
+        let (executions, _, merges, passes, _) =
+            crate::analyze::flow(&local.flow, crate::analyze::Unconsumed::Reject)
+                .expect("the reference analyzes");
         local.execution_plan = crate::plan::flow(&local.flow, &executions, &merges, passes);
         local.executions = crate::Executions::enumerated(executions);
     }

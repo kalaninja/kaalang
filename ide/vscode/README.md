@@ -24,6 +24,10 @@ Add the crate with `cargo add kaalang`, mark a function `#[kaa]` as the
 then click **Show Diagram** above it or the diagram button in the editor's title
 bar. **kaalang: Show Source** in the diagram's title bar returns to the code.
 
+Completion and hover work inside a flow the macro accepts, or rejects only for
+an output nothing captures yet. So sketch a new flow's blocks and its `return`
+with `todo!()` bodies first, then fill them in.
+
 ## Requirements
 
 - The package depends on a kaalang release the extension supports. Code on

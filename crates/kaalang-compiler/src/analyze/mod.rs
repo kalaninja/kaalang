@@ -42,11 +42,37 @@ type FlowResult = (
     Vec<ConvergenceGroup>,
     Vec<WireMerge>,
     Passes,
+    Option<Error>,
 );
+
+/// What an analysis does with a producer no block consumes.
+#[derive(Clone, Copy)]
+pub(crate) enum Unconsumed {
+    /// Accepts it: preparation is first read before its stages say what they
+    /// capture.
+    Accept,
+    /// Fails with its error.
+    Reject,
+    /// Returns its error beside a whole result, and in place of any error
+    /// found after it.
+    Report,
+}
+
+impl Unconsumed {
+    /// The error to return beside the result, once `check` has looked for a
+    /// producer without a consumer.
+    pub(crate) fn check(self, check: impl FnOnce() -> Result<()>) -> Result<Option<Error>> {
+        match self {
+            Self::Accept => Ok(None),
+            Self::Reject => check().map(|()| None),
+            Self::Report => Ok(check().err()),
+        }
+    }
+}
 
 /// Enumerates executions in source order and derives canonical merges and groups.
 /// Validation order below determines diagnostic priority.
-pub(crate) fn flow(flow: &Flow, check_usage: bool) -> Result<FlowResult> {
+pub(crate) fn flow(flow: &Flow, unconsumed: Unconsumed) -> Result<FlowResult> {
     let walk = walk(flow);
     if let Some((_, error)) = walk.error {
         return Err(error);
@@ -62,7 +88,7 @@ pub(crate) fn flow(flow: &Flow, check_usage: bool) -> Result<FlowResult> {
         return Err(error);
     }
     reachable(flow, &executions)?;
-    if check_usage {
+    let reported = unconsumed.check(|| {
         captured(flow, |producer| {
             executions.iter().any(|execution| {
                 execution
@@ -70,23 +96,30 @@ pub(crate) fn flow(flow: &Flow, check_usage: bool) -> Result<FlowResult> {
                     .iter()
                     .any(|dependency| dependency.producer == producer)
             })
-        })?;
+        })
+    })?;
+    let rest = || -> Result<_> {
+        branch_outputs(flow, &executions, &merges)?;
+        let captures = executions
+            .iter()
+            .map(|execution| predecessors(flow, execution, &[]))
+            .collect::<Vec<_>>();
+        participation::flow(flow, &frames, &captures)?;
+        let merges = merge::flow(flow, &frames, merges, owners, &ancestry)?;
+        cycle::output_order(flow, &frames)?;
+        let precedence = executions
+            .iter()
+            .map(|execution| predecessors(flow, execution, &merges))
+            .collect::<Vec<_>>();
+        let convergence_groups = convergence::flow(flow, &frames, &precedence, &ancestry)?;
+        Ok((convergence_groups, merges, frames.into_passes()))
+    };
+    match rest() {
+        Ok((convergence_groups, merges, passes)) => {
+            Ok((executions, convergence_groups, merges, passes, reported))
+        }
+        Err(later) => Err(reported.unwrap_or(later)),
     }
-    branch_outputs(flow, &executions, &merges)?;
-    let captures = executions
-        .iter()
-        .map(|execution| predecessors(flow, execution, &[]))
-        .collect::<Vec<_>>();
-    participation::flow(flow, &frames, &captures)?;
-    let merges = merge::flow(flow, &frames, merges, owners, &ancestry)?;
-    cycle::output_order(flow, &frames)?;
-    let precedence = executions
-        .iter()
-        .map(|execution| predecessors(flow, execution, &merges))
-        .collect::<Vec<_>>();
-    let convergence_groups = convergence::flow(flow, &frames, &precedence, &ancestry)?;
-    let passes = frames.into_passes();
-    Ok((executions, convergence_groups, merges, passes))
 }
 
 /// Enumerates every finite execution summary of a flow in source order,

@@ -10,6 +10,7 @@ use kaalang_model::{Arrangement, SemanticModel};
 pub(crate) use kaalang_model::{BlockKind, ProducerId};
 use syn::{Error, ItemFn, Result};
 
+use self::analyze::Unconsumed;
 #[cfg(feature = "cfg")]
 pub use self::cfg_set::CfgSet;
 #[cfg(feature = "cfg")]
@@ -160,6 +161,15 @@ fn local_model(analysis: &Analysis, collapsed: &dyn Fn(&Block) -> bool) -> Resul
 /// Returns the first syntax, wire, execution, or convergence error at its
 /// source span.
 pub fn analyze(function: &ItemFn) -> Result<Analysis> {
+    analyze_unconsumed(function, Unconsumed::Reject).map(|(analysis, _)| analysis)
+}
+
+/// [`analyze()`], which does with a producer no block consumes what
+/// `unconsumed` says, and returns the error to report beside the analysis.
+pub(crate) fn analyze_unconsumed(
+    function: &ItemFn,
+    unconsumed: Unconsumed,
+) -> Result<(Analysis, Option<Error>)> {
     attribute::flow_attributes(&function.attrs)?;
     if let Some(asyncness) = &function.sig.asyncness {
         return Err(Error::new(
@@ -168,15 +178,19 @@ pub fn analyze(function: &ItemFn) -> Result<Analysis> {
         ));
     }
     if let Some(parsed) = parse::staged(function)? {
-        return stage::analyze(function, parsed);
+        return stage::analyze(function, parsed, unconsumed);
     }
     let mut flow = parse::flow(function)?;
     scope::resolve(&mut flow)?;
     resolve::flow(&flow)?;
-    analyze_local(function, flow, true)
+    analyze_local(function, flow, unconsumed)
 }
 
-fn analyze_local(function: &ItemFn, flow: Flow, check_usage: bool) -> Result<Analysis> {
+fn analyze_local(
+    function: &ItemFn,
+    flow: Flow,
+    unconsumed: Unconsumed,
+) -> Result<(Analysis, Option<Error>)> {
     let histories = if symbolic::worth_factoring(&flow) {
         Some(symbolic::histories(&flow)?)
     } else {
@@ -185,19 +199,31 @@ fn analyze_local(function: &ItemFn, flow: Flow, check_usage: bool) -> Result<Ana
     // Count the exact finite domain before choosing the comparison strategy.
     let histories =
         histories.filter(|histories| histories.exceeds(symbolic::ENUMERATED_HISTORY_LIMIT));
-    let (executions, convergence_groups, merges, execution_plan) = if let Some(histories) =
-        histories
-    {
-        let (mut executions, groups, merges) = symbolic::validate(&flow, check_usage, histories)?;
-        let plan = executions.plan(&flow, &merges);
-        (Executions::factored(executions), groups, merges, plan)
-    } else {
-        let (executions, groups, merges, passes) = analyze::flow(&flow, check_usage)?;
-        let plan = plan::flow(&flow, &executions, &merges, passes);
-        (Executions::enumerated(executions), groups, merges, plan)
-    };
+    let (executions, convergence_groups, merges, execution_plan, reported) =
+        if let Some(histories) = histories {
+            let (mut executions, groups, merges, reported) =
+                symbolic::validate(&flow, unconsumed, histories)?;
+            let plan = executions.plan(&flow, &merges);
+            (
+                Executions::factored(executions),
+                groups,
+                merges,
+                plan,
+                reported,
+            )
+        } else {
+            let (executions, groups, merges, passes, reported) = analyze::flow(&flow, unconsumed)?;
+            let plan = plan::flow(&flow, &executions, &merges, passes);
+            (
+                Executions::enumerated(executions),
+                groups,
+                merges,
+                plan,
+                reported,
+            )
+        };
 
-    Ok(Analysis {
+    let analysis = Analysis {
         name: function.sig.ident.clone(),
         parameters: function.sig.inputs.iter().cloned().collect(),
         return_type: function.sig.output.clone(),
@@ -208,7 +234,8 @@ fn analyze_local(function: &ItemFn, flow: Flow, check_usage: bool) -> Result<Ana
         merges,
         stages: Vec::new(),
         common_wires: Vec::new(),
-    })
+    };
+    Ok((analysis, reported))
 }
 
 /// Projects an analyzed flow onto its structural topology, drawing each cycle

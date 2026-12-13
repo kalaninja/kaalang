@@ -7,9 +7,10 @@ use std::{borrow::Cow, collections::HashMap};
 
 use proc_macro2::{Span, TokenStream};
 use quote::quote;
-use syn::{Attribute, FnArg, Ident, ItemFn, Result};
+use syn::{Attribute, Error, FnArg, Ident, ItemFn, Result};
 
 use crate::{
+    analyze::Unconsumed,
     configure::cfg_attributes,
     model::{Analysis, Flow},
     parse,
@@ -50,8 +51,9 @@ pub(crate) fn select(
 /// guards: a pattern a flow does not accept, a name a block produces, and a
 /// name no block captures. A flow that fails with every parameter is read again
 /// without all such names, and each name's error is the one the flow fails with
-/// when only that name returns.
-pub(crate) fn analyze(function: &ItemFn) -> Result<(Analysis, TokenStream)> {
+/// when only that name returns. Any other wire no block captures leaves the
+/// analysis whole: its error comes beside it, in place of the names' errors.
+pub(crate) fn analyze(function: &ItemFn) -> Result<(Analysis, TokenStream, Option<Error>)> {
     let guarded = |argument: &FnArg| {
         let guards = guards(argument);
         (!guards.is_empty() && parse::is_flow_input(argument))
@@ -71,15 +73,25 @@ pub(crate) fn analyze(function: &ItemFn) -> Result<(Analysis, TokenStream)> {
             matches!(guarded(argument), Some((_, Err(_))))
         }))
     };
-    let error = match crate::analyze(&read) {
-        Ok(analysis) => return Ok((analysis, errors)),
-        Err(error) => error,
+    let failed = match crate::analyze_unconsumed(&read, Unconsumed::Report) {
+        Ok((analysis, None)) => return Ok((analysis, errors, None)),
+        failed => failed,
     };
     // A body may name a parameter under `cfg` it does not capture, which
     // fails the parse with that parameter; the receiver stays for `self`.
-    let (produced, captured) = wires(&without(&read, |argument| {
-        matches!(argument, FnArg::Typed(_)) && guarded(argument).is_some()
-    }));
+    // Without a parameter under `cfg` there is no name to leave out.
+    let (produced, captured) = if read
+        .sig
+        .inputs
+        .iter()
+        .any(|argument| guarded(argument).is_some())
+    {
+        wires(&without(&read, |argument| {
+            matches!(argument, FnArg::Typed(_)) && guarded(argument).is_some()
+        }))
+    } else {
+        (Vec::new(), Vec::new())
+    };
     let left_out = |argument: &FnArg| match guarded(argument) {
         Some((_, Ok(name))) if produced.contains(&name) || !captured.contains(&name) => Some(name),
         _ => None,
@@ -91,10 +103,16 @@ pub(crate) fn analyze(function: &ItemFn) -> Result<(Analysis, TokenStream)> {
         }
     }
     if names.is_empty() {
-        return Err(error);
+        return failed.map(|(analysis, unconsumed)| (analysis, errors, unconsumed));
     }
     // Failing without them too, the flow's error is not theirs.
-    let analysis = crate::analyze(&without(&read, |argument| left_out(argument).is_some()))?;
+    let (analysis, unconsumed) = crate::analyze_unconsumed(
+        &without(&read, |argument| left_out(argument).is_some()),
+        Unconsumed::Report,
+    )?;
+    if unconsumed.is_some() {
+        return Ok((analysis, errors, unconsumed));
+    }
     for name in &names {
         let returned = without(&read, |argument| {
             left_out(argument).is_some_and(|other| other != *name)
@@ -111,7 +129,7 @@ pub(crate) fn analyze(function: &ItemFn) -> Result<(Analysis, TokenStream)> {
             }
         }
     }
-    Ok((analysis, errors))
+    Ok((analysis, errors, None))
 }
 
 fn without(function: &ItemFn, leaves: impl Fn(&FnArg) -> bool) -> ItemFn {
