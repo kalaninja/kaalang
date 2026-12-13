@@ -17,6 +17,8 @@
 - `cargo kaalang diagram` refuses a flow or type whose package uses a kaalang
   release it does not support, and names the `cargo install` command for one
   that does.
+- A skill that teaches an AI agent to write kaalang. See the
+  [README](README.md#ai-skills).
 
 ## [0.3.0] - 2026-11-12
 
