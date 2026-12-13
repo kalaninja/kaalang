@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { compileFunction } from "node:vm";
 import test from "node:test";
 
-const root = "file:///project/lib.rs";
-const alias = "file:///project/names.rs";
-const review = "file:///project/integration.rs";
-const other = "file:///project/other.rs";
+/** The URL of `file`, absolute on this platform. */
+const at = (file) => pathToFileURL(path.resolve(file)).href;
+const root = at("/project/lib.rs");
+const alias = at("/project/names.rs");
+const review = at("/project/integration.rs");
+const other = at("/project/other.rs");
 const author =
   '#[kaa] struct Review { #[kaa::refer(Author, "author")] id: u8 }';
 const focus = { uri: root, offset: 7 };
@@ -113,7 +116,7 @@ test("a reference search without a renaming use asks no definition", async () =>
   const loaded = await host(texts);
   const answer = await referring(loaded);
   assert.deepEqual(answer.files, []);
-  assert.deepEqual(answer.focus, { place: place("/project/lib.rs") });
+  assert.deepEqual(answer.focus, { place: place(new URL(root).pathname) });
   assert.equal(loaded.state.queries, 0);
 });
 
@@ -133,7 +136,7 @@ test("a renaming use brings in each file whose target's definition is the focus,
       text: author,
       cfg: `cfg of ${review}`,
       offsets: [author.indexOf("Author")],
-      place: place("/project/integration.rs"),
+      place: place(new URL(review).pathname),
     },
   ]);
   // A second search in the same source revision asks again only what had no answer.
@@ -174,7 +177,7 @@ test("a qualified path that casts the focus to a trait asks no definition", asyn
 });
 
 test("a file the module tree names goes by the path rust-analyzer knows", async () => {
-  const opened = "file:///opened/integration.rs";
+  const opened = at("/opened/integration.rs");
   const texts = new Map([
     [root, "struct Focus;"],
     [alias, "pub use crate::Focus as Author;"],
@@ -182,7 +185,7 @@ test("a file the module tree names goes by the path rust-analyzer knows", async 
     [opened, author],
   ]);
   const loaded = await host(texts, (file) =>
-    file.replace("/project/", "/opened/"),
+    file.replace(path.join("/project/"), path.join("/opened/")),
   );
   loaded.state.references = [root, alias];
   const { files } = await referring(loaded);

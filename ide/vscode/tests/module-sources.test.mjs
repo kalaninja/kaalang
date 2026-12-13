@@ -53,6 +53,8 @@ test("the module worker survives invalid Rust and restarts after a Wasm trap", a
 });
 
 test("a candidate resolves `..` through a directory symlink until a change forgets it", async (t) => {
+  if (process.platform === "win32")
+    return t.skip("Windows resolves `..` in a path before its symlinks");
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "kaalang-tree-host-"));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const file = (name) => path.join(root, name);

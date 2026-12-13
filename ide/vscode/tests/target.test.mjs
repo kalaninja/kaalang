@@ -240,7 +240,9 @@ test("a build directory named otherwise is known by the opened folder's path onc
 });
 
 test("a manifest outside the workspace folders is watched once, until the extension stops", async (t) => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "kaalang-outside-"));
+  const root = await realpath(
+    await mkdtemp(path.join(os.tmpdir(), "kaalang-outside-")),
+  );
   t.after(() => rm(root, { recursive: true, force: true }));
   const file = (...parts) => path.join(root, ...parts);
   await writeFile(
@@ -384,7 +386,9 @@ test("rust-analyzer is asked by the path its workspace folder was opened with", 
 });
 
 test("a file several targets include stands where rust-analyzer reads it", async (t) => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "kaalang-root-owner-"));
+  const root = await realpath(
+    await mkdtemp(path.join(os.tmpdir(), "kaalang-root-owner-")),
+  );
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(path.join(root, "src"));
   await writeFile(
