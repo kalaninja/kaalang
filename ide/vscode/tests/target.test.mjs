@@ -267,8 +267,8 @@ test("a manifest outside the workspace folders is watched once, until the extens
       fsPath.startsWith(file("app") + path.sep) ? folder : undefined,
     getConfiguration: () => ({ get: () => undefined }),
     createFileSystemWatcher({ base, pattern }) {
-      assert.equal(pattern, "Cargo.{toml,lock}");
       const watch = {
+        pattern,
         onDidCreate() {},
         onDidChange: (handle) => (watch.change = handle),
         onDidDelete() {},
@@ -286,7 +286,14 @@ test("a manifest outside the workspace folders is watched once, until the extens
   let changes = 0;
   const watches = host.watchOutsideManifests(() => ++changes);
   await host.located(uri(file("app/src/lib.rs")), () => {});
-  assert.deepEqual([...watched.keys()].sort(), [root, file("billing")]);
+  // A member is watched as rust-analyzer watches it; the virtual root is not one.
+  assert.deepEqual(
+    [...watched].map(([base, { pattern }]) => [base, pattern]).sort(),
+    [
+      [root, "Cargo.{toml,lock}"],
+      [file("billing"), "**/Cargo.{lock,toml}"],
+    ],
+  );
   const first = watched.get(root);
   first.change();
   assert.equal(changes, 1);
@@ -297,6 +304,44 @@ test("a manifest outside the workspace folders is watched once, until the extens
   assert.equal(watched.size, 2);
   watches.dispose();
   assert.equal(watched.size, 0);
+});
+
+test("a manifest inside a workspace folder opened through a symlink gets no watch of its own", async (t) => {
+  const root = await realpath(
+    await mkdtemp(path.join(os.tmpdir(), "kaalang-linked-")),
+  );
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const [real, link] = [path.join(root, "real"), path.join(root, "link")];
+  await mkdir(path.join(real, "src"), { recursive: true });
+  await writeFile(path.join(real, "src/lib.rs"), "");
+  await writeFile(
+    path.join(real, "Cargo.toml"),
+    '[package]\nname = "app"\nversion = "0.1.0"\nedition = "2024"\n',
+  );
+  // A junction needs no permission on Windows; elsewhere this is a plain symlink.
+  await symlink(real, link, "junction");
+  const folder = { uri: uri(link) };
+  const watched = [];
+  const workspace = {
+    isTrusted: true,
+    workspaceFolders: [folder],
+    getWorkspaceFolder: ({ fsPath }) =>
+      fsPath.startsWith(link + path.sep) ? folder : undefined,
+    getConfiguration: () => ({ get: () => undefined }),
+    createFileSystemWatcher(pattern) {
+      watched.push(pattern);
+      return { onDidCreate() {}, onDidChange() {}, onDidDelete() {} };
+    },
+  };
+  const host = await targetHost(
+    workspace,
+    () => status({ name: "app", package: "app", cfg: [] }),
+    roots,
+  );
+  host.watchOutsideManifests(() => {});
+  // Cargo names the real manifest, which the folder holds under its opened path.
+  await host.located(uri(path.join(link, "src/lib.rs")), () => {});
+  assert.deepEqual(watched, []);
 });
 
 test("the kaalang version comes from the workspace's lockfile, not a member's own", async (t) => {

@@ -104,22 +104,27 @@ function watchManifests(metadata: Metadata): void {
   const changed = manifestChanged;
   if (!changed) return;
   const members = new Set(metadata.workspace_members);
-  const manifests = [
-    path.join(metadata.workspace_root, "Cargo.toml"),
-    ...metadata.packages
+  // A member is watched as rust-analyzer has VS Code watch it, so it holds no directory rust-analyzer does not.
+  const manifests = new Map(
+    metadata.packages
       .filter(({ id }) => members.has(id))
-      .map(({ manifest_path }) => manifest_path),
-  ];
-  for (const manifest of manifests) {
+      .map(({ manifest_path }) => [manifest_path, "**/Cargo.{lock,toml}"]),
+  );
+  // rust-analyzer leaves out the root of a virtual workspace, which holds the lockfile.
+  const root = path.join(metadata.workspace_root, "Cargo.toml");
+  if (!manifests.has(root)) manifests.set(root, "Cargo.{toml,lock}");
+  for (const [manifest, pattern] of manifests) {
     if (
       outside.has(manifest) ||
-      vscode.workspace.getWorkspaceFolder(vscode.Uri.file(manifest))
+      vscode.workspace.getWorkspaceFolder(
+        vscode.Uri.file(analyzedPath(manifest)),
+      )
     )
       continue;
     const watch = vscode.workspace.createFileSystemWatcher(
       new vscode.RelativePattern(
         vscode.Uri.file(path.dirname(manifest)),
-        "Cargo.{toml,lock}",
+        pattern,
       ),
     );
     watch.onDidCreate(changed);

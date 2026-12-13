@@ -26,6 +26,8 @@ export interface CargoTarget {
   kind: string[];
   name: string;
   root: string;
+  /** Its package's manifest, whose directory rust-analyzer has VS Code watch. */
+  manifest: string;
 }
 
 /**
@@ -42,6 +44,7 @@ export function workspaceTargets(metadata: Metadata): CargoTarget[] {
         kind: target.kind,
         name: target.name,
         root: target.src_path,
+        manifest: pkg.manifest_path,
       })),
     );
 }
