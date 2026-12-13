@@ -2,4 +2,4 @@
 # Gradle, which downloads RustRover itself.
 [tools]
 java = "temurin-25.0.5.1+2.0.LTS"
-gradle = "9.9.2"
+gradle = "9.9.4"

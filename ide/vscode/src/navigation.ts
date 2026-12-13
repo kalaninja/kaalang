@@ -75,9 +75,11 @@ export async function navigate(
     ];
   } else {
     let found = await vscode.commands
-      .executeCommand<
-        (vscode.Location | vscode.LocationLink)[] | undefined
-      >(PROVIDERS[request.type], document.uri, document.positionAt(request.offset))
+      .executeCommand<(vscode.Location | vscode.LocationLink)[] | undefined>(
+        PROVIDERS[request.type],
+        document.uri,
+        document.positionAt(request.offset),
+      )
       .then(
         (found) => found ?? [],
         () => [],

@@ -117,8 +117,7 @@ export function editorTree(roots: CargoRoot[]): Promise<Graph> | undefined {
 }
 
 let watches:
-  | ReturnType<typeof import("./module-watches").moduleWatches>
-  | undefined;
+  ReturnType<typeof import("./module-watches").moduleWatches> | undefined;
 
 /** Tie extra file watches to the lifetime of the extension. */
 export function watchModuleSources(

@@ -92,9 +92,11 @@ export async function referringFiles(
   const [focus, references] = await Promise.all([
     located(document.uri, log, offset),
     vscode.commands
-      .executeCommand<
-        vscode.Location[] | undefined
-      >("vscode.executeReferenceProvider", document.uri, name)
+      .executeCommand<vscode.Location[] | undefined>(
+        "vscode.executeReferenceProvider",
+        document.uri,
+        name,
+      )
       .then(
         (found) => found ?? [],
         () => [],

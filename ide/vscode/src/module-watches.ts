@@ -40,7 +40,7 @@ export function moduleWatches(changed: (file: string) => void) {
     }
     const directories = new Set<string>();
     for (const file of files)
-      for (let dir = path.dirname(file); !directories.has(dir); ) {
+      for (let dir = path.dirname(file); !directories.has(dir);) {
         directories.add(dir);
         dir = path.dirname(dir);
       }

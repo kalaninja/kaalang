@@ -19,7 +19,7 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        rustRover("2026.3.1.1")
+        rustRover("2026.3.2")
         bundledPlugins("com.jetbrains.rust", "com.intellij.modules.jcef")
         bundledModules(
             "intellij.rustrover.common",
