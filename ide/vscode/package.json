@@ -19,7 +19,7 @@
     "LICENSE-APACHE"
   ],
   "engines": {
-    "vscode": "^1.150.0"
+    "vscode": "^1.144.0"
   },
   "categories": [
     "Programming Languages",
@@ -80,7 +80,7 @@
   },
   "devDependencies": {
     "@types/node": "24.19.5",
-    "@types/vscode": "1.150.0",
+    "@types/vscode": "1.144.0",
     "typescript": "7.0.2"
   }
 }

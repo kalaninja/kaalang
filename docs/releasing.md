@@ -15,6 +15,10 @@ The crates' version also names its branch, `release/<major.minor>.x`, in the
 skill's link and install command in `README.md` and in
 `skills/kaalang/SKILL.md`.
 
+A VS Code release also sets the extension's `engines.vscode` to the newest
+rust-analyzer's, and `@types/vscode` to the version it names, so that it
+installs wherever rust-analyzer does.
+
 A release's commit turns its changelogs' `## [Unreleased]` into the version and
 its date, with the compare links at the end. A plugin draws the kaalang release
 its bindings were built for, the workspace version.
