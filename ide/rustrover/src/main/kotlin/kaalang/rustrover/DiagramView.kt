@@ -104,7 +104,8 @@ fun psiFile(project: Project, file: VirtualFile): PsiFile? =
  */
 class DiagramView(private val project: Project, parent: Disposable, file: DiagramFile) :
     Disposable {
-    private val browser = JBCefBrowser()
+    private val browser =
+        JBCefBrowser().apply { setProperty(JBCefBrowserBase.Properties.NO_CONTEXT_MENU, true) }
     private val query = JBCefJSQuery.create(browser as JBCefBrowserBase)
     private val modules = Modules(::post)
     private var ready = false
