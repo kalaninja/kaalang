@@ -8,7 +8,7 @@ use kaalang_model::SourceType;
 use kaalang_render::CardPath;
 use kaalang_svg::{TypeCard, TypeOptions};
 use kaalang_workspace::names::{Resolution, Resolver, TypeRef};
-use syn::spanned::Spanned;
+use syn::{ext::IdentExt, spanned::Spanned};
 
 use crate::workspace::{self, Crate, listed, order, warn};
 
@@ -221,15 +221,14 @@ fn focus(
             crates[root].label()
         )
     })?;
-    let one_declaration = |types: &[(TypeRef, usize)]| {
-        types
-            .iter()
-            .all(|(_, declaration)| *declaration == types[0].1)
-    };
     match found.as_slice() {
         [] => {
             let message = SourceError::TypeNotFound(path.to_owned()).to_string();
-            Err(workspace::with_skipped(message, skipped))
+            let named = named_types(crates, resolver, path, &searched);
+            Err(workspace::with_skipped(
+                workspace::with_named(message, &named),
+                skipped,
+            ))
         }
         [(first, _), ..] if one_declaration(&found) => Ok(*first),
         _ => {
@@ -256,6 +255,46 @@ fn focus(
             ))
         }
     }
+}
+
+/// The paths that name one type declaration named like the last segment of
+/// `path` from the crate roots of `searched`, as `shop::Basket` for `Basket`,
+/// or else named closest to it.
+fn named_types(
+    crates: &[Crate],
+    resolver: &Resolver,
+    path: &str,
+    searched: &[usize],
+) -> BTreeSet<String> {
+    let last = |path: &str| {
+        syn::parse_str::<syn::Path>(path)
+            .ok()
+            .and_then(|path| path.segments.last().map(|last| last.ident.unraw()))
+    };
+    let Some(name) = last(path).map(|name| name.to_string()) else {
+        return BTreeSet::new();
+    };
+    let candidates = searched
+        .iter()
+        .flat_map(|&root| &crates[root].types)
+        .filter_map(|entry| {
+            let edits = workspace::edits(&name, &last(&entry.path)?.to_string())?;
+            Some((entry.path.clone(), edits))
+        })
+        .collect();
+    workspace::closest(candidates, |candidate| {
+        resolver
+            .select_types(candidate, searched)
+            .is_ok_and(|found| !found.is_empty() && one_declaration(&found))
+    })
+}
+
+/// Whether the types found for one path share one declaration, which a file
+/// that several crates include declares in each.
+fn one_declaration(types: &[(TypeRef, usize)]) -> bool {
+    types
+        .iter()
+        .all(|(_, declaration)| *declaration == types[0].1)
 }
 
 /// The focus's header and each incoming card's, by RFC 0010.

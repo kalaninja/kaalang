@@ -3,21 +3,24 @@
 //! declarations in source order.
 
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     env,
     fmt::Write as _,
     fs, io,
     ops::Deref,
     path::{Path, PathBuf},
     process::Command,
+    rc::Rc,
 };
 
 use cargo_metadata::{CargoOpt, DependencyKind, MetadataCommand, Target, semver::Version};
+use kaalang_compiler::Owner;
 use kaalang_workspace::{
     Files, crate_name,
-    names::{Crate as CompiledCrate, FlowPath, FoundFlow, ModuleTree, Resolver},
+    names::{Crate as CompiledCrate, FlowPath, FoundFlow, ModuleTree, Resolution, Resolver},
     target_group,
 };
+use syn::ext::IdentExt;
 
 use crate::config::Config;
 
@@ -409,7 +412,8 @@ pub(super) fn find<'a>(
     );
     let Some(found) = matches.pop() else {
         let message = format!("`#[kaa]` function `{path}` was not found");
-        return Err(with_skipped(message, &skipped));
+        let named = named_flows(crates, &resolver, path, &roots);
+        return Err(with_skipped(with_named(message, &named), &skipped));
     };
     if let Some(unsupported) = &crates[found.crate_index].unsupported {
         return Err(unsupported.clone());
@@ -423,6 +427,179 @@ pub(super) fn find<'a>(
         position: found.position,
         cfg: &crates[found.crate_index].cfg,
     })
+}
+
+/// The paths that select one flow named like the last segment of `path` from
+/// the crate roots of `roots`, as `checkout::route` for `route`, or else
+/// named closest to it, as `route` for `rute`.
+fn named_flows(
+    crates: &[Crate],
+    resolver: &Resolver,
+    path: &str,
+    roots: &[(usize, Vec<usize>)],
+) -> BTreeSet<String> {
+    let name = match FlowPath::parse(path) {
+        Some(FlowPath::Plain(path)) => path.segments.last().map(|last| last.ident.unraw()),
+        Some(FlowPath::Qualified { name, .. }) => Some(name.unraw()),
+        None => None,
+    };
+    let Some(name) = name.map(|name| name.to_string()) else {
+        return BTreeSet::new();
+    };
+    let mut candidates = BTreeMap::new();
+    for &(root, _) in roots {
+        let modules = &crates[root].modules;
+        for module in modules.iter().filter(|module| module.in_file.is_empty()) {
+            let declarations = kaalang_compiler::declarations(&module.file.items);
+            for flow in &declarations.flows {
+                let method = &flow.function.sig.ident;
+                let Some(edits) = edits(&name, &method.unraw().to_string()) else {
+                    continue;
+                };
+                let in_file = format!("{}{}{}", module.path, flow.module, flow.path);
+                let candidate = match flow.owner {
+                    // A free function's path in its file names its inline modules.
+                    Owner::Module => format!("{}{}", module.path, flow.path),
+                    Owner::Trait(_) => in_file,
+                    // A method is named through its type, from where the type
+                    // is declared, as a trait's method is when no other trait
+                    // has one.
+                    Owner::Impl(index) => {
+                        let block = &declarations.impls[index];
+                        let at = modules.iter().position(|inside| {
+                            Rc::ptr_eq(&inside.file, &module.file) && inside.in_file == block.module
+                        });
+                        let prefix = format!("{}{}", module.path, flow.module);
+                        at.zip(type_path(&block.self_ty))
+                            .and_then(|(at, self_ty)| {
+                                type_from_root(crates, resolver, root, at, &self_ty, &prefix)
+                            })
+                            .map_or(in_file, |ty| format!("{ty}::{method}"))
+                    }
+                };
+                candidates.insert(candidate, edits);
+            }
+        }
+    }
+    closest(candidates, |candidate| {
+        FlowPath::parse(candidate).is_some_and(|candidate| {
+            resolver
+                .select_flows(&candidate, roots)
+                .is_ok_and(|found| found.len() == 1)
+        })
+    })
+}
+
+/// The path from the crate root of `root` to the type an impl names as
+/// `self_ty` in module `at`, whose path is `prefix`: where the type is
+/// declared, after the name the root gives its library. Through a library the
+/// root does not name, as a re-export reaches it, the path is the one the impl
+/// writes, when that starts at a crate the root names or the impl stands at
+/// the crate root.
+fn type_from_root(
+    crates: &[Crate],
+    resolver: &Resolver,
+    root: usize,
+    at: usize,
+    self_ty: &syn::Path,
+    prefix: &str,
+) -> Option<String> {
+    let Resolution::Type(ty) = resolver.resolve(root, at, self_ty) else {
+        return None;
+    };
+    let declared = &crates[ty.crate_index].types[ty.id].path;
+    if ty.crate_index == root {
+        return Some(declared.clone());
+    }
+    if let Some(library) = extern_name(crates, root, ty.crate_index) {
+        return Some(format!("{library}::{declared}"));
+    }
+    let segments: Vec<String> = self_ty
+        .segments
+        .iter()
+        .map(|segment| segment.ident.to_string())
+        .collect();
+    let from_crate = segments.first().is_some_and(|first| {
+        (0..crates.len()).any(|library| {
+            crates[library].library && extern_name(crates, root, library) == Some(first.as_str())
+        })
+    });
+    (from_crate || prefix.is_empty()).then(|| segments.join("::"))
+}
+
+/// The name the crate at `root` gives the library at `library`: its
+/// dependency's name for it, or the library's own in the same package.
+fn extern_name(crates: &[Crate], root: usize, library: usize) -> Option<&str> {
+    let (root, library) = (&crates[root], &crates[library]);
+    if root.package_id == library.package_id {
+        return Some(&library.name);
+    }
+    root.dependencies
+        .iter()
+        .find(|(_, package)| *package == library.package_id)
+        .map(|(name, _)| name.as_str())
+}
+
+/// How many single-character edits turn `name` into `wanted`, when they are
+/// few enough to suggest it: at most a third of `wanted`, as rustc suggests a
+/// similar name.
+pub(super) fn edits(wanted: &str, name: &str) -> Option<usize> {
+    let name: Vec<char> = name.chars().collect();
+    // The distances from a prefix of `wanted` to each prefix of `name`.
+    let mut row: Vec<usize> = (0..=name.len()).collect();
+    for (taken, wanted) in wanted.chars().enumerate() {
+        let mut diagonal = row[0];
+        row[0] = taken + 1;
+        for (at, letter) in name.iter().enumerate() {
+            let next = (row[at + 1] + 1)
+                .min(row[at] + 1)
+                .min(diagonal + usize::from(wanted != *letter));
+            diagonal = row[at + 1];
+            row[at + 1] = next;
+        }
+    }
+    let edits = row[name.len()];
+    (edits <= wanted.chars().count().max(3) / 3).then_some(edits)
+}
+
+/// The candidates with the fewest edits that `accepted` keeps: a closer name
+/// it rejects hides farther ones, which would name another item.
+pub(super) fn closest(
+    candidates: BTreeMap<String, usize>,
+    accepted: impl Fn(&str) -> bool,
+) -> BTreeSet<String> {
+    let fewest = candidates.values().min().copied();
+    candidates
+        .into_iter()
+        .filter(|(candidate, edits)| Some(*edits) == fewest && accepted(candidate))
+        .map(|(candidate, _)| candidate)
+        .collect()
+}
+
+/// A type written as a path, without its generic arguments: `review::Report`
+/// for `review::Report<T>`.
+fn type_path(ty: &syn::Type) -> Option<syn::Path> {
+    let syn::Type::Path(syn::TypePath {
+        qself: None, path, ..
+    }) = ty
+    else {
+        return None;
+    };
+    let mut path = path.clone();
+    for segment in &mut path.segments {
+        segment.arguments = syn::PathArguments::None;
+    }
+    Some(path)
+}
+
+/// `message`, followed by the paths in `named` that name an item of the same
+/// name, when there are any.
+pub(super) fn with_named(message: String, named: &BTreeSet<String>) -> String {
+    match named.iter().collect::<Vec<_>>().as_slice() {
+        [] => message,
+        [one] => format!("{message}\ndid you mean `{one}`?"),
+        _ => listed(format!("{message}\ndid you mean one of these?"), named),
+    }
 }
 
 /// Lists where each match of a path is, after its crate, with a hint to `-p`

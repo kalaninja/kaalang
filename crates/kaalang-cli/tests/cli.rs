@@ -2386,6 +2386,283 @@ fn a_card_that_cannot_be_drawn_is_named_with_its_own_file() {
 }
 
 #[test]
+fn a_missing_flow_path_lists_the_paths_of_the_flows_with_its_name() {
+    let directory = package(
+        "cli-flow-named",
+        &format!("mod checkout;\nmod billing {{\n{SOURCE}}}\n"),
+    );
+    write(&directory, "src/checkout.rs", SOURCE);
+    let failed = run(&directory, "diagram --flow route");
+    assert!(!failed.status.success());
+    let stderr = String::from_utf8_lossy(&failed.stderr);
+    assert!(
+        stderr.contains(
+            "`#[kaa]` function `route` was not found\ndid you mean one of these?\n  billing::route\n  checkout::route\n"
+        ),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn a_missing_method_path_suggests_the_path_through_its_module() {
+    let directory = package(
+        "cli-method-named",
+        &format!(
+            "mod review {{\n    pub struct Report;\n    impl Report {{\n{}    }}\n}}\n",
+            method("approve", "&self", "Approve.")
+        ),
+    );
+    let failed = run(&directory, "diagram --flow Report::approve");
+    assert!(!failed.status.success());
+    let stderr = String::from_utf8_lossy(&failed.stderr);
+    assert!(
+        stderr.contains("did you mean `review::Report::approve`?\n"),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn a_missing_trait_method_path_suggests_the_path_through_its_type() {
+    let directory = package(
+        "cli-trait-method-named",
+        &format!(
+            "mod review {{\n    pub struct Report<T>(T);\n    pub trait Approve {{\n        fn approve(&self) -> u8;\n    }}\n    impl<T> Approve for Report<T> {{\n{}    }}\n}}\n",
+            method("approve", "&self", "Approve.")
+        ),
+    );
+    let failed = run(&directory, "diagram --flow approve");
+    assert!(!failed.status.success());
+    let stderr = String::from_utf8_lossy(&failed.stderr);
+    assert!(
+        stderr.contains("did you mean `review::Report::approve`?\n"),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn a_missing_method_path_suggests_the_path_its_type_is_declared_at() {
+    let directory = package(
+        "cli-method-declared-named",
+        &format!(
+            "mod model {{\n    pub struct Report;\n}}\nmod logic {{\n    impl super::model::Report {{\n{}    }}\n}}\n",
+            method("approve", "&self", "Approve.")
+        ),
+    );
+    let failed = run(&directory, "diagram --flow approve");
+    assert!(!failed.status.success());
+    let stderr = String::from_utf8_lossy(&failed.stderr);
+    assert!(
+        stderr.contains("did you mean `model::Report::approve`?\n"),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn a_missing_method_path_suggests_the_path_through_its_types_library() {
+    let directory = package(
+        "cli-bin-impl-named",
+        "pub mod model {\n    pub struct Report;\n}\n",
+    );
+    write(
+        &directory,
+        "src/main.rs",
+        &format!(
+            "use cli_bin_impl_named::model::Report;\n\ntrait Approve {{\n    fn approve(&self) -> u8;\n}}\n\nimpl Approve for Report {{\n{}}}\n\nfn main() {{}}\n",
+            method("approve", "&self", "Approve.")
+        ),
+    );
+    let failed = run(&directory, "diagram --flow approve");
+    assert!(!failed.status.success());
+    let stderr = String::from_utf8_lossy(&failed.stderr);
+    assert!(
+        stderr.contains("did you mean `cli_bin_impl_named::model::Report::approve`?\n"),
+        "{stderr}"
+    );
+}
+
+/// A fresh workspace named for one test, where `app` depends on `shop`, which
+/// re-exports the `Report` of `base`, and `main` is the binary root of `app`.
+fn re_exported(name: &str, main: &str) -> PathBuf {
+    let directory = workspace(
+        name,
+        &[
+            ("base", "pub mod model {\n    pub struct Report;\n}\n"),
+            ("shop", "pub use base::model::Report;\n"),
+            ("app", ""),
+        ],
+    );
+    let depends = |member: &str, dependency: &str| {
+        write(
+            &directory,
+            &format!("{member}/Cargo.toml"),
+            &format!(
+                "{}\n[dependencies]\n{dependency} = {{ path = \"../{dependency}\" }}\n",
+                manifest(member)
+            ),
+        );
+    };
+    depends("shop", "base");
+    depends("app", "shop");
+    write(&directory, "app/src/main.rs", main);
+    directory
+}
+
+#[test]
+fn a_missing_method_path_suggests_the_type_as_its_impl_writes_it_through_a_re_export() {
+    let directory = re_exported(
+        "cli-re-exported-impl-named",
+        &format!(
+            "trait Approve {{\n    fn approve(&self) -> u8;\n}}\n\nimpl Approve for shop::Report {{\n{}}}\n\nfn main() {{}}\n",
+            method("approve", "&self", "Approve.")
+        ),
+    );
+    let failed = run(&directory, "diagram --flow approve");
+    assert!(!failed.status.success());
+    let stderr = String::from_utf8_lossy(&failed.stderr);
+    assert!(
+        stderr.contains("did you mean `shop::Report::approve`?\n"),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn a_missing_method_path_suggests_a_re_exported_type_from_its_crate_in_a_module() {
+    let directory = re_exported(
+        "cli-re-exported-module-impl-named",
+        &format!(
+            "trait Approve {{\n    fn approve(&self) -> u8;\n}}\n\nmod glue {{\n    impl super::Approve for shop::Report {{\n{}    }}\n}}\n\nfn main() {{}}\n",
+            method("approve", "&self", "Approve.")
+        ),
+    );
+    let failed = run(&directory, "diagram --flow approve");
+    assert!(!failed.status.success());
+    let stderr = String::from_utf8_lossy(&failed.stderr);
+    assert!(
+        stderr.contains("did you mean `shop::Report::approve`?\n"),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn a_missing_flow_path_suggests_no_similar_name_when_the_exact_one_has_no_path() {
+    let block = |ty: &str| {
+        format!(
+            "    impl Pair<{ty}> {{\n{}    }}\n",
+            method("approve", "&self", "Approve.")
+        )
+    };
+    let directory = package(
+        "cli-flow-exact-without-path",
+        &format!(
+            "mod pair {{\n    pub struct Pair<A>(A);\n{}{}}}\n{}",
+            block("u8"),
+            block("u16"),
+            method("approved", "value: u8", "Approve.").replace("|value| 1", "|value| value")
+        ),
+    );
+    let failed = run(&directory, "diagram --flow approve");
+    assert!(!failed.status.success());
+    let stderr = String::from_utf8_lossy(&failed.stderr);
+    assert!(stderr.contains("`approve` was not found"), "{stderr}");
+    assert!(!stderr.contains("did you mean"), "{stderr}");
+}
+
+#[test]
+fn a_missing_flow_path_suggests_a_flow_with_a_similar_name() {
+    let directory = package("cli-flow-similar", SOURCE);
+    let failed = run(&directory, "diagram --flow rute");
+    assert!(!failed.status.success());
+    let stderr = String::from_utf8_lossy(&failed.stderr);
+    assert!(stderr.contains("did you mean `route`?\n"), "{stderr}");
+}
+
+#[test]
+fn a_missing_flow_path_suggests_the_exact_name_over_a_similar_one() {
+    let directory = package(
+        "cli-flow-exact",
+        &format!(
+            "mod checkout {{\n{SOURCE}}}\nmod billing {{\n{}}}\n",
+            SOURCE.replace("route", "routes")
+        ),
+    );
+    let failed = run(&directory, "diagram --flow route");
+    assert!(!failed.status.success());
+    let stderr = String::from_utf8_lossy(&failed.stderr);
+    assert!(
+        stderr.contains("did you mean `checkout::route`?\n"),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn a_missing_type_path_suggests_a_type_with_a_similar_name() {
+    let directory = package(
+        "cli-type-similar",
+        "mod shop {\n    pub struct Basket;\n}\n",
+    );
+    let failed = run(&directory, "diagram --type Baskte");
+    assert!(!failed.status.success());
+    let stderr = String::from_utf8_lossy(&failed.stderr);
+    assert!(
+        stderr.contains("did you mean `shop::Basket`?\n"),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn a_missing_flow_path_suggests_no_path_that_selects_two_flows() {
+    let block = |ty: &str| {
+        format!(
+            "    impl Pair<{ty}> {{\n{}    }}\n",
+            method("approve", "&self", "Approve.")
+        )
+    };
+    let directory = package(
+        "cli-flow-named-twice",
+        &format!(
+            "mod pair {{\n    pub struct Pair<A>(A);\n{}{}}}\n",
+            block("u8"),
+            block("u16")
+        ),
+    );
+    let failed = run(&directory, "diagram --flow approve");
+    assert!(!failed.status.success());
+    let stderr = String::from_utf8_lossy(&failed.stderr);
+    assert!(stderr.contains("`approve` was not found"), "{stderr}");
+    assert!(!stderr.contains("did you mean"), "{stderr}");
+}
+
+#[test]
+fn a_missing_type_path_suggests_no_path_that_names_two_types() {
+    let directory = package(
+        "cli-type-named-twice",
+        "mod shop {\n    pub struct Basket;\n}\n",
+    );
+    write(
+        &directory,
+        "src/main.rs",
+        "mod shop {\n    pub struct Basket;\n}\n",
+    );
+    let failed = run(&directory, "diagram --type Basket");
+    assert!(!failed.status.success());
+    let stderr = String::from_utf8_lossy(&failed.stderr);
+    assert!(stderr.contains("type `Basket` was not found"), "{stderr}");
+    assert!(!stderr.contains("did you mean"), "{stderr}");
+}
+
+#[test]
+fn a_missing_type_path_suggests_the_path_of_the_type_with_its_name() {
+    let directory = package("cli-type-named", "mod shop {\n    pub struct Basket;\n}\n");
+    let failed = run(&directory, "diagram --type Basket");
+    assert!(!failed.status.success());
+    let stderr = String::from_utf8_lossy(&failed.stderr);
+    assert!(
+        stderr.contains("type `Basket` was not found\ndid you mean `shop::Basket`?\n"),
+        "{stderr}"
+    );
+}
+
+#[test]
 fn the_type_option_does_not_find_a_flow() {
     let directory = package("cli-type-flow", SOURCE);
     let failed = run(&directory, "diagram --type route");
