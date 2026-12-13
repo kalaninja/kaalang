@@ -84,8 +84,9 @@ labels along those paths.
 
 The `#[kaa]` macro translates the capture notation into ordinary Rust bindings
 and control flow. Blocks execute in source order along the selected path. Rust
-checks types, ownership, borrowing, and lifetimes. kaalang checks that the flow
-admits a diagram under its visual rules before compiling it.
+checks types, ownership, borrowing, and lifetimes. The macro also checks, during
+`cargo check` and `cargo build`, that the flow admits a diagram under its visual
+rules: a flow that cannot be drawn does not compile.
 
 ## Flows
 
