@@ -11,7 +11,7 @@ use crate::{datatype, output, workspace};
 #[command(group(ArgGroup::new("item").required(true).args(["flow", "type"])))]
 pub(super) struct Diagram {
     /// Package to take the flow or type from
-    #[arg(short)]
+    #[arg(short, long)]
     package: Option<String>,
     /// Rust path of the flow from its crate root
     #[arg(long, value_parser = NonEmptyStringValueParser::new())]

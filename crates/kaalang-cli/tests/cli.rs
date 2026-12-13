@@ -1020,9 +1020,12 @@ fn a_path_in_two_packages_fails_listing_both() {
 #[test]
 fn the_package_option_selects_one_of_two_packages() {
     let directory = two_packages("cli-package-option");
-    let rendered = run(&directory, "diagram -p second --flow route");
-    assert!(rendered.status.success(), "{:?}", rendered.stderr);
-    assert!(directory.join("route.svg").is_file());
+    for option in ["-p", "--package"] {
+        let _ = fs::remove_file(directory.join("route.svg"));
+        let rendered = run(&directory, &format!("diagram {option} second --flow route"));
+        assert!(rendered.status.success(), "{option}: {:?}", rendered.stderr);
+        assert!(directory.join("route.svg").is_file(), "{option}");
+    }
 }
 
 #[test]
@@ -1560,6 +1563,7 @@ fn features_follow_the_cargo_feature_options() {
     for (options, audited, extra) in [
         ("", true, false),
         ("--features extra", true, true),
+        ("-F extra", true, true),
         ("--no-default-features --features extra", false, true),
         ("--all-features", true, true),
     ] {

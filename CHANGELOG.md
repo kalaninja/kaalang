@@ -12,6 +12,8 @@
 - `cargo kaalang diagram --scale` multiplies the SVG's displayed size.
 - `cargo kaalang diagram` takes its default target and the rustc flags from
   cargo's configuration, as cargo does.
+- `cargo kaalang diagram` takes `--package` beside `-p`, and `-F` beside
+  `--features`, as cargo does.
 
 ## [0.3.0] - 2026-11-12
 

@@ -37,7 +37,7 @@ pub(super) struct TargetOptions {
     #[arg(long)]
     pub(super) target: Option<String>,
     /// Features to enable, as cargo takes them
-    #[arg(long)]
+    #[arg(short = 'F', long)]
     pub(super) features: Vec<String>,
     /// Enable every feature
     #[arg(long)]
