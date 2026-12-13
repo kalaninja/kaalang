@@ -64,6 +64,20 @@
       }
     ],
     "menus": {
+      "commandPalette": [
+        {
+          "command": "kaalang.showDiagram",
+          "when": "editorLangId == rust"
+        },
+        {
+          "command": "kaalang.showDiagramToSide",
+          "when": "editorLangId == rust"
+        },
+        {
+          "command": "kaalang.showSource",
+          "when": "activeWebviewPanelId == 'kaalang.diagram'"
+        }
+      ],
       "editor/title": [
         {
           "command": "kaalang.showDiagramToSide",
