@@ -99,7 +99,7 @@ fail the checks below or run slower:
   `crates/kaalang-model/src/source.rs`, check the cases of
   `ide/sample/README.md` in every supported IDE: `just ide vscode-open`, then
   **Show Diagram to the Side** in the editor title; `just ide rustrover-open`,
-  then **Show Diagram** in the editor's tab bar.
+  then **Show kaalang Diagram** in the editor's tab bar.
 - After a change under `ide/rustrover/`, run `just ide rustrover-test`, which
   the baseline leaves out.
 

@@ -22,10 +22,10 @@
       features.</li>
     </ul>
     <p>The gutter icon beside each <code>#[kaa]</code> flow and type, or
-    <b>Show Diagram</b> in the editor's context menu and tab toolbar, opens the
-    diagram. The package must depend on a kaalang release the plugin supports;
-    code on another release gets a message in place of its diagram that names the
-    supported one.</p>
+    <b>Show kaalang Diagram</b> in the editor's context menu and tab toolbar,
+    opens the diagram. The package must depend on a kaalang release the plugin
+    supports; code on another release gets a message in place of its diagram
+    that names the supported one.</p>
   ]]></description>
   <dependencies>
     <plugin id="com.intellij.modules.platform"/>
@@ -43,7 +43,7 @@
     <codeInsight.lineMarkerProvider language="Rust" implementationClass="kaalang.rustrover.DiagramMarker"/>
   </extensions>
   <actions>
-    <action id="kaalang.showDiagram" class="kaalang.rustrover.ShowDiagram" text="Show Diagram"
+    <action id="kaalang.showDiagram" class="kaalang.rustrover.ShowDiagram" text="Show kaalang Diagram"
             icon="/icons/kaalang.svg"
             description="Show the kaalang diagram of the flow or type at the cursor beside the code">
       <add-to-group group-id="EditorPopupMenu" anchor="last"/>
