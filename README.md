@@ -485,7 +485,7 @@ cargo kaalang diagram --type order::Order        # ./Order.svg
 | `--flow <FLOW>`             | draws the flow at this Rust path from the crate root                                   |
 | `--type <TYPE>`             | draws the type at this Rust path from the crate root                                   |
 | `-p, --package <PACKAGE>`   | takes it from this package                                                             |
-| `-o <OUTPUT>`               | writes the SVG there instead of `./NAME.svg`                                           |
+| `-o, --output <OUTPUT>`     | writes the SVG there instead of `./NAME.svg`                                           |
 | `--collapse-cycles`         | draws each cycle as one described node, into `./NAME_collapsed.svg`                    |
 | `--columns <COLUMNS>`       | puts this many incoming types in a row, instead of as many as fit a Full HD screen     |
 | `--scale <SCALE>`           | multiplies the SVG's displayed size; the drawing keeps its units                       |

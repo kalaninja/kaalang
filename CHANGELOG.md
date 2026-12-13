@@ -14,6 +14,7 @@
   cargo's configuration, as cargo does.
 - `cargo kaalang diagram` takes `--package` beside `-p`, and `-F` beside
   `--features`, as cargo does.
+- `cargo kaalang diagram` takes `--output` beside `-o`.
 - `cargo kaalang diagram` refuses a flow or type whose package uses a kaalang
   release it does not support, and names the `cargo install` command for one
   that does.

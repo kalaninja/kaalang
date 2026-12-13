@@ -21,6 +21,7 @@ pub(super) struct Diagram {
     ty: Option<String>,
     #[arg(
         short,
+        long,
         help = "Output path [default: ./NAME.svg after the path's last segment, or ./NAME_collapsed.svg with --collapse-cycles]"
     )]
     output: Option<PathBuf>,
