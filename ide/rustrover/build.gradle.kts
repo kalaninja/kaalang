@@ -76,6 +76,12 @@ tasks {
             into("icons")
             rename { "kaalang.svg" }
         }
+        // A dark theme takes the _dark one, in its icon grey.
+        from("../assets/diagram-icon.svg") {
+            into("icons")
+            rename { "kaalang_dark.svg" }
+            filter { it.replace("#6C707E", "#CED0D6") }
+        }
         from("../assets/plugin-icon.svg") {
             into("META-INF")
             rename { "pluginIcon.svg" }
