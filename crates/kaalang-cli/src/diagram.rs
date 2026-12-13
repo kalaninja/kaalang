@@ -31,7 +31,7 @@ pub(super) struct Diagram {
     #[arg(long, conflicts_with = "flow")]
     columns: Option<NonZeroUsize>,
     /// Multiply the SVG's displayed width and height; the drawing keeps its units
-    #[arg(long, value_parser = positive_scale)]
+    #[arg(long, value_parser = positive_scale, allow_negative_numbers = true)]
     scale: Option<f64>,
     #[command(flatten)]
     target: workspace::TargetOptions,
@@ -134,6 +134,15 @@ mod tests {
                 "{scale}"
             );
         }
+    }
+
+    #[test]
+    fn a_separate_negative_scale_fails_as_not_positive() {
+        let line = "cargo-kaalang diagram --flow decide --scale -1";
+        let error = Cli::try_parse_from(line.split_whitespace())
+            .err()
+            .expect("the scale is negative");
+        assert_eq!(error.kind(), clap::error::ErrorKind::ValueValidation);
     }
 
     #[test]
