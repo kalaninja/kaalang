@@ -72,6 +72,8 @@ route is drawn:
 - `break` and `continue` only for Rust loops inside the same body;
 - nothing that should be a block of its own: see SKILL.md on decisions.
 
+They hold inside macro arguments too, which `#[kaa]` does not check.
+
 `todo!()` is a valid body while a flow takes shape, except in a call; in a
 choice it goes in a match arm.
 
