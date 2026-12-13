@@ -12,7 +12,7 @@
       blocks and the wires between them. Each cycle collapses and expands on its
       own.</li>
       <li><b>Type diagrams.</b> The type at the cursor as a card of its fields and
-      variants, with the types it refers to and the types that refer to it.</li>
+      variants, under every type that refers to it.</li>
       <li><b>Navigation.</b> Ctrl+click (Cmd+click on macOS) on a block, a wire,
       or a type goes to its code, and Back returns.</li>
       <li><b>Wire types.</b> A click on a connection lists its wires with their

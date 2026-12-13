@@ -10,7 +10,7 @@ and redraws it as you type.
 - **Flow diagrams.** The `#[kaa]` flow at the cursor, its blocks and the wires
   between them. Each cycle collapses and expands on its own.
 - **Type diagrams.** The type at the cursor as a card of its fields and
-  variants, with the types it refers to and the types that refer to it.
+  variants, under every type that refers to it.
 - **Navigation.** Ctrl+click (Cmd+click on macOS) on a block, a wire, or a type
   goes to its code, and Go Back returns.
 - **Wire types.** A click on a connection lists its wires with their Rust types.
