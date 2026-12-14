@@ -1,0 +1,6 @@
+# The eval image, selected by `eval` in MISE_ENV: the toolchain the
+# recorded results in evals/ came from, pinned apart from the workspace's
+# so a bump there leaves them reproducible. Bump only to re-record them all.
+[tools]
+rust = { version = "1.100.1", profile = "minimal", components = "clippy" }
+python = "3.14.4"

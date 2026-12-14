@@ -1,7 +1,13 @@
 # syntax=docker/dockerfile:1
-# The images the `just` recipes run in: `rust` builds and tests, `jvm` builds
-# the RustRover plugin, `release` adds the plugin's tools and the publishing
-# tools to `rust`, `fmt` formats and type-checks the VS Code extension.
+# The images the `just` recipes run in, each under the one it starts from:
+#
+# - `base`, the setup they share
+#   - `rust` builds and tests
+#     - `release` adds the RustRover plugin's tools and the publishing tools
+#     - `eval` reproduces the evals
+#   - `jvm` builds the RustRover plugin
+#   - `fmt` formats the sources and type-checks the VS Code extension
+#
 # Versions live in mise/; the base image tag pins mise itself.
 FROM ghcr.io/jdx/mise:2026.12.6-debian AS base
 
@@ -65,6 +71,18 @@ RUN mise install \
     && mise exec -- vsce --version \
     && mise exec -- ovsx --version
 
+FROM rust AS eval
+
+ENV MISE_ENV=eval
+
+COPY mise/config.eval.toml mise/
+
+# A token lifts GitHub's anonymous rate limit for the Python download.
+RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN mise install \
+    && chmod -R a+rwX /opt/cargo /opt/rustup /mise \
+    && mise exec -- cargo clippy --version \
+    && mise exec -- python3 --version
+
 FROM base AS fmt
 
 ENV MISE_ENV=fmt
@@ -77,7 +95,8 @@ RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN mise install \
     && mise exec -- cargo fmt --version \
     && mise exec -- node --version \
     && mise exec -- prettier --version \
-    && mise exec -- ktfmt --version
+    && mise exec -- ktfmt --version \
+    && mise exec -- ruff --version
 
 # Runtime settings, after the installs so changing them reinstalls nothing.
 ENV NPM_CONFIG_CACHE=/workspace/.cache/npm

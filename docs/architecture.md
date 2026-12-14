@@ -60,6 +60,8 @@
 - `ide/rustrover/` is the RustRover plugin, in Kotlin: it shows the page in an
   editor tab of its own, which the IDE places beside the code, alone, or in
   another window. Gradle builds it against RustRover, which it downloads.
+- `evals/` evaluates the language: each folder is one study, with a README of
+  its method and results and the `just eval` recipe that reproduces them.
 
 Recipes live in `justfile` and `just/` and run from the repository root with
 [just](https://just.systems); `just` and `just <module>` list them. Every recipe

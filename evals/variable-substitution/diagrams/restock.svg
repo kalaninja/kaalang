@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="704" height="932" viewBox="0 0 704 932" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for restock</title>
+  <desc id="kaalang-description">Nodes: Start: restock with parameters stock: i64; reserved: i64; incoming: i64; target: i64; Action: Count the stock and the incoming units. capturing stock, incoming handing over supply; Action: Deduct all reservations, including backorders. capturing supply, reserved handing over available; Question: Is the available quantity below the target? capturing available, target handing over yes / no described as branch 1: YES / branch 2: NO; Action: Order the missing units. capturing yes, target, available handing over result; Action: Order nothing. capturing no handing over result; End: i64 capturing result; Merge: result. Connections: Start: restock to Action: Count the stock and the incoming units.; Action: Count the stock and the incoming units. to Action: Deduct all reservations, including backorders.; Action: Deduct all reservations, including backorders. to Question: Is the available quantity below the target?; Question: Is the available quantity below the target? branch 1 to Action: Order the missing units.; Question: Is the available quantity below the target? branch 2 to Action: Order nothing.; Action: Order the missing units. to the result merge; Action: Order nothing. to the result merge; the result merge to End: i64.</desc>
+  <defs>
+    <style>
+      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
+      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 500; }
+      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
+      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
+      .action .node-shape, .call .node-shape { fill: #f8fafc; }
+      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .cycle .node-shape { fill: #f0fdf4; }
+      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .question .node-shape { fill: #fffbeb; }
+      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
+      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g class="cycle-regions">
+  </g>
+  <g class="connections">
+    <path class="connection" d="
+      M 172 112 L 172 206
+      M 172 272 L 172 344
+      M 172 410 L 172 482
+      M 172 554 L 172 626
+      M 312 518 L 532 518 L 532 626
+      M 172 690 L 172 766
+      M 532 690 L 532 766 L 172 766
+      M 172 766 L 172 842
+    "/>
+    <text class="connection-label code" x="185" y="784" xml:space="preserve"><tspan x="185" dy="0">result</tspan></text>
+    <text class="connection-label code" x="185" y="290" xml:space="preserve"><tspan x="185" dy="0">supply</tspan></text>
+    <text class="connection-label code" x="185" y="428" xml:space="preserve"><tspan x="185" dy="0">available</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px" x="185" y="574" xml:space="preserve"><tspan x="185" dy="0">YES</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px" x="325" y="506" xml:space="preserve"><tspan x="325" dy="0">NO</tspan></text>
+    <text class="connection-label code" x="185" y="195" xml:space="preserve"><tspan x="185" dy="0">stock, incoming</tspan></text>
+    <text class="connection-label code" x="185" y="333" xml:space="preserve"><tspan x="185" dy="0">supply, reserved</tspan></text>
+    <text class="connection-label code" x="185" y="471" xml:space="preserve"><tspan x="185" dy="0">available, target</tspan></text>
+    <text class="connection-label code" x="185" y="615" xml:space="preserve"><tspan x="185" dy="0">target, available</tspan></text>
+  </g>
+  <g class="nodes">
+    <path class="parameter-link" d="M 312 83 L 408 83"/>
+    <g class="parameter-panel" transform="translate(528 83)">
+      <rect class="node-shape" x="-120" y="-51" width="240" height="102"/>
+      <text class="label code" x="-104" y="-21" xml:space="preserve"><tspan x="-104" dy="0">stock: i64</tspan><tspan x="-104" dy="18">reserved: i64</tspan><tspan x="-104" dy="18">incoming: i64</tspan><tspan x="-104" dy="18">target: i64</tspan></text>
+    </g>
+    <g class="node merge" transform="translate(172 766)">
+      <title xml:space="preserve">the result merge</title>
+      <circle class="node-shape" r="4" style="fill: currentColor"/>
+    </g>
+    <g class="node start" transform="translate(172 83)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <g class="label code">
+        <text class="md-badge" x="-34.72" y="5.16" text-anchor="middle">+</text>
+        <text x="-27.72" y="6" text-anchor="start" xml:space="preserve"><tspan class="md-code"> restock</tspan></text>
+      </g>
+    </g>
+    <g class="node action" transform="translate(172 239)">
+      <title xml:space="preserve">Count the stock and the incoming units.</title>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Count the stock and the incoming </tspan><tspan x="-124" dy="18">units.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(172 377)">
+      <title xml:space="preserve">Deduct all reservations, including backorders.</title>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Deduct all reservations, including </tspan><tspan x="-124" dy="18">backorders.</tspan></text>
+    </g>
+    <g class="node question" transform="translate(172 518)">
+      <title xml:space="preserve">Is the available quantity below the target?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Is the available quantity </tspan><tspan x="0" dy="18">below the target?</tspan></text>
+    </g>
+    <g class="node action" transform="translate(172 658)">
+      <title xml:space="preserve">Order the missing units.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Order the missing units.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(532 658)">
+      <title xml:space="preserve">Order nothing.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Order nothing.</tspan></text>
+    </g>
+    <g class="node end" transform="translate(172 871)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">i64</tspan></text>
+    </g>
+  </g>
+</svg>

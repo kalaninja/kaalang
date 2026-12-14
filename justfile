@@ -4,6 +4,9 @@ mod ci 'just/ci.just'
 # Documentation commands
 mod docs 'just/docs.just'
 
+# Eval commands
+mod eval 'just/eval.just'
+
 # IDE commands
 mod ide 'just/ide.just'
 
