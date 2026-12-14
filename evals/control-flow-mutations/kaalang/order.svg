@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1090" height="1298" viewBox="0 0 1090 1298" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for order</title>
+  <desc id="kaalang-description">Nodes: Start: order with parameters route: Route; Action: Start the log. capturing nothing handing over mut trace; Select: How should the order be handled? capturing route; Case: Ship. handing over ship; Case: Pick up. handing over pickup; Case: Cancel. handing over cancel; Action: Pack. capturing ship, &amp;mut trace handing over packed; Action: Label. capturing packed, &amp;mut trace handing over ready; Action: Dispatch. capturing packed, &amp;mut trace; Action: Reserve. capturing pickup, &amp;mut trace handing over reserved; Action: Notify. capturing reserved, &amp;mut trace handing over ready; Action: Collect. capturing reserved, &amp;mut trace; Action: Release. capturing cancel, &amp;mut trace handing over released; Action: Refund. capturing released, &amp;mut trace handing over ready; Action: Cancel. capturing released, &amp;mut trace; Action: Record. capturing ready, &amp;mut trace; End: Vec&lt;&amp;&apos;static str&gt; capturing trace; Merge: ready. Connections: Start: order to Action: Start the log.; Action: Start the log. to Select: How should the order be handled?; Select: How should the order be handled? to Case: Ship.; Select: How should the order be handled? to Case: Pick up.; Select: How should the order be handled? to Case: Cancel.; Case: Ship. to Action: Pack.; Case: Pick up. to Action: Reserve.; Case: Cancel. to Action: Release.; Action: Pack. to Action: Label.; Action: Label. to Action: Dispatch.; Action: Dispatch. to the ready merge; Action: Reserve. to Action: Notify.; Action: Notify. to Action: Collect.; Action: Collect. to the ready merge; Action: Release. to Action: Refund.; Action: Refund. to Action: Cancel.; Action: Cancel. to the ready merge; Action: Record. to End: Vec&lt;&amp;&apos;static str&gt;; the ready merge to Action: Record..</desc>
+  <defs>
+    <style>
+      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
+      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 500; }
+      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
+      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
+      .action .node-shape, .call .node-shape { fill: #f8fafc; }
+      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .cycle .node-shape { fill: #f0fdf4; }
+      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .question .node-shape { fill: #fffbeb; }
+      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
+      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g class="cycle-regions">
+  </g>
+  <g class="connections">
+    <path class="connection" d="
+      M 172 90 L 172 162
+      M 172 226 L 172 298
+      M 172 370 L 172 442
+      M 300 334 L 532 334 L 532 442
+      M 300 334 L 892 334 L 892 442
+      M 172 512 L 172 584
+      M 532 512 L 532 584
+      M 892 512 L 892 584
+      M 172 648 L 172 720
+      M 172 784 L 172 856
+      M 172 920 L 172 996
+      M 532 648 L 532 720
+      M 532 784 L 532 856
+      M 532 920 L 532 996 L 172 996
+      M 892 648 L 892 720
+      M 892 784 L 892 856
+      M 892 920 L 892 996 L 172 996
+      M 172 1136 L 172 1208
+      M 172 996 L 172 1072
+    "/>
+    <text class="connection-label code" x="185" y="244" xml:space="preserve"><tspan x="185" dy="0">mut trace</tspan></text>
+    <text class="connection-label code" x="185" y="530" xml:space="preserve"><tspan x="185" dy="0">ship</tspan></text>
+    <text class="connection-label code" x="545" y="530" xml:space="preserve"><tspan x="545" dy="0">pickup</tspan></text>
+    <text class="connection-label code" x="905" y="530" xml:space="preserve"><tspan x="905" dy="0">cancel</tspan></text>
+    <text class="connection-label code" x="185" y="666" xml:space="preserve"><tspan x="185" dy="0">packed</tspan></text>
+    <text class="connection-label code" x="185" y="802" xml:space="preserve"><tspan x="185" dy="0">ready</tspan></text>
+    <text class="connection-label code" x="545" y="666" xml:space="preserve"><tspan x="545" dy="0">reserved</tspan></text>
+    <text class="connection-label code" x="545" y="802" xml:space="preserve"><tspan x="545" dy="0">ready</tspan></text>
+    <text class="connection-label code" x="905" y="666" xml:space="preserve"><tspan x="905" dy="0">released</tspan></text>
+    <text class="connection-label code" x="905" y="802" xml:space="preserve"><tspan x="905" dy="0">ready</tspan></text>
+    <text class="connection-label code" x="185" y="151" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>
+    <text class="connection-label code" x="185" y="287" xml:space="preserve"><tspan x="185" dy="0">route</tspan></text>
+    <text class="connection-label code" x="185" y="573" xml:space="preserve"><tspan x="185" dy="0">ship, &amp;mut trace</tspan></text>
+    <text class="connection-label code" x="185" y="709" xml:space="preserve"><tspan x="185" dy="0">packed, &amp;mut trace</tspan></text>
+    <text class="connection-label code" x="185" y="845" xml:space="preserve"><tspan x="185" dy="0">packed, &amp;mut trace</tspan></text>
+    <text class="connection-label code" x="545" y="573" xml:space="preserve"><tspan x="545" dy="0">pickup, &amp;mut trace</tspan></text>
+    <text class="connection-label code" x="545" y="709" xml:space="preserve"><tspan x="545" dy="0">reserved, &amp;mut trace</tspan></text>
+    <text class="connection-label code" x="545" y="845" xml:space="preserve"><tspan x="545" dy="0">reserved, &amp;mut trace</tspan></text>
+    <text class="connection-label code" x="905" y="573" xml:space="preserve"><tspan x="905" dy="0">cancel, &amp;mut trace</tspan></text>
+    <text class="connection-label code" x="905" y="709" xml:space="preserve"><tspan x="905" dy="0">released, &amp;mut trace</tspan></text>
+    <text class="connection-label code" x="905" y="845" xml:space="preserve"><tspan x="905" dy="0">released, &amp;mut trace</tspan></text>
+    <text class="connection-label code" x="185" y="1061" xml:space="preserve"><tspan x="185" dy="0">ready, &amp;mut trace</tspan></text>
+    <text class="connection-label code" x="185" y="1197" xml:space="preserve"><tspan x="185" dy="0">trace</tspan></text>
+  </g>
+  <g class="nodes">
+    <path class="parameter-link" d="M 312 61 L 408 61"/>
+    <g class="parameter-panel" transform="translate(528 61)">
+      <rect class="node-shape" x="-120" y="-24" width="240" height="48"/>
+      <text class="label code" x="-104" y="6" xml:space="preserve"><tspan x="-104" dy="0">route: Route</tspan></text>
+    </g>
+    <g class="node merge" transform="translate(172 996)">
+      <title xml:space="preserve">the ready merge</title>
+      <circle class="node-shape" r="4" style="fill: currentColor"/>
+    </g>
+    <g class="node start" transform="translate(172 61)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <g class="label code">
+        <text class="md-badge" x="-26.04" y="5.16" text-anchor="middle">+</text>
+        <text x="-19.04" y="6" text-anchor="start" xml:space="preserve"><tspan class="md-code"> order</tspan></text>
+      </g>
+    </g>
+    <g class="node action" transform="translate(172 194)">
+      <title xml:space="preserve">Start the log.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start the log.</tspan></text>
+    </g>
+    <g class="node select" transform="translate(172 334)">
+      <title xml:space="preserve">How should the order be handled?</title>
+      <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">How should the order be </tspan><tspan x="0" dy="18">handled?</tspan></text>
+    </g>
+    <g class="node case" transform="translate(172 477)">
+      <title xml:space="preserve">Ship.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Ship.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(532 477)">
+      <title xml:space="preserve">Pick up.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Pick up.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(892 477)">
+      <title xml:space="preserve">Cancel.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Cancel.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(172 616)">
+      <title xml:space="preserve">Pack.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Pack.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(172 752)">
+      <title xml:space="preserve">Label.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Label.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(172 888)">
+      <title xml:space="preserve">Dispatch.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Dispatch.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(532 616)">
+      <title xml:space="preserve">Reserve.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Reserve.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(532 752)">
+      <title xml:space="preserve">Notify.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Notify.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(532 888)">
+      <title xml:space="preserve">Collect.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Collect.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(892 616)">
+      <title xml:space="preserve">Release.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Release.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(892 752)">
+      <title xml:space="preserve">Refund.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Refund.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(892 888)">
+      <title xml:space="preserve">Cancel.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Cancel.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(172 1104)">
+      <title xml:space="preserve">Record.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record.</tspan></text>
+    </g>
+    <g class="node end" transform="translate(172 1237)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">Vec&lt;&amp;&apos;static str&gt;</tspan></text>
+    </g>
+  </g>
+</svg>

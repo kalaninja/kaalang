@@ -1,8 +1,8 @@
 """Generate paired Rust and kaalang edits and their independent reference results."""
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
 
 
 @dataclass(frozen=True)
@@ -107,19 +107,26 @@ def uses(expression, scope):
 
 
 def edits(task):
-    yield dict(kind="baseline", site="", original="", altered="", old="", new="")
+    yield {
+        "kind": "baseline",
+        "site": "",
+        "original": "",
+        "altered": "",
+        "old": "",
+        "new": "",
+    }
     for site, _, original, scope in task.sites():
 
         def replace(kind, match, new):
             altered = original[: match.start()] + new + original[match.end() :]
-            return dict(
-                kind=kind,
-                site=site,
-                original=original,
-                altered=altered,
-                old=match.group(),
-                new=new,
-            )
+            return {
+                "kind": kind,
+                "site": site,
+                "original": original,
+                "altered": altered,
+                "old": match.group(),
+                "new": new,
+            }
 
         for match in uses(original, scope):
             for new in scope:

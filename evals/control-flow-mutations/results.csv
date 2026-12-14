@@ -1,0 +1,64 @@
+id,task,kind,edit,different_inputs,input,expected,actual,Rust,Rust_clippy_strict,Rust_diagnostics,kaalang,kaalang_clippy_strict,kaalang_diagnostics
+order_000,order,baseline,,0,,,,ok,,,ok,,
+order_001,order,skip-branch,ship,1,Route::Ship,pack label dispatch record,record,ok,,,error,compiler error,"this kaalang block runs while the branches of the choice `How should the order be handled?` are still separate; give it an input from one branch, or merge those branches above it"
+order_002,order,swap,pack / label,1,Route::Ship,pack label dispatch record,label pack dispatch record,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+order_003,order,swap,label / dispatch,1,Route::Ship,pack label dispatch record,pack dispatch label record,ok,,,ok,,
+order_004,order,unconditional,dispatch,2,Route::Pickup,reserve notify collect record,reserve notify collect dispatch record,ok,,,unchanged,,
+order_005,order,redirect,dispatch to pickup,2,Route::Ship,pack label dispatch record,pack label record,ok,,,unchanged,,
+order_006,order,redirect,dispatch to cancel,2,Route::Ship,pack label dispatch record,pack label record,ok,,,unchanged,,
+order_007,order,skip-branch,pickup,1,Route::Pickup,reserve notify collect record,record,ok,,,error,compiler error,"this kaalang block runs while the branches of the choice `How should the order be handled?` are still separate; give it an input from one branch, or merge those branches above it"
+order_008,order,swap,reserve / notify,1,Route::Pickup,reserve notify collect record,notify reserve collect record,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+order_009,order,swap,notify / collect,1,Route::Pickup,reserve notify collect record,reserve collect notify record,ok,,,ok,,
+order_010,order,unconditional,collect,2,Route::Ship,pack label dispatch record,pack label dispatch collect record,ok,,,unchanged,,
+order_011,order,redirect,collect to ship,2,Route::Ship,pack label dispatch record,pack label dispatch collect record,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+order_012,order,redirect,collect to cancel,2,Route::Pickup,reserve notify collect record,reserve notify record,ok,,,unchanged,,
+order_013,order,skip-branch,cancel,1,Route::Cancel,release refund cancel record,record,ok,,,error,compiler error,"this kaalang block runs while the branches of the choice `How should the order be handled?` are still separate; give it an input from one branch, or merge those branches above it"
+order_014,order,swap,release / refund,1,Route::Cancel,release refund cancel record,refund release cancel record,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+order_015,order,swap,refund / cancel,1,Route::Cancel,release refund cancel record,release cancel refund record,ok,,,ok,,
+order_016,order,unconditional,cancel,2,Route::Ship,pack label dispatch record,pack label dispatch cancel record,ok,,,unchanged,,
+order_017,order,redirect,cancel to ship,2,Route::Ship,pack label dispatch record,pack label dispatch cancel record,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+order_018,order,redirect,cancel to pickup,2,Route::Pickup,reserve notify collect record,reserve notify collect cancel record,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+batch_000,batch,baseline,,0,,,,ok,,,ok,,
+batch_001,batch,outside-loop,load before,4,0,,load,ok,,,ok,,
+batch_002,batch,outside-loop,load after,5,0,,load,error,compiler error,cannot find value `loaded` in this scope,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+batch_003,batch,outside-loop,validate before,5,0,,validate,error,compiler error,cannot find value `loaded` in this scope,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+batch_004,batch,outside-loop,validate after,5,0,,validate,error,compiler error,cannot find value `valid` in this scope | cannot find value `loaded` in this scope,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+batch_005,batch,outside-loop,store before,5,0,,store,error,compiler error,cannot find value `valid` in this scope,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+batch_006,batch,outside-loop,store after,5,0,,store,error,compiler error,cannot find value `valid` in this scope,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+batch_007,batch,outside-loop,count before,5,0,,count,ok,,,ok,,
+batch_008,batch,outside-loop,count after,4,0,,count,ok,,,ok,,
+batch_009,batch,swap,load / validate,4,1,load validate store count,validate load store count,error,compiler error,cannot find value `loaded` in this scope,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+batch_010,batch,swap,validate / store,4,1,load validate store count,load store validate count,error,compiler error,cannot find value `valid` in this scope,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+batch_011,batch,swap,store / count,4,1,load validate store count,load validate count store,ok,,,ok,,
+deploy_000,deploy,baseline,,0,,,,ok,,,ok,,
+deploy_001,deploy,skip-branch,rollback,11,&[false][..],drain stop_old start_new check stop_new start_old admit log,drain stop_old start_new check admit log,ok,this `if` branch is empty,,error,compiler error,"this kaalang block runs while the branches of the question `Is it healthy?` are still separate; give it an input from one branch, or merge those branches above it"
+deploy_002,deploy,swap,drain / stop_old,14,&[true][..],drain stop_old start_new check admit log,stop_old drain start_new check admit log,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+deploy_003,deploy,swap,stop_old / start_new,14,&[true][..],drain stop_old start_new check admit log,drain start_new stop_old check admit log,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+deploy_004,deploy,swap,start_new / check,14,&[true][..],drain stop_old start_new check admit log,drain stop_old check start_new admit log,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+deploy_005,deploy,outside-loop,drain before,13,&[][..],,drain,ok,,,ok,,
+deploy_006,deploy,outside-loop,drain after,15,&[][..],,drain,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+deploy_007,deploy,outside-loop,stop_old before,15,&[][..],,stop_old,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+deploy_008,deploy,outside-loop,stop_old after,15,&[][..],,stop_old,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+deploy_009,deploy,outside-loop,start_new before,15,&[][..],,start_new,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+deploy_010,deploy,outside-loop,start_new after,15,&[][..],,start_new,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+deploy_011,deploy,outside-loop,check before,15,&[][..],,check,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+deploy_012,deploy,outside-loop,check after,15,&[][..],,check,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+deploy_013,deploy,swap,stop_new / start_old,11,&[false][..],drain stop_old start_new check stop_new start_old admit log,drain stop_old start_new check start_old stop_new admit log,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+deploy_014,deploy,swap,admit / log,14,&[true][..],drain stop_old start_new check admit log,drain stop_old start_new check log admit,ok,,,ok,,
+deploy_015,deploy,outside-loop,admit before,15,&[][..],,admit,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+deploy_016,deploy,outside-loop,admit after,15,&[][..],,admit,ok,,,error,compiler error,a kaalang block input must name a flow input or an earlier block output
+deploy_017,deploy,outside-loop,log before,15,&[][..],,log,ok,,,ok,,
+deploy_018,deploy,outside-loop,log after,13,&[][..],,log,ok,,,ok,,
+carousel_000,carousel,baseline,,0,,,,ok,,,ok,,
+carousel_001,carousel,drop-transition,front right,19,"""R""",front side,front front,ok,,,error,compiler error,a declared kaalang stage output needs a producer named `side` in its body
+carousel_002,carousel,explicit-stay,front right,19,"""R""",front side,front front,ok,,,ok,,
+carousel_003,carousel,drop-transition,front left,19,"""L""",front back,front front,ok,,,error,compiler error,a declared kaalang stage output needs a producer named `back` in its body
+carousel_004,carousel,explicit-stay,front left,19,"""L""",front back,front front,ok,,,ok,,
+carousel_005,carousel,drop-transition,side right,12,"""RR""",front side back,front side side,ok,,,error,compiler error,a declared kaalang stage output needs a producer named `back` in its body
+carousel_006,carousel,explicit-stay,side right,12,"""RR""",front side back,front side side,ok,,,ok,,
+carousel_007,carousel,drop-transition,side left,12,"""RL""",front side front,front side side,ok,,,error,compiler error,a declared kaalang stage output needs a producer named `front` in its body
+carousel_008,carousel,explicit-stay,side left,12,"""RL""",front side front,front side side,ok,,,ok,,
+carousel_009,carousel,drop-transition,back right,12,"""LR""",front back front,front back back,ok,,,error,compiler error,a declared kaalang stage output needs a producer named `front` in its body
+carousel_010,carousel,explicit-stay,back right,12,"""LR""",front back front,front back back,ok,,,ok,,
+carousel_011,carousel,drop-transition,back left,12,"""LL""",front back side,front back back,ok,,,error,compiler error,a declared kaalang stage output needs a producer named `side` in its body
+carousel_012,carousel,explicit-stay,back left,12,"""LL""",front back side,front back back,ok,,,ok,,

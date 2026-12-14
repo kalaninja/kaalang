@@ -28,12 +28,12 @@ reads the same variables, so captures do not see it.
 ## Reproduce
 
 `just eval substitutions` builds kaalang from this repository and rewrites
-[results.csv](results.csv) and the diagrams in place. The
+[results.csv](results.csv) and the baselines in `kaalang/` and `rust/`. The
 [eval image](../../mise/config.eval.toml) pins Rust 1.100.1 and Python 3.14.4.
 
-The recipe writes baseline sources to `target/variable-substitution/`. Each row
-ID prefixes its Rust and kaalang source files under `runs/` there. An empty
-`*_clippy_strict` cell means the edit passed.
+Each row ID prefixes its Rust and kaalang source files under
+`target/variable-substitution/runs/`. An empty `*_clippy_strict` cell means the
+edit passed.
 
 ## Method
 
@@ -49,8 +49,14 @@ Rust counterpart on every input.
 
 The edits start from these flows:
 
-![Diagram of the shipping flow](diagrams/shipping.svg)
+![Diagram of the shipping flow](kaalang/shipping.svg)
 
-![Diagram of the retry flow](diagrams/retry.svg)
+Sources: [kaalang](kaalang/shipping.rs), [Rust](rust/shipping.rs)
 
-![Diagram of the restock flow](diagrams/restock.svg)
+![Diagram of the retry flow](kaalang/retry.svg)
+
+Sources: [kaalang](kaalang/retry.rs), [Rust](rust/retry.rs)
+
+![Diagram of the restock flow](kaalang/restock.svg)
+
+Sources: [kaalang](kaalang/restock.rs), [Rust](rust/restock.rs)
