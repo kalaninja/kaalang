@@ -1,6 +1,8 @@
+use std::collections::BTreeSet;
+
 use kaalang_model::{
     Arrangement, Contour, Run, RunLine, SemanticModel, Side,
-    topology::{Source, Topology, Vertex},
+    topology::{Connection, Source, Topology, Vertex},
 };
 
 use crate::ArrangementVerifier;
@@ -23,7 +25,7 @@ fn arrangement(verifier: &ArrangementVerifier<'_>, topology: &Topology, built: &
         changed |= departures(verifier, topology, built);
         changed |= lanes(verifier, built);
         changed |= lift(verifier, topology, built);
-        changed |= rows(verifier, built);
+        changed |= rows(verifier, topology, built);
         // Last, since a column that moves early can stand in the way of a lift.
         if !changed && !columns(verifier, built) {
             break;
@@ -272,16 +274,24 @@ fn widest(built: &Arrangement) -> i32 {
 fn lift(verifier: &ArrangementVerifier<'_>, topology: &Topology, built: &mut Arrangement) -> bool {
     let mut changed = false;
     for &vertex in &topology.vertices {
-        // No forward relation may rise, and no placement relation either —
-        // except the one that only orders a cycle's completion after its body.
-        // The boundary rule decides where that may stand, and `keep` checks it,
-        // so the candidates above the body are worth constructing.
+        let above = |edge: &Connection| built.rank[&Vertex::from(edge.source)];
+        // A connection descends unless it may run along one row. No placement
+        // relation may rise — except the one that only orders a cycle's
+        // completion after its body. The boundary rule decides where that may
+        // stand, and `keep` checks it, so the candidates above the body are
+        // worth constructing.
         let first = topology
             .incoming(vertex)
-            .chain(topology.order.iter().filter(|edge| {
-                edge.destination == vertex && !verifier.may_rise_beside(built, edge)
-            }))
-            .map(|edge| built.rank[&Vertex::from(edge.source)])
+            .map(|edge| above(edge) + usize::from(!topology.same_row_junction(edge)))
+            .chain(
+                topology
+                    .order
+                    .iter()
+                    .filter(|edge| {
+                        edge.destination == vertex && !verifier.may_rise_beside(built, edge)
+                    })
+                    .map(above),
+            )
             .fold(1, usize::max);
         'earlier: for rank in first..built.rank[&vertex] {
             // Placement reads no lane, so one check rules a rank out for all.
@@ -296,34 +306,7 @@ fn lift(verifier: &ArrangementVerifier<'_>, topology: &Topology, built: &mut Arr
             }
             let gap = rank - 1;
             for lane in 0..=built.gap_lanes[gap] {
-                let mut candidate = built.clone();
-                candidate.rank.insert(vertex, rank);
-                for (index, _) in topology
-                    .connections
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, wire)| wire.destination == vertex)
-                {
-                    let route = &mut candidate.routes[index];
-                    route.runs.retain(|run| match run.line {
-                        RunLine::Rank(at) => at < rank,
-                        RunLine::Lane { gap: at, .. } => at < gap,
-                    });
-                    let enter = route.runs.last().map_or(route.departure, |run| run.exit);
-                    if enter != route.arrival {
-                        let line = if matches!(vertex, Vertex::Junction(_)) {
-                            RunLine::Rank(rank)
-                        } else {
-                            candidate.gap_lanes[gap] = candidate.gap_lanes[gap].max(lane + 1);
-                            RunLine::Lane { gap, lane }
-                        };
-                        route.runs.push(Run {
-                            line,
-                            enter,
-                            exit: route.arrival,
-                        });
-                    }
-                }
+                let candidate = lift_vertex(topology, built, vertex, rank, lane);
                 if adopt(built, verifier.normalize_placed(candidate)) {
                     changed = true;
                     break 'earlier;
@@ -334,33 +317,95 @@ fn lift(verifier: &ArrangementVerifier<'_>, topology: &Topology, built: &mut Arr
     changed
 }
 
-/// Fold consecutive ranks, preserving the order of their routing lanes.
-fn rows(verifier: &ArrangementVerifier<'_>, built: &mut Arrangement) -> bool {
+/// `built` with `vertex` lifted to `rank`, its arrivals turning in `lane` of the
+/// gap above.
+fn lift_vertex(
+    topology: &Topology,
+    built: &Arrangement,
+    vertex: Vertex,
+    rank: usize,
+    lane: usize,
+) -> Arrangement {
+    let gap = rank - 1;
+    let mut lifted = built.clone();
+    lifted.rank.insert(vertex, rank);
+    for (index, _) in topology
+        .connections
+        .iter()
+        .enumerate()
+        .filter(|(_, wire)| wire.destination == vertex)
+    {
+        let route = &mut lifted.routes[index];
+        route.runs.retain(|run| match run.line {
+            RunLine::Rank(at) => at < rank,
+            RunLine::Lane { gap: at, .. } => at < gap,
+        });
+        let enter = route.runs.last().map_or(route.departure, |run| run.exit);
+        if enter != route.arrival {
+            route.runs.push(Run {
+                line: if matches!(vertex, Vertex::Junction(_)) {
+                    RunLine::Rank(rank)
+                } else {
+                    lifted.gap_lanes[gap] = lifted.gap_lanes[gap].max(lane + 1);
+                    RunLine::Lane { gap, lane }
+                },
+                enter,
+                exit: route.arrival,
+            });
+        }
+    }
+    lifted
+}
+
+/// Fold consecutive ranks where no connection holds them apart.
+fn rows(verifier: &ArrangementVerifier<'_>, topology: &Topology, built: &mut Arrangement) -> bool {
+    // A fold moves no row above it, so these stay held for the rest of the pass.
+    let held = topology
+        .connections
+        .iter()
+        .filter(|edge| !topology.same_row_junction(edge))
+        .map(|edge| {
+            (
+                built.rank[&Vertex::from(edge.source)],
+                built.rank[&edge.destination],
+            )
+        })
+        .filter_map(|(from, to)| (from + 1 == to).then_some(to))
+        .collect::<BTreeSet<_>>();
     let mut changed = false;
     for rank in (2..built.ranks).rev() {
-        let mut candidate = built.clone();
-        for row in candidate.rank.values_mut() {
-            *row -= usize::from(*row >= rank);
+        if !held.contains(&rank) {
+            let candidate = fold_row(built, rank);
+            changed = keep(verifier, built, candidate) || changed;
         }
-        let lanes = candidate.gap_lanes[rank - 2];
-        for route in candidate.all_routes_mut() {
-            for run in &mut route.runs {
-                match &mut run.line {
-                    RunLine::Rank(row) => *row -= usize::from(*row >= rank),
-                    RunLine::Lane { gap, lane } => {
-                        if *gap == rank - 1 {
-                            *lane += lanes;
-                        }
-                        *gap -= usize::from(*gap >= rank - 1);
+    }
+    changed
+}
+
+/// `built` with `rank` folded into the one above it, preserving the order of
+/// their routing lanes.
+fn fold_row(built: &Arrangement, rank: usize) -> Arrangement {
+    let mut folded = built.clone();
+    for row in folded.rank.values_mut() {
+        *row -= usize::from(*row >= rank);
+    }
+    let lanes = folded.gap_lanes[rank - 2];
+    for route in folded.all_routes_mut() {
+        for run in &mut route.runs {
+            match &mut run.line {
+                RunLine::Rank(row) => *row -= usize::from(*row >= rank),
+                RunLine::Lane { gap, lane } => {
+                    if *gap == rank - 1 {
+                        *lane += lanes;
                     }
+                    *gap -= usize::from(*gap >= rank - 1);
                 }
             }
         }
-        candidate.gap_lanes[rank - 2] += candidate.gap_lanes.remove(rank - 1);
-        candidate.ranks -= 1;
-        changed = keep(verifier, built, candidate) || changed;
     }
-    changed
+    folded.gap_lanes[rank - 2] += folded.gap_lanes.remove(rank - 1);
+    folded.ranks -= 1;
+    folded
 }
 
 fn keep(
@@ -733,9 +778,8 @@ mod tests {
         assert_eq!(model.arrangement.ranks, 6);
     }
 
-    /// The diagrams pin the width they were drawn with, not that it is needed.
-    #[test]
-    fn compaction_leaves_no_column_that_could_join_one_on_its_left() {
+    /// Every fixture and pair of questions, compacted, expanded and collapsed.
+    fn for_each_compacted(check: impl Fn(&str, &ArrangementVerifier<'_>, &Topology, &Arrangement)) {
         let fixtures = corpus(Suite::All)
             .into_iter()
             .map(|(name, function, _)| (name, function));
@@ -755,17 +799,55 @@ mod tests {
                 let verifier = ArrangementVerifier::new(&part.flow, &part.topology);
                 let built = &part.arrangement;
                 assert!(verifier.normalize(built.clone()).is_ok(), "{name}");
-                for column in (1..).take_while(|&x| merge_column(built, x, x - 1) != *built) {
-                    for target in 0..column {
+                check(&name, &verifier, &part.topology, built);
+            }
+        }
+    }
+
+    /// The diagrams pin the width they were drawn with, not that it is needed.
+    #[test]
+    fn compaction_leaves_no_column_that_could_join_one_on_its_left() {
+        for_each_compacted(|name, verifier, _, built| {
+            for column in (1..).take_while(|&x| merge_column(built, x, x - 1) != *built) {
+                for target in 0..column {
+                    assert!(
+                        verifier
+                            .normalize(merge_column(built, column, target))
+                            .is_err(),
+                        "column {column} could join {target}: {name}"
+                    );
+                }
+            }
+        });
+    }
+
+    #[test]
+    fn compaction_leaves_no_row_that_could_fold_into_the_one_above() {
+        for_each_compacted(|name, verifier, _, built| {
+            for rank in 2..built.ranks {
+                assert!(
+                    verifier.normalize(fold_row(built, rank)).is_err(),
+                    "row {rank} could fold into the one above: {name}"
+                );
+            }
+        });
+    }
+
+    #[test]
+    fn compaction_leaves_no_block_that_could_rise() {
+        for_each_compacted(|name, verifier, topology, built| {
+            for (&vertex, &current) in &built.rank {
+                for rank in 1..current {
+                    for lane in 0..=built.gap_lanes[rank - 1] {
                         assert!(
                             verifier
-                                .normalize(merge_column(built, column, target))
+                                .normalize(lift_vertex(topology, built, vertex, rank, lane))
                                 .is_err(),
-                            "column {column} could join {target}: {name}"
+                            "{vertex:?} in row {current} could rise to {rank}: {name}"
                         );
                     }
                 }
             }
-        }
+        });
     }
 }
