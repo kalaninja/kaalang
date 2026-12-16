@@ -92,8 +92,9 @@ pub(crate) struct Scene {
     /// How far back edge rails reach left and right of each abstract column.
     /// Each gap reserves only the reaches that enter it.
     reach: BTreeMap<i32, (i32, i32)>,
-    /// Extra room between columns, asked for by a previous pass whose back edges
-    /// and labels wanted the same gap. Zero for almost every diagram.
+    /// Extra room between columns, asked for by a previous pass in which a back
+    /// edge met a label, or a cycle boundary met what it does not own. Zero for
+    /// almost every diagram.
     slack: i32,
     /// Routing-only columns need a lane rather than a full node width.
     narrow: bool,
@@ -408,9 +409,7 @@ fn layout_spaced(
             Ok(scene) => return Ok(scene),
             Err(Blocked::Refused(reason)) => return Err(reason),
             Err(Blocked::Narrow(_)) if slack >= bound => {
-                return Err(
-                    "an iteration back edge and a connection label want the same gap".to_owned(),
-                );
+                return Err("its columns cannot be spaced far enough apart".to_owned());
             }
             // Never past the bound: a pass that asks for more than the gap can
             // ever need is answered by a pass at the bound itself, so the error
@@ -424,8 +423,8 @@ fn layout_spaced(
 enum Blocked {
     /// This pass breaks a geometry rule other than the gap conflict below.
     Refused(String),
-    /// A back edge could not be drawn clear of a label; the columns need this
-    /// much more room between them.
+    /// A back edge met a label, or a cycle boundary met what it does not own;
+    /// the columns need this much more room between them.
     Narrow(i32),
 }
 

@@ -208,7 +208,8 @@
   the parts with their transitions on one row (`StagedScene`).
 - **narrow gaps**, **standard spacing**, **slack**: the first pass gives
   routing-only columns narrow gaps and retries with standard spacing; slack is
-  the extra gap added while labels and back edges collide.
+  the extra gap added while a back edge collides with a label, or a cycle
+  boundary with what it does not own.
 - **correspondence**: the check that pixels preserve the arrangement's rows,
   columns, ports, and contour anchors.
 

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1188" height="961" viewBox="0 0 1188 961" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for nested_exit_with_a_long_label</title>
+  <desc id="kaalang-description">Cycles: Raise the value past the limit. with inputs mut value, limit and outputs odd; Halve the value while it is even. with inputs past, mut value and outputs odd. Nodes: Start: nested_exit_with_a_long_label with parameters mut value: u32; limit: u32; Question: Is the raised value within the limit? capturing &amp;mut value, limit handing over within / past; Question: Is the value even? capturing &amp;value handing over even / odd described as branch 1: It can be halved. / branch 2: The value is odd, so halving is over.; Action: Halve the value. capturing even, &amp;mut value handing over halved; End: u32 capturing value. Connections: Start: nested_exit_with_a_long_label to the entry of the cycle; Question: Is the raised value within the limit? branch 1 to the iteration tail of the cycle; Question: Is the raised value within the limit? branch 2 to the entry of the cycle; Question: Is the value even? branch 1 to Action: Halve the value.; Question: Is the value even? branch 2 to the cycle result; Action: Halve the value. to the iteration tail of the cycle; the entry of the cycle to Question: Is the raised value within the limit?; the cycle result to End: u32; the entry of the cycle to Question: Is the value even?; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
+  <defs>
+    <style>
+      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
+      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 500; }
+      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
+      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
+      .action .node-shape, .call .node-shape { fill: #f8fafc; }
+      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .cycle .node-shape { fill: #f0fdf4; }
+      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .question .node-shape { fill: #fffbeb; }
+      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
+      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g class="cycle-regions">
+    <g>
+      <title xml:space="preserve">Raise the value past the limit.</title>
+    <rect class="cycle-boundary" x="32" y="135" width="1012" height="699" rx="12"/>
+    <text class="cycle-caption" x="1032" y="149" text-anchor="end" xml:space="preserve"><tspan x="1032" dy="0">Raise the value past the limit.</tspan></text>
+    </g>
+    <g>
+      <title xml:space="preserve">Halve the value while it is even.</title>
+    <rect class="cycle-boundary" x="430" y="351" width="566" height="448" rx="12"/>
+    <text class="cycle-caption" x="984" y="365" text-anchor="end" xml:space="preserve"><tspan x="984" dy="0">Halve the value while it is even.</tspan></text>
+    </g>
+  </g>
+  <g class="connections">
+    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <path class="connection" d="
+      M 220 98 L 220 170
+      M 220 314 L 220 386
+      M 360 278 L 618 278 L 618 386
+      M 618 556 L 618 628
+      M 758 520 L 1016 520 L 1016 660
+      M 618 692 L 618 764
+      M 220 170 L 220 242
+      M 1016 660 L 1016 871
+      M 618 386 L 618 484
+    "/>
+    <path class="connection" d="
+      M 618 764 L 458 764 L 458 386 L 618 386
+    " marker-end="url(#back-edge-arrow)"/>
+    <path class="connection" d="
+      M 220 386 L 60 386 L 60 170 L 220 170
+    " marker-end="url(#back-edge-arrow)"/>
+    <text class="connection-label code" x="233" y="332" xml:space="preserve"><tspan x="233" dy="0">within</tspan></text>
+    <text class="connection-label code" x="373" y="296" xml:space="preserve"><tspan x="373" dy="0">past</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px" x="631" y="576" xml:space="preserve"><tspan x="631" dy="0">It can be halved.</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px" x="771" y="490" xml:space="preserve"><tspan x="771" dy="0">The value is odd, so halving </tspan><tspan x="771" dy="18">is over.</tspan></text>
+    <text class="connection-label code" x="631" y="710" xml:space="preserve"><tspan x="631" dy="0">halved</tspan></text>
+    <text class="connection-label code" x="233" y="231" xml:space="preserve"><tspan x="233" dy="0">&amp;mut value, limit</tspan></text>
+    <text class="connection-label code" x="631" y="473" xml:space="preserve"><tspan x="631" dy="0">&amp;value</tspan></text>
+    <text class="connection-label code" x="631" y="617" xml:space="preserve"><tspan x="631" dy="0">&amp;mut value</tspan></text>
+    <text class="connection-label code" x="1029" y="860" xml:space="preserve"><tspan x="1029" dy="0">value</tspan></text>
+  </g>
+  <g class="nodes">
+    <path class="parameter-link" d="M 360 65 L 456 65"/>
+    <g class="parameter-panel" transform="translate(576 65)">
+      <rect class="node-shape" x="-120" y="-33" width="240" height="66"/>
+      <text class="label code" x="-104" y="-3" xml:space="preserve"><tspan x="-104" dy="0">mut value: u32</tspan><tspan x="-104" dy="18">limit: u32</tspan></text>
+    </g>
+    <g class="node start" transform="translate(220 65)">
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
+      <g class="label code">
+        <text class="md-badge" x="-108.5" y="-3.84" text-anchor="middle">−</text>
+        <text x="-101.5" y="-3" text-anchor="start" xml:space="preserve"><tspan class="md-code"> nested_exit_with_a_long_</tspan></text>
+        <text x="-21.7" y="15" text-anchor="start" xml:space="preserve"><tspan class="md-code">label</tspan></text>
+      </g>
+    </g>
+    <g class="node question" transform="translate(220 278)">
+      <title xml:space="preserve">Is the raised value within the limit?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Is the raised value within </tspan><tspan x="0" dy="18">the limit?</tspan></text>
+    </g>
+    <g class="node question" transform="translate(618 520)">
+      <title xml:space="preserve">Is the value even?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is the value even?</tspan></text>
+    </g>
+    <g class="node action" transform="translate(618 660)">
+      <title xml:space="preserve">Halve the value.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Halve the value.</tspan></text>
+    </g>
+    <g class="node end" transform="translate(1016 900)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">u32</tspan></text>
+    </g>
+  </g>
+</svg>

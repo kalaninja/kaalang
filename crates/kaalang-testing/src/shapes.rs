@@ -45,6 +45,15 @@ const ROUTES: [&str; 3] = ["repeat", "leave", "finish"];
 /// to the enclosing cycle instead of completing only its own.
 const NESTED_ROUTES: [&str; 4] = ["repeat", "leave", "propagate", "finish"];
 
+/// The outcomes of a flat cycle body whose routes may work in a for cycle.
+const FOR_ROUTES: [&str; 4] = ["repeat", "finish", "repeat_for", "finish_for"];
+
+/// Two questions that select between three routes, as a choice would.
+const QUESTIONS: &str = r#"        #[kaa::question("Take the first route?")]
+        let (case_0, other) = |mode| mode == 0;
+        #[kaa::question("Take the second route?")]
+        let (case_1, case_2) = |other, mode| mode == 1;"#;
+
 /// Every body of `count` routes drawn from `names`, counted like an odometer
 /// so the order is stable across the crates that pin their totals.
 fn combinations(names: &[&'static str], count: u32) -> Vec<Vec<&'static str>> {
@@ -72,7 +81,8 @@ pub fn flat_bodies(lengths: RangeInclusive<u32>) -> Vec<String> {
 
 /// A cycle whose body selects one route per named outcome, in that order.
 /// `repeat` reaches the body's one `continue`, `leave` completes it with the
-/// mode, and `finish` computes seven before completing the cycle.
+/// mode, and `finish` computes seven before completing the cycle. `repeat_for`
+/// and `finish_for` run a for cycle in place of the action.
 ///
 /// # Panics
 ///
@@ -97,12 +107,18 @@ fn cycle_routes_with(routes: &[&str], choice: &str) -> String {
             "repeat" => format!(
                 "        #[kaa::action(\"Advance in case {index}.\")]\n        let again = |case_{index}| ();"
             ),
+            "repeat_for" | "finish_for" => {
+                let output = if *route == "repeat_for" { "again" } else { "completed" };
+                format!(
+                    "        #[kaa::cycle(\"Count in case {index}.\")]\n        let {output} = |case_{index}, mode| for _ in 0..mode {{\n            #[kaa::action(\"Take a step.\")]\n            || ();\n        }};"
+                )
+            }
             other => panic!("unknown route {other} in {routes:?}"),
         })
         .collect::<Vec<_>>()
         .join("\n");
-    let completes = routes.iter().any(|route| *route != "repeat");
-    let repeats = routes.contains(&"repeat");
+    let completes = routes.iter().any(|route| !route.starts_with("repeat"));
+    let repeats = routes.iter().any(|route| route.starts_with("repeat"));
     cycle_flow(
         "Exercise the generated routes.",
         choice,
@@ -415,13 +431,75 @@ pub fn cycle_shapes() -> Vec<String> {
 /// their different ports and endpoints exercise different constructions.
 #[must_use]
 pub fn question_shapes() -> Vec<String> {
-    const QUESTIONS: &str = r#"        #[kaa::question("Take the first route?")]
-        let (case_0, other) = |mode| mode == 0;
-        #[kaa::question("Take the second route?")]
-        let (case_1, case_2) = |other, mode| mode == 1;"#;
     combinations(&ROUTES, 3)
         .iter()
         .map(|routes| cycle_routes_with(routes, QUESTIONS))
+        .collect()
+}
+
+/// Flat cycle bodies of two or three routes, opened by a choice or by questions,
+/// whose routes may work in a for cycle.
+#[must_use]
+pub fn for_shapes() -> Vec<String> {
+    let chosen = (2..=3)
+        .flat_map(|count| combinations(&FOR_ROUTES, count))
+        .map(|routes| cycle_routes(&routes));
+    let asked = combinations(&FOR_ROUTES, 3)
+        .into_iter()
+        .map(|routes| cycle_routes_with(&routes, QUESTIONS));
+    chosen.chain(asked).collect()
+}
+
+/// Two pairs of questions in a row, flat and in nested for cycles. Each pair
+/// merges its side branches, every one of which is empty or holds an action.
+#[must_use]
+pub fn question_pairs() -> Vec<String> {
+    let pair = |name: &str, entry: &str, first: bool, second: bool| {
+        let side = |branch: String, filled: bool| {
+            if filled {
+                let action = format!(
+                    r#"#[kaa::action("Take the side branch.")]
+                    let {name}_end = |{branch}| ();"#
+                );
+                (branch, action)
+            } else {
+                (format!("{name}_end"), String::new())
+            }
+        };
+        let (first, first_action) = side(format!("{name}_first"), first);
+        let (second, second_action) = side(format!("{name}_second"), second);
+        format!(
+            r#"#[kaa::question("Go on?")]
+            let ({name}_on, {first}) = |{entry}&n| *n > 1;
+            #[kaa::question("Go further?")]
+            let ({name}_further, {second}) = |{name}_on, &n| *n > 2;
+            #[kaa::action("Finish the pair.")]
+            let {name}_end = |{name}_further| ();
+            {second_action}
+            {first_action}"#
+        )
+    };
+    (0..16)
+        .flat_map(|filled| {
+            let [a, b, c, d] = [1, 2, 4, 8].map(|bit| filled & bit != 0);
+            let flat = format!(
+                "{} {} |b_end, n| return n;",
+                pair("a", "", a, b),
+                pair("b", "a_end, ", c, d)
+            );
+            let nested = format!(
+                r#"#[kaa::cycle("Repeat both pairs.")]
+                |&n| for _ in 0..*n {{
+                    #[kaa::cycle("Repeat the first pair.")]
+                    |&n| for _ in 0..*n {{ {} }};
+                    {}
+                }};
+                |n| return n;"#,
+                pair("_a", "", a, b),
+                pair("_b", "", c, d)
+            );
+            [flat, nested].map(|body| format!("#[kaa] fn probe(n: u32) -> u32 {{ {body} }}"))
+        })
         .collect()
 }
 

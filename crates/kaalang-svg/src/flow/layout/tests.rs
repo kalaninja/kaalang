@@ -1558,12 +1558,11 @@ fn every_accepted_nested_shape_renders_with_each_cycle_collapsed_alone() {
     assert!(drawn > 0, "no nested shape was accepted");
 }
 
-/// Over generated cycles with two outputs.
-#[test]
-fn every_accepted_alternative_output_shape_renders_in_both_views() {
+/// Draws each flow the model accepts, expanded and collapsed, and counts the
+/// diagrams.
+fn draw_in_both_views(sources: impl IntoIterator<Item = String>) -> usize {
     let mut drawn = 0;
-    for source in kaalang_testing::shapes::alternative_bodies(2..=4) {
-        let source = format!("#[kaa]\n{source}");
+    for source in sources {
         for collapse_cycles in [false, true] {
             match crate::read_path(&source, "probe", collapse_cycles) {
                 Ok(flow) => {
@@ -1577,7 +1576,23 @@ fn every_accepted_alternative_output_shape_renders_in_both_views() {
             }
         }
     }
-    assert_eq!(drawn, 28);
+    drawn
+}
+
+/// Over generated cycles with two outputs.
+#[test]
+fn every_accepted_alternative_output_shape_renders_in_both_views() {
+    let shapes = kaalang_testing::shapes::alternative_bodies(2..=4);
+    let sources = shapes.iter().map(|shape| format!("#[kaa]\n{shape}"));
+    assert_eq!(draw_in_both_views(sources), 28);
+}
+
+#[test]
+fn every_accepted_for_cycle_shape_renders_in_both_views() {
+    let shapes = kaalang_testing::shapes::for_shapes();
+    let sources = shapes.iter().map(|shape| format!("#[kaa]\n{shape}"));
+    let pairs = kaalang_testing::shapes::question_pairs();
+    assert_eq!(draw_in_both_views(sources.chain(pairs)), 288);
 }
 
 #[test]

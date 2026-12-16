@@ -66,6 +66,7 @@ mod nested_cycle_tail;
 mod nested_cycles;
 mod nested_exit_convergence;
 mod nested_exit_routes;
+mod nested_exit_with_a_long_label;
 mod nested_for_cycles;
 mod nested_result_propagation;
 mod nested_search;

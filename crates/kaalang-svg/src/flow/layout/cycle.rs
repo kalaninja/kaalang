@@ -80,13 +80,19 @@ pub(super) fn regions(scene: &Scene) -> Vec<CycleRegion> {
             .filter(|node| owns(node.id))
             .map(Scene::bounds)
             .collect::<Vec<_>>();
-        boxes.extend(
-            regions
-                .iter()
-                .filter(|(header, _)| boundary.encloses(*header))
-                .map(|(_, region)| region.bounds()),
-        );
-        let body_bottom = boxes.iter().map(|bounds| bounds.3).max();
+        let nested = regions
+            .iter()
+            .filter(|(header, _)| boundary.encloses(*header))
+            .map(|(_, region)| region);
+        // An undrawn boundary may end at a label, which needs no padding. The
+        // nodes it holds are in `boxes` already.
+        let drawn_bottoms = nested.clone().filter(|region| region.drawn);
+        let body_bottom = boxes
+            .iter()
+            .map(|bounds| bounds.3)
+            .chain(drawn_bottoms.map(|region| region.bottom))
+            .max();
+        boxes.extend(nested.map(CycleRegion::bounds));
         boxes.extend(
             scene
                 .labels
@@ -264,17 +270,12 @@ pub(super) fn clearance(scene: &Scene) -> i32 {
             }
         }
         for edge in &scene.connections {
-            let climbing = scene.topology.cycles.iter().any(|cycle| {
-                edge.source == Source::Junction(cycle.tail)
-                    && edge.destination == Vertex::Junction(cycle.entry)
-                    && cycle.header != boundary.header
-                    && !boundary.encloses(cycle.header)
-            });
-            if !climbing {
-                continue;
-            }
+            let belongs = boundary.crosses_interface(edge.source, edge.destination)
+                || owns(Vertex::from(edge.source)) && owns(edge.destination);
             for segment in edge.points.windows(2) {
-                if !super::route::enters(segment[0], segment[1], region.bounds()) {
+                let intrudes =
+                    !belongs && super::route::enters(segment[0], segment[1], region.bounds());
+                if !intrudes && !overlaps_boundary(segment, region) {
                     continue;
                 }
                 let rail = segment[0].x.min(segment[1].x);
