@@ -252,20 +252,20 @@ the flow impossible to draw, validation rejects it.
 
 ### 2.3 Independent checks
 
-Before rendering, compaction simplifies repeating cycles and witnesses with long
-routing detours. This is optional presentation work, outside macro compilation
-and shared by concrete renderers. It shortens successive runs, joins compatible
-horizontal lanes, closes unused column space, brings straight contours toward
-their bodies and lifts vertices into earlier ranks. It may not split a choice's
-common case row. Each candidate is normalized and verified before replacing the
-current witness: it must pass the model layer's arrangement checks and the cycle
-boundary checks, with the renderer-only exception that lets a completion rise
-beside the cycle it leaves. A concrete renderer realizes that checked
-replacement. An unsuccessful simplification keeps the current witness and never
-rejects a flow; it is not a second decision procedure or an additional language
-restriction. The normal form remains the fallback, not the required appearance.
-Compaction reaches a deterministic local fixed point; it does not promise a
-global minimum of bends or area.
+Before rendering, compaction simplifies the witness. This is optional
+presentation work, outside macro compilation and shared by concrete renderers.
+It shortens successive runs, joins compatible horizontal lanes, closes unused
+column space, brings straight contours toward their bodies and lifts vertices
+into earlier ranks. It may not split a choice's common case row. Each candidate
+is normalized and verified before replacing the current witness: it must pass
+the model layer's arrangement checks and the cycle boundary checks, with the
+renderer-only exception that lets a completion rise beside the cycle it leaves.
+A concrete renderer realizes that checked replacement. An unsuccessful
+simplification keeps the current witness and never rejects a flow; it is not a
+second decision procedure or an additional language restriction. The normal form
+remains the fallback, not the required appearance. Compaction reaches a
+deterministic local fixed point; it does not promise a global minimum of bends
+or area.
 
 Normalization keeps all junctions on their rank lines and removes unused gap
 lanes. Rank runs do not reserve gap lanes. Lifting a junction moves its arrival

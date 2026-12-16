@@ -1,5 +1,5 @@
 use kaalang_model::{
-    Arrangement, Run, RunLine, SemanticModel, Side,
+    Arrangement, Contour, Run, RunLine, SemanticModel, Side,
     topology::{Source, Topology, Vertex},
 };
 
@@ -11,33 +11,58 @@ use crate::ArrangementVerifier;
 /// call. Terminates as ranks rise, then contours approach their bodies and
 /// coordinates, lanes, and runs disappear.
 pub fn compact_arrangement(model: &mut SemanticModel) {
-    if model.topology.cycles.is_empty()
-        && !model
-            .arrangement
-            .routes
-            .iter()
-            .any(|route| route.runs.len() > 2)
-        && steps_below(&model.topology, &model.arrangement)
-            .next()
-            .is_none()
-    {
-        return;
-    }
     let verifier = ArrangementVerifier::new(&model.flow, &model.topology);
     arrangement(&verifier, &model.topology, &mut model.arrangement);
 }
 
 fn arrangement(verifier: &ArrangementVerifier<'_>, topology: &Topology, built: &mut Arrangement) {
+    clear_nested_cycles(verifier, topology, built);
     loop {
         let mut changed = contours(verifier, topology, built);
         changed |= shortcuts(verifier, built);
         changed |= departures(verifier, topology, built);
         changed |= lanes(verifier, built);
-        changed |= columns(verifier, built);
         changed |= lift(verifier, topology, built);
         changed |= rows(verifier, built);
-        if !changed {
+        // Last, since a column that moves early can stand in the way of a lift.
+        if !changed && !columns(verifier, built) {
             break;
+        }
+    }
+}
+
+/// Construction ignores the rectangles of nested cycles, and compaction cannot
+/// start from a witness that they refuse. Moves all straight back edges out past
+/// them at once, then each one back to its nearest lane.
+fn clear_nested_cycles(
+    verifier: &ArrangementVerifier<'_>,
+    topology: &Topology,
+    built: &mut Arrangement,
+) {
+    if built.contours.is_empty()
+        || !built.back_routes.is_empty()
+        || verifier.normalize(built.clone()).is_ok()
+    {
+        return;
+    }
+    let mut candidate = built.clone();
+    for (contour, cycle) in candidate.contours.iter_mut().zip(&topology.cycles) {
+        let boundary = topology
+            .cycle_boundaries
+            .iter()
+            .find(|boundary| boundary.header == cycle.header)
+            .expect("a repeating cycle has a boundary");
+        let cycles = topology.cycles.iter().map(|nested| nested.header);
+        let boundaries = topology.cycle_boundaries.iter().map(|nested| nested.header);
+        contour.lane = cycles
+            .chain(boundaries)
+            .filter(|&header| boundary.encloses(header))
+            .count();
+    }
+    if keep(verifier, built, candidate) {
+        for index in (0..built.contours.len()).rev() {
+            let Contour { column, lane, .. } = built.contours[index];
+            nearest_lane(verifier, built, index, column, lane);
         }
     }
 }
@@ -88,18 +113,26 @@ fn contours(
             if column == built.contours[index].column {
                 continue;
             }
-            for lane in 0..topology.cycles.len() {
-                let mut candidate = built.clone();
-                candidate.contours[index].column = column;
-                candidate.contours[index].lane = lane;
-                if keep(verifier, built, candidate) {
-                    changed = true;
-                    break;
-                }
-            }
+            changed |= nearest_lane(verifier, built, index, column, topology.cycles.len());
         }
     }
     changed
+}
+
+/// Move one back edge to the nearest of the first `lanes` lanes beside `column`.
+fn nearest_lane(
+    verifier: &ArrangementVerifier<'_>,
+    built: &mut Arrangement,
+    index: usize,
+    column: i32,
+    lanes: usize,
+) -> bool {
+    (0..lanes).any(|lane| {
+        let mut candidate = built.clone();
+        candidate.contours[index].column = column;
+        candidate.contours[index].lane = lane;
+        keep(verifier, built, candidate)
+    })
 }
 
 /// Replace successive sideways runs with one of their direct shortcuts.
@@ -169,19 +202,70 @@ fn departures(
     changed
 }
 
-/// Merge adjacent coordinates only when the full column and crossing rules permit it.
+/// Merge a column into one on its left where the full column and crossing rules
+/// permit it.
 fn columns(verifier: &ArrangementVerifier<'_>, built: &mut Arrangement) -> bool {
     let mut changed = false;
-    let widest = built.column.values().copied().max().unwrap_or(0);
-    for column in (1..=widest).rev() {
-        if column > built.column.values().copied().max().unwrap_or(0) {
+    for column in (1..=widest(built)).rev() {
+        if column > widest(built) {
             continue;
         }
-        let mut candidate = built.clone();
-        map_columns(&mut candidate, |x| x - i32::from(x >= column));
-        changed = keep(verifier, built, candidate) || changed;
+        for target in targets(built, column) {
+            let candidate = merge_column(built, column, target);
+            if keep(verifier, built, candidate) {
+                changed = true;
+                break;
+            }
+        }
     }
     changed
+}
+
+/// The columns that `column` may join, best first. One with a vertex or a
+/// contour tries only its neighbor, to save time.
+fn targets(built: &Arrangement, column: i32) -> Vec<i32> {
+    let has_vertex = |at| built.column.values().any(|&x| x == at);
+    let has_contour = built
+        .contours
+        .iter()
+        .any(|contour| contour.column == column);
+    if has_vertex(column) || has_contour {
+        return vec![column - 1];
+    }
+    // A column with a vertex or a branch is drawn as wide as a node. A branch
+    // joins another such column, or else stays as far right as it can: between
+    // two columns it would take its width on both sides.
+    let wide = |at| {
+        has_vertex(at)
+            || built
+                .exit_offset
+                .keys()
+                .any(|&exit| built.exit_column(exit) == at)
+    };
+    let mut targets = (0..column).collect::<Vec<_>>();
+    if wide(column) {
+        targets.sort_by_key(|&at| if wide(at) { (0, at) } else { (1, -at) });
+    }
+    targets
+}
+
+/// `built` with `column` moved into `target` on its left. The gap it leaves
+/// closes in normalization.
+fn merge_column(built: &Arrangement, column: i32, target: i32) -> Arrangement {
+    let mut merged = built.clone();
+    map_columns(&mut merged, |x| if x == column { target } else { x });
+    merged
+}
+
+/// The rightmost column in use: a route, a branch or a contour may stand right
+/// of every vertex.
+fn widest(built: &Arrangement) -> i32 {
+    let mut widest = 0;
+    map_columns(&mut built.clone(), |x| {
+        widest = widest.max(x);
+        x
+    });
+    widest
 }
 
 /// Lift one vertex and its arrivals; a shared fan-out may reuse an existing lane.
@@ -295,7 +379,7 @@ fn adopt(built: &mut Arrangement, normalized: Result<Arrangement, String>) -> bo
     true
 }
 
-fn map_columns(built: &mut Arrangement, map: impl Fn(i32) -> i32) {
+fn map_columns(built: &mut Arrangement, mut map: impl FnMut(i32) -> i32) {
     for (exit, offset) in &mut built.exit_offset {
         let column = built.column[&Vertex::Node(exit.node)];
         *offset = map(column + *offset) - map(column);
@@ -318,8 +402,11 @@ fn map_columns(built: &mut Arrangement, map: impl Fn(i32) -> i32) {
 
 #[cfg(test)]
 mod tests {
-    use kaalang_model::topology::NodeKind;
-    use kaalang_testing::corpus::flow_named as fixture;
+    use kaalang_model::topology::{NodeId, NodeKind};
+    use kaalang_testing::{
+        corpus::{Suite, corpus, flow_named as fixture},
+        shapes,
+    };
 
     use super::*;
 
@@ -540,5 +627,145 @@ mod tests {
             })
             .count();
         assert!(arrivals >= 2, "the fixture exercises sideways arrivals");
+    }
+
+    /// The vertex of the block with this description.
+    fn block(model: &SemanticModel, description: &str) -> Vertex {
+        let block = model
+            .flow
+            .blocks
+            .iter()
+            .position(|block| block.description.as_deref() == Some(description))
+            .expect("the fixture has the block");
+        Vertex::Node(NodeId::Block(block))
+    }
+
+    /// Construction leaves the lane's skipping branch right of every vertex,
+    /// and only a jump past the column of the pause brings it beside its
+    /// brancher.
+    #[test]
+    fn a_branch_jumps_past_a_column_that_refuses_it() {
+        let mut model =
+            kaalang_compiler::build(&fixture!("flow/cycle", "nested_for_side_branches")).unwrap();
+        let question = block(&model, "Does the lane submit on this tick?");
+        let wait = block(&model, "Wait out the pause.");
+        let skipping = model
+            .topology
+            .connections
+            .iter()
+            .position(|wire| {
+                matches!(wire.source, Source::Exit(exit) if Vertex::Node(exit.node) == question)
+                    && matches!(wire.destination, Vertex::Junction(_))
+            })
+            .expect("the lane's question skips to the end of the body");
+        let built = &model.arrangement;
+        assert!(built.routes[skipping].departure > built.column.values().copied().max().unwrap());
+
+        compact_arrangement(&mut model);
+        let built = &model.arrangement;
+        assert_eq!(built.routes[skipping].departure, 1);
+        assert!(built.column[&wait] > 1, "the branch passed the pause");
+    }
+
+    /// Both columns then take less room than with the branch in the middle.
+    #[test]
+    fn a_branch_stays_right_of_a_route_that_passes_it() {
+        let function = kaalang_testing::function(
+            r#"
+            #[kaa]
+            fn probe(n: u32) {
+                #[kaa::question("Go on?")]
+                let (_on, _aside) = |&n| *n > 1;
+                #[kaa::question("Go further?")]
+                let (_further, _end) = |_on, &n| *n > 2;
+                #[kaa::question("Finish early?")]
+                let (_end, _late) = |_further, &n| *n > 3;
+                #[kaa::action("Finish late.")]
+                let _end = |_late| ();
+                #[kaa::question("Step aside?")]
+                let (_step, _end) = |_aside, &n| *n > 4;
+                #[kaa::action("Step.")]
+                let _end = |_step| ();
+                || return;
+            }
+            "#,
+        )
+        .unwrap();
+        let mut model = kaalang_compiler::build(&function).unwrap();
+        compact_arrangement(&mut model);
+        let question = block(&model, "Step aside?");
+        let built = &model.arrangement;
+        let (branch, _) = built
+            .exit_offset
+            .iter()
+            .find(|&(exit, &offset)| Vertex::Node(exit.node) == question && offset > 0)
+            .expect("the question has a side branch");
+        assert!(built.exit_column(*branch) > built.column[&question] + 1);
+        assert_eq!(built.exit_column(*branch), widest(built));
+    }
+
+    /// A column of routes that moves first takes the place a block would rise
+    /// into, and the flow keeps a row more than its longest path.
+    #[test]
+    fn blocks_rise_before_a_column_of_routes_moves() {
+        let function = kaalang_testing::function(
+            r#"
+            #[kaa]
+            fn probe(n: u32) {
+                #[kaa::question("Skip everything?")]
+                let (_end, _go) = |&n| *n > 1;
+                #[kaa::question("Go on?")]
+                let (_on, _aside) = |_go, &n| *n > 2;
+                #[kaa::question("Go further?")]
+                let (_further, _end) = |_on, &n| *n > 3;
+                #[kaa::action("Finish.")]
+                let _end = |_further| ();
+                #[kaa::action("Step aside.")]
+                let _end = |_aside| ();
+                || return;
+            }
+            "#,
+        )
+        .unwrap();
+        let mut model = kaalang_compiler::build(&function).unwrap();
+        compact_arrangement(&mut model);
+        // The start, three questions, an action and the end.
+        assert_eq!(model.arrangement.ranks, 6);
+    }
+
+    /// The diagrams pin the width they were drawn with, not that it is needed.
+    #[test]
+    fn compaction_leaves_no_column_that_could_join_one_on_its_left() {
+        let fixtures = corpus(Suite::All)
+            .into_iter()
+            .map(|(name, function, _)| (name, function));
+        let generated = shapes::question_pairs().into_iter().map(|source| {
+            let function = kaalang_testing::function(&source).unwrap();
+            (source, function)
+        });
+        for ((name, function), collapsed) in fixtures
+            .chain(generated)
+            .flat_map(|flow| [(flow.clone(), false), (flow, true)])
+        {
+            let mut model =
+                kaalang_compiler::build_with_options(&function, &|_| collapsed).unwrap();
+            let mut stages = std::mem::take(&mut model.stages);
+            for part in std::iter::once(&mut model).chain(&mut stages) {
+                compact_arrangement(part);
+                let verifier = ArrangementVerifier::new(&part.flow, &part.topology);
+                let built = &part.arrangement;
+                assert!(verifier.normalize(built.clone()).is_ok(), "{name}");
+                for column in (1..).take_while(|&x| merge_column(built, x, x - 1) != *built) {
+                    for target in 0..column {
+                        assert!(
+                            verifier
+                                .normalize(merge_column(built, column, target))
+                                .is_err(),
+                            "column {column} could join {target}: {name}"
+                        );
+                    }
+                }
+            }
+        }
     }
 }

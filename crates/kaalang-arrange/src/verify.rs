@@ -70,10 +70,10 @@ impl ArrangementGeometry {
     }
 }
 
-/// Two lanes per cycle on each side of a column: one for its back edge and one
-/// for its boundary. Nested cycles may stack all pairs beside one column.
+/// One lane for each back edge and one for each cycle boundary, on each side of
+/// a column. Nested cycles may stack all of them beside one column.
 pub(super) fn contour_lanes(topology: &Topology) -> usize {
-    2 * topology.cycles.len()
+    topology.cycles.len() + topology.cycle_boundaries.len()
 }
 
 impl Grid {

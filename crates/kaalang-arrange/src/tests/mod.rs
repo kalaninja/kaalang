@@ -308,8 +308,8 @@ fn mutations() -> Vec<Mutation> {
         (
             "a contour one lane past the last a topology offers",
             |arrangement: &mut Arrangement| {
-                // A topology offers two lanes per cycle, and this probe has
-                // one cycle, so lane 2 is already one too many.
+                // A topology offers two lanes per repeating cycle, and this
+                // probe has one, so lane 2 is already one too many.
                 if let Some(contour) = arrangement.contours.first_mut() {
                     contour.lane += 2;
                 }
