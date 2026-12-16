@@ -173,9 +173,9 @@ Use Conventional Commits:
 <type>: <concise imperative summary>
 ```
 
-The type is `feat`, `fix`, `refactor`, `test`, `docs`, or `chore`; add a scope
-only when it makes the subject clearer. Keep one logical change per commit, and
-inspect the staged diff and recent subjects before committing.
+The type is `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, or `chore`; add a
+scope only when it makes the subject clearer. Keep one logical change per
+commit, and inspect the staged diff and recent subjects before committing.
 
 Do not describe validation results in the message or add `Co-Authored-By` or
 other AI-attribution trailers. Rewrite an existing commit only when explicitly
