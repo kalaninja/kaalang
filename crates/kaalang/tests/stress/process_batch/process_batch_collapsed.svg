@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="1263" viewBox="0 0 680 1263" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="1269" viewBox="0 0 680 1269" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for process_batch</title>
   <desc id="kaalang-description">Nodes: Start: process_batch with parameters &amp;mut self; jobs: Vec&lt;Job&gt;; policy: Policy; Action: Open the batch. capturing &amp;mut self handing over started; Action: Prepare the queue and an empty report. capturing jobs handing over mut pending, mut report; Cycle: Process tasks until the queue ends or cancellation is requested. capturing started, policy, mut report, mut pending, self handing over reason; Action: Attach the batch&apos;s completion reason. capturing reason, mut report handing over result; Action: Take the pending audit records. capturing &amp;mut self handing over mut audit_queue; Cycle: Audit every recorded task before returning the report. capturing mut audit_queue, self handing over flushed; Action: Close the batch after all audits. capturing flushed, &amp;mut self; End: Report capturing result. Connections: Start: process_batch to Action: Open the batch.; Action: Open the batch. to Action: Prepare the queue and an empty report.; Action: Prepare the queue and an empty report. to Cycle: Process tasks until the queue ends or cancellation is requested.; Cycle: Process tasks until the queue ends or cancellation is requested. to Action: Attach the batch&apos;s completion reason.; Action: Attach the batch&apos;s completion reason. to Action: Take the pending audit records.; Action: Take the pending audit records. to Cycle: Audit every recorded task before returning the report.; Cycle: Audit every recorded task before returning the report. to Action: Close the batch after all audits.; Action: Close the batch after all audits. to End: Report.</desc>
   <defs>
@@ -33,27 +33,27 @@
     <path class="connection" d="
       M 172 103 L 172 188
       M 172 252 L 172 324
-      M 172 390 L 172 469
-      M 172 553 L 172 625
-      M 172 691 L 172 763
-      M 172 827 L 172 899
-      M 172 965 L 172 1037
-      M 172 1101 L 172 1173
+      M 172 390 L 172 475
+      M 172 559 L 172 631
+      M 172 697 L 172 769
+      M 172 833 L 172 905
+      M 172 971 L 172 1043
+      M 172 1107 L 172 1179
     "/>
     <text class="connection-label code" x="185" y="270" xml:space="preserve"><tspan x="185" dy="0">started</tspan></text>
     <text class="connection-label code" x="185" y="408" xml:space="preserve"><tspan x="185" dy="0">mut pending, mut report</tspan></text>
-    <text class="connection-label code" x="185" y="571" xml:space="preserve"><tspan x="185" dy="0">reason</tspan></text>
-    <text class="connection-label code" x="185" y="709" xml:space="preserve"><tspan x="185" dy="0">result</tspan></text>
-    <text class="connection-label code" x="185" y="845" xml:space="preserve"><tspan x="185" dy="0">mut audit_queue</tspan></text>
-    <text class="connection-label code" x="185" y="983" xml:space="preserve"><tspan x="185" dy="0">flushed</tspan></text>
+    <text class="connection-label code" x="185" y="577" xml:space="preserve"><tspan x="185" dy="0">reason</tspan></text>
+    <text class="connection-label code" x="185" y="715" xml:space="preserve"><tspan x="185" dy="0">result</tspan></text>
+    <text class="connection-label code" x="185" y="851" xml:space="preserve"><tspan x="185" dy="0">mut audit_queue</tspan></text>
+    <text class="connection-label code" x="185" y="989" xml:space="preserve"><tspan x="185" dy="0">flushed</tspan></text>
     <text class="connection-label code" x="185" y="177" xml:space="preserve"><tspan x="185" dy="0">&amp;mut self</tspan></text>
     <text class="connection-label code" x="185" y="313" xml:space="preserve"><tspan x="185" dy="0">jobs</tspan></text>
-    <text class="connection-label code" x="185" y="444" xml:space="preserve"><tspan x="185" dy="0">started, policy, mut </tspan><tspan x="185" dy="14">report, mut pending, self</tspan></text>
-    <text class="connection-label code" x="185" y="614" xml:space="preserve"><tspan x="185" dy="0">reason, mut report</tspan></text>
-    <text class="connection-label code" x="185" y="752" xml:space="preserve"><tspan x="185" dy="0">&amp;mut self</tspan></text>
-    <text class="connection-label code" x="185" y="888" xml:space="preserve"><tspan x="185" dy="0">mut audit_queue, self</tspan></text>
-    <text class="connection-label code" x="185" y="1026" xml:space="preserve"><tspan x="185" dy="0">flushed, &amp;mut self</tspan></text>
-    <text class="connection-label code" x="185" y="1162" xml:space="preserve"><tspan x="185" dy="0">result</tspan></text>
+    <text class="connection-label code" x="185" y="450" xml:space="preserve"><tspan x="185" dy="0">started, policy, mut </tspan><tspan x="185" dy="14">report, mut pending, self</tspan></text>
+    <text class="connection-label code" x="185" y="620" xml:space="preserve"><tspan x="185" dy="0">reason, mut report</tspan></text>
+    <text class="connection-label code" x="185" y="758" xml:space="preserve"><tspan x="185" dy="0">&amp;mut self</tspan></text>
+    <text class="connection-label code" x="185" y="894" xml:space="preserve"><tspan x="185" dy="0">mut audit_queue, self</tspan></text>
+    <text class="connection-label code" x="185" y="1032" xml:space="preserve"><tspan x="185" dy="0">flushed, &amp;mut self</tspan></text>
+    <text class="connection-label code" x="185" y="1168" xml:space="preserve"><tspan x="185" dy="0">result</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 74 L 408 74"/>
@@ -78,34 +78,34 @@
       <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Prepare the queue and an empty </tspan><tspan x="-124" dy="18">report.</tspan></text>
     </g>
-    <g class="node cycle" transform="translate(172 511)">
+    <g class="node cycle" transform="translate(172 517)">
       <title xml:space="preserve">Process tasks until the queue ends or cancellation is requested.</title>
       <rect class="node-shape" x="-140" y="-42" width="280" height="84" rx="8"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="-12" xml:space="preserve"><tspan x="-96" dy="0">Process tasks until the queue </tspan><tspan x="-96" dy="18">ends or cancellation is </tspan><tspan x="-96" dy="18">requested.</tspan></text>
     </g>
-    <g class="node action" transform="translate(172 658)">
+    <g class="node action" transform="translate(172 664)">
       <title xml:space="preserve">Attach the batch&apos;s completion reason.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Attach the batch&apos;s completion </tspan><tspan x="-124" dy="18">reason.</tspan></text>
     </g>
-    <g class="node action" transform="translate(172 795)">
+    <g class="node action" transform="translate(172 801)">
       <title xml:space="preserve">Take the pending audit records.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Take the pending audit records.</tspan></text>
     </g>
-    <g class="node cycle" transform="translate(172 932)">
+    <g class="node cycle" transform="translate(172 938)">
       <title xml:space="preserve">Audit every recorded task before returning the report.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Audit every recorded task </tspan><tspan x="-96" dy="18">before returning the report.</tspan></text>
     </g>
-    <g class="node action" transform="translate(172 1069)">
+    <g class="node action" transform="translate(172 1075)">
       <title xml:space="preserve">Close the batch after all audits.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Close the batch after all audits.</tspan></text>
     </g>
-    <g class="node end" transform="translate(172 1202)">
+    <g class="node end" transform="translate(172 1208)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
       <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">Report</tspan></text>
     </g>

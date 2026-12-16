@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="1881" viewBox="0 0 1020 1881" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="1887" viewBox="0 0 1020 1887" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for bubble_sort</title>
   <desc id="kaalang-description">Cycles: 🫧 Move larger values to the right. with inputs mut unsorted, mut values and outputs sorted; Put each adjacent pair in order, from left to right. with inputs pass, mut unsorted, mut values, mut last_swap and outputs compared. Nodes: Start: bubble_sort with parameters mut values: &amp;mut [i32]; Action: 📏 Start with the whole list to sort. capturing &amp;values handing over mut unsorted; Question: Are at least two values left to sort? capturing unsorted handing over pass / sorted described as branch 1: YES / branch 2: NO; Action: ⏮️ Begin the pass with no swaps recorded. capturing pass handing over mut last_swap; For entry: Put each adjacent pair in order, from left to right. capturing pass, unsorted handing over index; Action: Select the two values in this adjacent pair. capturing index, &amp;values handing over left, right; Question: Is the left value greater than the right? capturing left, right handing over greater / _ordered described as branch 1: YES / branch 2: NO; Action: 🔀 Swap the values; remember where this swap happened. capturing greater, &amp;mut values, index, &amp;mut last_swap handing over _ordered; For end: Put each adjacent pair in order, from left to right. handing over compared; Question: Did this pass swap any values? capturing compared, last_swap handing over shrink / sorted described as branch 1: YES / branch 2: NO; Action: 🔻 Leave the sorted tail after the last swap out of the next pass. capturing shrink, last_swap, &amp;mut unsorted; End: () capturing sorted; Merge: sorted. Connections: Start: bubble_sort to Action: 📏 Start with the whole list to sort.; Action: 📏 Start with the whole list to sort. to the entry of the cycle; Question: Are at least two values left to sort? branch 1 to Action: ⏮️ Begin the pass with no swaps recorded.; Question: Are at least two values left to sort? branch 2 to the sorted merge at the cycle result; Action: ⏮️ Begin the pass with no swaps recorded. to For entry: Put each adjacent pair in order, from left to right.; For entry: Put each adjacent pair in order, from left to right. to Action: Select the two values in this adjacent pair.; Action: Select the two values in this adjacent pair. to Question: Is the left value greater than the right?; Question: Is the left value greater than the right? branch 1 to Action: 🔀 Swap the values; remember where this swap happened.; Question: Is the left value greater than the right? branch 2 to a structural junction; Action: 🔀 Swap the values; remember where this swap happened. to a structural junction; For end: Put each adjacent pair in order, from left to right. to Question: Did this pass swap any values?; Question: Did this pass swap any values? branch 1 to Action: 🔻 Leave the sorted tail after the last swap out of the next pass.; Question: Did this pass swap any values? branch 2 to the sorted merge at the cycle result; Action: 🔻 Leave the sorted tail after the last swap out of the next pass. to the iteration tail of the cycle; the sorted merge at the cycle result to End: (); the entry of the cycle to Question: Are at least two values left to sort?; a structural junction to For end: Put each adjacent pair in order, from left to right.; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
@@ -32,7 +32,7 @@
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">🫧 Move larger values to the right.</title>
-    <rect class="cycle-boundary" x="32" y="265" width="956" height="1485" rx="12"/>
+    <rect class="cycle-boundary" x="32" y="265" width="956" height="1491" rx="12"/>
     <text class="cycle-caption" x="976" y="279" text-anchor="end" xml:space="preserve"><tspan x="976" dy="0">🫧 Move larger values to the right.</tspan></text>
     </g>
   </g>
@@ -42,25 +42,25 @@
       M 240 90 L 240 162
       M 240 228 L 240 300
       M 240 444 L 240 516
-      M 380 408 L 960 408 L 960 1715 L 600 1715
+      M 380 408 L 960 408 L 960 1721 L 600 1721
       M 240 582 L 240 654
       M 240 720 L 240 792
       M 240 858 L 240 930
-      M 240 1002 L 240 1081
-      M 380 966 L 600 966 L 600 1219 L 240 1219
-      M 240 1147 L 240 1219
-      M 240 1357 L 240 1429
-      M 240 1501 L 240 1573
-      M 380 1465 L 600 1465 L 600 1715
-      M 240 1639 L 240 1715
-      M 600 1715 L 600 1791
+      M 240 1002 L 240 1087
+      M 380 966 L 600 966 L 600 1225 L 240 1225
+      M 240 1153 L 240 1225
+      M 240 1363 L 240 1435
+      M 240 1507 L 240 1579
+      M 380 1471 L 600 1471 L 600 1721
+      M 240 1645 L 240 1721
+      M 600 1721 L 600 1797
       M 240 300 L 240 372
-      M 240 1219 L 240 1291
+      M 240 1225 L 240 1297
     "/>
     <path class="connection" d="
-      M 240 1715 L 60 1715 L 60 300 L 240 300
+      M 240 1721 L 60 1721 L 60 300 L 240 300
     " marker-end="url(#back-edge-arrow)"/>
-    <text class="connection-label code" x="613" y="1733" xml:space="preserve"><tspan x="613" dy="0">sorted</tspan></text>
+    <text class="connection-label code" x="613" y="1739" xml:space="preserve"><tspan x="613" dy="0">sorted</tspan></text>
     <text class="connection-label code" x="253" y="919" xml:space="preserve"><tspan x="253" dy="0">left, right</tspan></text>
     <text class="connection-label code" x="253" y="246" xml:space="preserve"><tspan x="253" dy="0">mut unsorted</tspan></text>
     <text class="connection-label branch-label" style="font-size: 14px" x="253" y="464" xml:space="preserve"><tspan x="253" dy="0">YES</tspan></text>
@@ -69,17 +69,17 @@
     <text class="connection-label code" x="253" y="738" xml:space="preserve"><tspan x="253" dy="0">index</tspan></text>
     <text class="connection-label branch-label" style="font-size: 14px" x="253" y="1022" xml:space="preserve"><tspan x="253" dy="0">YES</tspan></text>
     <text class="connection-label branch-label" style="font-size: 14px" x="393" y="954" xml:space="preserve"><tspan x="393" dy="0">NO</tspan></text>
-    <text class="connection-label code" x="253" y="1165" xml:space="preserve"><tspan x="253" dy="0">_ordered</tspan></text>
-    <text class="connection-label code" x="253" y="1375" xml:space="preserve"><tspan x="253" dy="0">compared</tspan></text>
-    <text class="connection-label branch-label" style="font-size: 14px" x="253" y="1521" xml:space="preserve"><tspan x="253" dy="0">YES</tspan></text>
-    <text class="connection-label branch-label" style="font-size: 14px" x="393" y="1453" xml:space="preserve"><tspan x="393" dy="0">NO</tspan></text>
+    <text class="connection-label code" x="253" y="1171" xml:space="preserve"><tspan x="253" dy="0">_ordered</tspan></text>
+    <text class="connection-label code" x="253" y="1381" xml:space="preserve"><tspan x="253" dy="0">compared</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px" x="253" y="1527" xml:space="preserve"><tspan x="253" dy="0">YES</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px" x="393" y="1459" xml:space="preserve"><tspan x="393" dy="0">NO</tspan></text>
     <text class="connection-label code" x="253" y="151" xml:space="preserve"><tspan x="253" dy="0">&amp;values</tspan></text>
     <text class="connection-label code" x="253" y="361" xml:space="preserve"><tspan x="253" dy="0">unsorted</tspan></text>
     <text class="connection-label code" x="253" y="643" xml:space="preserve"><tspan x="253" dy="0">unsorted</tspan></text>
     <text class="connection-label code" x="253" y="781" xml:space="preserve"><tspan x="253" dy="0">index, &amp;values</tspan></text>
-    <text class="connection-label code" x="253" y="1056" xml:space="preserve"><tspan x="253" dy="0">&amp;mut values, index, &amp;mut </tspan><tspan x="253" dy="14">last_swap</tspan></text>
-    <text class="connection-label code" x="253" y="1418" xml:space="preserve"><tspan x="253" dy="0">compared, last_swap</tspan></text>
-    <text class="connection-label code" x="253" y="1562" xml:space="preserve"><tspan x="253" dy="0">last_swap, &amp;mut unsorted</tspan></text>
+    <text class="connection-label code" x="253" y="1062" xml:space="preserve"><tspan x="253" dy="0">&amp;mut values, index, &amp;mut </tspan><tspan x="253" dy="14">last_swap</tspan></text>
+    <text class="connection-label code" x="253" y="1424" xml:space="preserve"><tspan x="253" dy="0">compared, last_swap</tspan></text>
+    <text class="connection-label code" x="253" y="1568" xml:space="preserve"><tspan x="253" dy="0">last_swap, &amp;mut unsorted</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 380 61 L 476 61"/>
@@ -87,7 +87,7 @@
       <rect class="node-shape" x="-120" y="-24" width="240" height="48"/>
       <text class="label code" x="-104" y="6" xml:space="preserve"><tspan x="-104" dy="0">mut values: &amp;mut [i32]</tspan></text>
     </g>
-    <g class="node merge" transform="translate(600 1715)">
+    <g class="node merge" transform="translate(600 1721)">
       <title xml:space="preserve">the sorted merge at the cycle result</title>
       <circle class="node-shape" r="4" style="fill: currentColor"/>
     </g>
@@ -129,27 +129,27 @@
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Is the left value greater </tspan><tspan x="0" dy="18">than the right?</tspan></text>
     </g>
-    <g class="node action" transform="translate(240 1114)">
+    <g class="node action" transform="translate(240 1120)">
       <title xml:space="preserve">🔀 Swap the values; remember where this swap happened.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">🔀 Swap the values; remember </tspan><tspan x="-124" dy="18">where this swap happened.</tspan></text>
     </g>
-    <g class="node for-end" transform="translate(240 1324)">
+    <g class="node for-end" transform="translate(240 1330)">
       <title xml:space="preserve">Put each adjacent pair in order, from left to right.</title>
       <polygon class="node-shape" points="-140,-33 140,-33 140,17 124,33 -124,33 -140,17"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Put each adjacent pair in </tspan><tspan x="-124" dy="18">order, from left to right.</tspan></text>
     </g>
-    <g class="node question" transform="translate(240 1465)">
+    <g class="node question" transform="translate(240 1471)">
       <title xml:space="preserve">Did this pass swap any values?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Did this pass swap any </tspan><tspan x="0" dy="18">values?</tspan></text>
     </g>
-    <g class="node action" transform="translate(240 1606)">
+    <g class="node action" transform="translate(240 1612)">
       <title xml:space="preserve">🔻 Leave the sorted tail after the last swap out of the next pass.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">🔻 Leave the sorted tail after the </tspan><tspan x="-124" dy="18">last swap out of the next pass.</tspan></text>
     </g>
-    <g class="node end" transform="translate(600 1820)">
+    <g class="node end" transform="translate(600 1826)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
       <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">()</tspan></text>
     </g>

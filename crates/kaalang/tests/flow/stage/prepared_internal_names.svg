@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="921" height="623" viewBox="0 0 921 623" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description"><title id="kaalang-title">kaalang diagram for prepared_internal_names</title><desc id="kaalang-description">The leftmost flow selects the initial stage. Transitions return to the stage entry rail without repeating the initial flow. Nodes: Start: prepared_internal_names; Action: Prepare a value with an internal-looking name. capturing nothing handing over __kaalang_unnamed_value; Action: Enter the terminal stage. capturing nothing; Stage transition: Return the prepared value.. Connections: Start: prepared_internal_names to Action: Prepare a value with an internal-looking name.; Action: Prepare a value with an internal-looking name. to Action: Enter the terminal stage.; Action: Enter the terminal stage. to Stage transition: Return the prepared value.. Transition to stage __kaalang_unnamed_entry. Stage __kaalang_unnamed_entry. Nodes: Stage: Return the prepared value.; End: ((), u32) capturing __kaalang_unnamed_entry, __kaalang_unnamed_value. Connections: Stage: Return the prepared value. to End: ((), u32).</desc><rect width="100%" height="100%" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="921" height="629" viewBox="0 0 921 629" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description"><title id="kaalang-title">kaalang diagram for prepared_internal_names</title><desc id="kaalang-description">The leftmost flow selects the initial stage. Transitions return to the stage entry rail without repeating the initial flow. Nodes: Start: prepared_internal_names; Action: Prepare a value with an internal-looking name. capturing nothing handing over __kaalang_unnamed_value; Action: Enter the terminal stage. capturing nothing; Stage transition: Return the prepared value.. Connections: Start: prepared_internal_names to Action: Prepare a value with an internal-looking name.; Action: Prepare a value with an internal-looking name. to Action: Enter the terminal stage.; Action: Enter the terminal stage. to Stage transition: Return the prepared value.. Transition to stage __kaalang_unnamed_entry. Stage __kaalang_unnamed_entry. Nodes: Stage: Return the prepared value.; End: ((), u32) capturing __kaalang_unnamed_entry, __kaalang_unnamed_value. Connections: Stage: Return the prepared value. to End: ((), u32).</desc><rect width="100%" height="100%" fill="white"/>
 <defs><marker id="stage-return-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#1f2937"/></marker></defs>
 <g class="stage-connections" fill="none" stroke="#1f2937" stroke-width="1.75">
-<path d="M 232 531 L 232 599 "/>
+<path d="M 232 537 L 232 605 "/>
 <path d="M 661 150 L 661 186 "/>
 <path d="M 232 150 L 661 150 "/>
-<path d="M 232 599 L 24 599 L 24 150 L 232 150 " marker-end="url(#stage-return-arrow)"/>
+<path d="M 232 605 L 24 605 L 24 150 L 232 150 " marker-end="url(#stage-return-arrow)"/>
 </g>
-<g transform="translate(60 24)"><svg xmlns="http://www.w3.org/2000/svg" width="393" height="539" viewBox="0 0 393 539" role="img" aria-labelledby="kaalang-part-0-title" aria-describedby="kaalang-part-0-description">
+<g transform="translate(60 24)"><svg xmlns="http://www.w3.org/2000/svg" width="393" height="545" viewBox="0 0 393 545" role="img" aria-labelledby="kaalang-part-0-title" aria-describedby="kaalang-part-0-description">
   <title id="kaalang-part-0-title">kaalang diagram for prepared_internal_names</title>
   <desc id="kaalang-part-0-description">Nodes: Start: prepared_internal_names; Action: Prepare a value with an internal-looking name. capturing nothing handing over __kaalang_unnamed_value; Action: Enter the terminal stage. capturing nothing; Stage transition: Return the prepared value.. Connections: Start: prepared_internal_names to Action: Prepare a value with an internal-looking name.; Action: Prepare a value with an internal-looking name. to Action: Enter the terminal stage.; Action: Enter the terminal stage. to Stage transition: Return the prepared value..</desc>
   <defs>
@@ -43,7 +43,7 @@
     <path class="connection" d="
       M 172 90 L 172 162
       M 172 228 L 172 300
-      M 172 364 L 172 437
+      M 172 364 L 172 443
     "/>
     <text class="connection-label code" x="185" y="246" xml:space="preserve"><tspan x="185" dy="0">__kaalang_unnamed_value</tspan></text>
     <text class="connection-label code" x="185" y="151" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>
@@ -67,7 +67,7 @@
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Enter the terminal stage.</tspan></text>
     </g>
-    <g class="node stage-transition" transform="translate(172 472)">
+    <g class="node stage-transition" transform="translate(172 478)">
       <title xml:space="preserve">Return the prepared value.</title>
       <polygon class="node-shape" points="0,-35 120,-17 120,35 -120,35 -120,-17"/>
       <text class="label" y="15" xml:space="preserve"><tspan x="0" dy="0">Return the prepared value.</tspan></text>
@@ -75,7 +75,7 @@
   </g>
 </svg>
 </g>
-<g transform="translate(489 154)"><svg xmlns="http://www.w3.org/2000/svg" width="408" height="271" viewBox="0 0 408 271" role="img" aria-labelledby="kaalang-part-1-title" aria-describedby="kaalang-part-1-description">
+<g transform="translate(489 154)"><svg xmlns="http://www.w3.org/2000/svg" width="408" height="277" viewBox="0 0 408 277" role="img" aria-labelledby="kaalang-part-1-title" aria-describedby="kaalang-part-1-description">
   <title id="kaalang-part-1-title">kaalang diagram for prepared_internal_names</title>
   <desc id="kaalang-part-1-description">Nodes: Stage: Return the prepared value.; End: ((), u32) capturing __kaalang_unnamed_entry, __kaalang_unnamed_value. Connections: Stage: Return the prepared value. to End: ((), u32).</desc>
   <defs>
@@ -110,9 +110,9 @@
   </g>
   <g class="connections">
     <path class="connection" d="
-      M 172 102 L 172 181
+      M 172 102 L 172 187
     "/>
-    <text class="connection-label code" x="185" y="156" xml:space="preserve"><tspan x="185" dy="0">__kaalang_unnamed_entry, </tspan><tspan x="185" dy="14">__kaalang_unnamed_value</tspan></text>
+    <text class="connection-label code" x="185" y="162" xml:space="preserve"><tspan x="185" dy="0">__kaalang_unnamed_entry, </tspan><tspan x="185" dy="14">__kaalang_unnamed_value</tspan></text>
   </g>
   <g class="nodes">
     <g class="node stage-entry" transform="translate(172 67)">
@@ -120,7 +120,7 @@
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Return the prepared value.</tspan></text>
     </g>
-    <g class="node end" transform="translate(172 210)">
+    <g class="node end" transform="translate(172 216)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
       <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">((), u32)</tspan></text>
     </g>

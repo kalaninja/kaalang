@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="708" height="917" viewBox="0 0 708 917" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for render_tall_branch_label</title>
+  <desc id="kaalang-description">Cycles: Add the digits from right to left. with inputs mut number, mut sum_of_digits and outputs all_digits_added. Nodes: Start: render_tall_branch_label with parameters mut number: u32; Action: Start with an empty sum. capturing nothing handing over mut sum_of_digits; Action: Add the last digit; remove it from the number. capturing &amp;mut number, &amp;mut sum_of_digits; Question: Have all digits been added? capturing number handing over all_digits_added / again described as branch 1: \sum_{i=0}^{n} d_i / branch 2: NO; Action: Double the sum. capturing all_digits_added, mut sum_of_digits handing over doubled; End: u32 capturing doubled. Connections: Start: render_tall_branch_label to Action: Start with an empty sum.; Action: Start with an empty sum. to the entry of the cycle; Action: Add the last digit; remove it from the number. to Question: Have all digits been added?; Question: Have all digits been added? branch 1 to Action: Double the sum.; Question: Have all digits been added? branch 2 to the iteration tail of the cycle; Action: Double the sum. to End: u32; the entry of the cycle to Action: Add the last digit; remove it from the number.; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
+  <defs>
+    <style>
+      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
+      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 500; }
+      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
+      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
+      .action .node-shape, .call .node-shape { fill: #f8fafc; }
+      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .cycle .node-shape { fill: #f0fdf4; }
+      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .question .node-shape { fill: #fffbeb; }
+      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
+      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-caption .md-math { color: #166534; }
+      .md-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 600; }
+      .md-bold { font-weight: 800; }
+      .md-italic { font-style: italic; }
+      .md-quote { font-style: italic; }
+      .md-strikethrough { text-decoration: line-through; }
+      .md-underline { text-decoration: underline; }
+      .md-strikethrough.md-underline { text-decoration: underline line-through; }
+      .md-highlight-box { fill: #fef08a; stroke: none; }
+      .md-superscript, .md-subscript { font-size: 75%; }
+      .md-superscript { baseline-shift: 0.4em; }
+      .md-subscript { baseline-shift: -0.2em; }
+      .md-math { color: inherit; overflow: visible; }
+      .md-math path, .md-math rect:not([stroke]) { stroke: none; vector-effect: non-scaling-stroke; }
+      .md-math.md-bold path { stroke: currentColor; stroke-width: 0.7px; stroke-linejoin: round; }
+      .md-math.md-bold g[stroke] path { stroke: inherit; }
+      .md-color-red, .md-math.md-color-red { fill: #b91c1c; color: #b91c1c; }
+      .md-color-green, .md-math.md-color-green { fill: #166534; color: #166534; }
+      .md-color-blue, .md-math.md-color-blue { fill: #1d4ed8; color: #1d4ed8; }
+      .md-color-purple, .md-math.md-color-purple { fill: #6d28d9; color: #6d28d9; }
+      .md-color-muted, .md-math.md-color-muted { fill: #475569; color: #475569; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g class="cycle-regions">
+    <g>
+      <title xml:space="preserve">Add the digits from right to left.</title>
+    <rect class="cycle-boundary" x="32" y="263" width="576" height="380" rx="12"/>
+    <text class="cycle-caption" x="596" y="277" text-anchor="end" xml:space="preserve"><tspan x="596" dy="0">Add the digits from right to left.</tspan></text>
+    </g>
+  </g>
+  <g class="connections">
+    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <path class="connection" d="
+      M 200 90 L 200 162
+      M 200 226 L 200 298
+      M 200 449 L 200 521
+      M 200 593 L 200 691
+      M 340 557 L 560 557
+      M 200 755 L 200 827
+      M 200 298 L 200 383
+    "/>
+    <path class="connection" d="
+      M 560 557 L 580 557 L 580 298 L 200 298
+    " marker-end="url(#back-edge-arrow)"/>
+    <text class="connection-label code" x="213" y="816" xml:space="preserve"><tspan x="213" dy="0">doubled</tspan></text>
+    <text class="connection-label code" x="213" y="244" xml:space="preserve"><tspan x="213" dy="0">mut sum_of_digits</tspan></text>
+    <g class="connection-label branch-label" style="font-size: 14px">
+      <svg class="md-math" x="213" y="599.8464" width="30.5125" height="37.324" viewBox="0 0 2.1795 2.666" aria-hidden="true">
+
+<g fill="inherit">
+<path d="M 1047.0 0.0 L 998.0 0.0 C 942.0 -192.0 906.0 -284.0 754.0 -284.0 L 183.0 -284.0 L 183.0 -278.0 L 639.0 316.0 L 639.0 336.0 L 224.0 851.0 L 224.0 856.0 L 666.0 856.0 C 862.0 856.0 932.0 824.0 959.0 596.0 L 1004.0 596.0 L 990.0 919.0 L 29.0 919.0 L 29.0 888.0 L 526.0 280.0 L 15.0 -380.0 L 15.0 -406.0 L 968.0 -406.0 Z" transform="translate(0.0383 1.5794) scale(0.001 -0.001)"/>
+<path d="M 594.0 121.0 C 577.0 100.0 552.0 65.0 515.0 65.0 C 501.0 65.0 494.0 73.0 494.0 87.0 C 494.0 98.0 496.0 107.0 496.0 107.0 L 556.0 360.0 C 560.0 377.0 566.0 410.0 566.0 437.0 C 566.0 477.0 551.0 517.0 491.0 517.0 C 355.0 517.0 259.0 354.0 222.0 290.0 L 210.0 290.0 L 264.0 515.0 L 227.0 515.0 L 84.0 504.0 L 84.0 471.0 C 84.0 471.0 103.0 473.0 116.0 473.0 C 144.0 473.0 153.0 459.0 153.0 441.0 C 153.0 423.0 149.0 403.0 149.0 403.0 L 63.0 0.0 L 158.0 0.0 L 195.0 168.0 C 225.0 234.0 352.0 433.0 433.0 433.0 C 460.0 433.0 467.0 414.0 467.0 387.0 C 467.0 366.0 460.0 338.0 460.0 338.0 L 398.0 94.0 C 396.0 87.0 393.0 68.0 393.0 53.0 C 393.0 22.0 406.0 -10.0 468.0 -10.0 C 554.0 -10.0 596.0 67.0 619.0 101.0 Z" transform="translate(0.3654 0.3619) scale(0.0007 -0.0007)"/>
+<path d="M 255.0 515.0 L 219.0 515.0 L 74.0 504.0 L 74.0 471.0 C 74.0 471.0 93.0 473.0 109.0 473.0 C 139.0 473.0 147.0 454.0 147.0 438.0 C 147.0 418.0 143.0 404.0 143.0 404.0 L 89.0 147.0 C 75.0 85.0 72.0 63.0 72.0 46.0 C 72.0 8.0 99.0 -9.0 145.0 -9.0 C 223.0 -9.0 261.0 48.0 299.0 100.0 L 274.0 120.0 C 260.0 103.0 231.0 64.0 194.0 64.0 C 181.0 64.0 172.0 70.0 172.0 87.0 C 172.0 103.0 180.0 141.0 180.0 141.0 Z M 278.0 656.0 C 278.0 695.0 252.0 719.0 215.0 719.0 C 181.0 719.0 155.0 696.0 155.0 656.0 C 155.0 616.0 181.0 594.0 215.0 594.0 C 252.0 594.0 278.0 617.0 278.0 656.0 Z" transform="translate(0.0 2.6569) scale(0.0007 -0.0007)"/>
+<path d="M 698.0 105.0 L 698.0 183.0 L 74.0 183.0 L 74.0 105.0 Z M 698.0 349.0 L 698.0 427.0 L 74.0 427.0 L 74.0 349.0 Z" transform="translate(0.2422 2.6569) scale(0.0007 -0.0007)"/>
+<path d="M 532.0 331.0 C 532.0 546.0 430.0 669.0 292.0 669.0 C 144.0 669.0 49.0 540.0 49.0 333.0 C 49.0 147.0 119.0 -13.0 290.0 -13.0 C 459.0 -13.0 532.0 154.0 532.0 331.0 Z M 425.0 324.0 C 425.0 129.0 376.0 30.0 290.0 30.0 C 204.0 30.0 155.0 127.0 155.0 328.0 C 155.0 532.0 202.0 628.0 290.0 628.0 C 379.0 628.0 425.0 533.0 425.0 324.0 Z" transform="translate(0.7826 2.6569) scale(0.0007 -0.0007)"/>
+<path d="M 529.0 705.0 L 507.0 705.0 L 371.0 694.0 L 371.0 668.0 C 371.0 668.0 390.0 670.0 402.0 670.0 C 432.0 670.0 437.0 656.0 437.0 639.0 C 437.0 625.0 434.0 607.0 434.0 607.0 L 401.0 439.0 L 398.0 439.0 C 374.0 464.0 341.0 479.0 296.0 479.0 C 157.0 479.0 37.0 340.0 37.0 162.0 C 37.0 45.0 89.0 -12.0 163.0 -12.0 C 222.0 -12.0 279.0 24.0 329.0 85.0 L 337.0 85.0 C 335.0 73.0 332.0 54.0 332.0 42.0 C 332.0 11.0 353.0 -10.0 393.0 -10.0 C 462.0 -10.0 499.0 53.0 530.0 97.0 L 510.0 112.0 C 496.0 93.0 469.0 60.0 437.0 60.0 C 424.0 60.0 418.0 65.0 418.0 79.0 C 418.0 92.0 423.0 121.0 423.0 121.0 Z M 346.0 177.0 C 319.0 101.0 274.0 54.0 206.0 54.0 C 157.0 54.0 126.0 78.0 126.0 169.0 C 126.0 299.0 190.0 441.0 291.0 441.0 C 349.0 441.0 377.0 394.0 377.0 351.0 C 377.0 333.0 372.0 252.0 346.0 177.0 Z" transform="translate(1.355266666666666666666666 1.5824) scale(0.001 -0.001)"/>
+<path d="M 255.0 515.0 L 219.0 515.0 L 74.0 504.0 L 74.0 471.0 C 74.0 471.0 93.0 473.0 109.0 473.0 C 139.0 473.0 147.0 454.0 147.0 438.0 C 147.0 418.0 143.0 404.0 143.0 404.0 L 89.0 147.0 C 75.0 85.0 72.0 63.0 72.0 46.0 C 72.0 8.0 99.0 -9.0 145.0 -9.0 C 223.0 -9.0 261.0 48.0 299.0 100.0 L 274.0 120.0 C 260.0 103.0 231.0 64.0 194.0 64.0 C 181.0 64.0 172.0 70.0 172.0 87.0 C 172.0 103.0 180.0 141.0 180.0 141.0 Z M 278.0 656.0 C 278.0 695.0 252.0 719.0 215.0 719.0 C 181.0 719.0 155.0 696.0 155.0 656.0 C 155.0 616.0 181.0 594.0 215.0 594.0 C 252.0 594.0 278.0 617.0 278.0 656.0 Z" transform="translate(1.911266666666666666666666 1.7924) scale(0.0007 -0.0007)"/>
+</g>
+      </svg>
+    </g>
+    <text class="connection-label branch-label" style="font-size: 14px" x="353" y="545" xml:space="preserve"><tspan x="353" dy="0">NO</tspan></text>
+    <text class="connection-label code" x="213" y="151" xml:space="preserve"><tspan x="213" dy="0">()</tspan></text>
+    <text class="connection-label code" x="213" y="358" xml:space="preserve"><tspan x="213" dy="0">&amp;mut number, &amp;mut </tspan><tspan x="213" dy="14">sum_of_digits</tspan></text>
+    <text class="connection-label code" x="213" y="510" xml:space="preserve"><tspan x="213" dy="0">number</tspan></text>
+    <text class="connection-label code" x="213" y="666" xml:space="preserve"><tspan x="213" dy="0">all_digits_added, mut </tspan><tspan x="213" dy="14">sum_of_digits</tspan></text>
+  </g>
+  <g class="nodes">
+    <path class="parameter-link" d="M 340 61 L 436 61"/>
+    <g class="parameter-panel" transform="translate(556 61)">
+      <rect class="node-shape" x="-120" y="-24" width="240" height="48"/>
+      <text class="label code" x="-104" y="6" xml:space="preserve"><tspan x="-104" dy="0">mut number: u32</tspan></text>
+    </g>
+    <g class="node start" transform="translate(200 61)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <g class="label code">
+        <text class="md-badge" x="-108.5" y="5.16" text-anchor="middle">−</text>
+        <text x="-101.5" y="6" text-anchor="start" xml:space="preserve"><tspan class="md-code"> render_tall_branch_label</tspan></text>
+      </g>
+    </g>
+    <g class="node action" transform="translate(200 194)">
+      <title xml:space="preserve">Start with an empty sum.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start with an empty sum.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(200 416)">
+      <title xml:space="preserve">Add the last digit; remove it from the number.</title>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Add the last digit; remove it from </tspan><tspan x="-124" dy="18">the number.</tspan></text>
+    </g>
+    <g class="node question" transform="translate(200 557)">
+      <title xml:space="preserve">Have all digits been added?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Have all digits been added?</tspan></text>
+    </g>
+    <g class="node action" transform="translate(200 723)">
+      <title xml:space="preserve">Double the sum.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Double the sum.</tspan></text>
+    </g>
+    <g class="node end" transform="translate(200 856)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">u32</tspan></text>
+    </g>
+  </g>
+</svg>

@@ -303,7 +303,10 @@ fn vertical_label_gap(lines: &[RichText], kind: LabelKind) -> i32 {
         LabelKind::Branch => BRANCH_DROP,
     };
     let (baseline_span, above, below) = extent(lines, kind);
-    drop + RISE + kind.font_size() + 2 * CONNECTION_LABEL_HALO + 2 * baseline_span + above + below
+    // Two such labels may meet in the gap: the descent and halo under the last
+    // baseline of one, then the halo and height over the first of the other.
+    let between = kind.font_size() / 2 + kind.font_size() + 2 * CONNECTION_LABEL_HALO;
+    drop + RISE + between + 2 * (baseline_span + above + below)
 }
 
 /// How far a label's last baseline sits below its first, and how far its ink

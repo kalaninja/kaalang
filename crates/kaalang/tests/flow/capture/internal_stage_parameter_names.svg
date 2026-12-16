@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="864" height="785" viewBox="0 0 864 785" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description"><title id="kaalang-title">kaalang diagram for internal_stage_parameter_names</title><desc id="kaalang-description">The flow starts directly at stage first. Transitions return to the stage entry rail. Nodes: Start: internal_stage_parameter_names with parameters first: u32; __kaalang_wire_0: u32; r#__kaalang_wire_0_: u32. Stage first. Nodes: Stage: Forward the first input.; Action: Forward. capturing first; Stage transition: Keep the inputs.. Connections: Stage: Forward the first input. to Action: Forward.; Action: Forward. to Stage transition: Keep the inputs.. Transition to stage next. Stage next. Nodes: Stage: Keep the inputs.; Action: Collect the values. capturing next, __kaalang_wire_0, __kaalang_wire_0_ handing over result; End: (u32, u32, u32) capturing result. Connections: Stage: Keep the inputs. to Action: Collect the values.; Action: Collect the values. to End: (u32, u32, u32).</desc><rect width="100%" height="100%" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="791" viewBox="0 0 864 791" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description"><title id="kaalang-title">kaalang diagram for internal_stage_parameter_names</title><desc id="kaalang-description">The flow starts directly at stage first. Transitions return to the stage entry rail. Nodes: Start: internal_stage_parameter_names with parameters first: u32; __kaalang_wire_0: u32; r#__kaalang_wire_0_: u32. Stage first. Nodes: Stage: Forward the first input.; Action: Forward. capturing first; Stage transition: Keep the inputs.. Connections: Stage: Forward the first input. to Action: Forward.; Action: Forward. to Stage transition: Keep the inputs.. Transition to stage next. Stage next. Nodes: Stage: Keep the inputs.; Action: Collect the values. capturing next, __kaalang_wire_0, __kaalang_wire_0_ handing over result; End: (u32, u32, u32) capturing result. Connections: Stage: Keep the inputs. to Action: Collect the values.; Action: Collect the values. to End: (u32, u32, u32).</desc><rect width="100%" height="100%" fill="white"/>
 <defs><marker id="stage-return-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#1f2937"/></marker></defs>
 <g class="stage-connections" fill="none" stroke="#1f2937" stroke-width="1.75">
 <path d="M 232 131 L 232 176 "/>
 <path d="M 232 176 L 232 212 "/>
-<path d="M 232 693 L 232 761 "/>
+<path d="M 232 699 L 232 767 "/>
 <path d="M 612 176 L 612 212 "/>
 <path d="M 232 176 L 612 176 "/>
-<path d="M 232 761 L 24 761 L 24 176 L 232 176 " marker-end="url(#stage-return-arrow)"/>
+<path d="M 232 767 L 24 767 L 24 176 L 232 176 " marker-end="url(#stage-return-arrow)"/>
 </g>
 <g transform="translate(60 24)"><svg xmlns="http://www.w3.org/2000/svg" width="680" height="148" viewBox="0 0 680 148" role="img" aria-labelledby="kaalang-part-0-title" aria-describedby="kaalang-part-0-description">
   <title id="kaalang-part-0-title">kaalang diagram for internal_stage_parameter_names</title>
@@ -59,7 +59,7 @@
   </g>
 </svg>
 </g>
-<g transform="translate(60 180)"><svg xmlns="http://www.w3.org/2000/svg" width="344" height="545" viewBox="0 0 344 545" role="img" aria-labelledby="kaalang-part-1-title" aria-describedby="kaalang-part-1-description">
+<g transform="translate(60 180)"><svg xmlns="http://www.w3.org/2000/svg" width="344" height="551" viewBox="0 0 344 551" role="img" aria-labelledby="kaalang-part-1-title" aria-describedby="kaalang-part-1-description">
   <title id="kaalang-part-1-title">kaalang diagram for internal_stage_parameter_names</title>
   <desc id="kaalang-part-1-description">Nodes: Stage: Forward the first input.; Action: Forward. capturing first; Stage transition: Keep the inputs.. Connections: Stage: Forward the first input. to Action: Forward.; Action: Forward. to Stage transition: Keep the inputs..</desc>
   <defs>
@@ -95,7 +95,7 @@
   <g class="connections">
     <path class="connection" d="
       M 172 102 L 172 174
-      M 172 238 L 172 443
+      M 172 238 L 172 449
     "/>
     <text class="connection-label code" x="185" y="163" xml:space="preserve"><tspan x="185" dy="0">first</tspan></text>
   </g>
@@ -110,7 +110,7 @@
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Forward.</tspan></text>
     </g>
-    <g class="node stage-transition" transform="translate(172 478)">
+    <g class="node stage-transition" transform="translate(172 484)">
       <title xml:space="preserve">Keep the inputs.</title>
       <polygon class="node-shape" points="0,-35 120,-17 120,35 -120,35 -120,-17"/>
       <text class="label" y="15" xml:space="preserve"><tspan x="0" dy="0">Keep the inputs.</tspan></text>
@@ -118,7 +118,7 @@
   </g>
 </svg>
 </g>
-<g transform="translate(440 180)"><svg xmlns="http://www.w3.org/2000/svg" width="400" height="407" viewBox="0 0 400 407" role="img" aria-labelledby="kaalang-part-2-title" aria-describedby="kaalang-part-2-description">
+<g transform="translate(440 180)"><svg xmlns="http://www.w3.org/2000/svg" width="400" height="413" viewBox="0 0 400 413" role="img" aria-labelledby="kaalang-part-2-title" aria-describedby="kaalang-part-2-description">
   <title id="kaalang-part-2-title">kaalang diagram for internal_stage_parameter_names</title>
   <desc id="kaalang-part-2-description">Nodes: Stage: Keep the inputs.; Action: Collect the values. capturing next, __kaalang_wire_0, __kaalang_wire_0_ handing over result; End: (u32, u32, u32) capturing result. Connections: Stage: Keep the inputs. to Action: Collect the values.; Action: Collect the values. to End: (u32, u32, u32).</desc>
   <defs>
@@ -153,11 +153,11 @@
   </g>
   <g class="connections">
     <path class="connection" d="
-      M 172 102 L 172 181
-      M 172 245 L 172 317
+      M 172 102 L 172 187
+      M 172 251 L 172 323
     "/>
-    <text class="connection-label code" x="185" y="306" xml:space="preserve"><tspan x="185" dy="0">result</tspan></text>
-    <text class="connection-label code" x="185" y="156" xml:space="preserve"><tspan x="185" dy="0">next, __kaalang_wire_0, </tspan><tspan x="185" dy="14">__kaalang_wire_0_</tspan></text>
+    <text class="connection-label code" x="185" y="312" xml:space="preserve"><tspan x="185" dy="0">result</tspan></text>
+    <text class="connection-label code" x="185" y="162" xml:space="preserve"><tspan x="185" dy="0">next, __kaalang_wire_0, </tspan><tspan x="185" dy="14">__kaalang_wire_0_</tspan></text>
   </g>
   <g class="nodes">
     <g class="node stage-entry" transform="translate(172 67)">
@@ -165,12 +165,12 @@
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Keep the inputs.</tspan></text>
     </g>
-    <g class="node action" transform="translate(172 213)">
+    <g class="node action" transform="translate(172 219)">
       <title xml:space="preserve">Collect the values.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Collect the values.</tspan></text>
     </g>
-    <g class="node end" transform="translate(172 346)">
+    <g class="node end" transform="translate(172 352)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
       <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">(u32, u32, u32)</tspan></text>
     </g>

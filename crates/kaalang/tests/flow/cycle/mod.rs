@@ -36,6 +36,7 @@ mod for_inside_loop_inside_for;
 mod for_internal_names;
 mod for_item_constant;
 mod for_iterator_trait;
+mod for_long_labels;
 mod for_merged_question;
 mod for_on_each_branch;
 mod for_owned_items;

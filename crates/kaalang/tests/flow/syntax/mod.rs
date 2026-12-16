@@ -6,5 +6,6 @@ mod render_formulas;
 mod render_large_formulas;
 mod render_markdown;
 mod render_markup_fallbacks;
+mod render_tall_branch_label;
 mod skeleton;
 mod statements_without_semicolons;

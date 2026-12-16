@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="704" height="637" viewBox="0 0 704 637" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+<svg xmlns="http://www.w3.org/2000/svg" width="704" height="643" viewBox="0 0 704 643" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for generic_owned_outputs</title>
   <desc id="kaalang-description">Nodes: Start: const generic_owned_outputs&lt;T&gt; with parameters value: T; mut remaining: usize; take_left: bool; Cycle: Count down, then pick a side. capturing mut remaining, take_left, value handing over left / right; Action: Keep the left value. capturing left handing over chosen; Action: Keep the right value. capturing right handing over chosen; End: T capturing chosen; Merge: chosen. Connections: Start: const generic_owned_outputs&lt;T&gt; to Cycle: Count down, then pick a side.; Cycle: Count down, then pick a side. output left to Action: Keep the left value.; Cycle: Count down, then pick a side. output right to Action: Keep the right value.; Action: Keep the left value. to the chosen merge; Action: Keep the right value. to the chosen merge; the chosen merge to End: T.</desc>
   <defs>
@@ -31,17 +31,17 @@
   </g>
   <g class="connections">
     <path class="connection" d="
-      M 172 107 L 172 195
-      M 172 259 L 172 331
-      M 312 227 L 532 227 L 532 331
-      M 172 395 L 172 471
-      M 532 395 L 532 471 L 172 471
-      M 172 471 L 172 547
+      M 172 107 L 172 201
+      M 172 265 L 172 337
+      M 312 233 L 532 233 L 532 337
+      M 172 401 L 172 477
+      M 532 401 L 532 477 L 172 477
+      M 172 477 L 172 553
     "/>
-    <text class="connection-label code" x="185" y="489" xml:space="preserve"><tspan x="185" dy="0">chosen</tspan></text>
-    <text class="connection-label code" x="185" y="320" xml:space="preserve"><tspan x="185" dy="0">left</tspan></text>
-    <text class="connection-label code" x="545" y="320" xml:space="preserve"><tspan x="545" dy="0">right</tspan></text>
-    <text class="connection-label code" x="185" y="170" xml:space="preserve"><tspan x="185" dy="0">mut remaining, take_left, </tspan><tspan x="185" dy="14">value</tspan></text>
+    <text class="connection-label code" x="185" y="495" xml:space="preserve"><tspan x="185" dy="0">chosen</tspan></text>
+    <text class="connection-label code" x="185" y="326" xml:space="preserve"><tspan x="185" dy="0">left</tspan></text>
+    <text class="connection-label code" x="545" y="326" xml:space="preserve"><tspan x="545" dy="0">right</tspan></text>
+    <text class="connection-label code" x="185" y="176" xml:space="preserve"><tspan x="185" dy="0">mut remaining, take_left, </tspan><tspan x="185" dy="14">value</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 74 L 408 74"/>
@@ -49,7 +49,7 @@
       <rect class="node-shape" x="-120" y="-42" width="240" height="84"/>
       <text class="label code" x="-104" y="-12" xml:space="preserve"><tspan x="-104" dy="0">value: T</tspan><tspan x="-104" dy="18">mut remaining: usize</tspan><tspan x="-104" dy="18">take_left: bool</tspan></text>
     </g>
-    <g class="node merge" transform="translate(172 471)">
+    <g class="node merge" transform="translate(172 477)">
       <title xml:space="preserve">the chosen merge</title>
       <circle class="node-shape" r="4" style="fill: currentColor"/>
     </g>
@@ -61,23 +61,23 @@
         <text x="-104.16" y="15" text-anchor="start" xml:space="preserve"><tspan class="md-code">generic_owned_outputs&lt;T&gt;</tspan></text>
       </g>
     </g>
-    <g class="node cycle" transform="translate(172 227)">
+    <g class="node cycle" transform="translate(172 233)">
       <title xml:space="preserve">Count down, then pick a side.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Count down, then pick a side.</tspan></text>
     </g>
-    <g class="node action" transform="translate(172 363)">
+    <g class="node action" transform="translate(172 369)">
       <title xml:space="preserve">Keep the left value.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Keep the left value.</tspan></text>
     </g>
-    <g class="node action" transform="translate(532 363)">
+    <g class="node action" transform="translate(532 369)">
       <title xml:space="preserve">Keep the right value.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Keep the right value.</tspan></text>
     </g>
-    <g class="node end" transform="translate(172 576)">
+    <g class="node end" transform="translate(172 582)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
       <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">T</tspan></text>
     </g>

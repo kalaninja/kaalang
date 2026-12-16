@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="704" height="655" viewBox="0 0 704 655" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+<svg xmlns="http://www.w3.org/2000/svg" width="704" height="661" viewBox="0 0 704 661" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for cyclic_branching_with_work</title>
   <desc id="kaalang-description">Nodes: Start: cyclic_branching_with_work with parameters seed: usize; config: usize; events: &amp;Cell&lt;usize&gt;; remaining: &amp;Cell&lt;usize&gt;; Cycle: Repeat before working. capturing remaining, seed, config, events handing over left / right; Action: Use the left result. capturing left handing over result; Action: Use the right result. capturing right handing over result; End: usize capturing result; Merge: result. Connections: Start: cyclic_branching_with_work to Cycle: Repeat before working.; Cycle: Repeat before working. output left to Action: Use the left result.; Cycle: Repeat before working. output right to Action: Use the right result.; Action: Use the left result. to the result merge; Action: Use the right result. to the result merge; the result merge to End: usize.</desc>
   <defs>
@@ -31,17 +31,17 @@
   </g>
   <g class="connections">
     <path class="connection" d="
-      M 172 112 L 172 213
-      M 172 277 L 172 349
-      M 312 245 L 532 245 L 532 349
-      M 172 413 L 172 489
-      M 532 413 L 532 489 L 172 489
-      M 172 489 L 172 565
+      M 172 112 L 172 219
+      M 172 283 L 172 355
+      M 312 251 L 532 251 L 532 355
+      M 172 419 L 172 495
+      M 532 419 L 532 495 L 172 495
+      M 172 495 L 172 571
     "/>
-    <text class="connection-label code" x="185" y="507" xml:space="preserve"><tspan x="185" dy="0">result</tspan></text>
-    <text class="connection-label code" x="185" y="338" xml:space="preserve"><tspan x="185" dy="0">left</tspan></text>
-    <text class="connection-label code" x="545" y="338" xml:space="preserve"><tspan x="545" dy="0">right</tspan></text>
-    <text class="connection-label code" x="185" y="188" xml:space="preserve"><tspan x="185" dy="0">remaining, seed, config, </tspan><tspan x="185" dy="14">events</tspan></text>
+    <text class="connection-label code" x="185" y="513" xml:space="preserve"><tspan x="185" dy="0">result</tspan></text>
+    <text class="connection-label code" x="185" y="344" xml:space="preserve"><tspan x="185" dy="0">left</tspan></text>
+    <text class="connection-label code" x="545" y="344" xml:space="preserve"><tspan x="545" dy="0">right</tspan></text>
+    <text class="connection-label code" x="185" y="194" xml:space="preserve"><tspan x="185" dy="0">remaining, seed, config, </tspan><tspan x="185" dy="14">events</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 83 L 408 83"/>
@@ -49,7 +49,7 @@
       <rect class="node-shape" x="-120" y="-51" width="240" height="102"/>
       <text class="label code" x="-104" y="-21" xml:space="preserve"><tspan x="-104" dy="0">seed: usize</tspan><tspan x="-104" dy="18">config: usize</tspan><tspan x="-104" dy="18">events: &amp;Cell&lt;usize&gt;</tspan><tspan x="-104" dy="18">remaining: &amp;Cell&lt;usize&gt;</tspan></text>
     </g>
-    <g class="node merge" transform="translate(172 489)">
+    <g class="node merge" transform="translate(172 495)">
       <title xml:space="preserve">the result merge</title>
       <circle class="node-shape" r="4" style="fill: currentColor"/>
     </g>
@@ -60,23 +60,23 @@
         <text x="-110.18" y="6" text-anchor="start" xml:space="preserve"><tspan class="md-code"> cyclic_branching_with_work</tspan></text>
       </g>
     </g>
-    <g class="node cycle" transform="translate(172 245)">
+    <g class="node cycle" transform="translate(172 251)">
       <title xml:space="preserve">Repeat before working.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Repeat before working.</tspan></text>
     </g>
-    <g class="node action" transform="translate(172 381)">
+    <g class="node action" transform="translate(172 387)">
       <title xml:space="preserve">Use the left result.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Use the left result.</tspan></text>
     </g>
-    <g class="node action" transform="translate(532 381)">
+    <g class="node action" transform="translate(532 387)">
       <title xml:space="preserve">Use the right result.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Use the right result.</tspan></text>
     </g>
-    <g class="node end" transform="translate(172 594)">
+    <g class="node end" transform="translate(172 600)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
       <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">usize</tspan></text>
     </g>

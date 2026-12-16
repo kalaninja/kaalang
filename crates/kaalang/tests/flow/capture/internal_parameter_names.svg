@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="421" viewBox="0 0 680 421" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="427" viewBox="0 0 680 427" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for internal_parameter_names</title>
   <desc id="kaalang-description">Nodes: Start: internal_parameter_names with parameters first: u32; __kaalang_wire_0: u32; r#__kaalang_wire_0_: u32; Action: Keep the inputs. capturing first, __kaalang_wire_0, __kaalang_wire_0_ handing over result; End: (u32, u32, u32) capturing result. Connections: Start: internal_parameter_names to Action: Keep the inputs.; Action: Keep the inputs. to End: (u32, u32, u32).</desc>
   <defs>
@@ -31,11 +31,11 @@
   </g>
   <g class="connections">
     <path class="connection" d="
-      M 172 103 L 172 195
-      M 172 259 L 172 331
+      M 172 103 L 172 201
+      M 172 265 L 172 337
     "/>
-    <text class="connection-label code" x="185" y="320" xml:space="preserve"><tspan x="185" dy="0">result</tspan></text>
-    <text class="connection-label code" x="185" y="170" xml:space="preserve"><tspan x="185" dy="0">first, __kaalang_wire_0, </tspan><tspan x="185" dy="14">__kaalang_wire_0_</tspan></text>
+    <text class="connection-label code" x="185" y="326" xml:space="preserve"><tspan x="185" dy="0">result</tspan></text>
+    <text class="connection-label code" x="185" y="176" xml:space="preserve"><tspan x="185" dy="0">first, __kaalang_wire_0, </tspan><tspan x="185" dy="14">__kaalang_wire_0_</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 74 L 408 74"/>
@@ -50,12 +50,12 @@
         <text x="-101.5" y="6" text-anchor="start" xml:space="preserve"><tspan class="md-code"> internal_parameter_names</tspan></text>
       </g>
     </g>
-    <g class="node action" transform="translate(172 227)">
+    <g class="node action" transform="translate(172 233)">
       <title xml:space="preserve">Keep the inputs.</title>
       <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Keep the inputs.</tspan></text>
     </g>
-    <g class="node end" transform="translate(172 360)">
+    <g class="node end" transform="translate(172 366)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
       <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">(u32, u32, u32)</tspan></text>
     </g>

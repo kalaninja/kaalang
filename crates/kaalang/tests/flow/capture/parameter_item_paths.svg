@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="805" viewBox="0 0 680 805" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="811" viewBox="0 0 680 811" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for parameter_item_paths</title>
   <desc id="kaalang-description">Nodes: Start: parameter_item_paths with parameters value: fn() -&gt; u32; Action: Call the captured input. capturing value handing over captured; Action: Call a qualified module item. capturing nothing handing over qualified; Action: Call a hoisted authored local item. capturing nothing handing over local; Action: Call a hoisted item introduced by a macro. capturing nothing handing over generated; End: (u32, u32, u32, u32) capturing captured, qualified, local, generated. Connections: Start: parameter_item_paths to Action: Call the captured input.; Action: Call the captured input. to Action: Call a qualified module item.; Action: Call a qualified module item. to Action: Call a hoisted authored local item.; Action: Call a hoisted authored local item. to Action: Call a hoisted item introduced by a macro.; Action: Call a hoisted item introduced by a macro. to End: (u32, u32, u32, u32).</desc>
   <defs>
@@ -35,7 +35,7 @@
       M 172 226 L 172 298
       M 172 362 L 172 434
       M 172 498 L 172 570
-      M 172 636 L 172 715
+      M 172 636 L 172 721
     "/>
     <text class="connection-label code" x="185" y="244" xml:space="preserve"><tspan x="185" dy="0">captured</tspan></text>
     <text class="connection-label code" x="185" y="380" xml:space="preserve"><tspan x="185" dy="0">qualified</tspan></text>
@@ -45,7 +45,7 @@
     <text class="connection-label code" x="185" y="287" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>
     <text class="connection-label code" x="185" y="423" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>
     <text class="connection-label code" x="185" y="559" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>
-    <text class="connection-label code" x="185" y="690" xml:space="preserve"><tspan x="185" dy="0">captured, qualified, </tspan><tspan x="185" dy="14">local, generated</tspan></text>
+    <text class="connection-label code" x="185" y="696" xml:space="preserve"><tspan x="185" dy="0">captured, qualified, </tspan><tspan x="185" dy="14">local, generated</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 61 L 408 61"/>
@@ -80,7 +80,7 @@
       <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Call a hoisted item introduced by a </tspan><tspan x="-124" dy="18">macro.</tspan></text>
     </g>
-    <g class="node end" transform="translate(172 744)">
+    <g class="node end" transform="translate(172 750)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
       <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">(u32, u32, u32, u32)</tspan></text>
     </g>

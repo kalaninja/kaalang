@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="553" viewBox="0 0 680 553" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="559" viewBox="0 0 680 559" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang diagram for prefix_table</title>
   <desc id="kaalang-description">Nodes: Start: prefix_table with parameters pattern: &amp;[u8]; Action: Set all prefix lengths to zero; no pattern beginning is matched yet. capturing pattern handing over mut prefix, mut matched; Cycle: Find how much of the pattern&apos;s beginning repeats at each ending. capturing pattern, mut matched, mut prefix handing over finished; End: Vec&lt;usize&gt; capturing prefix. Connections: Start: prefix_table to Action: Set all prefix lengths to zero; no pattern beginning is matched yet.; Action: Set all prefix lengths to zero; no pattern beginning is matched yet. to Cycle: Find how much of the pattern&apos;s beginning repeats at each ending.; Cycle: Find how much of the pattern&apos;s beginning repeats at each ending. to End: Vec&lt;usize&gt;.</desc>
   <defs>
@@ -32,14 +32,14 @@
   <g class="connections">
     <path class="connection" d="
       M 172 90 L 172 162
-      M 172 228 L 172 307
-      M 172 391 L 172 463
+      M 172 228 L 172 313
+      M 172 397 L 172 469
     "/>
     <text class="connection-label code" x="185" y="246" xml:space="preserve"><tspan x="185" dy="0">mut prefix, mut matched</tspan></text>
-    <text class="connection-label code" x="185" y="409" xml:space="preserve"><tspan x="185" dy="0">finished</tspan></text>
+    <text class="connection-label code" x="185" y="415" xml:space="preserve"><tspan x="185" dy="0">finished</tspan></text>
     <text class="connection-label code" x="185" y="151" xml:space="preserve"><tspan x="185" dy="0">pattern</tspan></text>
-    <text class="connection-label code" x="185" y="282" xml:space="preserve"><tspan x="185" dy="0">pattern, mut matched, mut </tspan><tspan x="185" dy="14">prefix</tspan></text>
-    <text class="connection-label code" x="185" y="452" xml:space="preserve"><tspan x="185" dy="0">prefix</tspan></text>
+    <text class="connection-label code" x="185" y="288" xml:space="preserve"><tspan x="185" dy="0">pattern, mut matched, mut </tspan><tspan x="185" dy="14">prefix</tspan></text>
+    <text class="connection-label code" x="185" y="458" xml:space="preserve"><tspan x="185" dy="0">prefix</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 61 L 408 61"/>
@@ -59,13 +59,13 @@
       <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Set all prefix lengths to zero; no </tspan><tspan x="-124" dy="18">pattern beginning is matched yet.</tspan></text>
     </g>
-    <g class="node cycle" transform="translate(172 349)">
+    <g class="node cycle" transform="translate(172 355)">
       <title xml:space="preserve">Find how much of the pattern&apos;s beginning repeats at each ending.</title>
       <rect class="node-shape" x="-140" y="-42" width="280" height="84" rx="8"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="-12" xml:space="preserve"><tspan x="-96" dy="0">Find how much of the </tspan><tspan x="-96" dy="18">pattern&apos;s beginning repeats at </tspan><tspan x="-96" dy="18">each ending.</tspan></text>
     </g>
-    <g class="node end" transform="translate(172 492)">
+    <g class="node end" transform="translate(172 498)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
       <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">Vec&lt;usize&gt;</tspan></text>
     </g>

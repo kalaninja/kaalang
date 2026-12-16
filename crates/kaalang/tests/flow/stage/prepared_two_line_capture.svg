@@ -41,10 +41,10 @@
   </g>
   <g class="connections">
     <path class="connection" d="
-      M 172 112 L 172 269
-      M 172 335 L 172 474
+      M 172 112 L 172 275
+      M 172 341 L 172 474
     "/>
-    <text class="connection-label code" x="185" y="216" xml:space="preserve"><tspan x="185" dy="0">first_input_value, </tspan><tspan x="185" dy="14">second_input_value, </tspan><tspan x="185" dy="14">third_input_value, </tspan><tspan x="185" dy="14">fourth_input_value</tspan></text>
+    <text class="connection-label code" x="185" y="222" xml:space="preserve"><tspan x="185" dy="0">first_input_value, </tspan><tspan x="185" dy="14">second_input_value, </tspan><tspan x="185" dy="14">third_input_value, </tspan><tspan x="185" dy="14">fourth_input_value</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 312 83 L 408 83"/>
@@ -59,7 +59,7 @@
         <text x="-105.84" y="6" text-anchor="start" xml:space="preserve"><tspan class="md-code"> prepared_two_line_capture</tspan></text>
       </g>
     </g>
-    <g class="node action" transform="translate(172 302)">
+    <g class="node action" transform="translate(172 308)">
       <title xml:space="preserve">Add the values before entering the stage.</title>
       <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Add the values before entering </tspan><tspan x="-124" dy="18">the stage.</tspan></text>
