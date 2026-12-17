@@ -225,6 +225,8 @@
 - **fixture diagram**: the `.svg` drawn beside its source for each flow, or each
   type, of an executable fixture.
 - **probe**: a generated flow of a chosen size for the performance budgets.
+- **random flow**: a generated flow its seed alone determines, drawn to find
+  what no probe or shape reaches.
 - **shape**: a generated small flow from a family enumerated exhaustively to
   compare searches and renders; unrelated to corridor shapes.
 - **budget**: a time limit the performance harness asserts per item or per pass.

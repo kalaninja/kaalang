@@ -85,13 +85,14 @@ A change goes under `## [Unreleased]` in its component's changelog:
 ## Validation
 
 Every commit passes `just ci quick`: formatting, clippy, and the tests but the
-performance budgets, the exhaustive comparisons, and the diagrams. Evals are
-outside CI: a change to `evals/` or `just/eval.just` runs only the `just eval`
-recipes it affects, and `just docs fmt-check` for their READMEs. Check a change
-once it is complete, not each of its commits; an intermediate commit may fail
-the checks below or run slower:
+performance budgets, the exhaustive comparisons, the random flows, and the
+diagrams. Evals are outside CI: a change to `evals/` or `just/eval.just` runs
+only the `just eval` recipes it affects, and `just docs fmt-check` for their
+READMEs. Check a change once it is complete, not each of its commits; an
+intermediate commit may fail the checks below or run slower:
 
-- Run `just fmt`, then the full baseline, `just ci run`.
+- Run `just fmt`, then the full baseline, `just ci run`. GitHub leaves out its
+  random flows.
 - Review the diagram diff `just rust svg` shows; the baseline runs it. Never
   edit a generated `.svg` by hand.
 - After a change to the IDE page, try it with `just ide page-open`; every check

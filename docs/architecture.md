@@ -30,8 +30,8 @@
   SVG without changing its structural layout, lists what each part of a diagram
   stands for in the source, and lays out and renders type diagrams.
 - `crates/kaalang-testing/` holds the shared test material: the fixture corpus,
-  generated performance probes and cycle shapes, and the budget harness. Only
-  tests depend on it.
+  generated performance probes and cycle shapes, random flows, and the budget
+  harness. Only tests depend on it.
 - `crates/kaalang-cli/` is the `cargo kaalang` subcommand, shipped as the
   `cargo-kaalang` binary. It resolves Rust paths through `kaalang-workspace`,
   where an editor asks its engine.
@@ -176,6 +176,10 @@ corridors, contours, lanes, and branch order, and the verifier must reject each.
 Agreement supplements the coverage and soundness arguments of
 [RFC 0003 §2.1](rfcs/0003-svg-renderer.md#21-the-decision-procedure); it does
 not replace them.
+
+[`tests/random.rs`](../crates/kaalang-svg/tests/random.rs) draws random flows
+expanded and collapsed. Each draws or breaks the rule that meeting branches are
+adjacent; any other refusal fails the test.
 
 The memo cache stops growing at `MEMO_CACHE_BYTES`. That limits a performance
 optimization, not the search: a state it does not hold is explored again.

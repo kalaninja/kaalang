@@ -10,6 +10,7 @@ pub mod corpus;
 pub mod documents;
 pub mod performance;
 pub mod probes;
+pub mod random;
 pub mod shapes;
 
 /// The function `source` declares, or why it does not parse.

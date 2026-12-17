@@ -43,6 +43,10 @@ svg: gallery
 test-exhaustive: (tooling::build "rust")
     ./scripts/run-tooling.sh kaalang-rust cargo test -p kaalang-compiler -p kaalang-arrange --lib -- --ignored --nocapture
 
+# Compile and draw random flows.
+test-random: (tooling::build "rust")
+    ./scripts/run-tooling.sh kaalang-rust cargo test --config profile.test.opt-level=2 -p kaalang-svg --test random -- --ignored
+
 # Measure the performance budgets and print what they found.
 perf: (tooling::build "rust")
     #!/usr/bin/env bash
