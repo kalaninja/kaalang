@@ -55,6 +55,7 @@ mod generic_owned_outputs;
 mod inner_cycle_joins_the_tail;
 mod inner_routes_before_a_question;
 mod long_cycle_captions;
+mod long_exit_beside_nested_cycles;
 mod loop_inside_for;
 mod loops_around_nested_for_cycles;
 mod merge_above_an_unrelated_block;

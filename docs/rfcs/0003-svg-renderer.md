@@ -325,8 +325,8 @@ need a wider gap.
 When a label and a straight back edge compete for one column gap, the renderer
 widens that gap in finite steps. Wrapped label widths and node sizes are fixed,
 so the maximum necessary slack is bounded by the widest label plus the contours'
-reach and one lane. A conflict beyond that bound is a renderer defect, not an
-invalid topology.
+reach, the side padding of every cycle boundary, and one lane. A conflict beyond
+that bound is a renderer defect, not an invalid topology.
 
 Bent back edges use a common map from column, side, and lane to pixels. It
 reserves node and label width before the first contour lane, with room for both

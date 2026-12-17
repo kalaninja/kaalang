@@ -399,8 +399,8 @@ fn layout_spaced(
     stage_rows: Option<staged::StageRows>,
     narrow: bool,
 ) -> Result<Scene, String> {
-    // Labels and opposing rails may need a wider column gap. Node and label
-    // widths stay fixed, so their maximum reach bounds the required slack.
+    // Labels, opposing rails and cycle boundaries may need a wider column gap.
+    // Their widths stay fixed, so their maximum reach bounds the required slack.
     // Each retry adds at least one lane; failure at the bound is a renderer defect.
     let reach = contour_reaches(model);
     let (left, right) = reach
@@ -408,7 +408,9 @@ fn layout_spaced(
         .fold((0, 0), |(left, right), &(here_left, here_right)| {
             (left.max(here_left), right.max(here_right))
         });
-    let bound = label::LABEL_WIDTH + left + right + LANE;
+    let boundaries = model.topology.cycle_boundaries.len() as i32;
+    let padding = 2 * cycle::HORIZONTAL_PADDING * boundaries;
+    let bound = label::LABEL_WIDTH + left + right + padding + LANE;
     let mut slack = 0;
     loop {
         match attempt(model, captions, parameters, stage_rows, slack, narrow) {
