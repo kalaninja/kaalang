@@ -515,12 +515,12 @@ fn serial_connections(
 ) -> BTreeSet<Connection> {
     let mut direct = BTreeSet::new();
     let mut previous = Source::Exit(ExitId::of(NodeId::Start));
-    let mut steps = order
+    let steps = order
         .iter()
         .copied()
         .filter(|&block| visits(model.flow, execution, block))
-        .peekable();
-    while let Some(block) = steps.next() {
+        .collect::<Vec<_>>();
+    for (position, &block) in steps.iter().enumerate() {
         let transfer = transfer_junction(model, cycles, boundaries, block);
         direct.insert(Connection {
             source: previous,
@@ -531,7 +531,9 @@ fn serial_connections(
                 _ => destination(model, structural, block),
             },
         });
-        if let Some(junction) = transfer {
+        if model.flow.blocks[block].kind == BlockKind::Continue
+            && let Some(junction) = transfer
+        {
             previous = Source::Junction(junction);
             continue;
         }
@@ -557,7 +559,7 @@ fn serial_connections(
             boundaries,
             structural,
             block,
-            steps.peek().copied(),
+            &steps[position + 1..],
         )
         .map_or(exit, Source::Junction);
     }
@@ -579,10 +581,10 @@ pub(crate) fn transfer_junction(
     }
 }
 
-/// First reachable merge completed by `block`, provided `next` owes it no work.
-/// Other merges retain their producer edges; with no next block, this merge
-/// still precedes the iteration tail.
-#[allow(clippy::too_many_arguments)] // Mirrors the serial projection context plus both blocks.
+/// First merge completed by `block`, one that no `later` step owes work. A merge
+/// of a cycle's outputs also waits for work inside its body, so an inner merge
+/// may complete first. Other merges retain their producer edges.
+#[allow(clippy::too_many_arguments)] // Mirrors the serial projection context plus the steps.
 fn junction_after(
     model: &Analyzed<'_>,
     execution: &Execution,
@@ -590,7 +592,7 @@ fn junction_after(
     boundaries: &[CycleBoundary],
     structural: &BTreeMap<usize, usize>,
     block: usize,
-    next: Option<usize>,
+    later: &[usize],
 ) -> Option<usize> {
     let exit = departure(model, execution, boundaries, structural, block);
     merges.iter().position(|group| {
@@ -598,16 +600,16 @@ fn junction_after(
             .iter()
             .map(|&merge| &model.merges[merge])
             .any(|merge| {
-                next.is_none_or(|next| !merge.before.contains(&next))
-                    && merge
-                        .producers
-                        .iter()
-                        .any(|&producer| model.flow.produces(execution, producer))
+                merge
+                    .producers
+                    .iter()
+                    .any(|&producer| model.flow.produces(execution, producer))
                     && (merge.before.contains(&block)
                         || merge
                             .producers
                             .iter()
                             .any(|&producer| source(model, producer, boundaries) == exit))
+                    && !later.iter().any(|step| merge.before.contains(step))
             })
     })
 }

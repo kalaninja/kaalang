@@ -619,6 +619,64 @@ fn a_collapsed_cycle_inside_an_expanded_one_is_a_node_of_its_body() {
     );
 }
 
+/// The merge in the outer body completes before the outputs that turn into one
+/// another after the cycle, also where the body's own cycle is one node.
+#[test]
+fn a_merge_fed_by_a_collapsed_cycle_completes_before_joined_outputs() {
+    let source = r#"
+        #[kaa]
+        fn merge_in_the_body(wait: bool) {
+            #[kaa::cycle("Outer.")]
+            let (left, right) = loop {
+                #[kaa::question("Wait?")]
+                let (waits, ready) = |&wait| *wait;
+
+                #[kaa::cycle("Inner.")]
+                let ready = |waits| loop {
+                    #[kaa::question("Over?")]
+                    let (ready, again) = |&wait| !*wait;
+
+                    |again| continue;
+                };
+
+                #[kaa::action("Common.")]
+                let common = |ready| ();
+
+                #[kaa::question("Which?")]
+                let (left, right) = |common| true;
+            };
+
+            #[kaa::action("Turn.")]
+            let left = |right| ();
+
+            |left| return;
+        }
+    "#;
+    let model = collapsing(source, "merge_in_the_body", "Inner.");
+    assert_eq!(cycle_views(&model), (vec!["Outer."], vec!["Inner."]));
+    let topology = &model.model.topology;
+    let junction = (0..topology.junctions.len())
+        .find(|&junction| merged(&model, junction) == ["ready"])
+        .expect("the body has the merge");
+    let common = model
+        .analysis
+        .flow
+        .blocks
+        .iter()
+        .position(|block| block.description.as_deref() == Some("Common."))
+        .expect("the flow has the block");
+    assert_eq!(
+        topology
+            .outgoing(Vertex::Junction(junction))
+            .copied()
+            .collect::<Vec<_>>(),
+        [Connection {
+            source: Source::Junction(junction),
+            destination: Destination::Node(NodeId::Block(common)),
+        }]
+    );
+}
+
 #[test]
 fn a_collapsed_cycle_hides_the_cycles_inside_it() {
     let outer = "Advance the outer counter to the limit.";

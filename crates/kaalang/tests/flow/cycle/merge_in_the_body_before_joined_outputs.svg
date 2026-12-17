@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1402" viewBox="0 0 1120 1402" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for merge_in_the_body_before_joined_outputs</title>
+  <desc id="kaalang-description">Cycles: Count down to a small distance. with inputs fast, mut count and outputs distance or overshoot. Nodes: Start: merge_in_the_body_before_joined_outputs with parameters fast: bool; mut count: i32; Question: Count fast? capturing fast handing over quick / slow; Action: Step by four. capturing quick handing over step; Action: Step by one. capturing slow handing over step; Action: Take the step. capturing step, &amp;mut count handing over stepped; Select: Where did the step lead? capturing stepped, &amp;count; Case: Close to zero. handing over distance; Case: Below zero. handing over overshoot; Case: Still far away. handing over far; Action: Drop the sign. capturing overshoot handing over distance; End: i32 capturing distance; Merge: distance; Merge: step. Connections: Start: merge_in_the_body_before_joined_outputs to the entry of the cycle; Question: Count fast? branch 1 to Action: Step by four.; Question: Count fast? branch 2 to Action: Step by one.; Action: Step by four. to the step merge; Action: Step by one. to the step merge; Action: Take the step. to Select: Where did the step lead?; Select: Where did the step lead? to Case: Close to zero.; Select: Where did the step lead? to Case: Below zero.; Select: Where did the step lead? to Case: Still far away.; Case: Close to zero. to the distance result of the cycle; Case: Below zero. to the overshoot result of the cycle; Case: Still far away. to the iteration tail of the cycle; Action: Drop the sign. to the distance merge; the distance merge to End: i32; the step merge to Action: Take the step.; the entry of the cycle to Question: Count fast?; the distance result of the cycle to the distance merge; the overshoot result of the cycle to Action: Drop the sign.; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
+  <defs>
+    <style>
+      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
+      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 500; }
+      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
+      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
+      .action .node-shape, .call .node-shape { fill: #f8fafc; }
+      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .cycle .node-shape { fill: #f0fdf4; }
+      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .question .node-shape { fill: #fffbeb; }
+      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
+      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g class="cycle-regions">
+    <g>
+      <title xml:space="preserve">Count down to a small distance.</title>
+    <rect class="cycle-boundary" x="32" y="135" width="1056" height="924" rx="12"/>
+    <text class="cycle-caption" x="1076" y="149" text-anchor="end" xml:space="preserve"><tspan x="1076" dy="0">Count down to a small distance.</tspan></text>
+    </g>
+  </g>
+  <g class="connections">
+    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <path class="connection" d="
+      M 200 98 L 200 170
+      M 200 314 L 200 386
+      M 340 278 L 560 278 L 560 386
+      M 200 450 L 200 526
+      M 560 450 L 560 526 L 200 526
+      M 200 666 L 200 738
+      M 200 810 L 200 882
+      M 328 774 L 560 774 L 560 882
+      M 328 774 L 920 774 L 920 882
+      M 200 952 L 200 1024
+      M 560 952 L 560 1024
+      M 920 952 L 920 1024
+      M 560 1160 L 560 1236 L 200 1236
+      M 200 1236 L 200 1312
+      M 200 526 L 200 602
+      M 200 170 L 200 242
+      M 200 1024 L 200 1236
+      M 560 1024 L 560 1096
+    "/>
+    <path class="connection" d="
+      M 920 1024 L 1060 1024 L 1060 170 L 200 170
+    " marker-end="url(#back-edge-arrow)"/>
+    <text class="connection-label code" x="213" y="544" xml:space="preserve"><tspan x="213" dy="0">step</tspan></text>
+    <text class="connection-label code" x="213" y="375" xml:space="preserve"><tspan x="213" dy="0">quick</tspan></text>
+    <text class="connection-label code" x="573" y="375" xml:space="preserve"><tspan x="573" dy="0">slow</tspan></text>
+    <text class="connection-label code" x="213" y="684" xml:space="preserve"><tspan x="213" dy="0">stepped</tspan></text>
+    <text class="connection-label code" x="213" y="970" xml:space="preserve"><tspan x="213" dy="0">distance</tspan></text>
+    <text class="connection-label code" x="573" y="970" xml:space="preserve"><tspan x="573" dy="0">overshoot</tspan></text>
+    <text class="connection-label code" x="933" y="970" xml:space="preserve"><tspan x="933" dy="0">far</tspan></text>
+    <text class="connection-label code" x="573" y="1178" xml:space="preserve"><tspan x="573" dy="0">distance</tspan></text>
+    <text class="connection-label code" x="213" y="231" xml:space="preserve"><tspan x="213" dy="0">fast</tspan></text>
+    <text class="connection-label code" x="213" y="591" xml:space="preserve"><tspan x="213" dy="0">step, &amp;mut count</tspan></text>
+    <text class="connection-label code" x="213" y="727" xml:space="preserve"><tspan x="213" dy="0">stepped, &amp;count</tspan></text>
+    <text class="connection-label code" x="573" y="1085" xml:space="preserve"><tspan x="573" dy="0">overshoot</tspan></text>
+    <text class="connection-label code" x="213" y="1301" xml:space="preserve"><tspan x="213" dy="0">distance</tspan></text>
+  </g>
+  <g class="nodes">
+    <path class="parameter-link" d="M 340 65 L 436 65"/>
+    <g class="parameter-panel" transform="translate(556 65)">
+      <rect class="node-shape" x="-120" y="-33" width="240" height="66"/>
+      <text class="label code" x="-104" y="-3" xml:space="preserve"><tspan x="-104" dy="0">fast: bool</tspan><tspan x="-104" dy="18">mut count: i32</tspan></text>
+    </g>
+    <g class="node merge" transform="translate(200 1236)">
+      <title xml:space="preserve">the distance merge</title>
+      <circle class="node-shape" r="4" style="fill: currentColor"/>
+    </g>
+    <g class="node merge" transform="translate(200 526)">
+      <title xml:space="preserve">the step merge</title>
+      <circle class="node-shape" r="4" style="fill: currentColor"/>
+    </g>
+    <g class="node start" transform="translate(200 65)">
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
+      <g class="label code">
+        <text class="md-badge" x="-112.84" y="-3.84" text-anchor="middle">−</text>
+        <text x="-105.84" y="-3" text-anchor="start" xml:space="preserve"><tspan class="md-code"> merge_in_the_body_before_</tspan></text>
+        <text x="-60.76" y="15" text-anchor="start" xml:space="preserve"><tspan class="md-code">joined_outputs</tspan></text>
+      </g>
+    </g>
+    <g class="node question" transform="translate(200 278)">
+      <title xml:space="preserve">Count fast?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Count fast?</tspan></text>
+    </g>
+    <g class="node action" transform="translate(200 418)">
+      <title xml:space="preserve">Step by four.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Step by four.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(560 418)">
+      <title xml:space="preserve">Step by one.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Step by one.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(200 634)">
+      <title xml:space="preserve">Take the step.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Take the step.</tspan></text>
+    </g>
+    <g class="node select" transform="translate(200 774)">
+      <title xml:space="preserve">Where did the step lead?</title>
+      <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Where did the step lead?</tspan></text>
+    </g>
+    <g class="node case" transform="translate(200 917)">
+      <title xml:space="preserve">Close to zero.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Close to zero.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(560 917)">
+      <title xml:space="preserve">Below zero.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Below zero.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(920 917)">
+      <title xml:space="preserve">Still far away.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Still far away.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(560 1128)">
+      <title xml:space="preserve">Drop the sign.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Drop the sign.</tspan></text>
+    </g>
+    <g class="node end" transform="translate(200 1341)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">i32</tspan></text>
+    </g>
+  </g>
+</svg>

@@ -146,46 +146,44 @@ impl Executions {
                 add(self, hop.source, hop.destination, exhausted);
                 hops.insert(hop);
             }
-            if let Some(junction) = transfer {
+            if flow.blocks[block].kind == BlockKind::Continue
+                && let Some(junction) = transfer
+            {
                 let entry = previous.entry(Source::Junction(junction)).or_insert(NEVER);
                 *entry = self.conditions.or(*entry, participates);
                 continue;
             }
-            let mut next_when = participates;
-            let mut nexts = Vec::new();
-            for &next in &order[position + 1..] {
-                let adjacent = self.conditions.and(next_when, runs(self, next));
-                if adjacent != NEVER {
-                    nexts.push((Some(next), adjacent));
-                }
-                next_when = self.conditions.minus(next_when, runs(self, next));
-            }
-            nexts.push((None, next_when));
             for (exit, departure) in self.departures(model, boundaries, structural, block) {
-                for &(next, adjacent) in &nexts {
-                    let mut remaining = self.conditions.and(departure, adjacent);
-                    for (junction, group) in groups.iter().enumerate() {
-                        let mut completed = NEVER;
-                        for merge in group.iter().map(|&merge| &model.merges[merge]) {
-                            if next.is_some_and(|next| merge.before.contains(&next))
-                                || (!merge.before.contains(&block)
-                                    && !merge.producers.iter().any(|&producer| {
-                                        crate::topology::source(model, producer, boundaries) == exit
-                                    }))
-                            {
-                                continue;
-                            }
-                            let provided = self.merged(merge);
-                            completed = self.conditions.or(completed, provided);
+                let mut remaining = self.conditions.and(departure, participates);
+                for (junction, group) in groups.iter().enumerate() {
+                    let mut completed = NEVER;
+                    for merge in group.iter().map(|&merge| &model.merges[merge]) {
+                        if !merge.before.contains(&block)
+                            && !merge.producers.iter().any(|&producer| {
+                                crate::topology::source(model, producer, boundaries) == exit
+                            })
+                        {
+                            continue;
                         }
-                        let through = self.conditions.and(remaining, completed);
-                        let entry = previous.entry(Source::Junction(junction)).or_insert(NEVER);
-                        *entry = self.conditions.or(*entry, through);
-                        remaining = self.conditions.minus(remaining, completed);
+                        let provided = self.merged(merge);
+                        let mut closed = self.conditions.and(remaining, provided);
+                        for later in &order[position + 1..] {
+                            if closed == NEVER {
+                                break;
+                            }
+                            if merge.before.contains(later) {
+                                let owed = runs(self, *later);
+                                closed = self.conditions.minus(closed, owed);
+                            }
+                        }
+                        completed = self.conditions.or(completed, closed);
                     }
-                    let entry = previous.entry(exit).or_insert(NEVER);
-                    *entry = self.conditions.or(*entry, remaining);
+                    let entry = previous.entry(Source::Junction(junction)).or_insert(NEVER);
+                    *entry = self.conditions.or(*entry, completed);
+                    remaining = self.conditions.minus(remaining, completed);
                 }
+                let entry = previous.entry(exit).or_insert(NEVER);
+                *entry = self.conditions.or(*entry, remaining);
             }
         }
         for (dependency, when) in self.dependencies.clone() {
