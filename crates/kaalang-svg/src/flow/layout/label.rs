@@ -262,18 +262,26 @@ fn place_label(
 ) -> Label {
     let (baseline_span, above, below) = extent(&lines, kind);
 
-    Label {
-        owner,
-        kind,
-        at: Point {
-            x: at.x + CONNECTION_LABEL_HALO + CLEARANCE,
-            y: at.y
-                - match stack {
-                    Stack::Above => baseline_span + below,
-                    Stack::Below => -above,
-                },
-        },
-        lines,
+    let at = Point {
+        x: at.x + CONNECTION_LABEL_HALO + CLEARANCE,
+        y: at.y
+            - match stack {
+                Stack::Above => baseline_span + below,
+                Stack::Below => -above,
+            },
+    };
+    Label::new(owner, kind, lines, at)
+}
+
+impl Label {
+    pub(super) fn new(owner: Vertex, kind: LabelKind, lines: Vec<RichText>, at: Point) -> Self {
+        Self {
+            owner,
+            kind,
+            ink: ink(&lines, kind),
+            lines,
+            at,
+        }
     }
 }
 
@@ -327,24 +335,35 @@ fn extent(lines: &[RichText], kind: LabelKind) -> (i32, i32, i32) {
 /// The rectangle a label's ink and halo occupy, matching how the serializer
 /// places it: starting at `at.x`, its first baseline at `at.y`. Left, top,
 /// right, bottom, like `Scene::bounds`.
-pub(super) fn label_rect(label: &Label) -> (i32, i32, i32, i32) {
-    let font_size = label.kind.font_size();
-    let width = label_width(&label.lines, font_size);
-    let metrics = block_metrics(&label.lines, font_size, label.kind.line_height());
+pub(super) const fn label_rect(label: &Label) -> (i32, i32, i32, i32) {
+    let (left, top, right, bottom) = label.ink;
+    (
+        label.at.x + left,
+        label.at.y + top,
+        label.at.x + right,
+        label.at.y + bottom,
+    )
+}
+
+/// `label_rect` around a first baseline that starts at the origin.
+fn ink(lines: &[RichText], kind: LabelKind) -> (i32, i32, i32, i32) {
+    let font_size = kind.font_size();
+    let width = label_width(lines, font_size);
+    let metrics = block_metrics(lines, font_size, kind.line_height());
     let first = metrics.baselines.first().copied().unwrap_or_default();
-    let mut top = label.at.y - font_size;
-    let mut bottom = label.at.y + font_size / 2;
-    for (index, line) in label.lines.iter().enumerate() {
-        let baseline = label.at.y + metrics.baselines[index] - first;
+    let mut top = -font_size;
+    let mut bottom = font_size / 2;
+    for (index, line) in lines.iter().enumerate() {
+        let baseline = metrics.baselines[index] - first;
         let (ascent, descent) = line_ink(line.spans(), font_size);
         top = top.min(baseline - ascent.max(font_size));
         bottom = bottom.max(baseline + descent.max(font_size / 2));
     }
 
     (
-        label.at.x - CONNECTION_LABEL_HALO,
+        -CONNECTION_LABEL_HALO,
         top - CONNECTION_LABEL_HALO,
-        label.at.x + width + CONNECTION_LABEL_HALO,
+        width + CONNECTION_LABEL_HALO,
         bottom + CONNECTION_LABEL_HALO,
     )
 }
@@ -471,12 +490,12 @@ mod tests {
                     lines: vec![RichText::literal("Do the work.")],
                 })
                 .collect(),
-            labels: vec![Label {
-                owner: Vertex::Node(NodeId::Block(0)),
-                kind: LabelKind::Wire(WireList::Capture(NodeId::Block(0))),
-                lines: vec![RichText::literal("end")],
+            labels: vec![Label::new(
+                Vertex::Node(NodeId::Block(0)),
+                LabelKind::Wire(WireList::Capture(NodeId::Block(0))),
+                vec![RichText::literal("end")],
                 at,
-            }],
+            )],
             ..Scene::default()
         }
     }

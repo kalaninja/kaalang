@@ -92,6 +92,9 @@ pub(crate) struct Scene {
     /// How far back edge rails reach left and right of each abstract column.
     /// Each gap reserves only the reaches that enter it.
     reach: BTreeMap<i32, (i32, i32)>,
+    /// The columns that hold a node or an exit, so that each gap takes its
+    /// width without searching the whole arrangement.
+    content: BTreeSet<i32>,
     /// Extra room between columns, asked for by a previous pass in which a back
     /// edge met a label, or a cycle boundary met what it does not own. Zero for
     /// almost every diagram.
@@ -199,6 +202,9 @@ pub(crate) struct Label {
     pub(crate) kind: LabelKind,
     pub(crate) lines: Vec<RichText>,
     pub(crate) at: Point,
+    /// What `label_rect` places around `at`, measured once: the text stays the
+    /// same while the label moves.
+    ink: (i32, i32, i32, i32),
 }
 
 #[derive(Clone, Copy)]
@@ -306,7 +312,7 @@ fn clear_labels(scene: &mut Scene) -> i32 {
                 break;
             }
             shift(scene, step);
-            if route::verify(scene).is_some() {
+            if route::verify_moved(scene, |edge| chain.contains(&edge)).is_some() {
                 shift(scene, -step);
                 break;
             }
@@ -571,6 +577,18 @@ fn attempt(
         cycle_regions: Vec::new(),
         captions: Rc::clone(captions),
         reach: contour_reaches(model),
+        content: topology
+            .nodes
+            .iter()
+            .map(|node| model.arrangement.column[&Vertex::Node(node.id)])
+            .chain(
+                model
+                    .arrangement
+                    .exit_offset
+                    .keys()
+                    .map(|&exit| model.arrangement.exit_column(exit)),
+            )
+            .collect(),
         bodies: model
             .topology
             .cycles
@@ -775,17 +793,7 @@ impl Scene {
 
     /// Width of the gap after `left`, including contours entering from both sides.
     fn column_gap(&self, left: i32) -> i32 {
-        let content = |at| {
-            self.topology
-                .nodes
-                .iter()
-                .any(|node| self.column(Vertex::Node(node.id)) == at)
-                || self
-                    .arrangement
-                    .exit_offset
-                    .keys()
-                    .any(|&exit| self.arrangement.exit_column(exit) == at)
-        };
+        let content = |at| self.content.contains(&at);
         let half = |at| if content(at) { NODE_WIDTH / 2 } else { 0 };
         let base = if !self.narrow || !self.arrangement.back_routes.is_empty() {
             COLUMN_WIDTH

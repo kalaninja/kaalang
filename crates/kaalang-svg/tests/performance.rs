@@ -21,20 +21,19 @@ use kaalang_testing::{
 /// rendered, so its budget stands on its own.
 const RENDER_FLOW_CORPUS_DIAGRAM_BUDGET: Duration = Duration::from_millis(25);
 /// Per-diagram allowance over the stress flow corpus, whose median serial pass
-/// took about 475 ms a diagram.
-const RENDER_FLOW_CORPUS_STRESS_DIAGRAM_BUDGET: Duration = Duration::from_millis(1100);
+/// took about 320 ms a diagram.
+const RENDER_FLOW_CORPUS_STRESS_DIAGRAM_BUDGET: Duration = Duration::from_millis(700);
 /// One ordinary flow fixture diagram, against a typical median of about 10 ms
 /// and a worst of about 72 ms.
 const RENDER_FLOW_DIAGRAM_BUDGET: Duration = Duration::from_millis(150);
-/// One stress-fixture flow diagram, against a worst median of about 910 ms.
-const RENDER_FLOW_STRESS_DIAGRAM_BUDGET: Duration = Duration::from_millis(2100);
+/// One stress-fixture flow diagram, against a worst median of about 585 ms.
+const RENDER_FLOW_STRESS_DIAGRAM_BUDGET: Duration = Duration::from_millis(1300);
 
 // Generated probes sit outside the fixture corpus.
-/// One rendered generated probe, against a worst measured figure of about 7.2 s:
-/// `4 cycles and 120 steps` expanded, some 250 blocks. The geometry costs about
-/// twenty times the decision below it at that size. Only `cargo kaalang`
-/// and the IDE page pay this; a macro expansion never renders.
-const RENDER_GENERATED_FLOW_BUDGET: Duration = Duration::from_secs(16);
+/// One rendered generated probe, against a worst measured figure of about 1.4 s:
+/// `8 cycles and 64 steps` expanded. Only `cargo kaalang` and the IDE page pay
+/// this; a macro expansion never renders.
+const RENDER_GENERATED_FLOW_BUDGET: Duration = Duration::from_millis(2500);
 
 /// Per-diagram allowance over the type fixtures, whose median serial pass took
 /// about 7 ms a diagram. A diagram is read from its source and rendered, as

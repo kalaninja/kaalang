@@ -272,6 +272,12 @@ fn verify_back_edges(scene: &Scene) -> Option<String> {
 
 /// Reports the first spatial rule the emitted routes break, if any.
 pub(super) fn verify(scene: &Scene) -> Option<String> {
+    verify_moved(scene, |_| true)
+}
+
+/// `verify` for a scene that passed it before the connections `moved` selects
+/// changed, so the others need no check among themselves.
+pub(super) fn verify_moved(scene: &Scene, moved: impl Fn(usize) -> bool) -> Option<String> {
     if let Some(reason) = super::choice::verify(scene) {
         return Some(reason);
     }
@@ -281,7 +287,7 @@ pub(super) fn verify(scene: &Scene) -> Option<String> {
     if let Some(reason) = verify_back_edges(scene) {
         return Some(reason);
     }
-    for connection in &scene.connections {
+    for (_, connection) in (scene.connections.iter().enumerate()).filter(|&(at, _)| moved(at)) {
         if connection.points.len() < 2 {
             return Some("a connection has no route".to_owned());
         }
@@ -320,8 +326,8 @@ pub(super) fn verify(scene: &Scene) -> Option<String> {
     }
 
     for (index, connection) in scene.connections.iter().enumerate() {
-        for other in &scene.connections[index + 1..] {
-            if collapsed(connection) || collapsed(other) {
+        for (at, other) in scene.connections.iter().enumerate().skip(index + 1) {
+            if !(moved(index) || moved(at)) || collapsed(connection) || collapsed(other) {
                 continue;
             }
             let ends = |connection: &Connection| (connection.source, connection.destination);
@@ -474,6 +480,10 @@ mod tests {
         for (paths, crosses) in [(rail, false), (crossing, true)] {
             let mut scene = routes(paths);
             assert_eq!(verify(&scene).is_some(), crosses);
+            for moved in 0..paths.len() {
+                let found = verify_moved(&scene, |edge| edge == moved).is_some();
+                assert_eq!(found, crosses, "after route {moved} moved");
+            }
             // Reversing time turns a distributor into a merge with the same geometry.
             for (index, route) in scene.connections.iter_mut().enumerate() {
                 route.source = Source::Exit(ExitId::of(NodeId::Block(index)));

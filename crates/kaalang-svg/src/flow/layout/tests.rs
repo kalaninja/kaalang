@@ -1328,6 +1328,59 @@ fn translating_the_drawing_preserves_its_back_edge_contours() {
 }
 
 #[test]
+fn rechecking_a_moved_back_edge_agrees_with_the_full_check() {
+    let scene = drawn(fixture!("flow/cycle", "cycle_on_each_branch"));
+    let mut reasons = BTreeSet::new();
+    for index in 0..scene.topology.cycles.len() {
+        let back = scene.back_edge_index(index).unwrap();
+        for lanes in -40..=40 {
+            let mut moved = scene.clone();
+            for point in &mut moved.connections[back].points[1..3] {
+                point.x += lanes * LANE;
+            }
+            let reason = route::verify_moved(&moved, |edge| edge == back);
+            assert_eq!(reason, route::verify(&moved));
+            reasons.insert(reason);
+        }
+    }
+    for expected in ["passes through a node", " crosses "] {
+        assert!(
+            reasons.iter().flatten().any(|r| r.contains(expected)),
+            "no shift {expected}: {reasons:?}"
+        );
+    }
+}
+
+#[test]
+fn a_blocked_enclosing_rail_keeps_the_nested_one_in_place() {
+    let mut scene = drawn(fixture!("flow/cycle", "end_below_nested_back_edges"));
+    let climb = |scene: &Scene, index: usize| {
+        let points = &scene.back_edge(index).unwrap().points;
+        (points[1].x, i32::midpoint(points[1].y, points[2].y))
+    };
+    let (outer, inner) = (climb(&scene, 0), climb(&scene, 1));
+    assert!(outer.0 < inner.0, "both rails climb on the left");
+    scene.labels = vec![Label::new(
+        Vertex::Node(NodeId::Start),
+        LabelKind::Wire(WireList::Capture(NodeId::Start)),
+        vec![RichText::literal("w")],
+        Point {
+            x: inner.0 - LANE / 4,
+            y: inner.1,
+        },
+    )];
+    // One lane farther out, the enclosing rail would enter this node.
+    let mut wall = scene.node(NodeId::Start).clone();
+    wall.id = NodeId::Block(scene.topology.nodes.len());
+    (wall.x, wall.y) = (outer.0 - LANE / 2 - wall.width / 2, outer.1);
+    scene.nodes.push(wall);
+    assert_eq!(route::verify(&scene), None);
+
+    assert!(clear_labels(&mut scene) > 0, "the columns must move apart");
+    assert_eq!((climb(&scene, 0), climb(&scene, 1)), (outer, inner));
+}
+
+#[test]
 fn clearing_one_label_can_take_more_than_one_lane() {
     let mut scene = drawn(fixture!("flow/cycle", "empty_cycle"));
     let back = scene.back_edge(0).unwrap();
@@ -1336,15 +1389,15 @@ fn clearing_one_label_can_take_more_than_one_lane() {
         .windows(2)
         .find(|pair| pair[0].y > pair[1].y)
         .unwrap();
-    scene.labels = vec![Label {
-        owner: Vertex::Node(NodeId::Start),
-        kind: LabelKind::Wire(WireList::Capture(NodeId::Start)),
-        lines: vec![RichText::literal("wwwwwwwwww")],
-        at: Point {
+    scene.labels = vec![Label::new(
+        Vertex::Node(NodeId::Start),
+        LabelKind::Wire(WireList::Capture(NodeId::Start)),
+        vec![RichText::literal("wwwwwwwwww")],
+        Point {
             x: climb[0].x - 3 * LANE,
             y: i32::midpoint(climb[0].y, climb[1].y),
         },
-    }];
+    )];
     assert_eq!(
         clear_labels(&mut scene),
         0,
