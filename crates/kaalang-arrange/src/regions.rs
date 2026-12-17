@@ -1,13 +1,13 @@
 //! Branch reachability and convergence regions derived from topology.
 //!
 //! The sweep, verifier, and test reference share these sets, but compute column
-//! constraints independently. Preferred placement uses `branch_sets` directly.
+//! constraints independently. Preferred placement reads them from `selections`.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use kaalang_model::{
     BlockKind, Flow,
-    topology::{ExitId, NodeId, Source, Topology, Vertex},
+    topology::{Connection, ExitId, NodeId, Source, Topology, Vertex},
 };
 
 /// Every drawn question, choice and collapsed cycle with several outputs, in
@@ -79,7 +79,7 @@ fn walk(
 
 /// What each branch of one brancher leads to, including the branch's own case
 /// node. A vertex in two of these sets belongs to a convergence group.
-pub(super) fn branch_sets(
+fn branch_sets(
     topology: &Topology,
     flow: &Flow,
     reachable: &BTreeMap<Vertex, BTreeSet<Vertex>>,
@@ -93,6 +93,113 @@ pub(super) fn branch_sets(
                 .collect()
         })
         .collect()
+}
+
+/// Each brancher, in authored order, with what its branches lead to.
+pub(super) type Selections = Vec<(usize, Vec<BTreeSet<Vertex>>)>;
+
+pub(super) fn selections(
+    topology: &Topology,
+    flow: &Flow,
+    reachable: &BTreeMap<Vertex, BTreeSet<Vertex>>,
+) -> Selections {
+    branchers(flow, topology)
+        .into_iter()
+        .map(|block| (block, branch_sets(topology, flow, reachable, block)))
+        .collect()
+}
+
+/// Places each merge below every branch that never rejoins it, such as one
+/// ending in an endless cycle, between two branches that meet there: the route
+/// from the right has to pass under it.
+pub(super) fn below_enclosed(
+    topology: &Topology,
+    selections: &Selections,
+    reachable: &BTreeMap<Vertex, BTreeSet<Vertex>>,
+) -> Vec<Connection> {
+    let mut order = Vec::new();
+    for junction in (0..topology.junctions.len()).map(Vertex::Junction) {
+        if topology.incoming(junction).count() < 2 {
+            continue;
+        }
+        for (block, branches) in selections {
+            let brancher = Vertex::Node(NodeId::Block(*block));
+            if !branches.iter().any(|set| set.contains(&junction)) {
+                continue;
+            }
+            let meets = |sets: &[BTreeSet<Vertex>]| {
+                sets.iter()
+                    .any(|set| set.contains(&junction) && !set.contains(&brancher))
+            };
+            // The branches of an enclosing selection beside the one leading here.
+            let beside = |right: bool| {
+                selections.iter().any(|(_, outer)| {
+                    let here = outer.iter().position(|set| set.contains(&brancher));
+                    here.is_some_and(|here| {
+                        meets(if right {
+                            &outer[here + 1..]
+                        } else {
+                            &outer[..here]
+                        })
+                    })
+                })
+            };
+            for (branch, set) in branches.iter().enumerate() {
+                if set.contains(&junction)
+                    || !set.is_disjoint(&reachable[&junction])
+                    || !(meets(&branches[..branch]) || beside(false))
+                    || !(meets(&branches[branch + 1..]) || beside(true))
+                {
+                    continue;
+                }
+                order.extend(
+                    set.iter()
+                        .filter(|&&vertex| topology.outgoing(vertex).next().is_none())
+                        .map(|&vertex| Connection {
+                            source: match vertex {
+                                Vertex::Node(node) => Source::Exit(ExitId::of(node)),
+                                Vertex::Junction(junction) => Source::Junction(junction),
+                            },
+                            destination: junction,
+                        }),
+                );
+            }
+        }
+    }
+    order
+}
+
+/// Places the tail an exit of a nested cycle reaches below that cycle: the
+/// nested body may be wider than the exit's own column. Compaction lifts the
+/// tail beside the body where it fits.
+pub(super) fn below_nested(topology: &Topology) -> Vec<Connection> {
+    let mut order = Vec::new();
+    for boundary in &topology.cycle_boundaries {
+        let leaves = |edge: &Connection| {
+            matches!(edge.source, Source::Exit(ExitId { node: NodeId::Block(block), .. })
+                if boundary.encloses(block))
+        };
+        for inner in topology
+            .cycles
+            .iter()
+            .filter(|cycle| cycle.header == boundary.header)
+        {
+            for outer in topology
+                .cycles
+                .iter()
+                .filter(|cycle| !boundary.encloses(cycle.header))
+            {
+                let tail = Vertex::Junction(outer.tail);
+                if outer.tail != inner.tail && topology.incoming(tail).any(leaves) {
+                    order.push(Connection {
+                        source: Source::Junction(inner.tail),
+                        destination: tail,
+                    });
+                }
+            }
+        }
+    }
+    order
 }
 
 fn branch_heads(topology: &Topology, flow: &Flow, block: usize, branch: usize) -> Vec<Vertex> {

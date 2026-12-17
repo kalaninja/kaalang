@@ -85,10 +85,7 @@ pub(super) fn plan(
             let end = placement.column[&destination];
             let waypoint = match shape {
                 Shape::Aside => None,
-                // Producer branches keep separate descents until the merge rail.
-                _ if matches!(wire.destination, Destination::Junction(_)) => {
-                    free_of_nodes(start).then_some(start)
-                }
+                _ if turns_last(topology, destination) => free_of_nodes(start).then_some(start),
                 Shape::Deferred => free_of_nodes(start).then_some(start),
                 Shape::Direct => free_of_nodes(end)
                     .then_some(end)
@@ -410,9 +407,17 @@ fn mover(topology: &Topology, blocked: usize, other: usize) -> usize {
     }
 }
 
-/// Departure column: select connections use their case's column. A later question
-/// branch can use its merge column only when it lies strictly between the node
-/// and the branch's own column; going farther right would cross another branch.
+/// Whether every arrival keeps its own descent to the destination's row: producer
+/// branches stay apart until the merge rail, and an arrival at a for-end turns
+/// only below the body.
+pub(super) fn turns_last(topology: &Topology, destination: Vertex) -> bool {
+    match destination {
+        Vertex::Junction(_) => true,
+        Vertex::Node(node) => topology.for_entry(node).is_some(),
+    }
+}
+
+/// Departure column: select connections use their case's column.
 pub(super) fn departure_column(
     placement: &Placement,
     source: Source,
@@ -421,16 +426,6 @@ pub(super) fn departure_column(
     if let Some(case) = super::choice::case_destination(source, destination) {
         return placement.column[&Vertex::Node(case)];
     }
-    if let (Source::Exit(exit), Destination::Junction(junction)) = (source, destination) {
-        let merge = placement.column[&Vertex::Junction(junction)];
-        if exit.branch.is_some_and(|branch| branch > 0)
-            && placement.column[&Vertex::Node(exit.node)] < merge
-            && merge < placement.exit_column(exit)
-        {
-            return merge;
-        }
-    }
-
     match source {
         Source::Exit(exit) => placement.exit_column(exit),
         Source::Junction(junction) => placement.column[&Vertex::Junction(junction)],

@@ -502,9 +502,8 @@ pub(super) fn coverage(topology: &Topology, arrangement: &Arrangement) -> Result
         }
     }
     // A corridor has to end at the vertices its connection joins, and leave by
-    // a column that exit owns: either its own branch column, a case column its
-    // select distributor reaches sideways, or the column of the merge a later
-    // question branch joins at once.
+    // a column that exit owns: either its own branch column or a case column its
+    // select distributor reaches sideways.
     for (index, wire) in topology.connections.iter().enumerate() {
         let route = &arrangement.routes[index];
         if route.arrival != arrangement.column[&wire.destination] {
@@ -515,18 +514,10 @@ pub(super) fn coverage(topology: &Topology, arrangement: &Arrangement) -> Result
         }
         let owned = match wire.source {
             Source::Exit(exit) => {
-                let own = arrangement.exit_column(exit);
                 if let Some(case) = super::choice::case_destination(wire.source, wire.destination) {
                     route.departure == arrangement.column[&Vertex::Node(case)]
                 } else {
-                    // Joining the merge at once turns towards it: the merge is
-                    // left of the branch's own column, never right of it.
-                    let merge = arrangement.column[&wire.destination];
-                    let shortcut = matches!(wire.destination, Destination::Junction(_))
-                        && exit.branch.is_some_and(|branch| branch > 0)
-                        && merge < own
-                        && route.departure == merge;
-                    route.departure == own || shortcut
+                    route.departure == arrangement.exit_column(exit)
                 }
             }
             Source::Junction(junction) => {

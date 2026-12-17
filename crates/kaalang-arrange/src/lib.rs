@@ -14,7 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use kaalang_model::{
     Arrangement, Contour, Flow, Route, Run, RunLine, Side,
-    topology::{Connection, Destination, NodeId, Topology, Vertex},
+    topology::{Connection, NodeId, Topology, Vertex},
 };
 
 pub use self::verify::ArrangementGeometry;
@@ -196,15 +196,12 @@ impl Shape {
     const ALL: [Self; 3] = [Self::Direct, Self::Deferred, Self::Aside];
 }
 
-/// Deduplicates equivalent shapes: junction arrivals keep separate descents
-/// until the merge rail, making `Direct` and `Deferred` identical.
+/// Deduplicates equivalent shapes: `Direct` and `Deferred` are identical where
+/// arrivals keep their own descents.
 fn normalize(topology: &Topology, shapes: &mut [Shape]) {
     for (index, shape) in shapes.iter_mut().enumerate() {
         if *shape == Shape::Deferred
-            && matches!(
-                topology.connections[index].destination,
-                Destination::Junction(_)
-            )
+            && route::turns_last(topology, topology.connections[index].destination)
         {
             *shape = Shape::Direct;
         }
@@ -296,7 +293,10 @@ fn preferred(
     reachable: &BTreeMap<Vertex, BTreeSet<Vertex>>,
 ) -> Result<Arrangement, Preferred> {
     // Branch widths depend on topology, not the ranks or contours tried below.
-    let footprints = place::footprints(topology, flow, reachable);
+    let selections = regions::selections(topology, flow, reachable);
+    let footprints = place::footprints(&selections, reachable);
+    let mut precedence = regions::below_enclosed(topology, &selections, reachable);
+    precedence.extend(regions::below_nested(topology));
     let tails = topology
         .cycles
         .iter()
@@ -321,7 +321,7 @@ fn preferred(
         if !seen.insert((sunk.clone(), sides.clone())) {
             continue;
         }
-        match corridors(flow, topology, &footprints, &sunk, &sides) {
+        match corridors(flow, topology, &footprints, &precedence, &sunk, &sides) {
             Ok(arrangement) => return Ok(arrangement),
             Err(Obstruction::Inconsistent(reason)) => return Err(Preferred::Inconsistent(reason)),
             Err(blocked) => {
@@ -366,11 +366,12 @@ fn corridors(
     flow: &Flow,
     topology: &Topology,
     footprints: &place::Footprints,
+    precedence: &[Connection],
     sunk: &BTreeSet<Vertex>,
     sides: &[Side],
 ) -> Result<Arrangement, Obstruction> {
-    let placement =
-        place::place(topology, footprints, sunk, sides).map_err(Obstruction::Inconsistent)?;
+    let placement = place::place(topology, footprints, precedence, sunk, sides)
+        .map_err(Obstruction::Inconsistent)?;
     // No corridor shape moves a column, so results placed out of declaration
     // order leave nothing to try here.
     if topology.cycle_boundaries.iter().any(|boundary| {

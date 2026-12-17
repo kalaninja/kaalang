@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1492" height="1938" viewBox="0 0 1492 1938" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for for_around_an_endless_branch</title>
+  <desc id="kaalang-description">Cycles: Take every batch. with inputs mut left, codes, mut count and outputs done; Read the codes. with inputs batch, codes, mut count and outputs read; Halt forever. with inputs halt and outputs (). Nodes: Start: for_around_an_endless_branch with parameters mut left: u32; codes: &amp;[u8]; Action: Nothing is counted yet. capturing nothing handing over mut count; Question: Any batch left? capturing &amp;left handing over batch / done; For entry: Read the codes. capturing batch, &amp;codes handing over code; Select: What does the code say? capturing code; Case: Skip. handing over skip; Case: Halt. handing over halt; Case: Anything else. handing over other; Action: Note the skip. capturing skip handing over noted; Action: Wait. capturing nothing handing over waited; Action: Count the code. capturing other, &amp;mut count handing over noted; Action: Move on. capturing noted; For end: Read the codes. handing over read; Action: Drop the batch. capturing read, &amp;mut left handing over dropped; End: u32 capturing count; Merge: noted. Connections: Start: for_around_an_endless_branch to Action: Nothing is counted yet.; Action: Nothing is counted yet. to the entry of the cycle; Question: Any batch left? branch 1 to For entry: Read the codes.; Question: Any batch left? branch 2 to End: u32; For entry: Read the codes. to Select: What does the code say?; Select: What does the code say? to Case: Skip.; Select: What does the code say? to Case: Halt.; Select: What does the code say? to Case: Anything else.; Case: Skip. to Action: Note the skip.; Case: Halt. to the entry of the cycle; Case: Anything else. to Action: Count the code.; Action: Note the skip. to the noted merge; Action: Wait. to the iteration tail of the cycle; Action: Count the code. to the noted merge; Action: Move on. to For end: Read the codes.; For end: Read the codes. to Action: Drop the batch.; Action: Drop the batch. to the iteration tail of the cycle; the noted merge to Action: Move on.; the entry of the cycle to Question: Any batch left?; the entry of the cycle to Action: Wait.; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
+  <defs>
+    <style>
+      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
+      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 500; }
+      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
+      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
+      .action .node-shape, .call .node-shape { fill: #f8fafc; }
+      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .cycle .node-shape { fill: #f0fdf4; }
+      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .question .node-shape { fill: #fffbeb; }
+      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
+      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .for-entry .node-shape, .for-end .node-shape { fill: #f0fdf4; }
+      .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g class="cycle-regions">
+    <g>
+      <title xml:space="preserve">Take every batch.</title>
+    <rect class="cycle-boundary" x="32" y="271" width="1101" height="1540" rx="12"/>
+    <text class="cycle-caption" x="1121" y="285" text-anchor="end" xml:space="preserve"><tspan x="1121" dy="0">Take every batch.</tspan></text>
+    </g>
+    <g>
+      <title xml:space="preserve">Halt forever.</title>
+    <rect class="cycle-boundary" x="412" y="941" width="356" height="310" rx="12"/>
+    <text class="cycle-caption" x="756" y="955" text-anchor="end" xml:space="preserve"><tspan x="756" dy="0">Halt forever.</tspan></text>
+    </g>
+  </g>
+  <g class="connections">
+    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <path class="connection" d="
+      M 240 98 L 240 170
+      M 240 234 L 240 306
+      M 240 450 L 240 522
+      M 380 414 L 1320 414 L 1320 1848
+      M 240 586 L 240 658
+      M 240 730 L 240 802
+      M 368 694 L 600 694 L 600 802
+      M 368 694 L 960 694 L 960 802
+      M 240 872 L 240 944
+      M 600 872 L 600 976
+      M 960 872 L 960 944
+      M 240 1008 L 240 1292
+      M 600 1144 L 600 1216
+      M 960 1008 L 960 1292 L 240 1292
+      M 240 1432 L 240 1504
+      M 240 1568 L 240 1640
+      M 240 1704 L 240 1776
+      M 240 1292 L 240 1368
+      M 240 306 L 240 378
+      M 600 976 L 600 1080
+    "/>
+    <path class="connection" d="
+      M 600 1216 L 440 1216 L 440 976 L 600 976
+    " marker-end="url(#back-edge-arrow)"/>
+    <path class="connection" d="
+      M 240 1776 L 60 1776 L 60 306 L 240 306
+    " marker-end="url(#back-edge-arrow)"/>
+    <text class="connection-label code" x="253" y="1310" xml:space="preserve"><tspan x="253" dy="0">noted</tspan></text>
+    <text class="connection-label code" x="253" y="647" xml:space="preserve"><tspan x="253" dy="0">code</tspan></text>
+    <text class="connection-label code" x="253" y="933" xml:space="preserve"><tspan x="253" dy="0">skip</tspan></text>
+    <text class="connection-label code" x="253" y="252" xml:space="preserve"><tspan x="253" dy="0">mut count</tspan></text>
+    <text class="connection-label code" x="253" y="468" xml:space="preserve"><tspan x="253" dy="0">batch</tspan></text>
+    <text class="connection-label code" x="393" y="432" xml:space="preserve"><tspan x="393" dy="0">done</tspan></text>
+    <text class="connection-label code" x="613" y="890" xml:space="preserve"><tspan x="613" dy="0">halt</tspan></text>
+    <text class="connection-label code" x="973" y="890" xml:space="preserve"><tspan x="973" dy="0">other</tspan></text>
+    <text class="connection-label code" x="613" y="1162" xml:space="preserve"><tspan x="613" dy="0">waited</tspan></text>
+    <text class="connection-label code" x="253" y="1586" xml:space="preserve"><tspan x="253" dy="0">read</tspan></text>
+    <text class="connection-label code" x="253" y="1722" xml:space="preserve"><tspan x="253" dy="0">dropped</tspan></text>
+    <text class="connection-label code" x="253" y="159" xml:space="preserve"><tspan x="253" dy="0">()</tspan></text>
+    <text class="connection-label code" x="253" y="367" xml:space="preserve"><tspan x="253" dy="0">&amp;left</tspan></text>
+    <text class="connection-label code" x="253" y="511" xml:space="preserve"><tspan x="253" dy="0">batch, &amp;codes</tspan></text>
+    <text class="connection-label code" x="613" y="1069" xml:space="preserve"><tspan x="613" dy="0">()</tspan></text>
+    <text class="connection-label code" x="973" y="933" xml:space="preserve"><tspan x="973" dy="0">other, &amp;mut count</tspan></text>
+    <text class="connection-label code" x="253" y="1629" xml:space="preserve"><tspan x="253" dy="0">read, &amp;mut left</tspan></text>
+    <text class="connection-label code" x="1333" y="1837" xml:space="preserve"><tspan x="1333" dy="0">count</tspan></text>
+  </g>
+  <g class="nodes">
+    <path class="parameter-link" d="M 380 65 L 476 65"/>
+    <g class="parameter-panel" transform="translate(596 65)">
+      <rect class="node-shape" x="-120" y="-33" width="240" height="66"/>
+      <text class="label code" x="-104" y="-3" xml:space="preserve"><tspan x="-104" dy="0">mut left: u32</tspan><tspan x="-104" dy="18">codes: &amp;[u8]</tspan></text>
+    </g>
+    <g class="node merge" transform="translate(240 1292)">
+      <title xml:space="preserve">the noted merge</title>
+      <circle class="node-shape" r="4" style="fill: currentColor"/>
+    </g>
+    <g class="node start" transform="translate(240 65)">
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
+      <g class="label code">
+        <text class="md-badge" x="-99.82" y="-3.84" text-anchor="middle">−</text>
+        <text x="-92.82" y="-3" text-anchor="start" xml:space="preserve"><tspan class="md-code"> for_around_an_endless_</tspan></text>
+        <text x="-26.04" y="15" text-anchor="start" xml:space="preserve"><tspan class="md-code">branch</tspan></text>
+      </g>
+    </g>
+    <g class="node action" transform="translate(240 202)">
+      <title xml:space="preserve">Nothing is counted yet.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Nothing is counted yet.</tspan></text>
+    </g>
+    <g class="node question" transform="translate(240 414)">
+      <title xml:space="preserve">Any batch left?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Any batch left?</tspan></text>
+    </g>
+    <g class="node for-entry" transform="translate(240 554)">
+      <title xml:space="preserve">Read the codes.</title>
+      <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Read the codes.</tspan></text>
+    </g>
+    <g class="node select" transform="translate(240 694)">
+      <title xml:space="preserve">What does the code say?</title>
+      <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">What does the code say?</tspan></text>
+    </g>
+    <g class="node case" transform="translate(240 837)">
+      <title xml:space="preserve">Skip.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Skip.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(600 837)">
+      <title xml:space="preserve">Halt.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Halt.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(960 837)">
+      <title xml:space="preserve">Anything else.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Anything else.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(240 976)">
+      <title xml:space="preserve">Note the skip.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Note the skip.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(600 1112)">
+      <title xml:space="preserve">Wait.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Wait.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(960 976)">
+      <title xml:space="preserve">Count the code.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Count the code.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(240 1400)">
+      <title xml:space="preserve">Move on.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Move on.</tspan></text>
+    </g>
+    <g class="node for-end" transform="translate(240 1536)">
+      <title xml:space="preserve">Read the codes.</title>
+      <polygon class="node-shape" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Read the codes.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(240 1672)">
+      <title xml:space="preserve">Drop the batch.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Drop the batch.</tspan></text>
+    </g>
+    <g class="node end" transform="translate(1320 1877)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">u32</tspan></text>
+    </g>
+  </g>
+</svg>

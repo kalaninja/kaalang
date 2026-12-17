@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1468" viewBox="0 0 1200 1468" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for nested_side_exit_continues_outer_cycle</title>
+  <desc id="kaalang-description">Cycles: Print every row. with inputs mut cells, mut padded and outputs done; Print the cells of the row. with inputs row, mut cells, mut padded and outputs printed. Nodes: Start: nested_side_exit_continues_outer_cycle with parameters mut cells: u32; Action: Pad nothing yet. capturing nothing handing over mut padded; Question: Is the table over? capturing &amp;cells handing over done / row; Question: Is the cell wide? capturing &amp;cells handing over ready / narrow; Action: Pad the cell. capturing narrow, &amp;mut padded handing over ready; Action: Print the cell. capturing ready, &amp;mut cells handing over shown; Question: Is the row unfinished? capturing shown, &amp;cells handing over more / printed; End: u32 capturing padded; Merge: ready. Connections: Start: nested_side_exit_continues_outer_cycle to Action: Pad nothing yet.; Action: Pad nothing yet. to the entry of the cycle; Question: Is the table over? branch 1 to End: u32; Question: Is the table over? branch 2 to the entry of the cycle; Question: Is the cell wide? branch 1 to the ready merge; Question: Is the cell wide? branch 2 to Action: Pad the cell.; Action: Pad the cell. to the ready merge; Action: Print the cell. to Question: Is the row unfinished?; Question: Is the row unfinished? branch 1 to the iteration tail of the cycle; Question: Is the row unfinished? branch 2 to the iteration tail of the cycle; the ready merge to Action: Print the cell.; the entry of the cycle to Question: Is the table over?; the entry of the cycle to Question: Is the cell wide?; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
+  <defs>
+    <style>
+      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
+      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 500; }
+      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
+      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
+      .action .node-shape, .call .node-shape { fill: #f8fafc; }
+      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .cycle .node-shape { fill: #f0fdf4; }
+      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .question .node-shape { fill: #fffbeb; }
+      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
+      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g class="cycle-regions">
+    <g>
+      <title xml:space="preserve">Print every row.</title>
+    <rect class="cycle-boundary" x="32" y="271" width="1136" height="1070" rx="12"/>
+    <text class="cycle-caption" x="1156" y="285" text-anchor="end" xml:space="preserve"><tspan x="1156" dy="0">Print every row.</tspan></text>
+    </g>
+    <g>
+      <title xml:space="preserve">Print the cells of the row.</title>
+    <rect class="cycle-boundary" x="372" y="487" width="735" height="782" rx="12"/>
+    <text class="cycle-caption" x="1095" y="501" text-anchor="end" xml:space="preserve"><tspan x="1095" dy="0">Print the cells of the row.</tspan></text>
+    </g>
+  </g>
+  <g class="connections">
+    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <path class="connection" d="
+      M 200 98 L 200 170
+      M 200 234 L 200 306
+      M 200 450 L 200 1378
+      M 340 414 L 560 414 L 560 522
+      M 560 666 L 560 878
+      M 700 630 L 920 630 L 920 738
+      M 920 802 L 920 878 L 560 878
+      M 560 1018 L 560 1090
+      M 560 1162 L 560 1234
+      M 700 1126 L 920 1126 L 920 1306
+      M 560 878 L 560 954
+      M 200 306 L 200 378
+      M 560 522 L 560 594
+    "/>
+    <path class="connection" d="
+      M 560 1234 L 400 1234 L 400 522 L 560 522
+    " marker-end="url(#back-edge-arrow)"/>
+    <path class="connection" d="
+      M 920 1306 L 1140 1306 L 1140 306 L 200 306
+    " marker-end="url(#back-edge-arrow)"/>
+    <text class="connection-label code" x="573" y="896" xml:space="preserve"><tspan x="573" dy="0">ready</tspan></text>
+    <text class="connection-label code" x="213" y="252" xml:space="preserve"><tspan x="213" dy="0">mut padded</tspan></text>
+    <text class="connection-label code" x="213" y="468" xml:space="preserve"><tspan x="213" dy="0">done</tspan></text>
+    <text class="connection-label code" x="353" y="432" xml:space="preserve"><tspan x="353" dy="0">row</tspan></text>
+    <text class="connection-label code" x="713" y="648" xml:space="preserve"><tspan x="713" dy="0">narrow</tspan></text>
+    <text class="connection-label code" x="573" y="1036" xml:space="preserve"><tspan x="573" dy="0">shown</tspan></text>
+    <text class="connection-label code" x="573" y="1180" xml:space="preserve"><tspan x="573" dy="0">more</tspan></text>
+    <text class="connection-label code" x="713" y="1144" xml:space="preserve"><tspan x="713" dy="0">printed</tspan></text>
+    <text class="connection-label code" x="213" y="159" xml:space="preserve"><tspan x="213" dy="0">()</tspan></text>
+    <text class="connection-label code" x="213" y="367" xml:space="preserve"><tspan x="213" dy="0">&amp;cells</tspan></text>
+    <text class="connection-label code" x="573" y="583" xml:space="preserve"><tspan x="573" dy="0">&amp;cells</tspan></text>
+    <text class="connection-label code" x="933" y="727" xml:space="preserve"><tspan x="933" dy="0">narrow, &amp;mut padded</tspan></text>
+    <text class="connection-label code" x="573" y="943" xml:space="preserve"><tspan x="573" dy="0">ready, &amp;mut cells</tspan></text>
+    <text class="connection-label code" x="573" y="1079" xml:space="preserve"><tspan x="573" dy="0">shown, &amp;cells</tspan></text>
+    <text class="connection-label code" x="213" y="1367" xml:space="preserve"><tspan x="213" dy="0">padded</tspan></text>
+  </g>
+  <g class="nodes">
+    <path class="parameter-link" d="M 340 65 L 436 65"/>
+    <g class="parameter-panel" transform="translate(556 65)">
+      <rect class="node-shape" x="-120" y="-24" width="240" height="48"/>
+      <text class="label code" x="-104" y="6" xml:space="preserve"><tspan x="-104" dy="0">mut cells: u32</tspan></text>
+    </g>
+    <g class="node merge" transform="translate(560 878)">
+      <title xml:space="preserve">the ready merge</title>
+      <circle class="node-shape" r="4" style="fill: currentColor"/>
+    </g>
+    <g class="node start" transform="translate(200 65)">
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
+      <g class="label code">
+        <text class="md-badge" x="-78.12" y="-3.84" text-anchor="middle">−</text>
+        <text x="-71.12" y="-3" text-anchor="start" xml:space="preserve"><tspan class="md-code"> nested_side_exit_</tspan></text>
+        <text x="-91.14" y="15" text-anchor="start" xml:space="preserve"><tspan class="md-code">continues_outer_cycle</tspan></text>
+      </g>
+    </g>
+    <g class="node action" transform="translate(200 202)">
+      <title xml:space="preserve">Pad nothing yet.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Pad nothing yet.</tspan></text>
+    </g>
+    <g class="node question" transform="translate(200 414)">
+      <title xml:space="preserve">Is the table over?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is the table over?</tspan></text>
+    </g>
+    <g class="node question" transform="translate(560 630)">
+      <title xml:space="preserve">Is the cell wide?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is the cell wide?</tspan></text>
+    </g>
+    <g class="node action" transform="translate(920 770)">
+      <title xml:space="preserve">Pad the cell.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Pad the cell.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(560 986)">
+      <title xml:space="preserve">Print the cell.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Print the cell.</tspan></text>
+    </g>
+    <g class="node question" transform="translate(560 1126)">
+      <title xml:space="preserve">Is the row unfinished?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is the row unfinished?</tspan></text>
+    </g>
+    <g class="node end" transform="translate(200 1407)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">u32</tspan></text>
+    </g>
+  </g>
+</svg>

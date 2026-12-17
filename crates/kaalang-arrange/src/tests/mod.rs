@@ -183,12 +183,64 @@ fn a_cycle_takes_the_clear_contour_whatever_the_preference() {
 /// the search reports it as an internal error rather than blaming the author.
 #[test]
 fn a_cycle_is_refused_rather_than_ranked() {
-    let chain = place::rows(&linked(&[(0, 1)]), &BTreeSet::new()).expect("a chain has an order");
+    let chain =
+        place::rows(&linked(&[(0, 1)]), &[], &BTreeSet::new()).expect("a chain has an order");
     assert!(chain[&Vertex::Node(NodeId::Block(0))] < chain[&Vertex::Node(NodeId::Block(1))]);
 
     assert_eq!(
-        place::rows(&linked(&[(0, 1), (1, 0)]), &BTreeSet::new()),
+        place::rows(&linked(&[(0, 1), (1, 0)]), &[], &BTreeSet::new()),
         Err("the connections form a cycle, so no node can be lowest".to_owned())
+    );
+}
+
+/// Each merge continues into an endless cycle that stands between two branches of
+/// the other, so each would have to lie below the other.
+#[test]
+fn merges_below_each_others_branches_are_refused_as_impossible() {
+    let flow = function(
+        r#"#[kaa]
+        fn mutual(code: u8) {
+            #[kaa::choice("Which way?")]
+            #[kaa::case("Left.")]
+            #[kaa::case("Middle.")]
+            #[kaa::case("Right.")]
+            let (left, middle, right) = |&code| match code { 0 => (), 1 => (), _ => () };
+            #[kaa::action("Left.")]
+            let spin = |left| ();
+            #[kaa::action("Middle.")]
+            let turn = |middle| ();
+            #[kaa::choice("Which way on the right?")]
+            #[kaa::case("Left.")]
+            #[kaa::case("Middle.")]
+            #[kaa::case("Right.")]
+            let (first, second, third) = |right, &code| match code { 2 => (), 3 => (), _ => () };
+            #[kaa::action("Right, left.")]
+            let turn = |first| ();
+            #[kaa::action("Right, middle.")]
+            let spin = |second| ();
+            #[kaa::action("Right, right.")]
+            let turn = |third| ();
+            #[kaa::cycle("Spin.")]
+            |spin| loop {
+                #[kaa::action("Tick.")]
+                let ticked = |&code| ();
+                |ticked| continue;
+            };
+            #[kaa::cycle("Turn.")]
+            |turn| loop {
+                #[kaa::action("Tock.")]
+                let tocked = |&code| ();
+                |tocked| continue;
+            };
+        }"#,
+    )
+    .expect("the flow parses");
+    let refusal = compiler::build(&flow).err().expect("the routes must cross");
+    assert!(
+        refusal
+            .to_string()
+            .contains("could not construct a diagram"),
+        "the author sees a refusal, not a defect: {refusal}"
     );
 }
 
@@ -374,26 +426,6 @@ fn the_construction_is_deterministic() {
     let source = cycle_routes(&["repeat", "repeat", "leave"]);
     let first = model(&source).arrangement;
     assert_eq!(first, model(&source).arrangement);
-}
-
-#[test]
-fn nested_exit_routes_merge_without_crossing_side_departures() {
-    let source = include_str!("../../../kaalang/tests/flow/cycle/nested_exit_routes.rs");
-    let model = build(&fixture(source, "nested_exit_routes")).unwrap();
-    // The first exit reaches the shared wire merge in its own branch column.
-    let outer_exit = model
-        .topology
-        .connections
-        .iter()
-        .position(|wire| {
-            wire.source
-                == Source::Exit(ExitId {
-                    node: NodeId::Block(1),
-                    branch: Some(1),
-                })
-        })
-        .unwrap();
-    assert_eq!(model.arrangement.routes[outer_exit].runs, []);
 }
 
 /// Every result must pass independent verification.

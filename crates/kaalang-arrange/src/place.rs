@@ -3,10 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use kaalang_model::{
-    Flow,
-    topology::{Connection, ExitId, NodeId, Source, Topology, Vertex},
-};
+use kaalang_model::topology::{Connection, ExitId, NodeId, Source, Topology, Vertex};
 
 #[derive(Clone)]
 pub(super) struct Placement {
@@ -27,10 +24,11 @@ impl Placement {
 pub(super) fn place(
     topology: &Topology,
     footprints: &Footprints,
+    precedence: &[Connection],
     sunk: &BTreeSet<Vertex>,
     sides: &[super::Side],
 ) -> Result<Placement, String> {
-    let rank = rows(topology, sunk)?;
+    let rank = rows(topology, precedence, sunk)?;
     let ranks_used = rank.values().copied().max().unwrap_or(0) + 1;
     Ok(Placement {
         column: columns(topology, footprints, &rank, ranks_used, sides),
@@ -41,17 +39,19 @@ pub(super) fn place(
 }
 
 /// Longest-path ranks from start at row 0, allowing eligible side arrivals on
-/// the source row. Then sinks requested tails and gives each tail its own row.
-/// Routing uses these ranks unchanged and reports conflicts to the search.
+/// the source row, also held to `precedence`. Then sinks requested tails and gives
+/// each tail its own row. Routing uses these ranks unchanged and reports
+/// conflicts to the search.
 pub(super) fn rows(
     topology: &Topology,
+    precedence: &[Connection],
     sunk: &BTreeSet<Vertex>,
 ) -> Result<BTreeMap<Vertex, usize>, String> {
     // A sunk vertex may take any rank its predecessors allow, so it goes below
     // every vertex precedence leaves free. One vertex per rank is always
     // enough room for that. Iteration tails keep their nesting while they
-    // sink: an inner tail stays above the tail of the cycle enclosing it, so
-    // the inner arrival never spans the enclosing tail's row.
+    // sink: each takes its own band of ranks, which also holds what follows the
+    // cycle, so the tail of the cycle enclosing it stays below both.
     let floor = topology.vertices.len();
     let depth = topology
         .cycles
@@ -73,6 +73,7 @@ pub(super) fn rows(
                 topology
                     .order
                     .iter()
+                    .chain(precedence)
                     .filter(|edge| edge.destination == vertex)
             };
             if !topology
@@ -92,7 +93,7 @@ pub(super) fn rows(
                 .max()
                 .unwrap_or(usize::from(vertex != Vertex::Node(NodeId::Start)));
             let lowest = if sunk.contains(&vertex) {
-                floor + depth.get(&vertex).copied().unwrap_or(0)
+                floor * (1 + depth.get(&vertex).copied().unwrap_or(0))
             } else {
                 0
             };
@@ -103,6 +104,12 @@ pub(super) fn rows(
         // fails on a projection bug. Refuse the diagram rather than abort: the
         // compiler also serves libraries and a command-line binary.
         if pending.len() == waiting {
+            // Two merges may each have to pass under the other's branch. No
+            // arrangement satisfies both, so drop the extra precedence and
+            // leave the refusal to the search.
+            if !precedence.is_empty() {
+                return self::rows(topology, &[], sunk);
+            }
             return Err("the connections form a cycle, so no node can be lowest".to_owned());
         }
     }
@@ -324,8 +331,7 @@ fn arrives_from(
 }
 
 pub(super) fn footprints(
-    topology: &Topology,
-    flow: &Flow,
+    selections: &super::regions::Selections,
     reachable: &BTreeMap<Vertex, BTreeSet<Vertex>>,
 ) -> Footprints {
     let mut footprints = Footprints {
@@ -334,10 +340,9 @@ pub(super) fn footprints(
     };
     // Deepest first, so a nested brancher's width is known before the brancher
     // whose branch contains it asks for it.
-    let mut ordered = super::regions::branchers(flow, topology);
-    ordered.sort_by_key(|&block| reachable[&Vertex::Node(NodeId::Block(block))].len());
-    for block in ordered {
-        let branches = super::regions::branch_sets(topology, flow, reachable, block);
+    let mut ordered = selections.iter().collect::<Vec<_>>();
+    ordered.sort_by_key(|(block, _)| reachable[&Vertex::Node(NodeId::Block(*block))].len());
+    for &(block, ref branches) in ordered {
         let mut members = BTreeMap::<Vertex, Vec<usize>>::new();
         for (branch, set) in branches.iter().enumerate() {
             for &vertex in set {
@@ -351,6 +356,20 @@ pub(super) fn footprints(
         let mut offsets = Vec::with_capacity(branches.len());
         let mut width = 0;
         for branch in 0..branches.len() {
+            // What an earlier group reserves includes the continuation it
+            // shares with a branch beyond this one.
+            for (members, set) in &groups {
+                if members.last() > Some(&branch)
+                    && !members.contains(&branch)
+                    && groups.keys().any(|group| {
+                        group.len() > 1
+                            && group.last() < Some(&branch)
+                            && group.iter().any(|member| members.contains(member))
+                    })
+                {
+                    width = width.max(offsets[members[0]] + width_of(set, reachable, &footprints));
+                }
+            }
             offsets.push(width);
             width += 1;
             // A shared continuation starts at its first branch. Reserve its

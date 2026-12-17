@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1424" height="1093" viewBox="0 0 1424 1093" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for cycle_among_early_exits</title>
+  <desc id="kaalang-description">Nodes: Start: cycle_among_early_exits with parameters subscribed: bool; open: bool; mut messages: u32; mut losses: u32; Action: Nothing is sent yet. capturing nothing handing over mut sent; Question: Is anybody subscribed? capturing subscribed handing over someone / nobody; Question: Is there anything new? capturing someone, &amp;messages handing over news / settled; Question: Is the line open? capturing news, open handing over ready / busy; Cycle: Send every message. capturing ready, mut messages, mut losses, mut sent handing over settled; Action: Keep the messages for later. capturing busy handing over settled; Action: Skip the messages. capturing nobody handing over settled; End: u32 capturing sent; Merge: settled. Connections: Start: cycle_among_early_exits to Action: Nothing is sent yet.; Action: Nothing is sent yet. to Question: Is anybody subscribed?; Question: Is anybody subscribed? branch 1 to Question: Is there anything new?; Question: Is anybody subscribed? branch 2 to Action: Skip the messages.; Question: Is there anything new? branch 1 to Question: Is the line open?; Question: Is there anything new? branch 2 to the settled merge; Question: Is the line open? branch 1 to Cycle: Send every message.; Question: Is the line open? branch 2 to Action: Keep the messages for later.; Cycle: Send every message. to the settled merge; Action: Keep the messages for later. to the settled merge; Action: Skip the messages. to the settled merge; the settled merge to End: u32.</desc>
+  <defs>
+    <style>
+      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
+      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 500; }
+      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
+      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
+      .action .node-shape, .call .node-shape { fill: #f8fafc; }
+      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .cycle .node-shape { fill: #f0fdf4; }
+      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .question .node-shape { fill: #fffbeb; }
+      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
+      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g class="cycle-regions">
+  </g>
+  <g class="connections">
+    <path class="connection" d="
+      M 172 112 L 172 206
+      M 172 270 L 172 342
+      M 172 414 L 172 486
+      M 312 378 L 1252 378 L 1252 486
+      M 172 558 L 172 630
+      M 312 522 L 892 522 L 892 927 L 172 927
+      M 172 702 L 172 787
+      M 312 666 L 532 666 L 532 787
+      M 172 851 L 172 927
+      M 532 851 L 532 927 L 172 927
+      M 1252 558 L 1252 927 L 172 927
+      M 172 927 L 172 1003
+    "/>
+    <text class="connection-label code" x="185" y="945" xml:space="preserve"><tspan x="185" dy="0">settled</tspan></text>
+    <text class="connection-label code" x="1265" y="475" xml:space="preserve"><tspan x="1265" dy="0">nobody</tspan></text>
+    <text class="connection-label code" x="545" y="776" xml:space="preserve"><tspan x="545" dy="0">busy</tspan></text>
+    <text class="connection-label code" x="185" y="288" xml:space="preserve"><tspan x="185" dy="0">mut sent</tspan></text>
+    <text class="connection-label code" x="185" y="432" xml:space="preserve"><tspan x="185" dy="0">someone</tspan></text>
+    <text class="connection-label code" x="185" y="576" xml:space="preserve"><tspan x="185" dy="0">news</tspan></text>
+    <text class="connection-label code" x="185" y="720" xml:space="preserve"><tspan x="185" dy="0">ready</tspan></text>
+    <text class="connection-label code" x="185" y="195" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>
+    <text class="connection-label code" x="185" y="331" xml:space="preserve"><tspan x="185" dy="0">subscribed</tspan></text>
+    <text class="connection-label code" x="185" y="475" xml:space="preserve"><tspan x="185" dy="0">someone, &amp;messages</tspan></text>
+    <text class="connection-label code" x="185" y="619" xml:space="preserve"><tspan x="185" dy="0">news, open</tspan></text>
+    <text class="connection-label code" x="185" y="762" xml:space="preserve"><tspan x="185" dy="0">ready, mut messages, mut </tspan><tspan x="185" dy="14">losses, mut sent</tspan></text>
+    <text class="connection-label code" x="185" y="992" xml:space="preserve"><tspan x="185" dy="0">sent</tspan></text>
+  </g>
+  <g class="nodes">
+    <path class="parameter-link" d="M 312 83 L 408 83"/>
+    <g class="parameter-panel" transform="translate(528 83)">
+      <rect class="node-shape" x="-120" y="-51" width="240" height="102"/>
+      <text class="label code" x="-104" y="-21" xml:space="preserve"><tspan x="-104" dy="0">subscribed: bool</tspan><tspan x="-104" dy="18">open: bool</tspan><tspan x="-104" dy="18">mut messages: u32</tspan><tspan x="-104" dy="18">mut losses: u32</tspan></text>
+    </g>
+    <g class="node merge" transform="translate(172 927)">
+      <title xml:space="preserve">the settled merge</title>
+      <circle class="node-shape" r="4" style="fill: currentColor"/>
+    </g>
+    <g class="node start" transform="translate(172 83)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <g class="label code">
+        <text class="md-badge" x="-104.16" y="5.16" text-anchor="middle">−</text>
+        <text x="-97.16" y="6" text-anchor="start" xml:space="preserve"><tspan class="md-code"> cycle_among_early_exits</tspan></text>
+      </g>
+    </g>
+    <g class="node action" transform="translate(172 238)">
+      <title xml:space="preserve">Nothing is sent yet.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Nothing is sent yet.</tspan></text>
+    </g>
+    <g class="node question" transform="translate(172 378)">
+      <title xml:space="preserve">Is anybody subscribed?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is anybody subscribed?</tspan></text>
+    </g>
+    <g class="node question" transform="translate(172 522)">
+      <title xml:space="preserve">Is there anything new?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is there anything new?</tspan></text>
+    </g>
+    <g class="node question" transform="translate(172 666)">
+      <title xml:space="preserve">Is the line open?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is the line open?</tspan></text>
+    </g>
+    <g class="node cycle" transform="translate(172 819)">
+      <title xml:space="preserve">Send every message.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Send every message.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(532 819)">
+      <title xml:space="preserve">Keep the messages for later.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Keep the messages for later.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(1252 522)">
+      <title xml:space="preserve">Skip the messages.</title>
+      <rect class="node-shape" x="-140" y="-36" width="280" height="72"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Skip the messages.</tspan></text>
+    </g>
+    <g class="node end" transform="translate(172 1032)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">u32</tspan></text>
+    </g>
+  </g>
+</svg>

@@ -1583,6 +1583,62 @@ fn every_generated_shape_the_model_accepts_also_renders() {
     assert_eq!((drawn, refused), (1095, 1740));
 }
 
+/// The branch that never returns stands between branches that meet, which a
+/// nested question or a wider continuation keeps from being siblings.
+#[test]
+fn a_branch_that_never_returns_is_drawn_among_branches_that_meet() {
+    let halt = r#"#[kaa::cycle("Halt.")] |halt| loop {
+        #[kaa::action("Wait.")] let waited = |&n| ();
+        |waited| continue;
+    };"#;
+    let bodies = [
+        format!(
+            r#"#[kaa::question("Outer?")] let (first, rest) = |i| true;
+            #[kaa::question("Inner?")] let (halt, last) = |rest| true;
+            #[kaa::action("First.")] let last = |first| ();
+            {halt}
+            #[kaa::action("Last.")] |last| ();"#
+        ),
+        format!(
+            r#"#[kaa::question("Outer?")] let (rest, last) = |i| true;
+            #[kaa::question("Inner?")] let (first, halt) = |rest| true;
+            #[kaa::action("First.")] let last = |first| ();
+            {halt}
+            #[kaa::action("Last.")] |last| ();"#
+        ),
+        format!(
+            r#"#[kaa::choice("Which?")]
+            #[kaa::case("0")] #[kaa::case("1")] #[kaa::case("2")] #[kaa::case("3")]
+            let (first, second, halt, last) = |i| match i {{ 0 => (), 1 => (), 2 => (), _ => () }};
+            #[kaa::action("First.")] let second = |first| ();
+            #[kaa::action("Second.")] let last = |second| ();
+            {halt}
+            #[kaa::choice("Then?")]
+            #[kaa::case("0")] #[kaa::case("1")] #[kaa::case("2")]
+            let (left, middle, right) = |last, &n| match n {{ 0 => (), 1 => (), _ => () }};
+            #[kaa::action("Left.")] let end = |left| ();
+            #[kaa::action("Middle.")] let end = |middle| ();
+            #[kaa::action("Right.")] let end = |right| ();
+            #[kaa::action("End.")] |end| ();"#
+        ),
+    ];
+    let sources = bodies.map(|body| {
+        format!(
+            r#"#[kaa]
+            fn probe(n: u32) {{
+                #[kaa::cycle("Repeat.")]
+                let done = loop {{
+                    #[kaa::question("More?")] let (more, done) = |&n| true;
+                    #[kaa::cycle("Count.")] let counted = |more, &n| for i in 0..*n {{ {body} }};
+                    |counted| continue;
+                }};
+                |done| return;
+            }}"#
+        )
+    });
+    assert_eq!(draw_in_both_views(sources), 6);
+}
+
 /// A collapsed cycle inside an expanded one is a node of its body, with as many
 /// exits as it has outputs: a shape no all-or-nothing view draws.
 #[test]
