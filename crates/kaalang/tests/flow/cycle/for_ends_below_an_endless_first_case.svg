@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1532" height="1794" viewBox="0 0 1532 1794" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for for_ends_below_an_endless_first_case</title>
+  <desc id="kaalang-description">Cycles: Walk every lap. with inputs mut laps, signals, mut moved and outputs finished; Follow the signals. with inputs lap, signals, mut moved and outputs walked; Stand forever. with inputs stop and outputs (). Nodes: Start: for_ends_below_an_endless_first_case with parameters mut laps: u32; signals: &amp;[char]; Action: Nothing is moved yet. capturing nothing handing over mut moved; Question: Is a lap left? capturing &amp;laps handing over lap / finished; For entry: Follow the signals. capturing lap, &amp;signals handing over signal; Select: What is the signal? capturing signal; Case: Stop. handing over stop; Case: Turn. handing over turn; Case: Go. handing over go; Action: Stand. capturing nothing handing over stood; Action: Look around. capturing turn handing over clear; Action: Turn the corner. capturing clear, &amp;mut moved handing over _stepped; Action: Cross the street. capturing go, &amp;mut moved handing over _stepped; For end: Follow the signals. handing over walked; Action: Finish the lap. capturing walked, &amp;mut laps handing over next; End: u32 capturing moved. Connections: Start: for_ends_below_an_endless_first_case to Action: Nothing is moved yet.; Action: Nothing is moved yet. to the entry of the cycle; Question: Is a lap left? branch 1 to For entry: Follow the signals.; Question: Is a lap left? branch 2 to End: u32; For entry: Follow the signals. to Select: What is the signal?; Select: What is the signal? to Case: Stop.; Select: What is the signal? to Case: Turn.; Select: What is the signal? to Case: Go.; Case: Stop. to the entry of the cycle; Case: Turn. to Action: Look around.; Case: Go. to Action: Cross the street.; Action: Stand. to the iteration tail of the cycle; Action: Look around. to Action: Turn the corner.; Action: Turn the corner. to a structural junction; Action: Cross the street. to a structural junction; For end: Follow the signals. to Action: Finish the lap.; Action: Finish the lap. to the iteration tail of the cycle; the entry of the cycle to Question: Is a lap left?; the entry of the cycle to Action: Stand.; a structural junction to For end: Follow the signals.; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
+  <defs>
+    <style>
+      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
+      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 500; }
+      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
+      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
+      .action .node-shape, .call .node-shape { fill: #f8fafc; }
+      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .cycle .node-shape { fill: #f0fdf4; }
+      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .question .node-shape { fill: #fffbeb; }
+      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
+      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .for-entry .node-shape, .for-end .node-shape { fill: #f0fdf4; }
+      .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g class="cycle-regions">
+    <g>
+      <title xml:space="preserve">Walk every lap.</title>
+    <rect class="cycle-boundary" x="32" y="271" width="1137" height="1396" rx="12"/>
+    <text class="cycle-caption" x="1157" y="285" text-anchor="end" xml:space="preserve"><tspan x="1157" dy="0">Walk every lap.</tspan></text>
+    </g>
+    <g>
+      <title xml:space="preserve">Stand forever.</title>
+    <rect class="cycle-boundary" x="92" y="941" width="356" height="310" rx="12"/>
+    <text class="cycle-caption" x="436" y="955" text-anchor="end" xml:space="preserve"><tspan x="436" dy="0">Stand forever.</tspan></text>
+    </g>
+  </g>
+  <g class="connections">
+    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <path class="connection" d="
+      M 280 98 L 280 170
+      M 280 234 L 280 306
+      M 280 450 L 280 522
+      M 420 414 L 1360 414 L 1360 1704
+      M 280 586 L 280 658
+      M 280 730 L 280 802
+      M 408 694 L 640 694 L 640 802
+      M 408 694 L 1000 694 L 1000 802
+      M 280 872 L 280 976
+      M 640 872 L 640 944
+      M 1000 872 L 1000 944
+      M 280 1144 L 280 1216
+      M 640 1008 L 640 1080
+      M 640 1144 L 640 1288 L 280 1288
+      M 1000 1008 L 1000 1288 L 280 1288
+      M 280 1424 L 280 1496
+      M 280 1560 L 280 1632
+      M 280 306 L 280 378
+      M 280 976 L 280 1080
+      M 280 1288 L 280 1360
+    "/>
+    <path class="connection" d="
+      M 280 1216 L 120 1216 L 120 976 L 280 976
+    " marker-end="url(#back-edge-arrow)"/>
+    <path class="connection" d="
+      M 280 1632 L 60 1632 L 60 306 L 280 306
+    " marker-end="url(#back-edge-arrow)"/>
+    <text class="connection-label code" x="293" y="647" xml:space="preserve"><tspan x="293" dy="0">signal</tspan></text>
+    <text class="connection-label code" x="653" y="933" xml:space="preserve"><tspan x="653" dy="0">turn</tspan></text>
+    <text class="connection-label code" x="293" y="252" xml:space="preserve"><tspan x="293" dy="0">mut moved</tspan></text>
+    <text class="connection-label code" x="293" y="468" xml:space="preserve"><tspan x="293" dy="0">lap</tspan></text>
+    <text class="connection-label code" x="433" y="432" xml:space="preserve"><tspan x="433" dy="0">finished</tspan></text>
+    <text class="connection-label code" x="293" y="890" xml:space="preserve"><tspan x="293" dy="0">stop</tspan></text>
+    <text class="connection-label code" x="1013" y="890" xml:space="preserve"><tspan x="1013" dy="0">go</tspan></text>
+    <text class="connection-label code" x="293" y="1162" xml:space="preserve"><tspan x="293" dy="0">stood</tspan></text>
+    <text class="connection-label code" x="653" y="1026" xml:space="preserve"><tspan x="653" dy="0">clear</tspan></text>
+    <text class="connection-label code" x="653" y="1162" xml:space="preserve"><tspan x="653" dy="0">_stepped</tspan></text>
+    <text class="connection-label code" x="1013" y="1026" xml:space="preserve"><tspan x="1013" dy="0">_stepped</tspan></text>
+    <text class="connection-label code" x="293" y="1442" xml:space="preserve"><tspan x="293" dy="0">walked</tspan></text>
+    <text class="connection-label code" x="293" y="1578" xml:space="preserve"><tspan x="293" dy="0">next</tspan></text>
+    <text class="connection-label code" x="293" y="159" xml:space="preserve"><tspan x="293" dy="0">()</tspan></text>
+    <text class="connection-label code" x="293" y="367" xml:space="preserve"><tspan x="293" dy="0">&amp;laps</tspan></text>
+    <text class="connection-label code" x="293" y="511" xml:space="preserve"><tspan x="293" dy="0">lap, &amp;signals</tspan></text>
+    <text class="connection-label code" x="293" y="1069" xml:space="preserve"><tspan x="293" dy="0">()</tspan></text>
+    <text class="connection-label code" x="653" y="1069" xml:space="preserve"><tspan x="653" dy="0">clear, &amp;mut moved</tspan></text>
+    <text class="connection-label code" x="1013" y="933" xml:space="preserve"><tspan x="1013" dy="0">go, &amp;mut moved</tspan></text>
+    <text class="connection-label code" x="293" y="1485" xml:space="preserve"><tspan x="293" dy="0">walked, &amp;mut laps</tspan></text>
+    <text class="connection-label code" x="1373" y="1693" xml:space="preserve"><tspan x="1373" dy="0">moved</tspan></text>
+  </g>
+  <g class="nodes">
+    <path class="parameter-link" d="M 420 65 L 516 65"/>
+    <g class="parameter-panel" transform="translate(636 65)">
+      <rect class="node-shape" x="-120" y="-33" width="240" height="66"/>
+      <text class="label code" x="-104" y="-3" xml:space="preserve"><tspan x="-104" dy="0">mut laps: u32</tspan><tspan x="-104" dy="18">signals: &amp;[char]</tspan></text>
+    </g>
+    <g class="node start" transform="translate(280 65)">
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
+      <g class="label code">
+        <text class="md-badge" x="-117.18" y="-3.84" text-anchor="middle">−</text>
+        <text x="-110.18" y="-3" text-anchor="start" xml:space="preserve"><tspan class="md-code"> for_ends_below_an_endless_</tspan></text>
+        <text x="-43.4" y="15" text-anchor="start" xml:space="preserve"><tspan class="md-code">first_case</tspan></text>
+      </g>
+    </g>
+    <g class="node action" transform="translate(280 202)">
+      <title xml:space="preserve">Nothing is moved yet.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Nothing is moved yet.</tspan></text>
+    </g>
+    <g class="node question" transform="translate(280 414)">
+      <title xml:space="preserve">Is a lap left?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is a lap left?</tspan></text>
+    </g>
+    <g class="node for-entry" transform="translate(280 554)">
+      <title xml:space="preserve">Follow the signals.</title>
+      <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Follow the signals.</tspan></text>
+    </g>
+    <g class="node select" transform="translate(280 694)">
+      <title xml:space="preserve">What is the signal?</title>
+      <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">What is the signal?</tspan></text>
+    </g>
+    <g class="node case" transform="translate(280 837)">
+      <title xml:space="preserve">Stop.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Stop.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(640 837)">
+      <title xml:space="preserve">Turn.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Turn.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(1000 837)">
+      <title xml:space="preserve">Go.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Go.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(280 1112)">
+      <title xml:space="preserve">Stand.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Stand.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(640 976)">
+      <title xml:space="preserve">Look around.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Look around.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(640 1112)">
+      <title xml:space="preserve">Turn the corner.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Turn the corner.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(1000 976)">
+      <title xml:space="preserve">Cross the street.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Cross the street.</tspan></text>
+    </g>
+    <g class="node for-end" transform="translate(280 1392)">
+      <title xml:space="preserve">Follow the signals.</title>
+      <polygon class="node-shape" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Follow the signals.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(280 1528)">
+      <title xml:space="preserve">Finish the lap.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish the lap.</tspan></text>
+    </g>
+    <g class="node end" transform="translate(1360 1733)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">u32</tspan></text>
+    </g>
+  </g>
+</svg>

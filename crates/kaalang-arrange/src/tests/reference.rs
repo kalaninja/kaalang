@@ -203,33 +203,6 @@ impl<'a> Reference<'a> {
                 high
             })
             .collect();
-        for (&exit, &port) in &ports {
-            if exit.branch.is_none_or(|b| b == 0) {
-                initial.equal(port, vertices[&Vertex::Node(exit.node)]);
-            }
-        }
-        for &destination in &topology.vertices {
-            if matches!(destination, Vertex::Node(NodeId::Case { .. }))
-                || topology
-                    .cycles
-                    .iter()
-                    .any(|cycle| destination == Vertex::Junction(cycle.tail))
-            {
-                continue;
-            }
-            let incoming = topology
-                .connections
-                .iter()
-                .filter(|wire| wire.destination == destination)
-                .collect::<Vec<_>>();
-            if let [wire] = incoming.as_slice() {
-                let source = match wire.source {
-                    Source::Exit(exit) => ports[&exit],
-                    Source::Junction(j) => vertices[&Vertex::Junction(j)],
-                };
-                initial.equal(source, vertices[&destination]);
-            }
-        }
         let (priority, order_keys) = vertex_priority(topology);
         let mut variations = 2usize.saturating_pow(topology.cycles.len() as u32);
         let divisors = topology
@@ -271,8 +244,59 @@ impl<'a> Reference<'a> {
             divisors,
             variations,
         };
+        built.column_rules();
         built.branch_rules();
         built
+    }
+
+    /// A first exit leaves its node's column, a sole arrival continues its
+    /// source's, and a for-end keeps its for-entry's.
+    fn column_rules(&mut self) {
+        let Self {
+            topology,
+            vertices,
+            ports,
+            initial,
+            ..
+        } = self;
+        for (&exit, &port) in &*ports {
+            if exit.branch.is_none_or(|b| b == 0) {
+                initial.equal(port, vertices[&Vertex::Node(exit.node)]);
+            }
+        }
+        for caps in topology
+            .cycle_boundaries
+            .iter()
+            .filter_map(|boundary| boundary.caps)
+        {
+            initial.equal(
+                vertices[&Vertex::Node(caps.top)],
+                vertices[&Vertex::Node(caps.bottom)],
+            );
+        }
+        for &destination in &topology.vertices {
+            if matches!(destination, Vertex::Node(NodeId::Case { .. }))
+                || matches!(destination, Vertex::Node(node) if topology.for_entry(node).is_some())
+                || topology
+                    .cycles
+                    .iter()
+                    .any(|cycle| destination == Vertex::Junction(cycle.tail))
+            {
+                continue;
+            }
+            let incoming = topology
+                .connections
+                .iter()
+                .filter(|wire| wire.destination == destination)
+                .collect::<Vec<_>>();
+            if let [wire] = incoming.as_slice() {
+                let source = match wire.source {
+                    Source::Exit(exit) => ports[&exit],
+                    Source::Junction(j) => vertices[&Vertex::Junction(j)],
+                };
+                initial.equal(source, vertices[&destination]);
+            }
+        }
     }
 
     fn branch_rules(&mut self) {
@@ -521,11 +545,10 @@ impl<'a> Reference<'a> {
         if let Some(i) = tail {
             input.insert(Active::Back(i));
         }
-        let position = if input.is_empty() {
-            if !cut.is_empty() {
-                return None;
-            }
-            0
+        // A for-end no iteration reaches ends no route, so it may stand
+        // between any two.
+        let positions = if input.is_empty() {
+            (0..=cut.len()).collect()
         } else {
             let position = cut.iter().position(|a| input.contains(a))?;
             if position + input.len() > cut.len()
@@ -535,9 +558,9 @@ impl<'a> Reference<'a> {
             {
                 return None;
             }
-            position
+            vec![position]
         };
-        let input = cut[position..position + input.len()].to_vec();
+        let input = cut[positions[0]..positions[0] + input.len()].to_vec();
         if members.len() > 1 {
             let destinations = input
                 .iter()
@@ -559,7 +582,7 @@ impl<'a> Reference<'a> {
             return None;
         }
         let emissions = self.emissions(vertex);
-        Some((entry, tail, position, input, emissions))
+        Some((entry, tail, positions, input, emissions))
     }
 
     fn emissions(&self, vertex: Vertex) -> Vec<Vec<Active>> {
@@ -644,7 +667,7 @@ impl<'a> Reference<'a> {
         constraints: &Inequalities,
     ) -> Option<Arrangement> {
         for vertex in self.priority.clone() {
-            let Some((entry, tail, _position, input, emissions)) =
+            let Some((entry, tail, positions, input, emissions)) =
                 self.candidate(vertex, events, cut, sides)
             else {
                 continue;
@@ -665,7 +688,10 @@ impl<'a> Reference<'a> {
                 vec![None]
             };
             for side in choices {
-                for emitted in &emissions {
+                for (emitted, position) in emissions
+                    .iter()
+                    .flat_map(|emitted| positions.iter().map(move |&at| (emitted, at)))
+                {
                     let mut next_sides = sides.to_vec();
                     let mut output = emitted.clone();
                     let mut next = constraints.clone();
@@ -680,7 +706,7 @@ impl<'a> Reference<'a> {
                     let (event, next_cut) = self.event(
                         vertex,
                         (entry, tail),
-                        cut,
+                        (cut, position),
                         (&input, &output),
                         &next_sides,
                         &mut next,
@@ -701,14 +727,13 @@ impl<'a> Reference<'a> {
         &self,
         vertex: Vertex,
         cycles: (Option<usize>, Option<usize>),
-        cut: &[Active],
+        (cut, position): (&[Active], usize),
         incident: (&[Active], &[Active]),
         sides: &[Option<Side>],
         next: &mut Inequalities,
     ) -> (Event, Vec<Active>) {
         let (entry, tail) = cycles;
         let (input, output) = incident;
-        let position = cut.iter().position(|a| input.contains(a)).unwrap_or(0);
         let before = cut
             .iter()
             .map(|&item| (item, self.coordinate(item, next)))
@@ -1044,7 +1069,7 @@ fn extensions(predecessors: &[Vec<usize>], prefix: &mut Vec<usize>, result: &mut
 type Candidate = (
     Option<usize>,
     Option<usize>,
-    usize,
+    Vec<usize>,
     Vec<Active>,
     Vec<Vec<Active>>,
 );

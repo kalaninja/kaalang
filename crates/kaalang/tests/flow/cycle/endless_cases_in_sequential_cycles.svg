@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2260" height="2032" viewBox="0 0 2260 2032" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for endless_cases_in_sequential_cycles</title>
+  <desc id="kaalang-description">Cycles: Call until someone answers. with inputs mut heard and outputs operator or person; Wait for a repair forever. with inputs dead and outputs (); Ask until the operator connects the person. with inputs operator, mut heard and outputs person; Listen to the silence forever. with inputs over and outputs (). Nodes: Start: endless_cases_in_sequential_cycles with parameters answers: &amp;str; Action: Pick up the phone. capturing answers handing over mut heard; Select: Who answers? capturing &amp;mut heard; Case: The operator. handing over operator; Case: The person. handing over person; Case: Nobody. handing over nobody; Case: The line is dead. handing over dead; Action: Wait. capturing nothing handing over waited; Select: What happens? capturing &amp;mut heard; Case: The person answers. handing over person; Case: The operator asks again. handing over again; Case: The operator hangs up. handing over over; Action: Listen. capturing nothing handing over listened; Action: Count what is left to hear. capturing person, heard handing over left; End: usize capturing left; Merge: person. Connections: Start: endless_cases_in_sequential_cycles to Action: Pick up the phone.; Action: Pick up the phone. to the entry of the cycle; Select: Who answers? to Case: The operator.; Select: Who answers? to Case: The person.; Select: Who answers? to Case: Nobody.; Select: Who answers? to Case: The line is dead.; Case: The operator. to the operator result of the cycle; Case: The person. to the person result of the cycle; Case: Nobody. to the iteration tail of the cycle; Case: The line is dead. to the entry of the cycle; Action: Wait. to the iteration tail of the cycle; Select: What happens? to Case: The person answers.; Select: What happens? to Case: The operator asks again.; Select: What happens? to Case: The operator hangs up.; Case: The person answers. to the person merge; Case: The operator asks again. to the iteration tail of the cycle; Case: The operator hangs up. to the entry of the cycle; Action: Listen. to the iteration tail of the cycle; Action: Count what is left to hear. to End: usize; the person merge to Action: Count what is left to hear.; the entry of the cycle to Select: Who answers?; the operator result of the cycle to the entry of the cycle; the person result of the cycle to the person merge; the entry of the cycle to Action: Wait.; the entry of the cycle to Select: What happens?; the entry of the cycle to Action: Listen.; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
+  <defs>
+    <style>
+      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
+      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 500; }
+      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
+      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
+      .action .node-shape, .call .node-shape { fill: #f8fafc; }
+      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .cycle .node-shape { fill: #f0fdf4; }
+      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .question .node-shape { fill: #fffbeb; }
+      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
+      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g class="cycle-regions">
+    <g>
+      <title xml:space="preserve">Call until someone answers.</title>
+    <rect class="cycle-boundary" x="32" y="271" width="2196" height="708" rx="12"/>
+    <text class="cycle-caption" x="2216" y="285" text-anchor="end" xml:space="preserve"><tspan x="2216" dy="0">Call until someone answers.</tspan></text>
+    </g>
+    <g>
+      <title xml:space="preserve">Wait for a repair forever.</title>
+    <rect class="cycle-boundary" x="1812" y="629" width="356" height="278" rx="12"/>
+    <text class="cycle-caption" x="2156" y="643" text-anchor="end" xml:space="preserve"><tspan x="2156" dy="0">Wait for a repair </tspan><tspan x="2156" dy="14">forever.</tspan></text>
+    </g>
+    <g>
+      <title xml:space="preserve">Ask until the operator connects the person.</title>
+    <rect class="cycle-boundary" x="32" y="981" width="1116" height="708" rx="12"/>
+    <text class="cycle-caption" x="1136" y="995" text-anchor="end" xml:space="preserve"><tspan x="1136" dy="0">Ask until the operator connects the person.</tspan></text>
+    </g>
+    <g>
+      <title xml:space="preserve">Listen to the silence forever.</title>
+    <rect class="cycle-boundary" x="732" y="1339" width="356" height="278" rx="12"/>
+    <text class="cycle-caption" x="1076" y="1353" text-anchor="end" xml:space="preserve"><tspan x="1076" dy="0">Listen to the silence </tspan><tspan x="1076" dy="14">forever.</tspan></text>
+    </g>
+  </g>
+  <g class="connections">
+    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <path class="connection" d="
+      M 200 98 L 200 170
+      M 200 234 L 200 306
+      M 200 450 L 200 522
+      M 328 414 L 1280 414 L 1280 522
+      M 328 414 L 1640 414 L 1640 522
+      M 328 414 L 2000 414 L 2000 522
+      M 200 592 L 200 944
+      M 1280 592 L 1280 944
+      M 1640 592 L 1640 944
+      M 2000 592 L 2000 664
+      M 2000 800 L 2000 872
+      M 200 1160 L 200 1232
+      M 328 1124 L 560 1124 L 560 1232
+      M 328 1124 L 920 1124 L 920 1232
+      M 200 1302 L 200 1730
+      M 560 1302 L 560 1654
+      M 920 1302 L 920 1374
+      M 920 1510 L 920 1582
+      M 200 1870 L 200 1942
+      M 200 1730 L 200 1806
+      M 200 306 L 200 378
+      M 200 944 L 200 1016
+      M 1280 944 L 1280 1730 L 200 1730
+      M 2000 664 L 2000 736
+      M 200 1016 L 200 1088
+      M 920 1374 L 920 1446
+    "/>
+    <path class="connection" d="
+      M 920 1582 L 760 1582 L 760 1374 L 920 1374
+    " marker-end="url(#back-edge-arrow)"/>
+    <path class="connection" d="
+      M 560 1654 L 1120 1654 L 1120 1016 L 200 1016
+    " marker-end="url(#back-edge-arrow)"/>
+    <path class="connection" d="
+      M 2000 872 L 1840 872 L 1840 664 L 2000 664
+    " marker-end="url(#back-edge-arrow)"/>
+    <path class="connection" d="
+      M 1640 944 L 2200 944 L 2200 306 L 200 306
+    " marker-end="url(#back-edge-arrow)"/>
+    <text class="connection-label code" x="213" y="1931" xml:space="preserve"><tspan x="213" dy="0">left</tspan></text>
+    <text class="connection-label code" x="213" y="252" xml:space="preserve"><tspan x="213" dy="0">mut heard</tspan></text>
+    <text class="connection-label code" x="213" y="610" xml:space="preserve"><tspan x="213" dy="0">operator</tspan></text>
+    <text class="connection-label code" x="1293" y="610" xml:space="preserve"><tspan x="1293" dy="0">person</tspan></text>
+    <text class="connection-label code" x="1653" y="610" xml:space="preserve"><tspan x="1653" dy="0">nobody</tspan></text>
+    <text class="connection-label code" x="2013" y="610" xml:space="preserve"><tspan x="2013" dy="0">dead</tspan></text>
+    <text class="connection-label code" x="2013" y="818" xml:space="preserve"><tspan x="2013" dy="0">waited</tspan></text>
+    <text class="connection-label code" x="213" y="1320" xml:space="preserve"><tspan x="213" dy="0">person</tspan></text>
+    <text class="connection-label code" x="573" y="1320" xml:space="preserve"><tspan x="573" dy="0">again</tspan></text>
+    <text class="connection-label code" x="933" y="1320" xml:space="preserve"><tspan x="933" dy="0">over</tspan></text>
+    <text class="connection-label code" x="933" y="1528" xml:space="preserve"><tspan x="933" dy="0">listened</tspan></text>
+    <text class="connection-label code" x="213" y="159" xml:space="preserve"><tspan x="213" dy="0">answers</tspan></text>
+    <text class="connection-label code" x="213" y="367" xml:space="preserve"><tspan x="213" dy="0">&amp;mut heard</tspan></text>
+    <text class="connection-label code" x="2013" y="725" xml:space="preserve"><tspan x="2013" dy="0">()</tspan></text>
+    <text class="connection-label code" x="213" y="1077" xml:space="preserve"><tspan x="213" dy="0">&amp;mut heard</tspan></text>
+    <text class="connection-label code" x="933" y="1435" xml:space="preserve"><tspan x="933" dy="0">()</tspan></text>
+    <text class="connection-label code" x="213" y="1795" xml:space="preserve"><tspan x="213" dy="0">person, heard</tspan></text>
+  </g>
+  <g class="nodes">
+    <path class="parameter-link" d="M 340 65 L 436 65"/>
+    <g class="parameter-panel" transform="translate(556 65)">
+      <rect class="node-shape" x="-120" y="-24" width="240" height="48"/>
+      <text class="label code" x="-104" y="6" xml:space="preserve"><tspan x="-104" dy="0">answers: &amp;str</tspan></text>
+    </g>
+    <g class="node merge" transform="translate(200 1730)">
+      <title xml:space="preserve">the person merge</title>
+      <circle class="node-shape" r="4" style="fill: currentColor"/>
+    </g>
+    <g class="node start" transform="translate(200 65)">
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
+      <g class="label code">
+        <text class="md-badge" x="-78.12" y="-3.84" text-anchor="middle">−</text>
+        <text x="-71.12" y="-3" text-anchor="start" xml:space="preserve"><tspan class="md-code"> endless_cases_in_</tspan></text>
+        <text x="-73.78" y="15" text-anchor="start" xml:space="preserve"><tspan class="md-code">sequential_cycles</tspan></text>
+      </g>
+    </g>
+    <g class="node action" transform="translate(200 202)">
+      <title xml:space="preserve">Pick up the phone.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Pick up the phone.</tspan></text>
+    </g>
+    <g class="node select" transform="translate(200 414)">
+      <title xml:space="preserve">Who answers?</title>
+      <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Who answers?</tspan></text>
+    </g>
+    <g class="node case" transform="translate(200 557)">
+      <title xml:space="preserve">The operator.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">The operator.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(1280 557)">
+      <title xml:space="preserve">The person.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">The person.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(1640 557)">
+      <title xml:space="preserve">Nobody.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Nobody.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(2000 557)">
+      <title xml:space="preserve">The line is dead.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">The line is dead.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(2000 768)">
+      <title xml:space="preserve">Wait.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Wait.</tspan></text>
+    </g>
+    <g class="node select" transform="translate(200 1124)">
+      <title xml:space="preserve">What happens?</title>
+      <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">What happens?</tspan></text>
+    </g>
+    <g class="node case" transform="translate(200 1267)">
+      <title xml:space="preserve">The person answers.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">The person answers.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(560 1267)">
+      <title xml:space="preserve">The operator asks again.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">The operator asks again.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(920 1267)">
+      <title xml:space="preserve">The operator hangs up.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">The operator hangs up.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(920 1478)">
+      <title xml:space="preserve">Listen.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Listen.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(200 1838)">
+      <title xml:space="preserve">Count what is left to hear.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Count what is left to hear.</tspan></text>
+    </g>
+    <g class="node end" transform="translate(200 1971)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">usize</tspan></text>
+    </g>
+  </g>
+</svg>

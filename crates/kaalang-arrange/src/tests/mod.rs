@@ -829,6 +829,30 @@ fn a_diverging_branch_between_partial_merges_is_drawn() {
     );
 }
 
+/// A for-end no iteration reaches has no arriving route, so it may stand between
+/// routes still live on either side of it.
+#[test]
+fn the_reference_places_a_for_end_without_arrivals_between_live_routes() {
+    let function = fixture(
+        include_str!("../../../kaalang/tests/flow/cycle/branches_after_an_endless_for_body.rs"),
+        "branches_after_an_endless_for_body",
+    );
+    let parts = parts_from(&function).expect("the flow passes the earlier rules");
+    assert!(reference::admissible(&parts.flow, &parts.topology));
+}
+
+/// A for-end keeps its for-entry's column even when its one arriving route
+/// comes from another.
+#[test]
+fn the_reference_keeps_a_for_end_in_its_for_entry_column() {
+    let function = fixture(
+        include_str!("../../../kaalang/tests/flow/cycle/for_closes_left_of_its_last_step.rs"),
+        "for_closes_left_of_its_last_step",
+    );
+    let parts = parts_from(&function).expect("the flow passes the earlier rules");
+    assert!(reference::admissible(&parts.flow, &parts.topology));
+}
+
 /// A back edge further out than its body needs still verifies. The renderer
 /// uses this witness to check that the recorded column survives realization.
 #[test]

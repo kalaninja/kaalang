@@ -566,7 +566,10 @@ impl<'a> Sweep<'a> {
         }
     }
 
-    fn consumed(&self, state: &State, vertex: usize) -> Option<(usize, usize)> {
+    /// The runs of live routes this event may end: their first position and how
+    /// many. A for-end no iteration reaches ends none, so it may stand between
+    /// any two.
+    fn consumed(&self, state: &State, vertex: usize) -> Vec<(usize, usize)> {
         let incoming = self.events[vertex]
             .iter()
             .flat_map(|&v| &self.arrivals[v])
@@ -577,12 +580,11 @@ impl<'a> Sweep<'a> {
             wanted.insert(Lifeline::BackEdge(i));
         }
         if wanted.is_empty() {
-            return state.frontier.is_empty().then_some((0, 0));
+            return (0..=state.frontier.len()).map(|at| (at, 0)).collect();
         }
-        let position = state
-            .frontier
-            .iter()
-            .position(|item| wanted.contains(item))?;
+        let Some(position) = state.frontier.iter().position(|item| wanted.contains(item)) else {
+            return Vec::new();
+        };
         let end = position + wanted.len();
         (end <= state.frontier.len()
             && state.frontier[position..end]
@@ -592,6 +594,8 @@ impl<'a> Sweep<'a> {
                 || self.transition_event(vertex)
                 || state.frontier[position..end] == incoming))
             .then_some((position, wanted.len()))
+            .into_iter()
+            .collect()
     }
 
     fn transition_event(&self, vertex: usize) -> bool {
@@ -719,6 +723,18 @@ impl<'a> Sweep<'a> {
                         .filter(|e| e.id.node == node && e.id.branch.is_some_and(|b| b > 0))
                         .map(|e| Anchor::fixed(self.columns.exits[&e.id])),
                 );
+                // A choice reaches over every later case on its own row.
+                let cases = self.departures[v].iter().flatten().filter_map(|&wire| {
+                    let Connection {
+                        source,
+                        destination,
+                    } = self.topology.connections[wire];
+                    super::choice::case_destination(source, destination)
+                });
+                event.extend(cases.skip(1).map(|case| {
+                    let case = index_of(self.topology, Vertex::Node(case));
+                    Anchor::fixed(self.columns.vertex[case])
+                }));
             }
         }
         if let Some(i) = self.entry_of[vertex].or(self.tail_of[vertex]) {
@@ -918,10 +934,6 @@ impl<'a> Sweep<'a> {
             if steps.len() >= deepest.0 {
                 *deepest = (steps.len(), Some(vertex));
             }
-            let Some((position, count)) = self.consumed(state, vertex) else {
-                continue;
-            };
-            let consumed = state.frontier[position..position + count].to_vec();
             let sides = if let Some(i) = self.entry_of[vertex] {
                 if self.topology.cycles[i].prefer_left {
                     vec![Some(Side::Left), Some(Side::Right)]
@@ -931,7 +943,11 @@ impl<'a> Sweep<'a> {
             } else {
                 vec![None]
             };
-            for side in sides {
+            let tries = self
+                .consumed(state, vertex)
+                .into_iter()
+                .flat_map(|run| sides.iter().map(move |&side| (run, side)));
+            for ((position, count), side) in tries {
                 let mut emitted = self.emissions(vertex);
                 if let Some(i) = self.entry_of[vertex] {
                     match side
@@ -944,7 +960,7 @@ impl<'a> Sweep<'a> {
                 let step = Step {
                     vertex: Some(vertex),
                     position,
-                    consumed: consumed.clone(),
+                    consumed: state.frontier[position..position + count].to_vec(),
                     emitted,
                     side,
                 };

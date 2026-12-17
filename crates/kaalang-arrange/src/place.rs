@@ -47,71 +47,67 @@ pub(super) fn rows(
     precedence: &[Connection],
     sunk: &BTreeSet<Vertex>,
 ) -> Result<BTreeMap<Vertex, usize>, String> {
-    // A sunk vertex may take any rank its predecessors allow, so it goes below
-    // every vertex precedence leaves free. One vertex per rank is always
-    // enough room for that. Iteration tails keep their nesting while they
-    // sink: each takes its own band of ranks, which also holds what follows the
-    // cycle, so the tail of the cycle enclosing it stays below both.
-    let floor = topology.vertices.len();
-    let depth = topology
-        .cycles
-        .iter()
-        .enumerate()
-        .map(|(index, cycle)| {
-            (
-                Vertex::Junction(cycle.tail),
-                topology.cycles.len() - 1 - index,
-            )
-        })
-        .collect::<BTreeMap<_, _>>();
-    let mut rows = BTreeMap::new();
-    let mut pending = topology.vertices.clone();
-    while !pending.is_empty() {
-        let waiting = pending.len();
-        pending.retain(|&vertex| {
-            let ordered = || {
+    // The earliest row, once everything above the vertex has one.
+    let earliest = |vertex: Vertex, rows: &BTreeMap<Vertex, usize>| {
+        topology
+            .incoming(vertex)
+            .map(|connection| (connection, !topology.same_row_junction(connection)))
+            .chain(
                 topology
                     .order
                     .iter()
                     .chain(precedence)
                     .filter(|edge| edge.destination == vertex)
-            };
-            if !topology
-                .incoming(vertex)
-                .chain(ordered())
-                .all(|connection| rows.contains_key(&Vertex::from(connection.source)))
-            {
-                return true;
+                    .map(|connection| (connection, true)),
+            )
+            .map(|(connection, descends)| {
+                let above = rows.get(&Vertex::from(connection.source))?;
+                Some(above + usize::from(descends))
+            })
+            .try_fold(
+                usize::from(vertex != Vertex::Node(NodeId::Start)),
+                |lowest, row| Some(lowest.max(row?)),
+            )
+    };
+    let mut rows = BTreeMap::new();
+    let mut pending = topology.vertices.clone();
+    while !pending.is_empty() {
+        let waiting = pending.len();
+        pending.retain(|&vertex| {
+            let row = earliest(vertex, &rows).filter(|_| !sunk.contains(&vertex));
+            if let Some(row) = row {
+                rows.insert(vertex, row);
             }
-            let row = topology
-                .incoming(vertex)
-                .map(|connection| (connection, !topology.same_row_junction(connection)))
-                .chain(ordered().map(|connection| (connection, true)))
-                .map(|(connection, descends)| {
-                    rows[&Vertex::from(connection.source)] + usize::from(descends)
-                })
-                .max()
-                .unwrap_or(usize::from(vertex != Vertex::Node(NodeId::Start)));
-            let lowest = if sunk.contains(&vertex) {
-                floor * (1 + depth.get(&vertex).copied().unwrap_or(0))
-            } else {
-                0
-            };
-            rows.insert(vertex, row.max(lowest));
-            false
+            row.is_none()
         });
+        if pending.len() < waiting {
+            continue;
+        }
+        // Everything left waits for a sunk tail. The innermost goes first, below
+        // every row so far: what follows its cycle then still stays above the
+        // tail of the cycle enclosing it.
+        let tail = topology
+            .cycles
+            .iter()
+            .rev()
+            .map(|cycle| Vertex::Junction(cycle.tail))
+            .find(|tail| pending.contains(tail) && earliest(*tail, &rows).is_some());
+        if let Some(tail) = tail {
+            let lowest = rows.values().copied().max().unwrap_or(0);
+            rows.insert(tail, lowest + 1);
+            pending.retain(|&vertex| vertex != tail);
+            continue;
+        }
+        // Two merges may each have to pass under the other's branch. No
+        // arrangement satisfies both, so drop the extra precedence and leave
+        // the refusal to the search.
+        if !precedence.is_empty() {
+            return self::rows(topology, &[], sunk);
+        }
         // Validated wire merges leave an acyclic visual graph, so this only
         // fails on a projection bug. Refuse the diagram rather than abort: the
         // compiler also serves libraries and a command-line binary.
-        if pending.len() == waiting {
-            // Two merges may each have to pass under the other's branch. No
-            // arrangement satisfies both, so drop the extra precedence and
-            // leave the refusal to the search.
-            if !precedence.is_empty() {
-                return self::rows(topology, &[], sunk);
-            }
-            return Err("the connections form a cycle, so no node can be lowest".to_owned());
-        }
+        return Err("the connections form a cycle, so no node can be lowest".to_owned());
     }
     separate_junctions(topology, &mut rows);
     Ok(rows)

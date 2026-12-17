@@ -25,13 +25,30 @@ pub(super) fn branchers(flow: &Flow, topology: &Topology) -> Vec<usize> {
         .collect()
 }
 
+/// Where a route leads from `vertex`. A for-entry also leads to its for-end: a
+/// cycle over nothing skips its body, and one that never ends an iteration
+/// draws no other way there.
+fn successors(topology: &Topology, vertex: Vertex) -> impl Iterator<Item = Vertex> {
+    let skipped = topology
+        .cycle_boundaries
+        .iter()
+        .filter_map(|boundary| boundary.caps)
+        .filter(move |caps| Vertex::Node(caps.top) == vertex)
+        .map(|caps| Vertex::Node(caps.bottom));
+    topology
+        .outgoing(vertex)
+        .map(|wire| wire.destination)
+        .chain(skipped)
+}
+
 /// Transitive successors of every vertex, from one shared closure. The start
 /// itself appears only when a back edge reaches it, as in [`walk`].
 pub(super) fn reachable(topology: &Topology) -> BTreeMap<Vertex, BTreeSet<Vertex>> {
     let mut paths = vec![vec![false; topology.vertices.len()]; topology.vertices.len()];
-    for wire in &topology.connections {
-        paths[super::index_of(topology, Vertex::from(wire.source))]
-            [super::index_of(topology, wire.destination)] = true;
+    for (index, &vertex) in topology.vertices.iter().enumerate() {
+        for next in successors(topology, vertex) {
+            paths[index][super::index_of(topology, next)] = true;
+        }
     }
     super::close_paths(&mut paths);
     topology
@@ -66,9 +83,9 @@ fn walk(
         let carried = topology
             .order
             .iter()
-            .filter(move |edge| precedence && Vertex::from(edge.source) == vertex);
-        for connection in topology.outgoing(vertex).chain(carried) {
-            let next = connection.destination;
+            .filter(move |edge| precedence && Vertex::from(edge.source) == vertex)
+            .map(|edge| edge.destination);
+        for next in successors(topology, vertex).chain(carried) {
             if Some(next) != avoided && seen.insert(next) {
                 frontier.push(next);
             }
@@ -110,8 +127,8 @@ pub(super) fn selections(
 }
 
 /// Places each merge below every branch that never rejoins it, such as one
-/// ending in an endless cycle, between two branches that meet there: the route
-/// from the right has to pass under it.
+/// ending in an endless cycle, between two branches that meet there, or between
+/// one and the for-end it leads to: the route from the right has to pass under it.
 pub(super) fn below_enclosed(
     topology: &Topology,
     selections: &Selections,
@@ -144,10 +161,17 @@ pub(super) fn below_enclosed(
                     })
                 })
             };
+            // A for-end keeps the column of its for-entry, left of every branch.
+            let closes = topology.outgoing(junction).any(|edge| {
+                matches!(edge.destination, Vertex::Node(node)
+                if topology.for_entry(node).is_some_and(|top| {
+                    reachable[&Vertex::Node(top)].contains(&brancher)
+                }))
+            });
             for (branch, set) in branches.iter().enumerate() {
                 if set.contains(&junction)
                     || !set.is_disjoint(&reachable[&junction])
-                    || !(meets(&branches[..branch]) || beside(false))
+                    || !(closes || meets(&branches[..branch]) || beside(false))
                     || !(meets(&branches[branch + 1..]) || beside(true))
                 {
                     continue;
@@ -290,6 +314,8 @@ pub(super) struct Regions {
     pub(super) groups: Vec<Group>,
     /// Shared continuations, each with its group's first branch.
     pub(super) continuations: BTreeMap<Vertex, usize>,
+    /// The iteration tails of the cycles around the selection.
+    tails: BTreeSet<Vertex>,
 }
 
 impl Regions {
@@ -308,12 +334,20 @@ impl Regions {
             .collect()
     }
 
-    /// Group area excluding vertices shared with the later sibling.
-    /// Does not constrain earlier or enclosed siblings.
+    /// Group area excluding vertices shared with the later sibling, and the
+    /// tails of enclosing cycles a branch past it reaches: their back edges
+    /// leave on the outer side. Does not constrain earlier or enclosed siblings.
     pub(super) fn reserved(&self, group: &Group, branch: usize) -> BTreeSet<Vertex> {
+        let beyond = |vertex: &Vertex| {
+            self.tails.contains(vertex)
+                && self.branches[branch + 1..]
+                    .iter()
+                    .any(|set| set.contains(vertex))
+        };
         group
             .area
             .difference(&self.branches[branch])
+            .filter(|vertex| !beyond(vertex))
             .copied()
             .collect()
     }
@@ -346,6 +380,18 @@ pub(super) fn regions(
         continuations: continuations(topology, &branches, &bypassing),
         branches,
         own,
+        tails: topology
+            .cycle_boundaries
+            .iter()
+            .filter(|boundary| boundary.encloses(block))
+            .flat_map(|boundary| {
+                topology
+                    .cycles
+                    .iter()
+                    .filter(move |cycle| cycle.header == boundary.header)
+            })
+            .map(|cycle| Vertex::Junction(cycle.tail))
+            .collect(),
     }
 }
 

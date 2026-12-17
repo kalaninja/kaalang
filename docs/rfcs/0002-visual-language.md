@@ -448,8 +448,10 @@ A convergence group reserves enough columns for its shared continuation,
 including any nested question or choice. Later sibling branches start to the
 right of that whole area, even when the shared continuation is wider than the
 group's incoming branches. The reserved area excludes vertices shared with that
-sibling. This constraint applies only to later siblings. Branches that never
-converge reserve nothing, and their subtrees may interleave.
+sibling, and the iteration tail of an enclosing cycle that a branch past that
+sibling also reaches: its back edge leaves on the outer side. This constraint
+applies only to later siblings. Branches that never converge reserve nothing,
+and their subtrees may interleave.
 
 When end is reachable, it is the final node of the whole diagram: it occupies a
 row below every other node and junction, including all iteration tails. Every

@@ -242,8 +242,9 @@ and recursive minimum settlement.
 ### 2.2 Branch and case placement
 
 The reservation rule keeps later siblings beyond the vertices that their
-convergence group draws and they do not. Earlier or enclosed siblings may finish
-before a group vertex is placed.
+convergence group draws and they do not, except the iteration tail of an
+enclosing cycle that a still later branch also reaches. Earlier or enclosed
+siblings may finish before a group vertex is placed.
 
 Routes from a common distributor may exchange positions on shared rails, but all
 cases must occupy one row in authored order. A detour cannot lower an enclosed
