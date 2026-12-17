@@ -226,14 +226,14 @@ fn own_columns(
 /// Orders the sideways runs of each rank gap so that none meets a descent or an
 /// arrival it is not allowed to meet.
 fn assign_lanes(topology: &Topology, plan: &mut Plan) -> Result<(), Blocked> {
-    let mut gaps: BTreeMap<usize, Vec<Crossing>> = BTreeMap::new();
+    let mut gaps: Vec<Vec<Crossing>> = vec![Vec::new(); plan.gap_lanes.len()];
     for crossings in &plan.crossings {
         for (gap, crossing) in crossings {
-            gaps.entry(*gap).or_default().push(*crossing);
+            gaps[*gap].push(*crossing);
         }
     }
 
-    for (gap, crossings) in gaps {
+    for (gap, crossings) in gaps.into_iter().enumerate() {
         let sideways = crossings
             .iter()
             .filter(|crossing| crossing.sideways())

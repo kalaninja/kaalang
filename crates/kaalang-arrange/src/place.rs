@@ -65,46 +65,46 @@ pub(super) fn rows(
         })
         .collect::<BTreeMap<_, _>>();
     let mut rows = BTreeMap::new();
-    let mut pending = topology.vertices.iter().copied().collect::<BTreeSet<_>>();
+    let mut pending = topology.vertices.clone();
     while !pending.is_empty() {
-        // Validated wire merges leave an acyclic visual graph, so this only
-        // fails on a projection bug. Refuse the diagram rather than abort: the
-        // compiler also serves libraries and a command-line binary.
-        let Some(&ready) = pending.iter().find(|&&vertex| {
-            topology
-                .incoming(vertex)
-                .chain(
-                    topology
-                        .order
-                        .iter()
-                        .filter(|edge| edge.destination == vertex),
-                )
-                .all(|connection| rows.contains_key(&Vertex::from(connection.source)))
-        }) else {
-            return Err("the connections form a cycle, so no node can be lowest".to_owned());
-        };
-        pending.remove(&ready);
-        let row = topology
-            .incoming(ready)
-            .map(|connection| (connection, !topology.same_row_junction(connection)))
-            .chain(
+        let waiting = pending.len();
+        pending.retain(|&vertex| {
+            let ordered = || {
                 topology
                     .order
                     .iter()
-                    .filter(|edge| edge.destination == ready)
-                    .map(|connection| (connection, true)),
-            )
-            .map(|(connection, descends)| {
-                rows[&Vertex::from(connection.source)] + usize::from(descends)
-            })
-            .max()
-            .unwrap_or(usize::from(ready != Vertex::Node(NodeId::Start)));
-        let lowest = if sunk.contains(&ready) {
-            floor + depth.get(&ready).copied().unwrap_or(0)
-        } else {
-            0
-        };
-        rows.insert(ready, row.max(lowest));
+                    .filter(|edge| edge.destination == vertex)
+            };
+            if !topology
+                .incoming(vertex)
+                .chain(ordered())
+                .all(|connection| rows.contains_key(&Vertex::from(connection.source)))
+            {
+                return true;
+            }
+            let row = topology
+                .incoming(vertex)
+                .map(|connection| (connection, !topology.same_row_junction(connection)))
+                .chain(ordered().map(|connection| (connection, true)))
+                .map(|(connection, descends)| {
+                    rows[&Vertex::from(connection.source)] + usize::from(descends)
+                })
+                .max()
+                .unwrap_or(usize::from(vertex != Vertex::Node(NodeId::Start)));
+            let lowest = if sunk.contains(&vertex) {
+                floor + depth.get(&vertex).copied().unwrap_or(0)
+            } else {
+                0
+            };
+            rows.insert(vertex, row.max(lowest));
+            false
+        });
+        // Validated wire merges leave an acyclic visual graph, so this only
+        // fails on a projection bug. Refuse the diagram rather than abort: the
+        // compiler also serves libraries and a command-line binary.
+        if pending.len() == waiting {
+            return Err("the connections form a cycle, so no node can be lowest".to_owned());
+        }
     }
     separate_junctions(topology, &mut rows);
     Ok(rows)
