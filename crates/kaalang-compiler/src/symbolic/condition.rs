@@ -1,10 +1,47 @@
 //! Canonical conditions over structural selections, with shared suffixes.
 
-use std::collections::HashMap;
+use std::{
+    collections::HashMap,
+    hash::{BuildHasherDefault, Hasher},
+};
 
 pub(super) type Condition = usize;
 pub(super) const NEVER: Condition = 0;
 pub(super) const ALWAYS: Condition = 1;
+
+type Memo<K, V> = HashMap<K, V, BuildHasherDefault<IdHasher>>;
+
+/// Hashes the small ids the conditions are keyed by, which no input chooses,
+/// so the standard hasher's protection against chosen keys only costs time.
+#[derive(Default)]
+struct IdHasher(u64);
+
+impl Hasher for IdHasher {
+    fn write(&mut self, bytes: &[u8]) {
+        for chunk in bytes.chunks(8) {
+            let mut word = [0; 8];
+            word[..chunk.len()].copy_from_slice(chunk);
+            self.write_u64(u64::from_le_bytes(word));
+        }
+    }
+
+    fn write_u64(&mut self, word: u64) {
+        self.0 = (self.0.rotate_left(5) ^ word).wrapping_mul(0x517c_c1b7_2722_0a95);
+    }
+
+    fn write_usize(&mut self, word: usize) {
+        self.write_u64(word as u64);
+    }
+
+    fn write_u8(&mut self, word: u8) {
+        self.write_u64(u64::from(word));
+    }
+
+    /// A product mixes upward, and a table takes its slot from the low bits.
+    fn finish(&self) -> u64 {
+        self.0.rotate_left(26)
+    }
+}
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 struct Node {
@@ -74,10 +111,10 @@ mod tests {
 pub(super) struct Conditions {
     pub(super) widths: Vec<usize>,
     nodes: Vec<Node>,
-    unique: HashMap<Node, Condition>,
-    apply: HashMap<(bool, Condition, Condition), Condition>,
-    complements: HashMap<Condition, Condition>,
-    restrictions: HashMap<(Condition, usize, usize), Condition>,
+    unique: Memo<Node, Condition>,
+    apply: Memo<(bool, Condition, Condition), Condition>,
+    complements: Memo<Condition, Condition>,
+    restrictions: Memo<(Condition, usize, usize), Condition>,
 }
 
 impl Conditions {
@@ -87,7 +124,7 @@ impl Conditions {
             old: &[Node],
             new: &mut Conditions,
             id: Condition,
-            copied: &mut HashMap<Condition, Condition>,
+            copied: &mut Memo<Condition, Condition>,
         ) -> Condition {
             if id < 2 {
                 return id;
@@ -106,7 +143,7 @@ impl Conditions {
             result
         }
         let mut retained = Self::new(self.widths.clone());
-        let mut copied = HashMap::new();
+        let mut copied = Memo::default();
         for root in roots {
             *root = copy(&self.nodes, &mut retained, *root, &mut copied);
         }
@@ -117,10 +154,10 @@ impl Conditions {
         Self {
             widths,
             nodes: Vec::new(),
-            unique: HashMap::new(),
-            apply: HashMap::new(),
-            complements: HashMap::from([(NEVER, ALWAYS), (ALWAYS, NEVER)]),
-            restrictions: HashMap::new(),
+            unique: Memo::default(),
+            apply: Memo::default(),
+            complements: Memo::from_iter([(NEVER, ALWAYS), (ALWAYS, NEVER)]),
+            restrictions: Memo::default(),
         }
     }
 
@@ -255,7 +292,7 @@ impl Conditions {
     fn rebuild(
         &mut self,
         id: Condition,
-        cache: &mut HashMap<Condition, Condition>,
+        cache: &mut Memo<Condition, Condition>,
         build: &impl Fn(&mut Self, usize, Vec<Condition>) -> Condition,
     ) -> Condition {
         if id < 2 {
@@ -276,7 +313,7 @@ impl Conditions {
     }
 
     pub(super) fn project(&mut self, condition: Condition, retained: &[usize]) -> Condition {
-        self.rebuild(condition, &mut HashMap::new(), &|c, variable, children| {
+        self.rebuild(condition, &mut Memo::default(), &|c, variable, children| {
             if retained.contains(&variable) {
                 c.node(variable, children)
             } else {
@@ -289,7 +326,7 @@ impl Conditions {
 
     /// Moves a single-execution predicate to the adjacent variables of its partner.
     pub(super) fn partner(&mut self, condition: Condition) -> Condition {
-        self.rebuild(condition, &mut HashMap::new(), &|c, variable, children| {
+        self.rebuild(condition, &mut Memo::default(), &|c, variable, children| {
             debug_assert_eq!(variable % 2, 0);
             c.node(variable + 1, children)
         })
@@ -335,7 +372,7 @@ impl Conditions {
             id: Condition,
             from: usize,
             limit: Option<usize>,
-            memo: &mut HashMap<(Condition, usize), usize>,
+            memo: &mut Memo<(Condition, usize), usize>,
         ) -> usize {
             if id == NEVER {
                 return 0;
@@ -361,6 +398,6 @@ impl Conditions {
             memo.insert((id, from), result);
             result
         }
-        visit(self, condition, 0, limit, &mut HashMap::new())
+        visit(self, condition, 0, limit, &mut Memo::default())
     }
 }

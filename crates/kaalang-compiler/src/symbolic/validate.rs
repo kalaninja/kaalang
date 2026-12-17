@@ -18,11 +18,23 @@ impl Executions {
         })
     }
 
+    /// Per block but the end, the pairs of executions of which exactly one runs
+    /// it.
+    pub(super) fn run_differences(&mut self) -> Vec<Condition> {
+        (0..self.runs.len() - 1)
+            .map(|block| {
+                let other = self.conditions.partner(self.runs[block]);
+                self.conditions.xor(self.runs[block], other)
+            })
+            .collect()
+    }
+
     pub(super) fn completion(
         &mut self,
         flow: &Flow,
         merges: &mut [WireMerge],
         frames: &Frames,
+        differences: &[Condition],
     ) -> Vec<Vec<(usize, Vec<usize>)>> {
         merges
             .iter_mut()
@@ -59,9 +71,7 @@ impl Executions {
                         })
                         .collect();
                     owners.push((owner, branches));
-                    for block in 0..self.runs.len() - 1 {
-                        let other = self.conditions.partner(self.runs[block]);
-                        let differs = self.conditions.xor(self.runs[block], other);
+                    for (block, &differs) in differences.iter().enumerate() {
                         if self.conditions.and(pairs, differs) != NEVER {
                             before.insert(block);
                         }
@@ -133,10 +143,9 @@ impl Executions {
         flow: &Flow,
         frames: &Frames,
         preceding: &[Vec<Condition>],
+        differences: &[Condition],
     ) -> Result<()> {
-        for block in 0..flow.blocks.len() - 1 {
-            let other = self.conditions.partner(self.runs[block]);
-            let differs = self.conditions.xor(self.runs[block], other);
+        for (block, &differs) in differences.iter().enumerate() {
             let reaching = self.reaching(flow, block);
             let context = self.conditions.or(reaching, self.runs[block]);
             let other_context = self.conditions.partner(context);

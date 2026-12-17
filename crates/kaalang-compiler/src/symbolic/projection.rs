@@ -17,7 +17,7 @@ use crate::{
 impl Executions {
     /// Concrete witnesses for the union facts read outside connection reduction.
     pub(crate) fn observations(&mut self) -> Vec<Execution> {
-        let conditions: Vec<_> = self
+        let conditions: BTreeSet<_> = self
             .runs
             .iter()
             .chain(self.produced.values())

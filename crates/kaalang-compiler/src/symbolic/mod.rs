@@ -80,7 +80,8 @@ pub(crate) fn validate(
     let ancestry = crate::analyze::placement::ancestry(flow);
     let mut merges = crate::analyze::merge::collect(flow);
     let frames = frame::Frames::of(&mut executions, flow);
-    let owners = executions.completion(flow, &mut merges, &frames);
+    let differences = executions.run_differences();
+    let owners = executions.completion(flow, &mut merges, &frames, &differences);
     executions.placement(flow, &merges, &owners, &ancestry, &frames)?;
     if incomplete {
         return Err(crate::analyze::end::missing_return(flow));
@@ -94,7 +95,7 @@ pub(crate) fn validate(
     let mut rest = || {
         executions.branch_outputs(flow, &merges)?;
         let captures = executions.predecessors(flow, &[]);
-        executions.participation(flow, &frames, &captures)?;
+        executions.participation(flow, &frames, &captures, &differences)?;
         executions.validate_merges(flow, &merges, &owners, &ancestry, &frames)?;
         cycle::output_order(&mut executions, flow, &frames)?;
         let precedence = executions.predecessors(flow, &merges);
