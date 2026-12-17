@@ -273,6 +273,7 @@ fn widest(built: &Arrangement) -> i32 {
 /// Lift one vertex and its arrivals; a shared fan-out may reuse an existing lane.
 fn lift(verifier: &ArrangementVerifier<'_>, topology: &Topology, built: &mut Arrangement) -> bool {
     let mut changed = false;
+    let mut refused = BTreeSet::new();
     for &vertex in &topology.vertices {
         let above = |edge: &Connection| built.rank[&Vertex::from(edge.source)];
         // A connection descends unless it may run along one row. No placement
@@ -309,6 +310,7 @@ fn lift(verifier: &ArrangementVerifier<'_>, topology: &Topology, built: &mut Arr
                 let candidate = lift_vertex(topology, built, vertex, rank, lane);
                 if adopt(built, verifier.normalize_placed(candidate)) {
                     changed = true;
+                    lift_chain(verifier, topology, built, vertex, &mut refused);
                     break 'earlier;
                 }
             }
@@ -355,6 +357,44 @@ fn lift_vertex(
         }
     }
     lifted
+}
+
+/// Bring the serial chain below a lifted vertex up behind it with one check of
+/// the flow instead of one for each node. `refused` holds the last node of each
+/// refused chain, so that the nodes above it do not try the chain again.
+fn lift_chain(
+    verifier: &ArrangementVerifier<'_>,
+    topology: &Topology,
+    built: &mut Arrangement,
+    vertex: Vertex,
+    refused: &mut BTreeSet<Vertex>,
+) {
+    // Junctions rise after every node, so `rows` folds the chain below one first.
+    if matches!(vertex, Vertex::Junction(_)) {
+        return;
+    }
+    let mut candidate = built.clone();
+    let (mut last, mut rank) = (vertex, built.rank[&vertex]);
+    while let Some(edge) = topology.outgoing(last).next()
+        && topology.outgoing(last).count() == 1
+        && let Vertex::Node(next) = edge.destination
+        && topology.single_arrival(next)
+        // An end or a stage transition may wait for nodes outside the chain.
+        && topology.outgoing(edge.destination).next().is_some()
+        // A sideways run would stay below the node it enters.
+        && built.column[&edge.destination] == built.column[&last]
+        && rank + 1 < built.rank[&edge.destination]
+    {
+        (last, rank) = (edge.destination, rank + 1);
+        candidate.rank.insert(last, rank);
+    }
+    // One node costs the same check when it rises on its own.
+    if rank > built.rank[&vertex] + 1
+        && !refused.contains(&last)
+        && !keep(verifier, built, candidate)
+    {
+        refused.insert(last);
+    }
 }
 
 /// Fold consecutive ranks where no connection holds them apart.

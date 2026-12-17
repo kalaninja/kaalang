@@ -12,21 +12,27 @@ use kaalang_testing::{
 // `balanced` platform profile.
 
 /// The bound on building and compacting one generated probe, against a worst
-/// measured figure of about 1.4 s.
+/// measured figure of about 0.8 s.
 const GENERATED_BUILD_AND_COMPACT_BUDGET: Duration = Duration::from_secs(3);
+/// Measured at about 19 ms, and at about 184 ms when the steps after the cycle
+/// rise one by one, which this bound has to catch.
+const SERIAL_COMPACT_BUDGET: Duration = Duration::from_millis(120);
 
-/// A serial flow leaves compaction almost nothing to do, so the check is that a
-/// second pass finds nothing the first one left.
 #[test]
 fn a_serial_flow_compacts() {
     let mut model =
         kaalang_compiler::build(&flow(&nested_cycles(1, 40, false))).expect("the probe builds");
-    let started = Instant::now();
-    kaalang_render::compact_arrangement(&mut model);
+    let built = model.arrangement.clone();
+    let mut measure = || {
+        model.arrangement = built.clone();
+        let started = Instant::now();
+        kaalang_render::compact_arrangement(&mut model);
+        started.elapsed()
+    };
     assert_within(
         "generated serial probe",
-        GENERATED_BUILD_AND_COMPACT_BUDGET,
-        started.elapsed(),
+        SERIAL_COMPACT_BUDGET,
+        (0..3).map(|_| measure()).min().expect("three runs"),
     );
     let compacted = model.arrangement.clone();
     kaalang_render::compact_arrangement(&mut model);
