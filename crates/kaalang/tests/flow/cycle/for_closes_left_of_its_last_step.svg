@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="788" height="1809" viewBox="0 0 788 1809" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for for_closes_left_of_its_last_step</title>
+  <desc id="kaalang-description">Cycles: Walk from every number. with inputs numbers, mut longest and outputs done; Walk down to one. with inputs mut value, mut steps and outputs arrived. Nodes: Start: for_closes_left_of_its_last_step with parameters numbers: &amp;[u32]; Action: Nothing is walked yet. capturing nothing handing over mut longest; For entry: Walk from every number. capturing &amp;numbers handing over number; Action: Start at the number. capturing number handing over mut value, mut steps; Question: Is it even? capturing &amp;value handing over even / odd; Action: Halve it. capturing even, &amp;mut value handing over stepped; Action: Triple it and add one. capturing odd, &amp;mut value handing over stepped; Action: Count the step. capturing stepped, &amp;mut steps handing over counted; Question: Is it above one? capturing counted, &amp;value handing over above / arrived; Action: Keep the longest walk. capturing arrived, steps, &amp;mut longest; For end: Walk from every number. handing over done; End: u32 capturing longest; Merge: stepped. Connections: Start: for_closes_left_of_its_last_step to Action: Nothing is walked yet.; Action: Nothing is walked yet. to For entry: Walk from every number.; For entry: Walk from every number. to Action: Start at the number.; Action: Start at the number. to the entry of the cycle; Question: Is it even? branch 1 to Action: Halve it.; Question: Is it even? branch 2 to Action: Triple it and add one.; Action: Halve it. to the stepped merge; Action: Triple it and add one. to the stepped merge; Action: Count the step. to Question: Is it above one?; Question: Is it above one? branch 1 to the iteration tail of the cycle; Question: Is it above one? branch 2 to Action: Keep the longest walk.; Action: Keep the longest walk. to For end: Walk from every number.; For end: Walk from every number. to End: u32; the stepped merge to Action: Count the step.; the entry of the cycle to Question: Is it even?; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
+  <defs>
+    <style>
+      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
+      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 500; }
+      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
+      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
+      .action .node-shape, .call .node-shape { fill: #f8fafc; }
+      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .cycle .node-shape { fill: #f0fdf4; }
+      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .question .node-shape { fill: #fffbeb; }
+      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
+      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .for-entry .node-shape, .for-end .node-shape { fill: #f0fdf4; }
+      .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g class="cycle-regions">
+    <g>
+      <title xml:space="preserve">Walk down to one.</title>
+    <rect class="cycle-boundary" x="33" y="543" width="716" height="782" rx="12"/>
+    <text class="cycle-caption" x="737" y="557" text-anchor="end" xml:space="preserve"><tspan x="737" dy="0">Walk down to one.</tspan></text>
+    </g>
+  </g>
+  <g class="connections">
+    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <path class="connection" d="
+      M 221 98 L 221 170
+      M 221 234 L 221 306
+      M 221 370 L 221 442
+      M 221 506 L 221 578
+      M 221 722 L 221 794
+      M 361 686 L 581 686 L 581 794
+      M 221 858 L 221 934
+      M 581 858 L 581 934 L 221 934
+      M 221 1074 L 221 1146
+      M 221 1218 L 221 1290
+      M 361 1182 L 581 1182 L 581 1375
+      M 581 1439 L 581 1511 L 221 1511 L 221 1583
+      M 221 1647 L 221 1719
+      M 221 934 L 221 1010
+      M 221 578 L 221 650
+    "/>
+    <path class="connection" d="
+      M 221 1290 L 61 1290 L 61 578 L 221 578
+    " marker-end="url(#back-edge-arrow)"/>
+    <text class="connection-label code" x="234" y="952" xml:space="preserve"><tspan x="234" dy="0">stepped</tspan></text>
+    <text class="connection-label code" x="234" y="431" xml:space="preserve"><tspan x="234" dy="0">number</tspan></text>
+    <text class="connection-label code" x="234" y="252" xml:space="preserve"><tspan x="234" dy="0">mut longest</tspan></text>
+    <text class="connection-label code" x="234" y="524" xml:space="preserve"><tspan x="234" dy="0">mut value, mut steps</tspan></text>
+    <text class="connection-label code" x="234" y="740" xml:space="preserve"><tspan x="234" dy="0">even</tspan></text>
+    <text class="connection-label code" x="374" y="704" xml:space="preserve"><tspan x="374" dy="0">odd</tspan></text>
+    <text class="connection-label code" x="234" y="1092" xml:space="preserve"><tspan x="234" dy="0">counted</tspan></text>
+    <text class="connection-label code" x="234" y="1236" xml:space="preserve"><tspan x="234" dy="0">above</tspan></text>
+    <text class="connection-label code" x="374" y="1200" xml:space="preserve"><tspan x="374" dy="0">arrived</tspan></text>
+    <text class="connection-label code" x="234" y="1665" xml:space="preserve"><tspan x="234" dy="0">done</tspan></text>
+    <text class="connection-label code" x="234" y="159" xml:space="preserve"><tspan x="234" dy="0">()</tspan></text>
+    <text class="connection-label code" x="234" y="295" xml:space="preserve"><tspan x="234" dy="0">&amp;numbers</tspan></text>
+    <text class="connection-label code" x="234" y="639" xml:space="preserve"><tspan x="234" dy="0">&amp;value</tspan></text>
+    <text class="connection-label code" x="234" y="783" xml:space="preserve"><tspan x="234" dy="0">even, &amp;mut value</tspan></text>
+    <text class="connection-label code" x="594" y="783" xml:space="preserve"><tspan x="594" dy="0">odd, &amp;mut value</tspan></text>
+    <text class="connection-label code" x="234" y="999" xml:space="preserve"><tspan x="234" dy="0">stepped, &amp;mut steps</tspan></text>
+    <text class="connection-label code" x="234" y="1135" xml:space="preserve"><tspan x="234" dy="0">counted, &amp;value</tspan></text>
+    <text class="connection-label code" x="594" y="1350" xml:space="preserve"><tspan x="594" dy="0">arrived, steps, &amp;mut </tspan><tspan x="594" dy="14">longest</tspan></text>
+    <text class="connection-label code" x="234" y="1708" xml:space="preserve"><tspan x="234" dy="0">longest</tspan></text>
+  </g>
+  <g class="nodes">
+    <path class="parameter-link" d="M 361 65 L 457 65"/>
+    <g class="parameter-panel" transform="translate(577 65)">
+      <rect class="node-shape" x="-120" y="-24" width="240" height="48"/>
+      <text class="label code" x="-104" y="6" xml:space="preserve"><tspan x="-104" dy="0">numbers: &amp;[u32]</tspan></text>
+    </g>
+    <g class="node merge" transform="translate(221 934)">
+      <title xml:space="preserve">the stepped merge</title>
+      <circle class="node-shape" r="4" style="fill: currentColor"/>
+    </g>
+    <g class="node start" transform="translate(221 65)">
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
+      <g class="label code">
+        <text class="md-badge" x="-104.16" y="-3.84" text-anchor="middle">−</text>
+        <text x="-97.16" y="-3" text-anchor="start" xml:space="preserve"><tspan class="md-code"> for_closes_left_of_its_</tspan></text>
+        <text x="-39.06" y="15" text-anchor="start" xml:space="preserve"><tspan class="md-code">last_step</tspan></text>
+      </g>
+    </g>
+    <g class="node action" transform="translate(221 202)">
+      <title xml:space="preserve">Nothing is walked yet.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Nothing is walked yet.</tspan></text>
+    </g>
+    <g class="node for-entry" transform="translate(221 338)">
+      <title xml:space="preserve">Walk from every number.</title>
+      <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Walk from every number.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(221 474)">
+      <title xml:space="preserve">Start at the number.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start at the number.</tspan></text>
+    </g>
+    <g class="node question" transform="translate(221 686)">
+      <title xml:space="preserve">Is it even?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is it even?</tspan></text>
+    </g>
+    <g class="node action" transform="translate(221 826)">
+      <title xml:space="preserve">Halve it.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Halve it.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(581 826)">
+      <title xml:space="preserve">Triple it and add one.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Triple it and add one.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(221 1042)">
+      <title xml:space="preserve">Count the step.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Count the step.</tspan></text>
+    </g>
+    <g class="node question" transform="translate(221 1182)">
+      <title xml:space="preserve">Is it above one?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is it above one?</tspan></text>
+    </g>
+    <g class="node action" transform="translate(581 1407)">
+      <title xml:space="preserve">Keep the longest walk.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Keep the longest walk.</tspan></text>
+    </g>
+    <g class="node for-end" transform="translate(221 1615)">
+      <title xml:space="preserve">Walk from every number.</title>
+      <polygon class="node-shape" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Walk from every number.</tspan></text>
+    </g>
+    <g class="node end" transform="translate(221 1748)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">u32</tspan></text>
+    </g>
+  </g>
+</svg>

@@ -29,6 +29,7 @@ mod endless_effect;
 mod extra_step_before_the_tail;
 mod first_value;
 mod for_around_an_endless_branch;
+mod for_closes_left_of_its_last_step;
 mod for_cycle_from_a_macro;
 mod for_done_signal;
 mod for_each_value;

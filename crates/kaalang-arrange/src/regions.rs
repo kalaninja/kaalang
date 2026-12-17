@@ -343,7 +343,7 @@ pub(super) fn regions(
     let own = footprint_vertices(flow, topology, block, &branches, &bypassing);
     Regions {
         groups: groups(&branches, &own),
-        continuations: continuations(&branches, &bypassing),
+        continuations: continuations(topology, &branches, &bypassing),
         branches,
         own,
     }
@@ -351,8 +351,10 @@ pub(super) fn regions(
 
 /// Shared computational continuations, paired with each group's first branch.
 /// Their incoming exits determine the current column, including any intervening
-/// nested selection. Wider, enclosing continuations are excluded.
+/// nested selection. Wider, enclosing continuations are excluded, and so is a
+/// for-end: it keeps its for-entry's column.
 fn continuations(
+    topology: &Topology,
     branches: &[BTreeSet<Vertex>],
     bypassing: &BTreeSet<Vertex>,
 ) -> BTreeMap<Vertex, usize> {
@@ -366,7 +368,8 @@ fn continuations(
         .into_iter()
         .filter_map(|(vertex, group)| {
             (group.len() >= 2
-                && matches!(vertex, Vertex::Node(NodeId::Block(_)))
+                && matches!(vertex, Vertex::Node(node @ NodeId::Block(_))
+                    if topology.for_entry(node).is_none())
                 && !bypassing.contains(&vertex))
             .then(|| (vertex, group[0]))
         })
