@@ -123,8 +123,7 @@ impl Walk<'_> {
         {
             let selected = self.present(&state.available, &candidate.inputs[0].ident);
             let c = &mut self.executions.conditions;
-            let both = c.and(previous, selected);
-            if c.and(context, both) != NEVER {
+            if c.meet([context, previous, selected]) {
                 return Err(Error::new(
                     candidate.span,
                     "a kaalang transition boundary selects more than one stage signal",

@@ -54,6 +54,26 @@ mod tests {
     use super::*;
 
     #[test]
+    fn meet_holds_exactly_where_the_conjunction_is_not_never() {
+        let mut conditions = Conditions::new(vec![3, 3, 2, 2]);
+        let first = conditions.selected(0, 1);
+        let second = conditions.selected(2, 0);
+        let either = conditions.or(first, second);
+        let neither = conditions.not(either);
+        let only_first = conditions.minus(first, second);
+        let operands = [ALWAYS, NEVER, first, second, either, neither, only_first];
+        for &a in &operands {
+            for &b in &operands {
+                for &c in &operands {
+                    let both = conditions.and(a, b);
+                    let all = conditions.and(both, c);
+                    assert_eq!(conditions.meet([a, b, c]), all != NEVER, "{a} {b} {c}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn conditions_match_complete_truth_tables_and_survive_compaction() {
         let mut conditions = Conditions::new(vec![3, 3, 4, 4, 2, 2]);
         let first = conditions.selected(0, 1);
@@ -115,6 +135,7 @@ pub(super) struct Conditions {
     apply: Memo<(bool, Condition, Condition), Condition>,
     complements: Memo<Condition, Condition>,
     restrictions: Memo<(Condition, usize, usize), Condition>,
+    meetings: Memo<[Condition; 3], bool>,
 }
 
 impl Conditions {
@@ -158,6 +179,7 @@ impl Conditions {
             apply: Memo::default(),
             complements: Memo::from_iter([(NEVER, ALWAYS), (ALWAYS, NEVER)]),
             restrictions: Memo::default(),
+            meetings: Memo::default(),
         }
     }
 
@@ -192,6 +214,46 @@ impl Conditions {
 
     pub(super) fn or(&mut self, first: Condition, second: Condition) -> Condition {
         self.combine(true, first, second)
+    }
+
+    /// Whether some selection satisfies all of `operands`. Unlike testing
+    /// their conjunction, this builds nothing and stops at the first one.
+    pub(super) fn meet(&mut self, mut operands: [Condition; 3]) -> bool {
+        // A repeated operand adds nothing.
+        for (first, second) in [(0, 1), (0, 2), (1, 2)] {
+            if operands[first] == operands[second] {
+                operands[second] = ALWAYS;
+            }
+        }
+        operands.sort_unstable();
+        if operands[0] == NEVER {
+            return false;
+        }
+        // Every condition but `NEVER` holds somewhere.
+        if operands[1] == ALWAYS {
+            return true;
+        }
+        if let Some(&met) = self.meetings.get(&operands) {
+            return met;
+        }
+        let variable = operands
+            .iter()
+            .map(|&operand| self.variable(operand))
+            .min()
+            .expect("three operands");
+        let met = (0..self.widths[variable]).any(|branch| {
+            let child = |id| {
+                if self.variable(id) == variable {
+                    self.nodes[id - 2].children[branch]
+                } else {
+                    id
+                }
+            };
+            let children = operands.map(child);
+            self.meet(children)
+        });
+        self.meetings.insert(operands, met);
+        met
     }
 
     pub(super) fn minus(&mut self, first: Condition, second: Condition) -> Condition {

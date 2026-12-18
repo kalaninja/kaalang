@@ -56,15 +56,21 @@ impl Frames {
                 differing[position] = executions.conditions.minus(both, equal);
                 compatible[position] = executions.conditions.not(differing[position]);
             }
+            // What every later selector agrees on, so each position needs only
+            // its earlier ones and one of these rather than all the others.
+            let mut later = vec![ALWAYS; compatible.len() + 1];
+            for position in (0..compatible.len()).rev() {
+                later[position] = executions
+                    .conditions
+                    .and(compatible[position], later[position + 1]);
+            }
+            let mut earlier = ALWAYS;
             let compared = (0..executions.selectors.len())
                 .map(|position| {
-                    let mut relation = executions.conditions.and(pairs, differing[position]);
-                    for (other, &agrees) in compatible.iter().enumerate() {
-                        if other != position {
-                            relation = executions.conditions.and(relation, agrees);
-                        }
-                    }
-                    relation
+                    let relation = executions.conditions.and(pairs, differing[position]);
+                    let relation = executions.conditions.and(relation, earlier);
+                    earlier = executions.conditions.and(earlier, compatible[position]);
+                    executions.conditions.and(relation, later[position + 1])
                 })
                 .collect();
             relations.insert(frame, compared);

@@ -58,7 +58,7 @@ impl Executions {
 
 impl Builder<'_> {
     fn intersects(&mut self, context: Condition, when: Condition) -> bool {
-        self.executions.conditions.and(context, when) != NEVER
+        self.executions.conditions.meet([context, when, ALWAYS])
     }
 
     fn covers(&mut self, context: Condition, when: Condition) -> bool {
@@ -677,7 +677,7 @@ impl Replay<'_> {
             .into_iter()
             .filter(|&(producer, when)| {
                 !matches!(producer, ProducerId::BlockOutput { block, .. } if block == *index)
-                    && self.executions.conditions.and(context, when) != NEVER
+                    && self.executions.conditions.meet([context, when, ALWAYS])
             })
             .map(|(producer, _)| producer)
             .collect();

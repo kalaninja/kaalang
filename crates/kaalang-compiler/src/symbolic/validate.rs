@@ -11,6 +11,13 @@ use super::{
 };
 use crate::{BlockKind, BranchSelection, ConvergenceGroup, Flow, ProducerId, WireMerge};
 
+/// The wires each block captures from a block output, and the conditions
+/// [`Executions::carried`] has worked out.
+struct Carried {
+    captures: Vec<Vec<(usize, usize, ProducerId, Condition)>>,
+    known: BTreeMap<(usize, BranchSelection), Condition>,
+}
+
 impl Executions {
     pub(super) fn merged(&mut self, merge: &WireMerge) -> Condition {
         merge.producers.iter().fold(NEVER, |sum, &producer| {
@@ -150,16 +157,15 @@ impl Executions {
             let context = self.conditions.or(reaching, self.runs[block]);
             let other_context = self.conditions.partner(context);
             let context = self.conditions.and(context, other_context);
+            let differs = self.conditions.and(context, differs);
             let deciders: Vec<_> = frames
                 .at(block)
                 .iter()
                 .enumerate()
                 .filter_map(|(position, &relation)| {
-                    {
-                        let paired = self.conditions.and(relation, context);
-                        self.conditions.and(paired, differs) != NEVER
-                    }
-                    .then_some(self.selectors[position])
+                    self.conditions
+                        .meet([relation, differs, ALWAYS])
+                        .then_some(self.selectors[position])
                 })
                 .collect();
             for (position, &first) in deciders.iter().enumerate() {
@@ -188,48 +194,45 @@ impl Executions {
         ancestry: &[BTreeSet<BranchSelection>],
         frames: &Frames,
     ) -> Result<()> {
-        let mut carried = vec![BTreeMap::<BranchSelection, Condition>::new(); flow.blocks.len()];
-        for block in 0..flow.blocks.len() - 1 {
-            let captures: Vec<_> = self
-                .dependencies
-                .iter()
-                .filter(|(dependency, _)| dependency.capture.block == block)
-                .map(|(&dependency, &when)| (dependency, when))
-                .collect();
-            carried[block] = flow.blocks[block]
-                .parent
-                .map_or_default(|parent| carried[parent].clone());
-            for when in carried[block].values_mut() {
-                *when = self.conditions.and(*when, self.runs[block]);
-            }
-            if let Some(selection) = crate::analyze::placement::item_case(flow, block) {
-                carried[block].insert(selection, self.runs[block]);
-            }
-            for (dependency, when) in captures {
-                let ProducerId::BlockOutput {
-                    block: source,
-                    output,
-                } = dependency.producer
-                else {
-                    continue;
-                };
-                let mut selections = carried[source].clone();
-                if flow.blocks[source].branch_count() > 0 {
-                    selections.insert(
-                        BranchSelection {
-                            block: source,
-                            branch: output,
-                        },
-                        self.produced(dependency.producer),
-                    );
-                }
-                for (selection, inherited) in selections {
-                    let inherited = self.conditions.and(when, inherited);
-                    let entry = carried[block].entry(selection).or_insert(NEVER);
-                    *entry = self.conditions.or(*entry, inherited);
-                }
+        // Per merge, its last producer and where it supplies nothing.
+        let closing: Vec<_> = merges
+            .iter()
+            .map(|merge| {
+                let last = merge
+                    .producers
+                    .iter()
+                    .filter_map(|producer| match producer {
+                        ProducerId::BlockOutput { block, .. } => Some(*block),
+                        ProducerId::FlowInput(_) => None,
+                    })
+                    .max()
+                    .unwrap_or(0);
+                let provided = self.merged(merge);
+                (last, self.conditions.not(provided))
+            })
+            .collect();
+        // Per selector, the merges it owns first: they close most routes.
+        let orders: Vec<Vec<usize>> = self
+            .selectors
+            .iter()
+            .map(|&selector| {
+                let owns =
+                    |index: &usize| owners[*index].iter().any(|&(owner, _)| owner == selector);
+                let (mut own, others): (Vec<_>, Vec<_>) = (0..merges.len()).partition(owns);
+                own.extend(others);
+                own
+            })
+            .collect();
+        let mut captures = vec![Vec::new(); flow.blocks.len()];
+        for (&dependency, &when) in &self.dependencies {
+            if let ProducerId::BlockOutput { block, output } = dependency.producer {
+                captures[dependency.capture.block].push((block, output, dependency.producer, when));
             }
         }
+        let mut carried = Carried {
+            captures,
+            known: BTreeMap::new(),
+        };
         for block in 0..flow.blocks.len() - 1 {
             for position in 0..self.selectors.len() {
                 let selector = self.selectors[position];
@@ -254,6 +257,9 @@ impl Executions {
                         continue;
                     }
                 }
+                // A merge closes a branch only where it supplies every route
+                // that runs both the block and the selector.
+                let shared = self.conditions.and(self.runs[block], self.runs[selector]);
                 for branch in 0..flow.blocks[selector].outputs.len() {
                     let selection = BranchSelection {
                         block: selector,
@@ -265,19 +271,15 @@ impl Executions {
                     let selected = self.selected(selector, branch);
                     let mut offending = self.conditions.and(self.runs[block], selected);
                     offending = self.conditions.and(offending, self.selected_runs[selector]);
-                    for (merge, owners) in merges.iter().zip(owners) {
-                        let position = merge
-                            .producers
-                            .iter()
-                            .filter_map(|producer| match producer {
-                                ProducerId::BlockOutput { block, .. } => Some(*block),
-                                ProducerId::FlowInput(_) => None,
-                            })
-                            .max()
-                            .unwrap_or(0);
-                        if position >= block {
+                    for &index in &orders[position] {
+                        let (last, missing) = closing[index];
+                        if last >= block || self.conditions.meet([self.domain, shared, missing]) {
                             continue;
                         }
+                        if !self.has(offending) {
+                            break;
+                        }
+                        let (merge, owners) = (&merges[index], &owners[index]);
                         let mut closes = NEVER;
                         let owns = owners.iter().any(|&(owner, _)| owner == selector);
                         for &producer in &merge.producers {
@@ -292,13 +294,6 @@ impl Executions {
                                 ancestry[source].contains(&selection)
                                     || (source == selector && output == branch)
                             };
-                            let reached = if occurs(source, output) {
-                                ALWAYS
-                            } else if selector < source {
-                                carried[source].get(&selection).copied().unwrap_or(NEVER)
-                            } else {
-                                NEVER
-                            };
                             let another = merge.producers.iter().any(|producer| match *producer {
                                 ProducerId::BlockOutput { block, output } => !occurs(block, output),
                                 ProducerId::FlowInput(_) => false,
@@ -309,15 +304,16 @@ impl Executions {
                             let closes_here = if owns {
                                 self.produced(producer)
                             } else {
+                                let reached = if occurs(source, output) {
+                                    ALWAYS
+                                } else if selector < source {
+                                    self.carried(flow, &mut carried, source, selection)
+                                } else {
+                                    NEVER
+                                };
                                 self.conditions.and(self.produced(producer), reached)
                             };
                             closes = self.conditions.or(closes, closes_here);
-                        }
-                        let provided = self.merged(merge);
-                        let shared = self.conditions.and(self.runs[block], self.runs[selector]);
-                        let outside = self.conditions.minus(shared, provided);
-                        if self.has(outside) {
-                            continue;
                         }
                         if !merge.after.contains(&block) {
                             for &before in merge.before.iter().filter(|&&before| before >= block) {
@@ -333,6 +329,44 @@ impl Executions {
             }
         }
         Ok(())
+    }
+
+    /// When `block` runs on a route that took `selection`, through its parent
+    /// or the wires it captures. Placement asks for few of these pairs.
+    fn carried(
+        &mut self,
+        flow: &Flow,
+        carried: &mut Carried,
+        block: usize,
+        selection: BranchSelection,
+    ) -> Condition {
+        if let Some(&known) = carried.known.get(&(block, selection)) {
+            return known;
+        }
+        let mut when = if crate::analyze::placement::item_case(flow, block) == Some(selection) {
+            self.runs[block]
+        } else if let Some(parent) = flow.blocks[block].parent {
+            let inherited = self.carried(flow, carried, parent, selection);
+            self.conditions.and(inherited, self.runs[block])
+        } else {
+            NEVER
+        };
+        for index in 0..carried.captures[block].len() {
+            let (source, output, producer, captured) = carried.captures[block][index];
+            let own = BranchSelection {
+                block: source,
+                branch: output,
+            };
+            let inherited = if flow.blocks[source].branch_count() > 0 && selection == own {
+                self.produced(producer)
+            } else {
+                self.carried(flow, carried, source, selection)
+            };
+            let inherited = self.conditions.and(captured, inherited);
+            when = self.conditions.or(when, inherited);
+        }
+        carried.known.insert((block, selection), when);
+        when
     }
 
     /// A choice route retains only its own selection and nested selections.
@@ -429,7 +463,7 @@ impl Executions {
                         continue;
                     }
                     let selected = self.selected(owner, case);
-                    if self.conditions.and(reaching[position], selected) != NEVER {
+                    if self.conditions.meet([reaching[position], selected, ALWAYS]) {
                         report(
                             case,
                             format!(
@@ -540,8 +574,9 @@ impl Executions {
             .iter()
             .enumerate()
             .filter_map(|(position, &relation)| {
-                let pairs = self.conditions.and(relation, context);
-                (self.conditions.and(pairs, different) != NEVER).then_some(position)
+                self.conditions
+                    .meet([relation, context, different])
+                    .then_some(position)
             })
             .collect()
     }
