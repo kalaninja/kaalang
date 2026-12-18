@@ -41,12 +41,20 @@ impl Sequence {
 }
 
 impl Executions {
-    pub(super) fn ordered(&mut self, predicates: &[Condition], retained: &[usize]) -> Sequence {
+    /// With `once`, a branch whose outcomes repeat those of the branch just
+    /// before it is not ordered again, as merges do.
+    pub(super) fn ordered(
+        &mut self,
+        predicates: &[Condition],
+        retained: &[usize],
+        once: bool,
+    ) -> Sequence {
         fn visit(
             c: &mut Conditions,
             predicates: &[Condition],
             variables: &[usize],
             position: usize,
+            once: Option<&[usize]>,
             memo: &mut HashMap<(usize, Vec<Condition>), Sequence>,
         ) -> Sequence {
             if predicates.iter().all(|&when| when == NEVER) {
@@ -78,12 +86,27 @@ impl Executions {
             }
             let variable = variables[position];
             let mut result = Sequence::default();
+            let mut previous = None;
             for branch in 0..c.widths[variable] {
                 let restricted: Vec<_> = predicates
                     .iter()
                     .map(|&when| c.restrict(when, variable, branch))
                     .collect();
-                let next = visit(c, &restricted, variables, position + 1, memo);
+                // A branch no trace takes neither counts nor separates.
+                if let Some(retained) = once
+                    && restricted.iter().any(|&when| when != NEVER)
+                {
+                    // Selections that change no outcome do not tell branches apart.
+                    let outcomes: Vec<_> = restricted
+                        .iter()
+                        .map(|&when| c.project(when, retained))
+                        .collect();
+                    if previous.as_ref() == Some(&outcomes) {
+                        continue;
+                    }
+                    previous = Some(outcomes);
+                }
+                let next = visit(c, &restricted, variables, position + 1, once, memo);
                 result = result.append(next);
             }
             memo.insert(key, result);
@@ -100,11 +123,13 @@ impl Executions {
                 .map(|position| position * 2)
                 .filter(|variable| !retained.iter().any(|&position| position * 2 == *variable)),
         );
+        let once = once.then(|| &variables[..retained.len()]);
         visit(
             &mut self.conditions,
             predicates,
             &variables,
             0,
+            once,
             &mut HashMap::new(),
         )
     }

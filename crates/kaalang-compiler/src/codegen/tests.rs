@@ -402,10 +402,10 @@ fn nested_partial_joins_emit_each_body_once_without_routing_values() {
 #[test]
 fn conditional_stage_histories_preserve_constructor_order_and_dispatcher_rust() {
     fn enumerate(local: &mut crate::Analysis) {
-        let (executions, _, merges, passes, _) =
+        let (executions, _, merges, _) =
             crate::analyze::flow(&local.flow, crate::analyze::Unconsumed::Reject)
                 .expect("the reference analyzes");
-        local.execution_plan = crate::plan::flow(&local.flow, &executions, &merges, passes);
+        local.execution_plan = crate::plan::flow(&local.flow, &executions, &merges);
         local.executions = crate::Executions::enumerated(executions);
     }
     for levels in [5, 6] {

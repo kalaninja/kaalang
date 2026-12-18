@@ -34,7 +34,7 @@ pub(super) fn output_order(
             .fold(NEVER, |sum, &when| executions.conditions.or(sum, when));
         let selectors =
             executions.outcome_selectors(&outcomes, frames.in_frame(Some(header)), context);
-        let ordered = executions.ordered(&outcomes, &selectors);
+        let ordered = executions.ordered(&outcomes, &selectors, false);
         if let Some((before, after)) = ordered.gap_outputs {
             return Err(crate::analyze::cycle::repeat_between(cycle, before, after));
         }

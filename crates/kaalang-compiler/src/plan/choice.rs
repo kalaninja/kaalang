@@ -1,6 +1,4 @@
-//! Builds a choice's nested lowering when its joins are disjoint or nested.
-
-use std::collections::BTreeSet;
+//! Builds a choice's nested lowering.
 
 use crate::model::{Branch, ExecutionPlan, Join};
 
@@ -10,26 +8,4 @@ pub(crate) fn dispatch(index: usize, branches: Vec<Branch>, joins: Vec<Join>) ->
         branches,
         joins,
     }
-}
-
-/// Lowering joins use participation sets; semantic convergence was already
-/// validated from dependencies. Each join is given by the executions it takes
-/// and those that reach its level at all. Two joins are disjoint or one
-/// contains the other, counting only executions that could reach both: a later
-/// selection inside one case may send its routes to different joins, and a
-/// repeat of an inner cycle reaches only joins it passes before its tail.
-/// Every join wraps the whole dispatch, so case order does not constrain
-/// lowering.
-pub(super) fn joinable(joins: &[(BTreeSet<usize>, BTreeSet<usize>)]) -> bool {
-    let apart = |(taken, _): &(BTreeSet<usize>, BTreeSet<usize>),
-                 (other, reaching): &(BTreeSet<usize>, BTreeSet<usize>)| {
-        taken
-            .iter()
-            .any(|execution| !other.contains(execution) && reaching.contains(execution))
-    };
-    joins.iter().enumerate().all(|(position, join)| {
-        joins[..position]
-            .iter()
-            .all(|other| join.0.is_disjoint(&other.0) || !apart(join, other) || !apart(other, join))
-    })
 }

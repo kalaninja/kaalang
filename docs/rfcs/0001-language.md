@@ -874,9 +874,12 @@ affects this record when two executions differ only at that selection under
 section 2's agreement rule and have different records. Retain only these
 selections in each execution's branch trace, in authored block order. Order the
 traces lexicographically by authored branch order, which places each deciding
-ancestor before its descendants. The traces with a producer occurrence must
-occupy consecutive positions in this order. Unrelated selections before or after
-a completed merge therefore do not affect adjacency.
+ancestor before its descendants. Of neighboring branches of a selection that
+traces take after the same earlier trace and that lead to the same records
+whatever is selected after them, only the first is ordered. The traces with a
+producer occurrence must occupy consecutive positions in this order. Unrelated
+selections before or after a completed merge, and branches a completed merge
+already joined, therefore do not affect adjacency.
 
 For example, nested exits ordered `skip, join`, followed by the outer `direct`
 branch, allow `join` and `direct` to merge into `shared` while `skip` provides

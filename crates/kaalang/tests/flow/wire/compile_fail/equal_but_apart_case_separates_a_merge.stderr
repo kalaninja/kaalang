@@ -1,0 +1,5 @@
+error: branches reaching the `joined` wire merge must be adjacent, including nested branches
+  --> tests/flow/wire/compile_fail/equal_but_apart_case_separates_a_merge.rs:19:9
+   |
+19 |     let joined = |second| 2;
+   |         ^^^^^^

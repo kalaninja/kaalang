@@ -212,8 +212,8 @@ fn analyze_local(
                 reported,
             )
         } else {
-            let (executions, groups, merges, passes, reported) = analyze::flow(&flow, unconsumed)?;
-            let plan = plan::flow(&flow, &executions, &merges, passes);
+            let (executions, groups, merges, reported) = analyze::flow(&flow, unconsumed)?;
+            let plan = plan::flow(&flow, &executions, &merges);
             (
                 Executions::enumerated(executions),
                 groups,

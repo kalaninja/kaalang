@@ -44,7 +44,7 @@ fn compare_flow(function: &syn::ItemFn, parsed: &Flow, existing: Option<&crate::
                 (whole, first.map(|error| error.to_string()))
             };
             let ordinary = crate::analyze::flow(parsed, Unconsumed::Report);
-            let ordinary = report(ordinary.map(|result| result.4));
+            let ordinary = report(ordinary.map(|result| result.3));
             let symbolic = report(analyze(parsed, Unconsumed::Report).map(|result| result.3));
             assert_eq!(ordinary.1, Some(expected.to_string()), "{ident}: reported");
             assert_eq!(symbolic, ordinary, "{ident}: reported");
@@ -52,7 +52,7 @@ fn compare_flow(function: &syn::ItemFn, parsed: &Flow, existing: Option<&crate::
         (Err(error), Ok(_)) => panic!("{ident}: symbolic analysis accepted: {error}"),
         (Ok(_), Err(error)) => panic!("{ident}: symbolic analysis rejected: {error}"),
         (
-            Ok((executions, expected_groups, expected_merges, passes, _)),
+            Ok((executions, expected_groups, expected_merges, _)),
             Ok((symbolic, groups, merges, _)),
         ) => {
             assert_eq!(groups, expected_groups, "{ident}: groups");
@@ -77,7 +77,7 @@ fn compare_flow(function: &syn::ItemFn, parsed: &Flow, existing: Option<&crate::
                     "{ident}: common wire {name}"
                 );
             }
-            let reference_plan = crate::plan::flow(parsed, &executions, &merges, passes);
+            let reference_plan = crate::plan::flow(parsed, &executions, &merges);
             let Some(mut compact) = existing.cloned().or_else(|| crate::analyze(function).ok())
             else {
                 // Rejected outside its body, as by `#[kaa(arguments)]`: there is

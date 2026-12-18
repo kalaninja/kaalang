@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1083" height="1636" viewBox="0 0 1083 1636" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for partial_merge_before_a_nested_merge</title>
+  <desc id="kaalang-description">Nodes: Start: partial_merge_before_a_nested_merge with parameters order: char; takeaway: bool; large: bool; Action: Start a receipt. capturing nothing handing over mut receipt; Select: What is ordered? capturing order; Case: Tea. handing over tea; Case: Coffee. handing over coffee; Case: Water. handing over water; Action: Brew tea. capturing tea, &amp;mut receipt handing over brewed; Action: Brew coffee. capturing coffee, &amp;mut receipt handing over brewed; Question: To take away? capturing brewed, takeaway handing over staying / served; Question: A large cup? capturing staying, large handing over big / small; Action: Pour a large cup. capturing big, &amp;mut receipt handing over poured; Action: Pour a small cup. capturing small, &amp;mut receipt handing over poured; Action: Bring it to the table. capturing poured, &amp;mut receipt handing over served; Action: Pour water. capturing water, &amp;mut receipt handing over served; End: String capturing receipt; Merge: brewed; Merge: served; Merge: poured. Connections: Start: partial_merge_before_a_nested_merge to Action: Start a receipt.; Action: Start a receipt. to Select: What is ordered?; Select: What is ordered? to Case: Tea.; Select: What is ordered? to Case: Coffee.; Select: What is ordered? to Case: Water.; Case: Tea. to Action: Brew tea.; Case: Coffee. to Action: Brew coffee.; Case: Water. to Action: Pour water.; Action: Brew tea. to the brewed merge; Action: Brew coffee. to the brewed merge; Question: To take away? branch 1 to Question: A large cup?; Question: To take away? branch 2 to the served merge; Question: A large cup? branch 1 to Action: Pour a large cup.; Question: A large cup? branch 2 to Action: Pour a small cup.; Action: Pour a large cup. to the poured merge; Action: Pour a small cup. to the poured merge; Action: Bring it to the table. to the served merge; Action: Pour water. to the served merge; the brewed merge to Question: To take away?; the served merge to End: String; the poured merge to Action: Bring it to the table..</desc>
+  <defs>
+    <style>
+      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
+      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 500; }
+      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
+      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
+      .action .node-shape, .call .node-shape { fill: #f8fafc; }
+      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .cycle .node-shape { fill: #f0fdf4; }
+      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .question .node-shape { fill: #fffbeb; }
+      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
+      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g class="cycle-regions">
+  </g>
+  <g class="connections">
+    <path class="connection" d="
+      M 172 107 L 172 188
+      M 172 252 L 172 324
+      M 172 396 L 172 468
+      M 300 360 L 532 360 L 532 468
+      M 300 360 L 892 360 L 892 468
+      M 172 538 L 172 610
+      M 532 538 L 532 610
+      M 892 538 L 892 610
+      M 172 674 L 172 750
+      M 532 674 L 532 750 L 172 750
+      M 172 898 L 172 970
+      M 312 862 L 892 862 L 892 1470 L 172 1470
+      M 172 1042 L 172 1114
+      M 312 1006 L 532 1006 L 532 1114
+      M 172 1178 L 172 1254
+      M 532 1178 L 532 1254 L 172 1254
+      M 172 1394 L 172 1470
+      M 892 674 L 892 1470 L 172 1470
+      M 172 750 L 172 826
+      M 172 1470 L 172 1546
+      M 172 1254 L 172 1330
+    "/>
+    <text class="connection-label code" x="185" y="768" xml:space="preserve"><tspan x="185" dy="0">brewed</tspan></text>
+    <text class="connection-label code" x="185" y="1488" xml:space="preserve"><tspan x="185" dy="0">served</tspan></text>
+    <text class="connection-label code" x="185" y="1272" xml:space="preserve"><tspan x="185" dy="0">poured</tspan></text>
+    <text class="connection-label code" x="185" y="270" xml:space="preserve"><tspan x="185" dy="0">mut receipt</tspan></text>
+    <text class="connection-label code" x="185" y="556" xml:space="preserve"><tspan x="185" dy="0">tea</tspan></text>
+    <text class="connection-label code" x="545" y="556" xml:space="preserve"><tspan x="545" dy="0">coffee</tspan></text>
+    <text class="connection-label code" x="905" y="556" xml:space="preserve"><tspan x="905" dy="0">water</tspan></text>
+    <text class="connection-label code" x="185" y="916" xml:space="preserve"><tspan x="185" dy="0">staying</tspan></text>
+    <text class="connection-label code" x="185" y="1060" xml:space="preserve"><tspan x="185" dy="0">big</tspan></text>
+    <text class="connection-label code" x="325" y="1024" xml:space="preserve"><tspan x="325" dy="0">small</tspan></text>
+    <text class="connection-label code" x="185" y="177" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>
+    <text class="connection-label code" x="185" y="313" xml:space="preserve"><tspan x="185" dy="0">order</tspan></text>
+    <text class="connection-label code" x="185" y="599" xml:space="preserve"><tspan x="185" dy="0">tea, &amp;mut receipt</tspan></text>
+    <text class="connection-label code" x="545" y="599" xml:space="preserve"><tspan x="545" dy="0">coffee, &amp;mut receipt</tspan></text>
+    <text class="connection-label code" x="185" y="815" xml:space="preserve"><tspan x="185" dy="0">brewed, takeaway</tspan></text>
+    <text class="connection-label code" x="185" y="959" xml:space="preserve"><tspan x="185" dy="0">staying, large</tspan></text>
+    <text class="connection-label code" x="185" y="1103" xml:space="preserve"><tspan x="185" dy="0">big, &amp;mut receipt</tspan></text>
+    <text class="connection-label code" x="545" y="1103" xml:space="preserve"><tspan x="545" dy="0">small, &amp;mut receipt</tspan></text>
+    <text class="connection-label code" x="185" y="1319" xml:space="preserve"><tspan x="185" dy="0">poured, &amp;mut receipt</tspan></text>
+    <text class="connection-label code" x="905" y="599" xml:space="preserve"><tspan x="905" dy="0">water, &amp;mut receipt</tspan></text>
+    <text class="connection-label code" x="185" y="1535" xml:space="preserve"><tspan x="185" dy="0">receipt</tspan></text>
+  </g>
+  <g class="nodes">
+    <path class="parameter-link" d="M 312 74 L 408 74"/>
+    <g class="parameter-panel" transform="translate(528 74)">
+      <rect class="node-shape" x="-120" y="-42" width="240" height="84"/>
+      <text class="label code" x="-104" y="-12" xml:space="preserve"><tspan x="-104" dy="0">order: char</tspan><tspan x="-104" dy="18">takeaway: bool</tspan><tspan x="-104" dy="18">large: bool</tspan></text>
+    </g>
+    <g class="node merge" transform="translate(172 750)">
+      <title xml:space="preserve">the brewed merge</title>
+      <circle class="node-shape" r="4" style="fill: currentColor"/>
+    </g>
+    <g class="node merge" transform="translate(172 1470)">
+      <title xml:space="preserve">the served merge</title>
+      <circle class="node-shape" r="4" style="fill: currentColor"/>
+    </g>
+    <g class="node merge" transform="translate(172 1254)">
+      <title xml:space="preserve">the poured merge</title>
+      <circle class="node-shape" r="4" style="fill: currentColor"/>
+    </g>
+    <g class="node start" transform="translate(172 74)">
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
+      <g class="label code">
+        <text class="md-badge" x="-104.16" y="-3.84" text-anchor="middle">−</text>
+        <text x="-97.16" y="-3" text-anchor="start" xml:space="preserve"><tspan class="md-code"> partial_merge_before_a_</tspan></text>
+        <text x="-52.08" y="15" text-anchor="start" xml:space="preserve"><tspan class="md-code">nested_merge</tspan></text>
+      </g>
+    </g>
+    <g class="node action" transform="translate(172 220)">
+      <title xml:space="preserve">Start a receipt.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start a receipt.</tspan></text>
+    </g>
+    <g class="node select" transform="translate(172 360)">
+      <title xml:space="preserve">What is ordered?</title>
+      <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">What is ordered?</tspan></text>
+    </g>
+    <g class="node case" transform="translate(172 503)">
+      <title xml:space="preserve">Tea.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Tea.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(532 503)">
+      <title xml:space="preserve">Coffee.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Coffee.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(892 503)">
+      <title xml:space="preserve">Water.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Water.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(172 642)">
+      <title xml:space="preserve">Brew tea.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Brew tea.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(532 642)">
+      <title xml:space="preserve">Brew coffee.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Brew coffee.</tspan></text>
+    </g>
+    <g class="node question" transform="translate(172 862)">
+      <title xml:space="preserve">To take away?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">To take away?</tspan></text>
+    </g>
+    <g class="node question" transform="translate(172 1006)">
+      <title xml:space="preserve">A large cup?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">A large cup?</tspan></text>
+    </g>
+    <g class="node action" transform="translate(172 1146)">
+      <title xml:space="preserve">Pour a large cup.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Pour a large cup.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(532 1146)">
+      <title xml:space="preserve">Pour a small cup.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Pour a small cup.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(172 1362)">
+      <title xml:space="preserve">Bring it to the table.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Bring it to the table.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(892 642)">
+      <title xml:space="preserve">Pour water.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Pour water.</tspan></text>
+    </g>
+    <g class="node end" transform="translate(172 1575)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">String</tspan></text>
+    </g>
+  </g>
+</svg>

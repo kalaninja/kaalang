@@ -72,10 +72,6 @@ impl<'a> Frames<'a> {
         &self.passes
     }
 
-    pub(super) fn into_passes(self) -> Passes {
-        self.passes
-    }
-
     /// Whether every block sees every selection: no cycle has several outputs.
     pub(super) fn is_flat(&self) -> bool {
         self.views.len() == 1

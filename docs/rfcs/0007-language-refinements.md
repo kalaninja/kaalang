@@ -396,15 +396,17 @@ without numbering or listing its body routes. The resulting relation is exactly
 the enumerated one. Query producer differences and block participation within
 this relation to collect merge owners, all branch-local work, and block deciders
 without listing its satisfying pairs. For branch adjacency, project away
-selections that do not change the observed outcome and check whether a missing
-producer lies between the first and last producing traces. Choice and cycle
-routes retain their own selection and only the visible selections nested within
-the chosen case, including a visible nested cycle's body identity. Compare their
-projected route sets for adjacency and crossing convergence groups. Each group
-also has its own reaching condition. Summarize authored ordering by the first
-and last output, a missing interval, and any output-order reversal; equal
-remaining decision suffixes share that summary. Check cycle output order and
-repeating intervals in the same way.
+selections that do not change the observed outcome, pass over a branch whose
+remaining outcomes repeat those of the branch traces take before it, and check
+whether a missing producer lies between the first and last producing traces.
+Choice and cycle routes retain their own selection and only the visible
+selections nested within the chosen case, including a visible nested cycle's
+body identity. Compare their projected route sets for adjacency and crossing
+convergence groups. Each group also has its own reaching condition. Summarize
+authored ordering by the first and last output, a missing interval, and any
+output-order reversal; equal remaining decision suffixes share that summary.
+Check cycle output order and repeating intervals in the same way, passing over
+no branch.
 
 Lower sets of executions directly. A block can run in a plan scope when every
 execution in that scope participates and its capture producers and merge-local

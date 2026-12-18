@@ -549,7 +549,13 @@ impl Executions {
             }
             let relations = frames.in_frame(frames.of_merge(merge));
             let selectors = self.outcome_selectors(&outcomes, relations, context);
-            if self.ordered(&outcomes, &selectors).gap_outputs.is_some() {
+            // Passing over repeated branches only ever closes a gap.
+            let gapped = |this: &mut Self, once| {
+                this.ordered(&outcomes, &selectors, once)
+                    .gap_outputs
+                    .is_some()
+            };
+            if gapped(self, false) && gapped(self, true) {
                 return Err(crate::analyze::merge::gap(flow, merge));
             }
         }

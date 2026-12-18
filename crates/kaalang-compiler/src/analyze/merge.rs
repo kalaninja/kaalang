@@ -303,19 +303,59 @@ fn validate_adjacency(
         .filter(|(execution, _)| reaches(passes, execution, merge))
         .map(|(execution, producer)| (execution, *producer))
         .unzip();
-    let ordered = super::branch_order(&executions, &producers);
-    let first = ordered.iter().position(|&index| producers[index].is_some());
-    let last = ordered
-        .iter()
-        .rposition(|&index| producers[index].is_some());
-    if let (Some(first), Some(last)) = (first, last)
-        && ordered[first..=last]
+    let gapped = |ordered: &[usize]| {
+        let first = ordered.iter().position(|&index| producers[index].is_some());
+        let last = ordered
             .iter()
-            .any(|&index| producers[index].is_none())
-    {
-        return Err(gap(flow, merge));
+            .rposition(|&index| producers[index].is_some());
+        first.zip(last).is_some_and(|(first, last)| {
+            ordered[first..=last]
+                .iter()
+                .any(|&index| producers[index].is_none())
+        })
+    };
+    let traces = super::branch_traces(&executions, &producers);
+    let mut ordered: Vec<_> = (0..executions.len()).collect();
+    ordered.sort_by_key(|&index| &traces[index]);
+    // Passing over repeated branches only ever closes a gap.
+    if gapped(&ordered) {
+        ordered.retain(|&index| !repeats_a_branch(&traces, &producers, index));
+        if gapped(&ordered) {
+            return Err(gap(flow, merge));
+        }
     }
     Ok(())
+}
+
+/// Whether the trace passes a branch whose continuations, each with its
+/// producer, equal those of the branch just before it after the same trace: the
+/// merge orders such neighbors once, at the first of them.
+fn repeats_a_branch(
+    traces: &[Vec<BranchSelection>],
+    producers: &[Option<ProducerId>],
+    index: usize,
+) -> bool {
+    let below = |prefix: &[BranchSelection]| {
+        traces
+            .iter()
+            .zip(producers)
+            .filter_map(|(trace, producer)| Some((trace.strip_prefix(prefix)?, *producer)))
+            .collect::<BTreeSet<_>>()
+    };
+    let trace = &traces[index];
+    (0..trace.len()).any(|depth| {
+        let previous = traces
+            .iter()
+            .filter(|other| {
+                other.len() > depth
+                    && other[..depth] == trace[..depth]
+                    && other[depth].block == trace[depth].block
+                    && other[depth].branch < trace[depth].branch
+            })
+            .map(|other| &other[..=depth])
+            .max();
+        previous.is_some_and(|previous| below(previous) == below(&trace[..=depth]))
+    })
 }
 
 pub(crate) fn gap(flow: &Flow, merge: &WireMerge) -> Error {

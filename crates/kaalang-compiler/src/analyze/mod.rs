@@ -14,7 +14,7 @@ use crate::{
     ProducerId,
     model::{
         BlockKind, BranchSelection, CaptureDependency, CaptureId, ConvergenceGroup, Execution,
-        ExecutionOutcome, Flow, FlowKind, Passes, WireMerge,
+        ExecutionOutcome, Flow, FlowKind, WireMerge,
     },
 };
 
@@ -41,7 +41,6 @@ type FlowResult = (
     Vec<Execution>,
     Vec<ConvergenceGroup>,
     Vec<WireMerge>,
-    Passes,
     Option<Error>,
 );
 
@@ -112,12 +111,10 @@ pub(crate) fn flow(flow: &Flow, unconsumed: Unconsumed) -> Result<FlowResult> {
             .map(|execution| predecessors(flow, execution, &merges))
             .collect::<Vec<_>>();
         let convergence_groups = convergence::flow(flow, &frames, &precedence, &ancestry)?;
-        Ok((convergence_groups, merges, frames.into_passes()))
+        Ok((convergence_groups, merges))
     };
     match rest() {
-        Ok((convergence_groups, merges, passes)) => {
-            Ok((executions, convergence_groups, merges, passes, reported))
-        }
+        Ok((convergence_groups, merges)) => Ok((executions, convergence_groups, merges, reported)),
         Err(later) => Err(reported.unwrap_or(later)),
     }
 }
@@ -196,6 +193,18 @@ fn only_difference(left: &Execution, right: &Execution) -> Option<usize> {
 /// in authored branch order. A cycle seen as a black box sorts by its output
 /// alone: the body route it carries tells executions apart but orders nothing.
 pub(crate) fn branch_order<T: PartialEq>(executions: &[&Execution], outcomes: &[T]) -> Vec<usize> {
+    let traces = branch_traces(executions, outcomes);
+    let mut ordered = (0..executions.len()).collect::<Vec<_>>();
+    ordered.sort_by_cached_key(|&index| &traces[index]);
+    ordered
+}
+
+/// Each execution's selections that change the observed outcome, which
+/// [`branch_order`] sorts by.
+pub(crate) fn branch_traces<T: PartialEq>(
+    executions: &[&Execution],
+    outcomes: &[T],
+) -> Vec<Vec<BranchSelection>> {
     let mut selectors = BTreeSet::new();
     let context = [outcomes.iter().map(Some).collect()];
     comparison::compare(executions, &context, |_, selector, first, second| {
@@ -203,19 +212,20 @@ pub(crate) fn branch_order<T: PartialEq>(executions: &[&Execution], outcomes: &[
             selectors.insert(selector);
         }
     });
-    let mut ordered = (0..executions.len()).collect::<Vec<_>>();
-    ordered.sort_by_cached_key(|&index| {
-        executions[index]
-            .branches
-            .iter()
-            .filter(|selection| selectors.contains(&selection.block))
-            .map(|selection| BranchSelection {
-                block: selection.block,
-                branch: frame::branch(selection.branch),
-            })
-            .collect::<Vec<_>>()
-    });
-    ordered
+    executions
+        .iter()
+        .map(|execution| {
+            execution
+                .branches
+                .iter()
+                .filter(|selection| selectors.contains(&selection.block))
+                .map(|selection| BranchSelection {
+                    block: selection.block,
+                    branch: frame::branch(selection.branch),
+                })
+                .collect()
+        })
+        .collect()
 }
 
 /// Closes a DAG relation, visiting related indices before their dependents.

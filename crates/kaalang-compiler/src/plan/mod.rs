@@ -13,7 +13,7 @@ use crate::{
     ProducerId,
     model::{
         BlockKind, Branch, BranchSelection, Execution, ExecutionPlan, Flow, Join, JoinTarget,
-        Passes, WireMerge,
+        WireMerge,
     },
 };
 
@@ -26,16 +26,10 @@ mod return_block;
 pub(crate) mod verify;
 
 /// Builds the nested branch tree the validated flow lowers to.
-pub(crate) fn flow(
-    flow: &Flow,
-    executions: &[Execution],
-    merges: &[WireMerge],
-    passes: Passes,
-) -> ExecutionPlan {
+pub(crate) fn flow(flow: &Flow, executions: &[Execution], merges: &[WireMerge]) -> ExecutionPlan {
     let end = flow.blocks.len() - 1;
     let mut builder = Builder {
         flow,
-        passes,
         end,
         merges,
         classes: Vec::new(),
@@ -72,7 +66,6 @@ pub(crate) type Group = (Vec<usize>, BTreeSet<usize>);
 
 struct Builder<'a> {
     flow: &'a Flow,
-    passes: Passes,
     end: usize,
     merges: &'a [WireMerge],
     /// Producer occurrences that one Rust binding unifies: the alternative
@@ -319,7 +312,7 @@ impl Builder<'_> {
                     .collect::<Vec<_>>()
             })
             .collect::<Vec<_>>();
-        let groups = self.groups(block, &selections, done, forbidden)?;
+        let groups = self.groups(&selections, done, forbidden);
         let shared = groups
             .iter()
             .flat_map(|(_, blocks)| blocks.iter().copied())
@@ -372,11 +365,10 @@ impl Builder<'_> {
     /// later narrowing belongs to a selection inside that continuation.
     fn groups(
         &self,
-        block: usize,
         selections: &[Vec<&Execution>],
         done: &BTreeSet<usize>,
         forbidden: &BTreeSet<usize>,
-    ) -> Result<Vec<Group>, Unstructured> {
+    ) -> Vec<Group> {
         let mut groups = BTreeMap::<Vec<usize>, Vec<(BTreeSet<usize>, BTreeSet<usize>)>>::new();
         for candidate in
             (0..self.end).filter(|block| !done.contains(block) && !forbidden.contains(block))
@@ -416,37 +408,10 @@ impl Builder<'_> {
         // The map already orders by branches, then by insertion; the stable
         // sort only moves narrower groups first.
         groups.sort_by_key(|(branches, ..)| branches.len());
-        // A single join has nothing to nest against.
-        if matches!(
-            self.flow.blocks[block].kind,
-            BlockKind::Choice | BlockKind::Cycle
-        ) && groups.len() > 1
-        {
-            let executions = selections.iter().flatten().collect::<Vec<_>>();
-            let joins = groups
-                .iter()
-                .map(|(_, context, blocks)| {
-                    let reaching = executions
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, execution)| {
-                            blocks
-                                .iter()
-                                .any(|&block| self.passes.reaches(execution, block))
-                        })
-                        .map(|(execution, _)| execution)
-                        .collect();
-                    (context.clone(), reaching)
-                })
-                .collect::<Vec<_>>();
-            if !choice::joinable(&joins) {
-                return Err(Unstructured);
-            }
-        }
-        Ok(groups
+        groups
             .into_iter()
             .map(|(branches, _, blocks)| (branches, blocks))
-            .collect())
+            .collect()
     }
 
     /// Lowers shared groups innermost first. Each continuation runs once and
