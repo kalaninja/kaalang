@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1070" height="1370" viewBox="0 0 1070 1370" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for tail_merge_around_an_endless_case</title>
+  <desc id="kaalang-description">Cycles: Read the codes. with inputs codes, mut count and outputs read; Halt forever. with inputs halt and outputs (). Nodes: Start: tail_merge_around_an_endless_case with parameters codes: &amp;[u8]; Action: Nothing is counted yet. capturing nothing handing over mut count; For entry: Read the codes. capturing &amp;codes handing over code; Select: What does the code say? capturing code; Case: Skip. handing over _next; Case: Halt. handing over halt; Case: Anything else. handing over other; Action: Wait. capturing nothing handing over waited; Action: Count the code. capturing other, &amp;mut count handing over _next; For end: Read the codes. handing over read; End: u32 capturing count. Connections: Start: tail_merge_around_an_endless_case to Action: Nothing is counted yet.; Action: Nothing is counted yet. to For entry: Read the codes.; For entry: Read the codes. to Select: What does the code say?; Select: What does the code say? to Case: Skip.; Select: What does the code say? to Case: Halt.; Select: What does the code say? to Case: Anything else.; Case: Skip. to a structural junction; Case: Halt. to the entry of the cycle; Case: Anything else. to Action: Count the code.; Action: Wait. to the iteration tail of the cycle; Action: Count the code. to a structural junction; For end: Read the codes. to End: u32; the entry of the cycle to Action: Wait.; a structural junction to For end: Read the codes.; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
+  <defs>
+    <style>
+      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
+      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 500; }
+      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
+      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
+      .action .node-shape, .call .node-shape { fill: #f8fafc; }
+      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
+      .cycle .node-shape { fill: #f0fdf4; }
+      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .question .node-shape { fill: #fffbeb; }
+      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
+      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .for-entry .node-shape, .for-end .node-shape { fill: #f0fdf4; }
+      .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <g class="cycle-regions">
+    <g>
+      <title xml:space="preserve">Halt forever.</title>
+    <rect class="cycle-boundary" x="345" y="725" width="356" height="310" rx="12"/>
+    <text class="cycle-caption" x="689" y="739" text-anchor="end" xml:space="preserve"><tspan x="689" dy="0">Halt forever.</tspan></text>
+    </g>
+  </g>
+  <g class="connections">
+    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <path class="connection" d="
+      M 173 98 L 173 170
+      M 173 234 L 173 306
+      M 173 370 L 173 442
+      M 173 514 L 173 586
+      M 301 478 L 533 478 L 533 586
+      M 301 478 L 893 478 L 893 586
+      M 173 656 L 173 1072
+      M 533 656 L 533 760
+      M 893 656 L 893 728
+      M 533 928 L 533 1000
+      M 893 792 L 893 1072 L 173 1072
+      M 173 1208 L 173 1280
+      M 533 760 L 533 864
+      M 173 1072 L 173 1144
+    "/>
+    <path class="connection" d="
+      M 533 1000 L 373 1000 L 373 760 L 533 760
+    " marker-end="url(#back-edge-arrow)"/>
+    <text class="connection-label code" x="186" y="431" xml:space="preserve"><tspan x="186" dy="0">code</tspan></text>
+    <text class="connection-label code" x="186" y="252" xml:space="preserve"><tspan x="186" dy="0">mut count</tspan></text>
+    <text class="connection-label code" x="186" y="674" xml:space="preserve"><tspan x="186" dy="0">_next</tspan></text>
+    <text class="connection-label code" x="546" y="674" xml:space="preserve"><tspan x="546" dy="0">halt</tspan></text>
+    <text class="connection-label code" x="906" y="674" xml:space="preserve"><tspan x="906" dy="0">other</tspan></text>
+    <text class="connection-label code" x="546" y="946" xml:space="preserve"><tspan x="546" dy="0">waited</tspan></text>
+    <text class="connection-label code" x="906" y="810" xml:space="preserve"><tspan x="906" dy="0">_next</tspan></text>
+    <text class="connection-label code" x="186" y="1226" xml:space="preserve"><tspan x="186" dy="0">read</tspan></text>
+    <text class="connection-label code" x="186" y="159" xml:space="preserve"><tspan x="186" dy="0">()</tspan></text>
+    <text class="connection-label code" x="186" y="295" xml:space="preserve"><tspan x="186" dy="0">&amp;codes</tspan></text>
+    <text class="connection-label code" x="546" y="853" xml:space="preserve"><tspan x="546" dy="0">()</tspan></text>
+    <text class="connection-label code" x="906" y="717" xml:space="preserve"><tspan x="906" dy="0">other, &amp;mut count</tspan></text>
+    <text class="connection-label code" x="186" y="1269" xml:space="preserve"><tspan x="186" dy="0">count</tspan></text>
+  </g>
+  <g class="nodes">
+    <path class="parameter-link" d="M 313 65 L 409 65"/>
+    <g class="parameter-panel" transform="translate(529 65)">
+      <rect class="node-shape" x="-120" y="-24" width="240" height="48"/>
+      <text class="label code" x="-104" y="6" xml:space="preserve"><tspan x="-104" dy="0">codes: &amp;[u8]</tspan></text>
+    </g>
+    <g class="node start" transform="translate(173 65)">
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
+      <g class="label code">
+        <text class="md-badge" x="-95.48" y="-3.84" text-anchor="middle">−</text>
+        <text x="-88.48" y="-3" text-anchor="start" xml:space="preserve"><tspan class="md-code"> tail_merge_around_an_</tspan></text>
+        <text x="-52.08" y="15" text-anchor="start" xml:space="preserve"><tspan class="md-code">endless_case</tspan></text>
+      </g>
+    </g>
+    <g class="node action" transform="translate(173 202)">
+      <title xml:space="preserve">Nothing is counted yet.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Nothing is counted yet.</tspan></text>
+    </g>
+    <g class="node for-entry" transform="translate(173 338)">
+      <title xml:space="preserve">Read the codes.</title>
+      <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Read the codes.</tspan></text>
+    </g>
+    <g class="node select" transform="translate(173 478)">
+      <title xml:space="preserve">What does the code say?</title>
+      <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">What does the code say?</tspan></text>
+    </g>
+    <g class="node case" transform="translate(173 621)">
+      <title xml:space="preserve">Skip.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Skip.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(533 621)">
+      <title xml:space="preserve">Halt.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Halt.</tspan></text>
+    </g>
+    <g class="node case" transform="translate(893 621)">
+      <title xml:space="preserve">Anything else.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Anything else.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(533 896)">
+      <title xml:space="preserve">Wait.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Wait.</tspan></text>
+    </g>
+    <g class="node action" transform="translate(893 760)">
+      <title xml:space="preserve">Count the code.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Count the code.</tspan></text>
+    </g>
+    <g class="node for-end" transform="translate(173 1176)">
+      <title xml:space="preserve">Read the codes.</title>
+      <polygon class="node-shape" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Read the codes.</tspan></text>
+    </g>
+    <g class="node end" transform="translate(173 1309)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">u32</tspan></text>
+    </g>
+  </g>
+</svg>

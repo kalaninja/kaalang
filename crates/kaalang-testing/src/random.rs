@@ -1,7 +1,5 @@
 //! Random flows. A seed names the same flow on every machine, so a failure
-//! repeats from its seed alone. The flows follow the rules of the language
-//! except one, which depends on how the branches nest: those that meet may turn
-//! out not to be adjacent.
+//! repeats from its seed alone. The flows follow the rules of the language.
 
 use std::fmt::Write as _;
 

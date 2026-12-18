@@ -140,9 +140,13 @@ impl Executions {
         if merge.after.is_empty() {
             for &producer in &merge.producers {
                 if let ProducerId::BlockOutput { block, .. } = producer {
-                    let context = self.reaching(flow, block);
-                    let repeated = self.repeats(block);
-                    let context = self.conditions.minus(context, repeated);
+                    let mut context = self.reaching(flow, block);
+                    for cycle in 0..flow.blocks.len() {
+                        if flow.inside(cycle, flow.blocks[block].parent) {
+                            let repeated = self.repeats(cycle);
+                            context = self.conditions.minus(context, repeated);
+                        }
+                    }
                     result = self.conditions.or(result, context);
                 }
             }

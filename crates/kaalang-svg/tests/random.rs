@@ -14,8 +14,7 @@ const FLOWS: u64 = 10_000;
 /// Far above what any flow takes: a search that meets it would not end.
 const LIMIT: Duration = Duration::from_secs(60);
 
-/// Why the flow of `seed` breaks the promise that what compiles draws. The one
-/// rule random flows may break is no failure.
+/// Why the flow of `seed` does not compile and draw, as every random flow must.
 fn failure(seed: u64) -> Option<String> {
     let source = random::flow(seed);
     let file = SourceFile::parse(&source, CfgSet::EMPTY).expect("a random flow parses");
@@ -24,8 +23,9 @@ fn failure(seed: u64) -> Option<String> {
             Ok(flow) => kaalang_svg::render_flow(flow).err()?.to_string(),
             Err(refused) => refused.to_string(),
         };
-        (!failed.contains("must be adjacent"))
-            .then(|| format!("seed {seed}, collapsed {collapsed}: {failed}\n{source}"))
+        Some(format!(
+            "seed {seed}, collapsed {collapsed}: {failed}\n{source}"
+        ))
     })
 }
 
@@ -52,7 +52,7 @@ fn guarded_failure(seed: u64, next: &AtomicU64) -> Option<String> {
 
 #[test]
 #[ignore = "random flows; run it with `just rust test-random`"]
-fn every_random_flow_that_compiles_draws() {
+fn every_random_flow_compiles_and_draws() {
     let next = AtomicU64::new(0);
     let take = || {
         std::iter::from_fn(|| Some(next.fetch_add(1, Ordering::Relaxed)))

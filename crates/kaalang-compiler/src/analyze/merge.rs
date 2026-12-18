@@ -66,7 +66,7 @@ pub(super) fn flow(
             let reaching = seen
                 .iter()
                 .zip(owner_routes.iter())
-                .filter(|(execution, _)| reaches(frames.passes(), execution, merge))
+                .filter(|(execution, _)| reaches(flow, frames.passes(), execution, merge))
                 .filter_map(|(_, &route)| route)
                 .collect();
             groups[owner].push(super::choice::Group {
@@ -271,19 +271,20 @@ fn context<'a>(
 }
 
 /// Whether an execution reaches the position where a merge completes.
-fn reaches(passes: &Passes, execution: &Execution, merge: &WireMerge) -> bool {
+fn reaches(flow: &Flow, passes: &Passes, execution: &Execution, merge: &WireMerge) -> bool {
     if !merge.after.is_empty() {
         return merge
             .after
             .iter()
             .any(|&block| passes.reaches(execution, block));
     }
-    // Without a consumer the merge completes where its producers run. A
-    // repeating cycle never hands over its own result.
+    // Without a consumer the merge completes at the end of its producers'
+    // sequence, which no repetition of a cycle inside that sequence reaches.
     merge.producers.iter().any(|producer| match *producer {
         ProducerId::BlockOutput { block, .. } => {
             passes.reaches(execution, block)
-                && execution.outcome != ExecutionOutcome::Repeat { cycle_index: block }
+                && !matches!(execution.outcome, ExecutionOutcome::Repeat { cycle_index }
+                    if flow.inside(cycle_index, flow.blocks[block].parent))
         }
         ProducerId::FlowInput(_) => false,
     })
@@ -300,7 +301,7 @@ fn validate_adjacency(
     let (executions, producers): (Vec<_>, Vec<_>) = executions
         .iter()
         .zip(producers)
-        .filter(|(execution, _)| reaches(passes, execution, merge))
+        .filter(|(execution, _)| reaches(flow, passes, execution, merge))
         .map(|(execution, producer)| (execution, *producer))
         .unzip();
     let gapped = |ordered: &[usize]| {

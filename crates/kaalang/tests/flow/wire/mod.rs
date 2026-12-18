@@ -47,6 +47,8 @@ mod stamp_before_a_selection;
 mod two_convergence_groups;
 mod two_merges_reach_one_consumer;
 mod type_gate_helper_hygiene;
+mod unconsumed_merge_around_an_endless_case;
+mod unconsumed_merge_before_an_endless_cycle;
 mod uneven_depth;
 mod unused_guard_survives_a_merge;
 mod unused_guard_survives_a_partial_merge;

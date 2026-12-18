@@ -496,6 +496,13 @@ impl Flow {
         })
     }
 
+    /// Whether `block` lies in the sequence `parent` heads, at any depth; the
+    /// root sequence, `None`, holds every block.
+    #[must_use]
+    pub(crate) fn inside(&self, block: usize, parent: Option<usize>) -> bool {
+        parent.is_none_or(|parent| self.enclosing(block).any(|header| header == parent))
+    }
+
     /// The hidden boundary consumers of a cycle's declared outputs: one per
     /// output, in declaration order, closing its body.
     #[must_use]
