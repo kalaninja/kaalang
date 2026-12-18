@@ -57,6 +57,9 @@ pub fn flow(seed: u64) -> String {
     };
     if generator.random.chance(18) {
         generator.stages();
+    } else if generator.random.chance(5) {
+        generator.route("start", "forever", 0);
+        generator.endless("forever");
     } else {
         generator.route("start", "end", 0);
         generator.line("|end| return;");
@@ -114,17 +117,36 @@ impl Generator {
         inputs.join(", ")
     }
 
+    /// An action or a call that makes `target`, and sometimes a value beside
+    /// it for later blocks to borrow.
     fn action(&mut self, gate: Option<&str>, target: &str) {
         let (text, inputs) = (self.text(), self.inputs(gate));
-        self.line(&format!(
-            "#[kaa::action(\"{text}.\")] let {target} = |{inputs}| ();"
-        ));
+        let outputs = if !target.starts_with('(') && self.random.chance(15) {
+            let extra = self.name("_extra");
+            let outputs = format!("({target}, {extra})");
+            self.scope.push(extra);
+            outputs
+        } else {
+            target.to_owned()
+        };
+        let line = match self.random.below(10) {
+            0 => format!("#[kaa::call] let {outputs} = |{inputs}| work::step();"),
+            1 => format!("#[kaa::call(\"{text}.\")] let {outputs} = |{inputs}| step();"),
+            _ => format!("#[kaa::action(\"{text}.\")] let {outputs} = |{inputs}| ();"),
+        };
+        self.line(&line);
     }
 
     /// A block beside the route: it borrows `gate`, or only outer data, and
-    /// what it makes decides nothing.
+    /// what it makes, if anything, decides nothing.
     fn aside(&mut self, gate: Option<&str>) {
-        let (name, borrowed) = (self.name("_aside"), gate.map(|gate| format!("&{gate}")));
+        let borrowed = gate.map(|gate| format!("&{gate}"));
+        if self.random.chance(30) {
+            let (text, inputs) = (self.text(), self.inputs(borrowed.as_deref()));
+            self.line(&format!("#[kaa::action(\"{text}.\")] |{inputs}| ();"));
+            return;
+        }
+        let name = self.name("_aside");
         self.action(borrowed.as_deref(), &name);
         self.scope.push(name);
     }
@@ -157,7 +179,8 @@ impl Generator {
         };
         match kind {
             0..=24 => self.action(Some(gate), target),
-            25..=49 => self.selection(gate, target, depth),
+            25..=44 => self.selection(gate, target, depth),
+            45..=49 => self.pair(gate, target, depth),
             50..=61 => self.for_cycle(gate, target, depth),
             _ => self.loop_cycle(gate, target, depth),
         }
@@ -237,7 +260,9 @@ impl Generator {
         self.halts = true;
         let (text, next) = (self.text(), self.name("again"));
         self.line(&format!("#[kaa::cycle(\"{text}.\")] |{gate}| loop {{"));
+        let outer = self.scope.len();
         self.action(None, &next);
+        self.scope.truncate(outer);
         self.line(&format!("|{next}| continue; }};"));
     }
 
@@ -267,6 +292,22 @@ impl Generator {
         }
     }
 
+    /// A selection whose branches each make the same two wires, which merge
+    /// together and go on into one block.
+    fn pair(&mut self, gate: &str, target: &str, depth: usize) {
+        let (first, second) = (self.name("pair"), self.name("pair"));
+        let wires = (0..self.random.pick(&[2, 2, 3]))
+            .map(|_| self.name("branch"))
+            .collect::<Vec<_>>();
+        self.open(Some(gate), &wires);
+        for wire in wires {
+            let made = self.name("step");
+            self.route(&wire, &made, depth + 1);
+            self.action(Some(&made), &format!("({first}, {second})"));
+        }
+        self.action(Some(&format!("{first}, {second}")), target);
+    }
+
     /// Runs `body` with only the flow's inputs to borrow.
     fn inside(&mut self, body: impl FnOnce(&mut Self)) {
         let outer = self.scope.split_off(2);
@@ -294,10 +335,19 @@ impl Generator {
             _ => format!("({})", outputs.join(", ")),
         };
         let text = self.text();
-        self.line(&format!(
-            "#[kaa::cycle(\"{text}.\")] let {declared} = |{gate}| loop {{"
-        ));
-        self.inside(|body| body.repeat(&outputs, depth));
+        // Outside separate branches the body's entry may borrow the gate
+        // instead of the cycle capturing it.
+        let borrowed = (depth == 0 && !self.halts && self.random.chance(25)).then_some(gate);
+        if borrowed.is_some() {
+            self.line(&format!(
+                "#[kaa::cycle(\"{text}.\")] let {declared} = loop {{"
+            ));
+        } else {
+            self.line(&format!(
+                "#[kaa::cycle(\"{text}.\")] let {declared} = |{gate}| loop {{"
+            ));
+        }
+        self.inside(|body| body.repeat(&outputs, depth, borrowed));
         self.line("};");
         if outputs.len() == 1 {
             return;
@@ -315,8 +365,9 @@ impl Generator {
         self.action(Some(&outputs[0]), target);
     }
 
-    /// The body of a loop cycle that leaves by each of `outputs`.
-    fn repeat(&mut self, outputs: &[String], depth: usize) {
+    /// The body of a loop cycle that leaves by each of `outputs`. Its entry
+    /// borrows `borrowed`, if given.
+    fn repeat(&mut self, outputs: &[String], depth: usize, borrowed: Option<&str>) {
         if self.random.chance(20) {
             self.aside(None);
         }
@@ -332,9 +383,12 @@ impl Generator {
         };
         targets.splice(at..at, repeats.iter().cloned());
 
-        let entry = (targets.len() == 1 || self.random.chance(40)).then(|| self.name("entry"));
+        let entry = (borrowed.is_some() || targets.len() == 1 || self.random.chance(40))
+            .then(|| self.name("entry"));
         if let Some(entry) = &entry {
-            if self.random.chance(40) {
+            if let Some(gate) = borrowed {
+                self.action(Some(&format!("&{gate}")), entry);
+            } else if self.random.chance(40) {
                 self.branches(None, &[entry.clone(), entry.clone()], depth);
             } else {
                 self.action(None, entry);
