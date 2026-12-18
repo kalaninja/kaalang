@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use kaalang_model::{
     BlockKind, Flow,
-    topology::{Connection, ExitId, NodeId, Source, Topology, Vertex},
+    topology::{Connection, Cycle, ExitId, NodeId, Source, Topology, Vertex},
 };
 
 /// Every drawn question, choice and collapsed cycle with several outputs, in
@@ -195,7 +195,9 @@ pub(super) fn below_enclosed(
 
 /// Places the tail an exit of a nested cycle reaches below that cycle: the
 /// nested body may be wider than the exit's own column. Compaction lifts the
-/// tail beside the body where it fits.
+/// tail beside the body where it fits. The cycle ends with the tails of its own
+/// and nested cycles and with the routes that end inside it, such as an endless
+/// cycle in one that never repeats.
 pub(super) fn below_nested(topology: &Topology) -> Vec<Connection> {
     let mut order = Vec::new();
     for boundary in &topology.cycle_boundaries {
@@ -203,23 +205,31 @@ pub(super) fn below_nested(topology: &Topology) -> Vec<Connection> {
             matches!(edge.source, Source::Exit(ExitId { node: NodeId::Block(block), .. })
                 if boundary.encloses(block))
         };
-        for inner in topology
+        let inside =
+            |cycle: &&Cycle| cycle.header == boundary.header || boundary.encloses(cycle.header);
+        let ends = topology
             .cycles
             .iter()
-            .filter(|cycle| cycle.header == boundary.header)
-        {
-            for outer in topology
-                .cycles
-                .iter()
-                .filter(|cycle| !boundary.encloses(cycle.header))
-            {
-                let tail = Vertex::Junction(outer.tail);
-                if outer.tail != inner.tail && topology.incoming(tail).any(leaves) {
-                    order.push(Connection {
-                        source: Source::Junction(inner.tail),
-                        destination: tail,
-                    });
-                }
+            .filter(inside)
+            .map(|cycle| Source::Junction(cycle.tail))
+            .chain(
+                topology
+                    .body_vertices(boundary.header)
+                    .into_iter()
+                    .filter(|&vertex| topology.outgoing(vertex).next().is_none())
+                    .map(|vertex| match vertex {
+                        Vertex::Node(node) => Source::Exit(ExitId::of(node)),
+                        Vertex::Junction(junction) => Source::Junction(junction),
+                    }),
+            )
+            .collect::<Vec<_>>();
+        for outer in topology.cycles.iter().filter(|cycle| !inside(cycle)) {
+            let tail = Vertex::Junction(outer.tail);
+            if topology.incoming(tail).any(leaves) {
+                order.extend(ends.iter().map(|&source| Connection {
+                    source,
+                    destination: tail,
+                }));
             }
         }
     }

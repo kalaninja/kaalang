@@ -99,6 +99,7 @@ mod owned_local_result;
 mod repeat_until_done;
 mod repeating_case_past_an_endless_one;
 mod repeats_around_an_endless_cycle;
+mod repeats_below_an_endless_cycle_in_a_nested_one;
 mod result_shapes;
 mod retry_or_give_up;
 mod reversed_empty_cycle;
