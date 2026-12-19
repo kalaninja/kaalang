@@ -51,46 +51,46 @@ fn cost(function: &ItemFn) -> Option<Cost> {
 /// about 4.4 ms a flow.
 const MODEL_CORPUS_FLOW_BUDGET: Duration = Duration::from_millis(10);
 /// Per-flow allowance over the stress corpus, whose median serial pass took
-/// about 200 ms a flow.
-const MODEL_CORPUS_STRESS_FLOW_BUDGET: Duration = Duration::from_millis(400);
+/// about 150 ms a flow.
+const MODEL_CORPUS_STRESS_FLOW_BUDGET: Duration = Duration::from_millis(300);
 /// One ordinary fixture flow's model, against a typical median of about 3.5 ms
 /// and a worst of about 19 ms.
 const MODEL_FLOW_BUDGET: Duration = Duration::from_millis(50);
-/// One stress-fixture flow's model, against a worst median of about 390 ms,
+/// One stress-fixture flow's model, against a worst median of about 290 ms,
 /// with twice that cost rounded up.
-const MODEL_STRESS_FLOW_BUDGET: Duration = Duration::from_millis(800);
+const MODEL_STRESS_FLOW_BUDGET: Duration = Duration::from_millis(600);
 
 /// Per-flow allowance over the ordinary corpus, whose median serial pass took
 /// about 6.4 ms a flow. Expansion rebuilds the model, so its budget is
 /// separate.
 const LOWERING_CORPUS_FLOW_BUDGET: Duration = Duration::from_millis(13);
 /// Per-flow allowance over the stress corpus, whose median serial pass took
-/// about 230 ms a flow.
-const LOWERING_CORPUS_STRESS_FLOW_BUDGET: Duration = Duration::from_millis(500);
+/// about 185 ms a flow.
+const LOWERING_CORPUS_STRESS_FLOW_BUDGET: Duration = Duration::from_millis(400);
 /// One ordinary fixture flow's lowering, against a typical median of about
 /// 5.3 ms and a worst of about 24 ms.
 const LOWERING_FLOW_BUDGET: Duration = Duration::from_millis(50);
-/// One stress-fixture flow's lowering, against a worst median of about 440 ms,
+/// One stress-fixture flow's lowering, against a worst median of about 340 ms,
 /// with the same headroom as its model.
-const LOWERING_STRESS_FLOW_BUDGET: Duration = Duration::from_millis(900);
+const LOWERING_STRESS_FLOW_BUDGET: Duration = Duration::from_millis(700);
 
 // Generated probes sit outside the fixture corpus and exercise selected steps.
 /// The bound on analysis alone for a generated probe, against a measured median
-/// of about 93 ms for nine branching levels.
-const GENERATED_ANALYSIS_BUDGET: Duration = Duration::from_millis(300);
+/// of about 47 ms for nine branching levels.
+const GENERATED_ANALYSIS_BUDGET: Duration = Duration::from_millis(150);
 /// Analysis of twelve branching levels, against a measured median of about
-/// 185 ms. The 4096 possible executions remain factored during compilation.
-const LARGE_GENERATED_ANALYSIS_BUDGET: Duration = Duration::from_millis(600);
+/// 81 ms. The 4096 possible executions remain factored during compilation.
+const LARGE_GENERATED_ANALYSIS_BUDGET: Duration = Duration::from_millis(250);
 /// Analysis of twenty branching levels, against a measured median of about
-/// 2.3 s with branch work and older captures. That flow has over sixty million
+/// 1.07 s with branch work and older captures. That flow has over sixty million
 /// executions; compilation keeps their exact conditions instead of listing them.
-const SERIAL_ANALYSIS_BUDGET: Duration = Duration::from_secs(5);
+const SERIAL_ANALYSIS_BUDGET: Duration = Duration::from_millis(2500);
 /// A repeating cycle with over 120 million finite histories, against a median
-/// of about 4.3 s.
-const CYCLIC_ANALYSIS_BUDGET: Duration = Duration::from_secs(9);
+/// of about 1.9 s.
+const CYCLIC_ANALYSIS_BUDGET: Duration = Duration::from_secs(4);
 /// Preparation and a cycle stage each analyze their own histories, against a
-/// median of about 8.7 s.
-const STAGED_ANALYSIS_BUDGET: Duration = Duration::from_secs(18);
+/// median of about 4 s.
+const STAGED_ANALYSIS_BUDGET: Duration = Duration::from_millis(8500);
 /// The bound on the diagram decision for a generated probe, against a worst
 /// measured figure of about 355 ms.
 const GENERATED_DIAGRAM_DECISION_BUDGET: Duration = Duration::from_secs(3);

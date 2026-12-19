@@ -120,6 +120,9 @@ otherwise the decision graph in
 When the product of declared alternatives exceeds the limit,
 [`symbolic/walk/`](../crates/kaalang-compiler/src/symbolic/walk/mod.rs) counts
 the actual domain first.
+[`symbolic::validate`](../crates/kaalang-compiler/src/symbolic/mod.rs) then
+reduces each fact of an execution to what tells executions in the domain apart;
+a check must read facts only within the domain or its pairs.
 
 [`Executions`](../crates/kaalang-compiler/src/executions.rs) hides the storage
 choice. `len()` counts without materializing summaries; its `Vec` interface
@@ -178,8 +181,7 @@ Agreement supplements the coverage and soundness arguments of
 not replace them.
 
 [`tests/random.rs`](../crates/kaalang-svg/tests/random.rs) draws random flows
-expanded and collapsed. Each draws or breaks the rule that meeting branches are
-adjacent; any other refusal fails the test.
+expanded and collapsed. Each must draw, both views within `LIMIT`.
 
 The memo cache stops growing at `MEMO_CACHE_BYTES`. That limits a performance
 optimization, not the search: a state it does not hold is explored again.

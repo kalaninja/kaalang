@@ -5,28 +5,36 @@ use std::{
     hash::{BuildHasherDefault, Hasher},
 };
 
-pub(super) type Condition = usize;
+pub(super) type Condition = u32;
 pub(super) const NEVER: Condition = 0;
 pub(super) const ALWAYS: Condition = 1;
 
-type Memo<K, V> = HashMap<K, V, BuildHasherDefault<IdHasher>>;
+pub(super) type Memo<K, V> = HashMap<K, V, BuildHasherDefault<IdHasher>>;
 
 /// Hashes the small ids the conditions are keyed by, which no input chooses,
 /// so the standard hasher's protection against chosen keys only costs time.
 #[derive(Default)]
-struct IdHasher(u64);
+pub(super) struct IdHasher(u64);
 
 impl Hasher for IdHasher {
     fn write(&mut self, bytes: &[u8]) {
-        for chunk in bytes.chunks(8) {
+        let (words, rest) = bytes.as_chunks::<8>();
+        for &word in words {
+            self.write_u64(u64::from_le_bytes(word));
+        }
+        if !rest.is_empty() {
             let mut word = [0; 8];
-            word[..chunk.len()].copy_from_slice(chunk);
+            word[..rest.len()].copy_from_slice(rest);
             self.write_u64(u64::from_le_bytes(word));
         }
     }
 
     fn write_u64(&mut self, word: u64) {
         self.0 = (self.0.rotate_left(5) ^ word).wrapping_mul(0x517c_c1b7_2722_0a95);
+    }
+
+    fn write_u32(&mut self, word: u32) {
+        self.write_u64(u64::from(word));
     }
 
     fn write_usize(&mut self, word: usize) {
@@ -41,12 +49,6 @@ impl Hasher for IdHasher {
     fn finish(&self) -> u64 {
         self.0.rotate_left(26)
     }
-}
-
-#[derive(Clone, PartialEq, Eq, Hash)]
-struct Node {
-    variable: usize,
-    children: Vec<Condition>,
 }
 
 #[cfg(test)]
@@ -68,6 +70,77 @@ mod tests {
                     let both = conditions.and(a, b);
                     let all = conditions.and(both, c);
                     assert_eq!(conditions.meet([a, b, c]), all != NEVER, "{a} {b} {c}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn simplified_conditions_agree_wherever_the_care_set_holds() {
+        let mut conditions = Conditions::new(vec![3, 3, 4, 4, 2, 2]);
+        let first = conditions.selected(0, 1);
+        let second = conditions.selected(2, 2);
+        let third = conditions.selected(4, 1);
+        let either = conditions.or(first, second);
+        let only_either = conditions.minus(either, third);
+        let neither = conditions.not(either);
+        let one = conditions.xor(second, third);
+        let operands = [
+            ALWAYS,
+            NEVER,
+            first,
+            second,
+            third,
+            either,
+            only_either,
+            neither,
+            one,
+        ];
+        let mut memo = Memo::default();
+        for &condition in &operands {
+            for &care in &operands {
+                let simplified = conditions.simplify(condition, care, &mut memo);
+                let exact = conditions.and(condition, care);
+                assert_eq!(
+                    conditions.and(simplified, care),
+                    exact,
+                    "{condition} {care}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn simplification_drops_what_the_care_set_decides() {
+        let mut conditions = Conditions::new(vec![3, 3, 2, 2]);
+        let absent = conditions.selected(0, 2);
+        let present = conditions.not(absent);
+        let selected = conditions.selected(2, 1);
+        let both = conditions.and(present, selected);
+        let simplified = conditions.simplify(both, present, &mut Memo::default());
+        assert_eq!(simplified, selected);
+    }
+
+    #[test]
+    fn unions_find_exactly_the_items_that_meet_both_conditions() {
+        let mut conditions = Conditions::new(vec![3, 3, 4, 4, 2, 2]);
+        let first = conditions.selected(0, 1);
+        let second = conditions.selected(2, 2);
+        let third = conditions.selected(4, 1);
+        let either = conditions.or(first, second);
+        let neither = conditions.not(either);
+        let both = conditions.and(first, third);
+        let items = [first, NEVER, second, third, either, neither, both];
+        let operands = [ALWAYS, NEVER, first, second, third, neither];
+        for count in 0..=items.len() {
+            let unions = Unions::new(&mut conditions, &items[..count]);
+            assert_eq!(unions.len(), count);
+            for &a in &operands {
+                for &b in &operands {
+                    let expected: Vec<_> = (0..count)
+                        .filter(|&index| conditions.meet([a, b, items[index]]))
+                        .collect();
+                    assert_eq!(unions.meeting(&mut conditions, a, b), expected, "{a} {b}");
                 }
             }
         }
@@ -127,12 +200,76 @@ mod tests {
     }
 }
 
+/// Conditions with the unions of their halves, quarters and so on, to find
+/// the few of them that meet given conditions without testing each.
+pub(super) struct Unions {
+    /// A complete binary tree with its root at 1 and the conditions as leaves.
+    tree: Vec<Condition>,
+    leaves: usize,
+    len: usize,
+}
+
+impl Unions {
+    pub(super) fn new(conditions: &mut Conditions, items: &[Condition]) -> Self {
+        let leaves = items.len().next_power_of_two();
+        let mut tree = vec![NEVER; 2 * leaves];
+        tree[leaves..leaves + items.len()].copy_from_slice(items);
+        for node in (1..leaves).rev() {
+            tree[node] = conditions.or(tree[2 * node], tree[2 * node + 1]);
+        }
+        Self {
+            tree,
+            leaves,
+            len: items.len(),
+        }
+    }
+
+    pub(super) fn len(&self) -> usize {
+        self.len
+    }
+
+    pub(super) fn get(&self, index: usize) -> Condition {
+        self.tree[self.leaves + index]
+    }
+
+    /// In order, the positions of the conditions that meet both `first` and
+    /// `second`.
+    pub(super) fn meeting(
+        &self,
+        conditions: &mut Conditions,
+        first: Condition,
+        second: Condition,
+    ) -> Vec<usize> {
+        let mut found = Vec::new();
+        let mut pending = vec![1];
+        while let Some(node) = pending.pop() {
+            if !conditions.meet([first, second, self.tree[node]]) {
+                continue;
+            }
+            if node >= self.leaves {
+                found.push(node - self.leaves);
+            } else {
+                pending.extend([2 * node + 1, 2 * node]);
+            }
+        }
+        found
+    }
+}
+
 #[derive(Clone)]
 pub(super) struct Conditions {
     pub(super) widths: Vec<usize>,
-    nodes: Vec<Node>,
-    unique: Memo<Node, Condition>,
-    apply: Memo<(bool, Condition, Condition), Condition>,
+    /// Per node, its variable and where its children start in `children`; a
+    /// node has as many children as its variable has values.
+    nodes: Vec<(u32, u32)>,
+    children: Vec<Condition>,
+    /// The nodes by the hash of their variable and children, with the low half
+    /// of that hash: open addressing, so a node's children are stored once.
+    unique: Vec<(Condition, u32)>,
+    /// Children being built, so that building a node allocates nothing.
+    stack: Vec<Condition>,
+    ands: Memo<u64, Condition>,
+    ors: Memo<u64, Condition>,
     complements: Memo<Condition, Condition>,
     restrictions: Memo<(Condition, usize, usize), Condition>,
     meetings: Memo<[Condition; 3], bool>,
@@ -142,7 +279,7 @@ impl Conditions {
     /// Retains only the predicates needed by the saved semantic model.
     pub(super) fn retain(&mut self, roots: &mut [Condition]) {
         fn copy(
-            old: &[Node],
+            old: &Conditions,
             new: &mut Conditions,
             id: Condition,
             copied: &mut Memo<Condition, Condition>,
@@ -153,20 +290,19 @@ impl Conditions {
             if let Some(&result) = copied.get(&id) {
                 return result;
             }
-            let node = &old[id - 2];
-            let children = node
-                .children
+            let children: Vec<_> = old
+                .children_of(id)
                 .iter()
                 .map(|&child| copy(old, new, child, copied))
                 .collect();
-            let result = new.node(node.variable, children);
+            let result = new.node(old.variable(id), &children);
             copied.insert(id, result);
             result
         }
         let mut retained = Self::new(self.widths.clone());
         let mut copied = Memo::default();
         for root in roots {
-            *root = copy(&self.nodes, &mut retained, *root, &mut copied);
+            *root = copy(self, &mut retained, *root, &mut copied);
         }
         *self = retained;
     }
@@ -175,15 +311,34 @@ impl Conditions {
         Self {
             widths,
             nodes: Vec::new(),
-            unique: Memo::default(),
-            apply: Memo::default(),
+            children: Vec::new(),
+            unique: vec![(NEVER, 0); 64],
+            stack: Vec::new(),
+            ands: Memo::default(),
+            ors: Memo::default(),
             complements: Memo::from_iter([(NEVER, ALWAYS), (ALWAYS, NEVER)]),
             restrictions: Memo::default(),
             meetings: Memo::default(),
         }
     }
 
-    fn node(&mut self, variable: usize, children: Vec<Condition>) -> Condition {
+    fn children_of(&self, id: Condition) -> &[Condition] {
+        let (variable, start) = self.nodes[id as usize - 2];
+        let start = start as usize;
+        &self.children[start..start + self.widths[variable as usize]]
+    }
+
+    /// The child of `id` for `branch` of `variable`, or `id` itself where it
+    /// does not test `variable`.
+    fn child(&self, id: Condition, variable: usize, branch: usize) -> Condition {
+        if self.variable(id) == variable {
+            self.children[self.nodes[id as usize - 2].1 as usize + branch]
+        } else {
+            id
+        }
+    }
+
+    fn node(&mut self, variable: usize, children: &[Condition]) -> Condition {
         debug_assert!(
             children
                 .iter()
@@ -192,20 +347,60 @@ impl Conditions {
         if children.iter().all(|&child| child == children[0]) {
             return children[0];
         }
-        let node = Node { variable, children };
-        if let Some(&existing) = self.unique.get(&node) {
-            return existing;
+        let mut hasher = IdHasher::default();
+        hasher.write_usize(variable);
+        for &child in children {
+            hasher.write_u32(child);
         }
-        let id = self.nodes.len() + 2;
-        self.nodes.push(node.clone());
-        self.unique.insert(node, id);
+        #[allow(clippy::cast_possible_truncation)] // The low half picks the slot.
+        let hash = hasher.finish() as u32;
+        let mask = self.unique.len() - 1;
+        let mut slot = hash as usize & mask;
+        loop {
+            let (id, stored) = self.unique[slot];
+            if id == NEVER {
+                break;
+            }
+            if stored == hash && self.variable(id) == variable && self.children_of(id) == children {
+                return id;
+            }
+            slot = (slot + 1) & mask;
+        }
+        let id = Condition::try_from(self.nodes.len() + 2).expect("conditions fit in 32 bits");
+        let start = u32::try_from(self.children.len()).expect("conditions fit in 32 bits");
+        let variable = u32::try_from(variable).expect("variables fit in 32 bits");
+        self.nodes.push((variable, start));
+        self.children.extend_from_slice(children);
+        self.unique[slot] = (id, hash);
+        if self.nodes.len() * 2 > self.unique.len() {
+            let mut unique = vec![(NEVER, 0); self.unique.len() * 2];
+            let mask = unique.len() - 1;
+            for &(id, hash) in self.unique.iter().filter(|&&(id, _)| id != NEVER) {
+                let mut slot = hash as usize & mask;
+                while unique[slot].0 != NEVER {
+                    slot = (slot + 1) & mask;
+                }
+                unique[slot] = (id, hash);
+            }
+            self.unique = unique;
+        }
         id
+    }
+
+    /// The node of `variable` whose children were pushed onto the stack from
+    /// `start` on, which it pops.
+    fn node_from(&mut self, variable: usize, start: usize) -> Condition {
+        let mut stack = std::mem::take(&mut self.stack);
+        let result = self.node(variable, &stack[start..]);
+        stack.truncate(start);
+        self.stack = stack;
+        result
     }
 
     pub(super) fn selected(&mut self, variable: usize, branch: usize) -> Condition {
         let mut children = vec![NEVER; self.widths[variable]];
         children[branch] = ALWAYS;
-        self.node(variable, children)
+        self.node(variable, &children)
     }
 
     pub(super) fn and(&mut self, first: Condition, second: Condition) -> Condition {
@@ -242,14 +437,7 @@ impl Conditions {
             .min()
             .expect("three operands");
         let met = (0..self.widths[variable]).any(|branch| {
-            let child = |id| {
-                if self.variable(id) == variable {
-                    self.nodes[id - 2].children[branch]
-                } else {
-                    id
-                }
-            };
-            let children = operands.map(child);
+            let children = operands.map(|id| self.child(id, variable, branch));
             self.meet(children)
         });
         self.meetings.insert(operands, met);
@@ -271,13 +459,14 @@ impl Conditions {
         if let Some(&complement) = self.complements.get(&condition) {
             return complement;
         }
-        let node = self.nodes[condition - 2].clone();
-        let children = node
-            .children
-            .into_iter()
-            .map(|child| self.not(child))
-            .collect();
-        let complement = self.node(node.variable, children);
+        let variable = self.variable(condition);
+        let start = self.stack.len();
+        for branch in 0..self.widths[variable] {
+            let child = self.child(condition, variable, branch);
+            let complement = self.not(child);
+            self.stack.push(complement);
+        }
+        let complement = self.node_from(variable, start);
         self.complements.insert(condition, complement);
         self.complements.insert(complement, condition);
         complement
@@ -287,7 +476,7 @@ impl Conditions {
         if condition < 2 {
             usize::MAX
         } else {
-            self.nodes[condition - 2].variable
+            self.nodes[condition as usize - 2].0 as usize
         }
     }
 
@@ -299,25 +488,24 @@ impl Conditions {
         if (!union && first == NEVER) || (union && (first == ALWAYS || second == ALWAYS)) {
             return if union { ALWAYS } else { NEVER };
         }
-        let key = (union, first, second);
-        if let Some(&result) = self.apply.get(&key) {
+        let key = u64::from(first) << 32 | u64::from(second);
+        let memo = if union { &self.ors } else { &self.ands };
+        if let Some(&result) = memo.get(&key) {
             return result;
         }
         let variable = self.variable(first).min(self.variable(second));
-        let children = (0..self.widths[variable])
-            .map(|branch| {
-                let child = |id| {
-                    if self.variable(id) == variable {
-                        self.nodes[id - 2].children[branch]
-                    } else {
-                        id
-                    }
-                };
-                self.combine(union, child(first), child(second))
-            })
-            .collect();
-        let result = self.node(variable, children);
-        self.apply.insert(key, result);
+        let start = self.stack.len();
+        for branch in 0..self.widths[variable] {
+            let child = self.combine(
+                union,
+                self.child(first, variable, branch),
+                self.child(second, variable, branch),
+            );
+            self.stack.push(child);
+        }
+        let result = self.node_from(variable, start);
+        let memo = if union { &mut self.ors } else { &mut self.ands };
+        memo.insert(key, result);
         result
     }
 
@@ -327,25 +515,79 @@ impl Conditions {
         variable: usize,
         value: usize,
     ) -> Condition {
-        if self.variable(condition) > variable {
+        let own = self.variable(condition);
+        if own > variable {
             return condition;
         }
         let key = (condition, variable, value);
         if let Some(&result) = self.restrictions.get(&key) {
             return result;
         }
-        let node = self.nodes[condition - 2].clone();
-        let result = if node.variable == variable {
-            node.children[value]
+        let result = if own == variable {
+            self.child(condition, variable, value)
         } else {
-            let children = node
-                .children
-                .into_iter()
-                .map(|child| self.restrict(child, variable, value))
-                .collect();
-            self.node(node.variable, children)
+            let start = self.stack.len();
+            for branch in 0..self.widths[own] {
+                let child = self.child(condition, own, branch);
+                let restricted = self.restrict(child, variable, value);
+                self.stack.push(restricted);
+            }
+            self.node_from(own, start)
         };
         self.restrictions.insert(key, result);
+        result
+    }
+
+    /// A condition that agrees with `condition` wherever `care` holds, and
+    /// tests no more: a value `care` rules out takes whatever lets a node go.
+    pub(super) fn simplify(
+        &mut self,
+        condition: Condition,
+        care: Condition,
+        memo: &mut Memo<(Condition, Condition), Condition>,
+    ) -> Condition {
+        if care == NEVER {
+            return NEVER;
+        }
+        if care == ALWAYS || condition < 2 {
+            return condition;
+        }
+        if let Some(&result) = memo.get(&(condition, care)) {
+            return result;
+        }
+        let tested = self.variable(care);
+        let result = if tested < self.variable(condition) {
+            // `condition` does not test it, so any value `care` allows will do.
+            let mut allowed = NEVER;
+            for branch in 0..self.widths[tested] {
+                let child = self.child(care, tested, branch);
+                allowed = self.or(allowed, child);
+            }
+            self.simplify(condition, allowed, memo)
+        } else {
+            let variable = self.variable(condition);
+            let children: Vec<_> = (0..self.widths[variable])
+                .map(|branch| {
+                    let care = self.child(care, variable, branch);
+                    (care != NEVER).then(|| {
+                        let child = self.child(condition, variable, branch);
+                        self.simplify(child, care, memo)
+                    })
+                })
+                .collect();
+            let mut cared = children.iter().flatten();
+            let first = *cared.next().expect("a reduced condition holds somewhere");
+            if cared.all(|&child| child == first) {
+                first
+            } else {
+                let children: Vec<_> = children
+                    .into_iter()
+                    .map(|child| child.unwrap_or(NEVER))
+                    .collect();
+                self.node(variable, &children)
+            }
+        };
+        memo.insert((condition, care), result);
         result
     }
 
@@ -363,13 +605,14 @@ impl Conditions {
         if let Some(&result) = cache.get(&id) {
             return result;
         }
-        let node = self.nodes[id - 2].clone();
-        let children = node
-            .children
-            .into_iter()
-            .map(|child| self.rebuild(child, cache, build))
+        let variable = self.variable(id);
+        let children = (0..self.widths[variable])
+            .map(|branch| {
+                let child = self.child(id, variable, branch);
+                self.rebuild(child, cache, build)
+            })
             .collect();
-        let result = build(self, node.variable, children);
+        let result = build(self, variable, children);
         cache.insert(id, result);
         result
     }
@@ -377,7 +620,7 @@ impl Conditions {
     pub(super) fn project(&mut self, condition: Condition, retained: &[usize]) -> Condition {
         self.rebuild(condition, &mut Memo::default(), &|c, variable, children| {
             if retained.contains(&variable) {
-                c.node(variable, children)
+                c.node(variable, &children)
             } else {
                 children
                     .into_iter()
@@ -390,14 +633,14 @@ impl Conditions {
     pub(super) fn partner(&mut self, condition: Condition) -> Condition {
         self.rebuild(condition, &mut Memo::default(), &|c, variable, children| {
             debug_assert_eq!(variable % 2, 0);
-            c.node(variable + 1, children)
+            c.node(variable + 1, &children)
         })
     }
 
     pub(super) fn matches(&self, mut condition: Condition, assignment: &[usize]) -> bool {
         while condition >= 2 {
-            let node = &self.nodes[condition - 2];
-            condition = node.children[assignment[node.variable]];
+            let variable = self.variable(condition);
+            condition = self.child(condition, variable, assignment[variable]);
         }
         condition == ALWAYS
     }
@@ -408,14 +651,14 @@ impl Conditions {
         }
         let mut assignment = vec![0; self.widths.len()];
         while condition >= 2 {
-            let node = &self.nodes[condition - 2];
-            let branch = node
-                .children
+            let variable = self.variable(condition);
+            let children = self.children_of(condition);
+            let branch = children
                 .iter()
                 .position(|&child| child != NEVER)
                 .expect("a reduced condition has a successor");
-            assignment[node.variable] = branch;
-            condition = node.children[branch];
+            assignment[variable] = branch;
+            condition = children[branch];
         }
         Some(assignment)
     }
@@ -449,7 +692,7 @@ impl Conditions {
             let rest = if id == ALWAYS {
                 1
             } else {
-                c.nodes[id - 2].children.iter().fold(0usize, |n, &child| {
+                c.children_of(id).iter().fold(0usize, |n, &child| {
                     bounded(
                         n.checked_add(visit(c, child, until + 1, limit, memo)),
                         limit,

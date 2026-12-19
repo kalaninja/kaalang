@@ -11,8 +11,9 @@ use kaalang_compiler::{CfgSet, SourceFile};
 use kaalang_testing::random;
 
 const FLOWS: u64 = 10_000;
-/// Far above what any flow takes: a search that meets it would not end.
-const LIMIT: Duration = Duration::from_secs(60);
+/// The bound on one flow, both views drawn while every core draws another:
+/// the slowest take about a second alone.
+const LIMIT: Duration = Duration::from_secs(10);
 
 /// Why the flow of `seed` does not compile and draw, as every random flow must.
 fn failure(seed: u64) -> Option<String> {
@@ -29,9 +30,9 @@ fn failure(seed: u64) -> Option<String> {
     })
 }
 
-/// [`failure`] on a thread of its own, so that a panic or an endless search
-/// still names its seed. An endless search keeps its thread busy, so the first
-/// one hands out no more seeds.
+/// [`failure`] on a thread of its own, so that a panic or a flow over the limit
+/// still names its seed. A flow over the limit keeps its thread busy, so the
+/// first one hands out no more seeds.
 fn guarded_failure(seed: u64, next: &AtomicU64) -> Option<String> {
     let (done, result) = mpsc::channel();
     thread::Builder::new()

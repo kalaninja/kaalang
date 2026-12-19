@@ -21,13 +21,13 @@ use kaalang_testing::{
 /// rendered, so its budget stands on its own.
 const RENDER_FLOW_CORPUS_DIAGRAM_BUDGET: Duration = Duration::from_millis(25);
 /// Per-diagram allowance over the stress flow corpus, whose median serial pass
-/// took about 320 ms a diagram.
-const RENDER_FLOW_CORPUS_STRESS_DIAGRAM_BUDGET: Duration = Duration::from_millis(700);
+/// took about 270 ms a diagram.
+const RENDER_FLOW_CORPUS_STRESS_DIAGRAM_BUDGET: Duration = Duration::from_millis(600);
 /// One ordinary flow fixture diagram, against a typical median of about 10 ms
 /// and a worst of about 72 ms.
 const RENDER_FLOW_DIAGRAM_BUDGET: Duration = Duration::from_millis(150);
-/// One stress-fixture flow diagram, against a worst median of about 585 ms.
-const RENDER_FLOW_STRESS_DIAGRAM_BUDGET: Duration = Duration::from_millis(1300);
+/// One stress-fixture flow diagram, against a worst median of about 485 ms.
+const RENDER_FLOW_STRESS_DIAGRAM_BUDGET: Duration = Duration::from_millis(1100);
 
 // Generated probes sit outside the fixture corpus.
 /// One rendered generated probe, against a worst measured figure of about 1.4 s:

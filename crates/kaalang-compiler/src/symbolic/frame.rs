@@ -4,13 +4,13 @@ use std::collections::BTreeMap;
 
 use super::{
     Executions,
-    condition::{ALWAYS, Condition, NEVER},
+    condition::{ALWAYS, Condition, NEVER, Unions},
 };
 use crate::{BlockKind, ExecutionOutcome, Flow, ProducerId, WireMerge};
 
 pub(super) struct Frames {
     inner: Vec<Option<usize>>,
-    relations: BTreeMap<Option<usize>, Vec<Condition>>,
+    relations: BTreeMap<Option<usize>, Unions>,
 }
 
 impl Frames {
@@ -65,23 +65,24 @@ impl Frames {
                     .and(compatible[position], later[position + 1]);
             }
             let mut earlier = ALWAYS;
-            let compared = (0..executions.selectors.len())
+            let compared: Vec<_> = (0..executions.selectors.len())
                 .map(|position| {
-                    let relation = executions.conditions.and(pairs, differing[position]);
-                    let relation = executions.conditions.and(relation, earlier);
+                    // The pairs last: they are far larger than the rest.
+                    let relation = executions.conditions.and(differing[position], earlier);
+                    let relation = executions.conditions.and(relation, later[position + 1]);
                     earlier = executions.conditions.and(earlier, compatible[position]);
-                    executions.conditions.and(relation, later[position + 1])
+                    executions.conditions.and(relation, pairs)
                 })
                 .collect();
-            relations.insert(frame, compared);
+            relations.insert(frame, Unions::new(&mut executions.conditions, &compared));
         }
         Self { inner, relations }
     }
 
-    pub(super) fn at(&self, block: usize) -> &[Condition] {
+    pub(super) fn at(&self, block: usize) -> &Unions {
         self.in_frame(self.inner[block])
     }
-    pub(super) fn in_frame(&self, frame: Option<usize>) -> &[Condition] {
+    pub(super) fn in_frame(&self, frame: Option<usize>) -> &Unions {
         &self.relations[&frame]
     }
     pub(super) fn visible(&self, frame: Option<usize>, block: usize) -> bool {

@@ -25,9 +25,10 @@ mod walk;
 mod tests;
 
 /// Larger finite domains use execution conditions instead of enumeration.
-/// Measured on 2026-10-02 over macro expansion in the dev profile: enumeration
-/// is about 15% faster up to 40 histories, the two are within 12% from 48 to
-/// 56, and conditions are 20-40% faster from 64 on.
+/// Measured on 2026-12-19 over macro expansion in the dev profile, the
+/// crossover depends on the flow's shape: conditions win from about 16
+/// histories in a row of questions, enumeration until about 96 in generated
+/// random flows. Fixture flows seldom fall in between.
 pub(crate) const ENUMERATED_HISTORY_LIMIT: usize = 48;
 
 #[derive(Clone)]
@@ -77,6 +78,7 @@ pub(crate) fn validate(
         .values()
         .fold(NEVER, |sum, &when| executions.conditions.or(sum, when));
     executions.domain = executions.conditions.and(executions.domain, completing);
+    executions.simplify();
     let ancestry = crate::analyze::placement::ancestry(flow);
     let mut merges = crate::analyze::merge::collect(flow);
     let frames = frame::Frames::of(&mut executions, flow);
@@ -108,6 +110,23 @@ pub(crate) fn validate(
 }
 
 impl Executions {
+    /// Every check reads the facts of an execution only where the domain holds,
+    /// so they test only what tells executions in it apart.
+    fn simplify(&mut self) {
+        let mut memo = condition::Memo::default();
+        let domain = self.domain;
+        for slot in self
+            .runs
+            .iter_mut()
+            .chain(&mut self.selected_runs)
+            .chain(self.produced.values_mut())
+            .chain(self.dependencies.values_mut())
+            .chain(self.outcomes.values_mut())
+        {
+            *slot = self.conditions.simplify(*slot, domain, &mut memo);
+        }
+    }
+
     pub(crate) fn compact(&mut self) {
         let slots: Vec<_> = std::iter::once(&mut self.domain)
             .chain(&mut self.runs)

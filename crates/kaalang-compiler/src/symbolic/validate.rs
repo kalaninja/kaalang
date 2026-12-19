@@ -6,7 +6,7 @@ use syn::{Error, Result};
 
 use super::{
     Executions,
-    condition::{ALWAYS, Condition, NEVER},
+    condition::{ALWAYS, Condition, Memo, NEVER, Unions},
     frame::Frames,
 };
 use crate::{BlockKind, BranchSelection, ConvergenceGroup, Flow, ProducerId, WireMerge};
@@ -27,13 +27,14 @@ impl Executions {
 
     /// Per block but the end, the pairs of executions of which exactly one runs
     /// it.
-    pub(super) fn run_differences(&mut self) -> Vec<Condition> {
-        (0..self.runs.len() - 1)
+    pub(super) fn run_differences(&mut self) -> Unions {
+        let differences: Vec<_> = (0..self.runs.len() - 1)
             .map(|block| {
                 let other = self.conditions.partner(self.runs[block]);
                 self.conditions.xor(self.runs[block], other)
             })
-            .collect()
+            .collect();
+        Unions::new(&mut self.conditions, &differences)
     }
 
     pub(super) fn completion(
@@ -41,7 +42,7 @@ impl Executions {
         flow: &Flow,
         merges: &mut [WireMerge],
         frames: &Frames,
-        differences: &[Condition],
+        differences: &Unions,
     ) -> Vec<Vec<(usize, Vec<usize>)>> {
         merges
             .iter_mut()
@@ -59,11 +60,8 @@ impl Executions {
                 }
                 let mut owners = Vec::new();
                 let mut before = BTreeSet::new();
-                for (position, &relation) in relations.iter().enumerate() {
-                    let pairs = self.conditions.and(context, relation);
-                    if self.conditions.and(pairs, different) == NEVER {
-                        continue;
-                    }
+                for position in relations.meeting(&mut self.conditions, context, different) {
+                    let pairs = self.conditions.and(context, relations.get(position));
                     let owner = self.selectors[position];
                     // Only routes that run the owner take one of its branches;
                     // elsewhere a cycle's variable still holds its inactive value.
@@ -78,11 +76,7 @@ impl Executions {
                         })
                         .collect();
                     owners.push((owner, branches));
-                    for (block, &differs) in differences.iter().enumerate() {
-                        if self.conditions.and(pairs, differs) != NEVER {
-                            before.insert(block);
-                        }
-                    }
+                    before.extend(differences.meeting(&mut self.conditions, pairs, ALWAYS));
                 }
                 merge.before = before.into_iter().collect();
                 owners
@@ -150,9 +144,10 @@ impl Executions {
         flow: &Flow,
         frames: &Frames,
         preceding: &[Vec<Condition>],
-        differences: &[Condition],
+        differences: &Unions,
     ) -> Result<()> {
-        for (block, &differs) in differences.iter().enumerate() {
+        for block in 0..differences.len() {
+            let differs = differences.get(block);
             let reaching = self.reaching(flow, block);
             let context = self.conditions.or(reaching, self.runs[block]);
             let other_context = self.conditions.partner(context);
@@ -160,13 +155,9 @@ impl Executions {
             let differs = self.conditions.and(context, differs);
             let deciders: Vec<_> = frames
                 .at(block)
-                .iter()
-                .enumerate()
-                .filter_map(|(position, &relation)| {
-                    self.conditions
-                        .meet([relation, differs, ALWAYS])
-                        .then_some(self.selectors[position])
-                })
+                .meeting(&mut self.conditions, differs, ALWAYS)
+                .into_iter()
+                .map(|position| self.selectors[position])
                 .collect();
             for (position, &first) in deciders.iter().enumerate() {
                 for &second in &deciders[position + 1..] {
@@ -565,26 +556,22 @@ impl Executions {
     pub(super) fn outcome_selectors(
         &mut self,
         outcomes: &[Condition],
-        relations: &[Condition],
+        relations: &Unions,
         context: Condition,
     ) -> Vec<usize> {
+        // Within the pairs, each side reads only what tells executions apart.
+        let mut memo = Memo::default();
+        let context = self.conditions.simplify(context, self.domain, &mut memo);
         let other = self.conditions.partner(context);
         let context = self.conditions.and(context, other);
         let mut different = NEVER;
         for &when in outcomes {
+            let when = self.conditions.simplify(when, self.domain, &mut memo);
             let other = self.conditions.partner(when);
             let differs = self.conditions.minus(when, other);
             different = self.conditions.or(different, differs);
         }
-        relations
-            .iter()
-            .enumerate()
-            .filter_map(|(position, &relation)| {
-                self.conditions
-                    .meet([relation, context, different])
-                    .then_some(position)
-            })
-            .collect()
+        relations.meeting(&mut self.conditions, context, different)
     }
 
     pub(super) fn convergence(
