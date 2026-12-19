@@ -6,7 +6,7 @@ use proc_macro2::Ident;
 
 use super::{
     Executions,
-    condition::{ALWAYS, Condition, NEVER},
+    condition::{ALWAYS, Condition, Cuts, Memo, NEVER},
 };
 use crate::{
     BlockKind, Branch, ExecutionOutcome, ExecutionPlan, Flow, Join, JoinTarget, ProducerId,
@@ -21,6 +21,9 @@ struct Builder<'a> {
     flow: &'a Flow,
     merges: &'a [WireMerge],
     classes: Vec<BTreeSet<ProducerId>>,
+    /// The cuts of each context, sought only where the domain falls apart:
+    /// elsewhere contexts seldom do.
+    cuts: Option<Memo<Condition, Cuts>>,
 }
 
 struct Lowered {
@@ -32,11 +35,13 @@ struct Lowered {
 impl Executions {
     pub(crate) fn plan(&mut self, flow: &Flow, merges: &[WireMerge]) -> ExecutionPlan {
         let domain = self.domain;
+        let cuts = (!self.cuts.is_empty()).then(Memo::default);
         let mut builder = Builder {
             executions: self,
             flow,
             merges,
             classes: Vec::new(),
+            cuts,
         };
         let lowered = builder.lower(domain, &BTreeSet::new(), &BTreeSet::new(), &[]);
         assert_eq!(
@@ -57,12 +62,26 @@ impl Executions {
 }
 
 impl Builder<'_> {
+    /// The part of `context` that alone decides how `when` relates to it.
+    fn within(&mut self, context: Condition, when: Condition) -> Condition {
+        let Some(cuts) = &mut self.cuts else {
+            return context;
+        };
+        let conditions = &self.executions.conditions;
+        let cuts = cuts
+            .entry(context)
+            .or_insert_with(|| conditions.cuts(context));
+        conditions.below(cuts, &[when])
+    }
+
     fn intersects(&mut self, context: Condition, when: Condition) -> bool {
-        self.executions.conditions.meet([context, when, ALWAYS])
+        let within = self.within(context, when);
+        self.executions.conditions.meet([within, when, ALWAYS])
     }
 
     fn covers(&mut self, context: Condition, when: Condition) -> bool {
-        self.executions.conditions.minus(context, when) == NEVER
+        let within = self.within(context, when);
+        self.executions.conditions.minus(within, when) == NEVER
     }
 
     fn settled(&mut self, context: Condition, block: usize, done: &BTreeSet<usize>) -> bool {

@@ -59,6 +59,7 @@ pub(crate) fn flow(flow: &Flow) -> Result<Executions> {
         executions: Executions {
             conditions: Conditions::new(widths),
             domain: ALWAYS,
+            cuts: Vec::new(),
             runs: vec![NEVER; flow.blocks.len()],
             selected_runs: vec![NEVER; flow.blocks.len()],
             produced: outputs,

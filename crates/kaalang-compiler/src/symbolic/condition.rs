@@ -11,6 +11,9 @@ pub(super) const ALWAYS: Condition = 1;
 
 pub(super) type Memo<K, V> = HashMap<K, V, BuildHasherDefault<IdHasher>>;
 
+/// The cuts of a condition, as [`Conditions::cuts`] finds them.
+pub(super) type Cuts = Vec<(usize, Condition)>;
+
 /// Hashes the small ids the conditions are keyed by, which no input chooses,
 /// so the standard hasher's protection against chosen keys only costs time.
 #[derive(Default)]
@@ -121,6 +124,127 @@ mod tests {
                     "{condition} {care}"
                 );
             }
+        }
+    }
+
+    /// Conditions over four variables and their partners: some fall apart,
+    /// some do not, and the rest test them.
+    fn wholes_and_operands(conditions: &mut Conditions) -> (Vec<Condition>, Vec<Condition>) {
+        let first = conditions.selected(0, 1);
+        let second = conditions.selected(2, 2);
+        let third = conditions.selected(4, 1);
+        let fourth = conditions.selected(6, 0);
+        let either = conditions.or(first, second);
+        let one = conditions.xor(third, fourth);
+        let neither = conditions.not(either);
+        let independent = conditions.and(either, one);
+        let tied = conditions.xor(first, fourth);
+        let matched = matched(conditions);
+        let chain = chain(conditions);
+        let wholes = vec![
+            independent,
+            tied,
+            matched,
+            chain,
+            either,
+            one,
+            neither,
+            ALWAYS,
+            NEVER,
+        ];
+        let operands = vec![
+            ALWAYS, NEVER, first, second, third, fourth, either, one, neither,
+        ];
+        (wholes, operands)
+    }
+
+    /// The first two variables agree, and the third is set: two nodes lead
+    /// to the third, so it alone crosses no cut above the second variable.
+    fn matched(conditions: &mut Conditions) -> Condition {
+        let mut agree = NEVER;
+        for value in 0..2 {
+            let left = conditions.selected(0, value);
+            let right = conditions.selected(2, value);
+            let both = conditions.and(left, right);
+            agree = conditions.or(agree, both);
+        }
+        let third = conditions.selected(4, 1);
+        conditions.and(agree, third)
+    }
+
+    fn chain(conditions: &mut Conditions) -> Condition {
+        [(0, 1), (2, 2), (4, 1), (6, 0)]
+            .into_iter()
+            .fold(ALWAYS, |sum, (variable, value)| {
+                let selected = conditions.selected(variable, value);
+                conditions.and(sum, selected)
+            })
+    }
+
+    #[test]
+    fn cuts_decide_meeting_as_the_whole_condition_does() {
+        let mut conditions = Conditions::new(vec![3, 3, 4, 4, 2, 2, 3, 3]);
+        let (wholes, operands) = wholes_and_operands(&mut conditions);
+        for whole in wholes {
+            let cuts = conditions.cuts(whole);
+            for &a in &operands {
+                for &b in &operands {
+                    let below = conditions.below(&cuts, &[a, b]);
+                    let expected = conditions.meet([whole, a, b]);
+                    assert_eq!(conditions.meet([below, a, b]), expected, "{whole} {a} {b}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn cuts_decide_covering_as_the_whole_condition_does() {
+        let mut conditions = Conditions::new(vec![3, 3, 4, 4, 2, 2, 3, 3]);
+        let (wholes, operands) = wholes_and_operands(&mut conditions);
+        for whole in wholes {
+            let cuts = conditions.cuts(whole);
+            for &a in &operands {
+                for &b in &operands {
+                    let joint = conditions.and(a, b);
+                    let below = conditions.below(&cuts, &[joint]);
+                    let expected = conditions.minus(whole, joint) == NEVER;
+                    let covered = conditions.minus(below, joint) == NEVER;
+                    assert_eq!(covered, expected, "{whole} {joint}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_cut_rises_no_higher_than_the_edges_into_its_node() {
+        let mut conditions = Conditions::new(vec![3, 3, 4, 4, 2, 2, 3, 3]);
+        let matched = matched(&mut conditions);
+        let third = conditions.selected(4, 1);
+        assert_eq!(conditions.cuts(matched), [(0, matched), (3, third)]);
+    }
+
+    #[test]
+    fn below_picks_the_last_cut_above_the_first_operand() {
+        let mut conditions = Conditions::new(vec![3, 3, 4, 4, 2, 2, 3, 3]);
+        let chain = chain(&mut conditions);
+        let cuts = conditions.cuts(chain);
+        let [first, second, third, fourth] = [(0, 1), (2, 2), (4, 1), (6, 0)]
+            .map(|(variable, value)| conditions.selected(variable, value));
+        let partner = conditions.selected(3, 0);
+        let last = fourth;
+        let middle = conditions.and(third, fourth);
+        let rest = conditions.and(second, middle);
+        assert_eq!(cuts, [(0, chain), (1, rest), (3, middle), (5, last)]);
+        for (operands, expected) in [
+            (vec![first], chain),
+            (vec![second], rest),
+            (vec![third, second], rest),
+            (vec![partner], middle),
+            (vec![third], middle),
+            (vec![fourth], last),
+            (vec![ALWAYS], last),
+        ] {
+            assert_eq!(conditions.below(&cuts, &operands), expected, "{operands:?}");
         }
     }
 
@@ -484,6 +608,92 @@ impl Conditions {
         self.complements.insert(condition, complement);
         self.complements.insert(complement, condition);
         complement
+    }
+
+    /// Where every path through `condition` passes one node, the variables
+    /// above that node are independent of those below, so only the node
+    /// decides whether a condition testing later variables meets `condition`
+    /// or holds wherever it does. Per such cut, the first variable below it
+    /// and that node, in order: first `(0, condition)`, and no cut below every
+    /// variable the condition tests.
+    pub(super) fn cuts(&self, condition: Condition) -> Cuts {
+        let levels = self.widths.len();
+        if condition < 2 {
+            return vec![(0, condition)];
+        }
+        let level = |id: Condition| self.variable(id).min(levels);
+        // Per node, the edges into it and the first cut all of them cross.
+        let mut nodes = Memo::<Condition, (usize, usize)>::default();
+        // The root has one edge in, from above every variable.
+        nodes.insert(condition, (1, 0));
+        // Per cut, the change in how many edges cross it.
+        let mut crossing = vec![0isize; levels + 2];
+        crossing[0] += 1;
+        crossing[level(condition) + 1] -= 1;
+        let mut pending = vec![condition];
+        while let Some(id) = pending.pop() {
+            let from = self.variable(id) + 1;
+            for &child in self.children_of(id) {
+                if child == NEVER {
+                    continue;
+                }
+                crossing[from] += 1;
+                crossing[level(child) + 1] -= 1;
+                let (edges, first) = nodes.entry(child).or_insert_with(|| {
+                    if child >= 2 {
+                        pending.push(child);
+                    }
+                    (0, from)
+                });
+                *edges += 1;
+                *first = (*first).max(from);
+            }
+        }
+        let mut sum = 0;
+        for count in &mut crossing {
+            sum += *count;
+            *count = sum;
+        }
+        // Where a node alone crosses a cut, it alone crosses each later one
+        // down to its own variable: every path past the cut leads to it.
+        let mut cuts: Cuts = nodes
+            .into_iter()
+            .filter_map(|(node, (edges, first))| {
+                let edges = edges.cast_signed();
+                let mut cut = level(node);
+                if crossing[cut] != edges {
+                    return None;
+                }
+                while cut > first && crossing[cut - 1] == edges {
+                    cut -= 1;
+                }
+                (node != ALWAYS).then_some((cut, node))
+            })
+            .collect();
+        cuts.sort_unstable();
+        cuts
+    }
+
+    /// The node below the last of `cuts` above every variable `operands` test,
+    /// which meets them, or holds only where they hold, exactly where the
+    /// condition the cuts were taken of does.
+    pub(super) fn below(&self, cuts: &[(usize, Condition)], operands: &[Condition]) -> Condition {
+        let mut first = usize::MAX;
+        for &operand in operands {
+            first = first.min(self.variable(operand));
+        }
+        // By hand: in the dev profile, the macro's, `partition_point` calls its
+        // closure per probe.
+        let (mut low, mut high) = (0, cuts.len());
+        while high - low > 1 {
+            let middle = usize::midpoint(low, high);
+            if cuts[middle].0 <= first {
+                low = middle;
+            } else {
+                high = middle;
+            }
+        }
+        cuts[low].1
     }
 
     fn variable(&self, condition: Condition) -> usize {

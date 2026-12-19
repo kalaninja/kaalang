@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use syn::{Error, Result};
 
-use self::condition::{Condition, Conditions, NEVER};
+use self::condition::{Condition, Conditions, Cuts, NEVER};
 pub(crate) use self::walk::flow as histories;
 use crate::{
     BranchSelection, CaptureDependency, CaptureId, ConvergenceGroup, Execution, ExecutionOutcome,
@@ -35,6 +35,9 @@ pub(crate) const ENUMERATED_HISTORY_LIMIT: usize = 48;
 pub(crate) struct Executions {
     conditions: Conditions,
     domain: Condition,
+    /// The cuts of the final domain where it falls apart into independent
+    /// parts; otherwise, and before it is final, empty.
+    cuts: Cuts,
     runs: Vec<Condition>,
     selected_runs: Vec<Condition>,
     produced: BTreeMap<ProducerId, Condition>,
@@ -79,6 +82,8 @@ pub(crate) fn validate(
         .fold(NEVER, |sum, &when| executions.conditions.or(sum, when));
     executions.domain = executions.conditions.and(executions.domain, completing);
     executions.simplify();
+    let cuts = executions.conditions.cuts(executions.domain);
+    executions.cuts = if cuts.len() > 1 { cuts } else { Vec::new() };
     let ancestry = crate::analyze::placement::ancestry(flow);
     let mut merges = crate::analyze::merge::collect(flow);
     let frames = frame::Frames::of(&mut executions, flow);
@@ -129,6 +134,7 @@ impl Executions {
 
     pub(crate) fn compact(&mut self) {
         let slots: Vec<_> = std::iter::once(&mut self.domain)
+            .chain(self.cuts.iter_mut().map(|(_, node)| node))
             .chain(&mut self.runs)
             .chain(&mut self.selected_runs)
             .chain(self.produced.values_mut())
@@ -142,8 +148,18 @@ impl Executions {
         }
     }
 
+    /// The part of the domain that alone decides whether `operands` meet in it.
+    fn within(&self, operands: &[Condition]) -> Condition {
+        if self.cuts.is_empty() {
+            self.domain
+        } else {
+            self.conditions.below(&self.cuts, operands)
+        }
+    }
+
     fn has(&mut self, condition: Condition) -> bool {
-        self.conditions.and(self.domain, condition) != NEVER
+        let within = self.within(&[condition]);
+        self.conditions.and(within, condition) != NEVER
     }
 
     fn produced(&self, producer: ProducerId) -> Condition {

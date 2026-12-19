@@ -264,7 +264,11 @@ impl Executions {
                     offending = self.conditions.and(offending, self.selected_runs[selector]);
                     for &index in &orders[position] {
                         let (last, missing) = closing[index];
-                        if last >= block || self.conditions.meet([self.domain, shared, missing]) {
+                        if last >= block {
+                            continue;
+                        }
+                        let within = self.within(&[shared, missing]);
+                        if self.conditions.meet([within, shared, missing]) {
                             continue;
                         }
                         if !self.has(offending) {
