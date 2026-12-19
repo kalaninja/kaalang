@@ -51,6 +51,20 @@ impl Hasher for IdHasher {
     }
 }
 
+/// The sorted operands of a meet, hashed as two words: as an array they would
+/// go through the slice path, a length and then bytes, which the dev profile,
+/// the macro's, does not inline.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Operands([Condition; 3]);
+
+impl std::hash::Hash for Operands {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        let [first, second, third] = self.0;
+        state.write_u64(u64::from(first) << 32 | u64::from(second));
+        state.write_u32(third);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -272,7 +286,7 @@ pub(super) struct Conditions {
     ors: Memo<u64, Condition>,
     complements: Memo<Condition, Condition>,
     restrictions: Memo<(Condition, usize, usize), Condition>,
-    meetings: Memo<[Condition; 3], bool>,
+    meetings: Memo<Operands, bool>,
 }
 
 impl Conditions {
@@ -428,7 +442,7 @@ impl Conditions {
         if operands[1] == ALWAYS {
             return true;
         }
-        if let Some(&met) = self.meetings.get(&operands) {
+        if let Some(&met) = self.meetings.get(&Operands(operands)) {
             return met;
         }
         let variable = operands
@@ -440,7 +454,7 @@ impl Conditions {
             let children = operands.map(|id| self.child(id, variable, branch));
             self.meet(children)
         });
-        self.meetings.insert(operands, met);
+        self.meetings.insert(Operands(operands), met);
         met
     }
 
