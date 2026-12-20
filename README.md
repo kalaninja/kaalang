@@ -26,17 +26,22 @@ blocks. The same validated flow becomes ordinary Rust code and a readable
 diagram, so an AI agent can write the code and you can review the diagram
 instead.
 
-Explicit structure is structure the compiler can check and a reviewer can read.
-We planted the same mistakes in the same programs written in Rust and in
-kaalang:
+In our benchmarks, on the same programs written in Rust and in kaalang:
 
-- **4× fewer** wrong variables got past the compiler and Clippy.
-- **4× fewer** control flow bugs compiled.
-- Reading only the code, AI reviewers fixed **every bug** in kaalang and **at
-  most a third** in Rust.
+- **kaalang 91% : 60% Rust**: wrong variables caught by the compiler and Clippy.
+- **kaalang 79% : 15% Rust**: control flow edits that did not compile into a
+  wrong program.
+- **kaalang 100% : 5–32% Rust**: planted bugs fixed by AI reviewers reading only
+  the code, in Rust from 5% with Claude Haiku 5.5 to 32% with Claude Opus 5.5.
+- **kaalang 91–100% : 0–3% Rust**: rule changes the spec kept up with; kaalang
+  fell below 100% only with some Codex models.
+
+The compiler checks the explicit structure, the descriptions tell a reviewer
+what the code should do, and the rules live in the code they describe.
 
 How we measured: [wrong variables][variable-substitution] · [control
-flow][control-flow-mutations] · [AI code review][ai-code-review].
+flow][control-flow-mutations] · [AI code review][ai-code-review] · [spec
+drift][spec-drift].
 
 ## Introduction
 
@@ -547,6 +552,7 @@ node (except a trait method's), carry a UML visibility marker: `+` for `pub`,
   https://github.com/kalaninja/kaalang/tree/main/evals/control-flow-mutations
 [ai-code-review]:
   https://github.com/kalaninja/kaalang/tree/main/evals/ai-code-review
+[spec-drift]: https://github.com/kalaninja/kaalang/tree/main/evals/spec-drift
 [spring-running]: https://www.gutenberg.org/cache/epub/37364/pg37364-images.html
 [ci]: https://github.com/kalaninja/kaalang/actions/workflows/ci.yml
 [ci-badge]:
