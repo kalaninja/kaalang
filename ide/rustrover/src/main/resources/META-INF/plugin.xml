@@ -27,9 +27,10 @@
     supports; code on another release gets a message in place of its diagram
     that names the supported one.</p>
     <p>Completion and hover work inside a flow the macro accepts, or rejects
-    only for an output nothing captures yet. So sketch a new flow's blocks and
-    its <code>return</code> with <code>todo!()</code> bodies first, then fill
-    them in.</p>
+    only for a value nothing consumes yet. So sketch a new flow's blocks and its
+    <code>return</code> first, then fill them in: a block's body may be
+    <code>todo!()</code>, inside a match arm in a choice, but a call applies its
+    function from the start.</p>
   ]]></description>
   <dependencies>
     <plugin id="com.intellij.modules.platform"/>
