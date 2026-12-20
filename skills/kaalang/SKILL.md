@@ -172,10 +172,11 @@ route by the order you write outputs in.
 Decide what the main route is, the one a normal successful run takes from start
 to end, and at every selection on it write its outcome first:
 
-- A question's answers and outputs correspond by position, and `#[kaa::yes]` and
-  `#[kaa::no]` may come in either order. To continue straight down on "no",
-  write `#[kaa::no]` first and its output first. Do not negate the question to
-  get there; ask it the natural way and reorder the answers.
+- A question's outputs follow the order of its `#[kaa::yes]` and `#[kaa::no]`,
+  which may come in either order. The output in the place of `#[kaa::yes]` runs
+  when the body is `true`, the other when it is `false`. To continue straight
+  down on "no", write `#[kaa::no]` first and its output first. Do not negate the
+  question to get there; ask it the natural way and reorder the answers.
 - A choice's cases, outputs, and match arms correspond by position. Put the
   expected case first and reorder them together.
 - Refusals, errors, and early exits go last. Give each a short block of its own
@@ -188,6 +189,9 @@ to end, and at every selection on it write its outcome first:
   existing block instead of writing a second one with the same text: name the
   branch's output like the wire that block captures, and the routes merge before
   it.
+
+Put another outcome first only for a reason, such as a flow that cannot be
+arranged otherwise or a diagram that loses many connections.
 
 One flow with all of these:
 
@@ -233,9 +237,10 @@ pub fn quote(parcel: &Parcel, zones: &[Zone]) -> Result<u32, Refusal> {
 ```
 
 Its leftmost column reads: a zone covers the address, the parcel is within the
-limit, price it, it is not fragile, quote the price. The surcharge hangs to the
-right of "Is the parcel fragile?" and rejoins at `priced`. The refusals stand
-further right and join the result at `quote`.
+limit, price it, it is not fragile, quote the price. `fragile` stands in the
+place of `#[kaa::yes]`, so it runs when `parcel.fragile` is `true`: the
+surcharge on it hangs to the right of "Is the parcel fragile?" and rejoins at
+`priced`. The refusals stand further right and join the result at `quote`.
 
 These are easy to get wrong:
 
@@ -271,7 +276,7 @@ let (total, mut rest) = |price, &tax| { … };  // outputs = |inputs| body
 | ---------- | ------------------------------------------- | -------------------------------------------------------------------- |
 | `action`   | a computation or an effect                  | `let out = \|a, &b\| expr;`, or `\|&a\| effect();` with no output    |
 | `call`     | one function applied to captured inputs     | `let out = \|a, b\| path::to::function(a, b);`                       |
-| `question` | a two-way decision                          | `let (yes_wire, no_wire) = \|a\| bool_expr;` with `yes` and `no`     |
+| `question` | a two-way decision                          | `let (a, b) = \|x\| bool_expr;`, ordered like its `yes` and `no`     |
 | `choice`   | a decision with cases, which may carry data | `let (a, b) = \|x\| match x { P1 => value, P2 => () };` with `case`s |
 | `cycle`    | repetition                                  | `let (out, other) = loop { … };` or `\|xs\| for x in xs { … };`      |
 | `stage`    | one state of a state machine                | `let (next, done) = \|entry\| { … };`                                |

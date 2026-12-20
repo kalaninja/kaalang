@@ -103,8 +103,9 @@ signals for its answers:
 ```
 
 `#[kaa::yes]` and `#[kaa::no]` label the answers and match the outputs by
-position; write both or neither. With neither, the first output is "yes". The
-first output continues straight down in the diagram.
+position; write both or neither. The output in the place of `#[kaa::yes]` runs
+when the body is `true`: here `fragile`. With neither, the first output is
+"yes". The first output continues straight down in the diagram.
 
 A choice has one or more inputs, two or more `#[kaa::case("…")]` attributes, as
 many outputs, and a body that is one `match` with one arm per case, all in the
