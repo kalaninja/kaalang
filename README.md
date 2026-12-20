@@ -7,8 +7,8 @@
 [![crates.io][crates-io-badge]][crates-io] [![docs.rs][docs-rs-badge]][docs-rs]
 [![CI][ci-badge]][ci]
 
-[Introduction](#introduction) · [Flows](#flows) · [Types](#types) ·
-[Try it](#try-it)
+[Introduction](#introduction) · [Try it](#try-it) ·
+[Writing flows](#writing-flows) · [Describing types](#describing-types)
 
 </div>
 
@@ -20,14 +20,30 @@
 Inspired by DRAKON, kaalang makes the structure of an algorithm explicit in
 code, to show what a program does and how its parts fit together.
 
-You write an algorithm as described steps, decisions, and cycles, with explicit
+A flow is written as described steps, decisions, and cycles, with explicit
 inputs and outputs, and Rust expressions implement the computations inside those
 blocks. The same validated flow becomes ordinary Rust code and a readable
-diagram, whether a person or AI wrote it.
+diagram, so an AI agent can write the code and you can review the diagram
+instead.
+
+Explicit structure is structure the compiler can check and a reviewer can read.
+We planted the same mistakes in the same programs written in Rust and in
+kaalang:
+
+- **4× fewer** wrong variables got past the compiler and Clippy.
+- **4× fewer** control flow bugs compiled.
+- Reading only the code, AI reviewers fixed **every bug** in kaalang and **at
+  most a third** in Rust.
+
+How we measured: [wrong variables][variable-substitution] · [control
+flow][control-flow-mutations] · [AI code review][ai-code-review].
 
 ## Introduction
 
-A flow is a Rust function marked with `#[kaa]`.
+A flow is a Rust function marked with `#[kaa]`. Here is a diagram and the flow
+it is drawn from:
+
+[![Diagram of the FizzBuzz flow](https://raw.githubusercontent.com/kalaninja/kaalang/main/crates/kaalang/examples/gallery/fizzbuzz/fizzbuzz.svg)](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/fizzbuzz/fizzbuzz.svg)
 
 ```rust
 use kaalang::kaa;
@@ -62,8 +78,6 @@ fn fizzbuzz(number: u32) -> String {
 }
 ```
 
-[![Diagram of the FizzBuzz flow](https://raw.githubusercontent.com/kalaninja/kaalang/main/crates/kaalang/examples/gallery/fizzbuzz/fizzbuzz.svg)](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/fizzbuzz/fizzbuzz.svg)
-
 [Source](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/fizzbuzz/mod.rs)
 
 ### Reading the flow
@@ -88,7 +102,64 @@ checks types, ownership, borrowing, and lifetimes. The macro also checks, during
 `cargo check` and `cargo build`, that the flow admits a diagram under its visual
 rules: a flow that cannot be drawn does not compile.
 
-## Flows
+## Try it
+
+Add kaalang to the crate's dependencies; the crate must use edition 2024 and
+build on Rust 1.99 or later:
+
+```sh
+cargo add kaalang
+```
+
+### CLI
+
+Installs on the system as `cargo kaalang`, for every project:
+
+```sh
+cargo install kaalang-cli                # from crates.io
+cargo install --path crates/kaalang-cli  # or from a repository checkout
+```
+
+`cargo kaalang diagram` writes a flow or a type as a standalone SVG, which needs
+no rendering tools. In a repository checkout:
+
+```sh
+cargo run -p kaalang --example gallery                     # the gallery and its checks
+cargo kaalang diagram --flow fizzbuzz::fizzbuzz            # ./fizzbuzz.svg
+cargo kaalang diagram --type order::Order                  # ./Order.svg
+cargo kaalang diagram --flow binary_search::binary_search \
+  --collapse-cycles                                        # ./binary_search_collapsed.svg
+```
+
+`cargo kaalang diagram --help` lists every option.
+
+### IDEs
+
+- **VS Code:** `kaalang` from VS Code Marketplace or Open VSX; it needs
+  rust-analyzer and offers to install it.
+- **RustRover:** `kaalang` from JetBrains Marketplace.
+
+The plugin draws the flow or the type at the cursor beside the code and redraws
+it as the code changes; Ctrl+click (Cmd+click on macOS) on a block, a wire, or a
+type goes to its code.
+
+### AI skills
+
+The
+[kaalang skill](https://github.com/kalaninja/kaalang/tree/main/skills/kaalang)
+teaches an AI agent to write kaalang: its syntax, its diagnostics, and how to
+shape a flow so that its diagram reads as a story whose main route runs straight
+down. Install it into the project from the branch of the project's kaalang
+version, and update it with `npx skills update`:
+
+```sh
+npx skills add kalaninja/kaalang#main
+```
+
+It installs neither the crate nor the CLI: the agent checks for both once and
+draws what it writes with the CLI.
+
+## Writing flows
 
 ### Blocks
 
@@ -186,6 +257,11 @@ from which the flow continues once the items run out.
 
 #### Example: binary search
 
+[![Diagram of binary search in kaalang](https://raw.githubusercontent.com/kalaninja/kaalang/main/crates/kaalang/examples/gallery/binary_search/binary_search.svg)](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/binary_search/binary_search.svg)
+
+<details>
+<summary>See the code</summary>
+
 ```rust
 use std::cmp::Ordering;
 
@@ -238,7 +314,7 @@ fn binary_search(values: &[i32], target: i32) -> Option<usize> {
 }
 ```
 
-[![Diagram of binary search in kaalang](https://raw.githubusercontent.com/kalaninja/kaalang/main/crates/kaalang/examples/gallery/binary_search/binary_search.svg)](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/binary_search/binary_search.svg)
+</details>
 
 [Source](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/binary_search/mod.rs)
 
@@ -293,6 +369,15 @@ current state:
 [Source](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/tests/flow/stage/state_machine_without_stages.rs)
 
 #### Example: quicksort
+
+With its partitioning cycle collapsed, the four stages are easy to see:
+
+[![Quicksort with its partitioning cycle collapsed](https://raw.githubusercontent.com/kalaninja/kaalang/main/crates/kaalang/examples/gallery/sorting/quick_sort_collapsed.svg)](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/sorting/quick_sort_collapsed.svg)
+
+[Expanded diagram](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/sorting/quick_sort.svg)
+
+<details>
+<summary>See the code</summary>
 
 ```rust
 use core::cmp::Ordering;
@@ -392,21 +477,28 @@ pub(crate) fn quick_sort<T: Ord>(values: &mut [T]) {
 }
 ```
 
+</details>
+
+[Source](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/sorting/quick_sort.rs)
+
 Only the smaller outer group is sorted recursively. The `values` signal sends
 the larger group back to the first stage, keeping the recursive call stack
 logarithmic.
 
-With the partitioning cycle collapsed, the four stages are easier to see:
+## Describing types
 
-[![Quicksort with its partitioning cycle collapsed](https://raw.githubusercontent.com/kalaninja/kaalang/main/crates/kaalang/examples/gallery/sorting/quick_sort_collapsed.svg)](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/sorting/quick_sort_collapsed.svg)
+A struct, enum, union, or type alias marked `#[kaa]` is a datatype. A type's
+diagram draws it under every type that refers to it:
 
-[Source](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/sorting/quick_sort.rs)
-·
-[Expanded diagram](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/sorting/quick_sort.svg)
+[![Diagram of the Order type under the types that refer to it](https://raw.githubusercontent.com/kalaninja/kaalang/main/crates/kaalang/examples/gallery/order/order.svg)](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/order/order.svg)
 
-## Types
+[Source](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/order/mod.rs)
 
-A struct, enum, union, or type alias marked `#[kaa]` is a datatype:
+The diagram combines self-references, a tuple identifier with
+`repr(transparent)`, generic events, a borrowed receipt, an enum with `repr(u8)`
+and both tuple and named fields, and an alias.
+
+Two of the types it draws:
 
 ```rust ignore
 #[kaa("A **shop order**, with its revision history and split shipments.")]
@@ -439,87 +531,9 @@ struct Payment {
 `Payment` stores the order's number, and refers to `Order`. The annotations do
 not change the Rust declaration, and Rust checks that each target exists.
 
-A type's diagram draws it under every type that refers to it:
-
-[![Diagram of the Order type under the types that refer to it](https://raw.githubusercontent.com/kalaninja/kaalang/main/crates/kaalang/examples/gallery/order/order.svg)](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/order/order.svg)
-
-[Source](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/order/mod.rs)
-
-The diagram combines self-references, a tuple identifier with
-`repr(transparent)`, generic events, a borrowed receipt, an enum with `repr(u8)`
-and both tuple and named fields, and an alias.
-
 A type's name and a struct's or union's fields, like a flow's name in its start
 node (except a trait method's), carry a UML visibility marker: `+` for `pub`,
 `~` for `pub(crate)` and other restricted forms, and `-` for private.
-
-## Try it
-
-Add kaalang to the crate's dependencies; the crate must use edition 2024 and
-build on Rust 1.99 or later:
-
-```sh
-cargo add kaalang
-```
-
-### CLI
-
-Installs on the system as `cargo kaalang`, for every project:
-
-```sh
-cargo install kaalang-cli                # from crates.io
-cargo install --path crates/kaalang-cli  # or from a repository checkout
-```
-
-`cargo kaalang diagram` writes a flow or a type as a standalone SVG, which needs
-no rendering tools. In a repository checkout:
-
-```sh
-cargo run -p kaalang --example gallery           # the gallery and its checks
-cargo kaalang diagram --flow fizzbuzz::fizzbuzz  # ./fizzbuzz.svg
-cargo kaalang diagram --type order::Order        # ./Order.svg
-```
-
-| Option                      | Does                                                                                   |
-| --------------------------- | -------------------------------------------------------------------------------------- |
-| `--flow <FLOW>`             | draws the flow at this Rust path from the crate root                                   |
-| `--type <TYPE>`             | draws the type at this Rust path from the crate root                                   |
-| `-p, --package <PACKAGE>`   | takes it from this package                                                             |
-| `-o, --output <OUTPUT>`     | writes the SVG there instead of `./NAME.svg`                                           |
-| `--collapse-cycles`         | draws each cycle as one described node, into `./NAME_collapsed.svg`                    |
-| `--columns <COLUMNS>`       | puts this many incoming types in a row, instead of as many as fit a Full HD screen     |
-| `--scale <SCALE>`           | multiplies the SVG's displayed size; the drawing keeps its units                       |
-| `--target <TARGET>`         | reads the code for this target triple, instead of cargo's `build.target` or the host's |
-| `-F, --features <FEATURES>` | enables these features, as cargo does                                                  |
-| `--all-features`            | enables every feature                                                                  |
-| `--no-default-features`     | leaves out the default features                                                        |
-
-### IDEs
-
-- **VS Code:** `kaalang` from VS Code Marketplace or Open VSX; it needs
-  rust-analyzer and offers to install it.
-- **RustRover:** `kaalang` from JetBrains Marketplace.
-
-The plugin draws the flow or the type at the cursor beside the code and redraws
-it as the code changes; Ctrl+click (Cmd+click on macOS) on a block, a wire, or a
-type goes to its code.
-
-### AI skills
-
-The
-[kaalang skill](https://github.com/kalaninja/kaalang/tree/main/skills/kaalang)
-teaches an AI agent to write kaalang: its syntax, its diagnostics, and how to
-shape a flow so that its diagram reads as a story whose main route runs straight
-down. It installs into the project, for the agents working there, from the
-branch of the kaalang version the project uses, which serves every version with
-the same major and minor number; `npx skills update` brings its fixes:
-
-```sh
-npx skills add kalaninja/kaalang#main
-```
-
-Installing it adds neither the crate nor the CLI: the agent checks for both once
-and draws what it writes with the CLI.
 
 ## Read more
 
@@ -527,6 +541,12 @@ and draws what it writes with the CLI.
   of truth for syntax, semantics, and diagrams.
 - [Contributing](https://github.com/kalaninja/kaalang/blob/main/CONTRIBUTING.md)
 
+[variable-substitution]:
+  https://github.com/kalaninja/kaalang/tree/main/evals/variable-substitution
+[control-flow-mutations]:
+  https://github.com/kalaninja/kaalang/tree/main/evals/control-flow-mutations
+[ai-code-review]:
+  https://github.com/kalaninja/kaalang/tree/main/evals/ai-code-review
 [spring-running]: https://www.gutenberg.org/cache/epub/37364/pg37364-images.html
 [ci]: https://github.com/kalaninja/kaalang/actions/workflows/ci.yml
 [ci-badge]:
