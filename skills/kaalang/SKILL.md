@@ -98,7 +98,11 @@ the reviewer reads of a block. Say what happens in terms of the problem, as in
 "Price each started kilogram at the zone's rate", and keep it true: if the body
 does more than the description says, the reviewer approves something they never
 saw. Write an action as a statement of what it does, a question as a yes-or-no
-question, a choice as a question whose cases are its answers.
+question, a choice as a question whose cases are its answers. When you change a
+body, read its description again and fix it in the same edit, along with any
+type description that states the same rule. Prefer digits for numbers, as "fewer
+than 4 jobs": they read faster, and a search for a changed value finds its
+description too.
 
 A description is restricted Markdown, so paired markers are notation: `*…*` and
 `_…_` emphasize, `` `…` `` is code, `~…~` and `^…^` lower and raise, `$…$` is a
