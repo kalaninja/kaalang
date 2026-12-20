@@ -70,6 +70,8 @@ Docker. The exceptions use the host's own programs:
 
 - `just ide vscode-open` opens the host's VS Code;
 - `just ide rustrover-open` opens the host's RustRover;
+- `just eval review-run` reviews with the host's Python 3, Claude Code and
+  Codex, as their user;
 - `just release crates-start`, `vscode-start`, and `rustrover-start` push the
   release's branches and tag with the host's bash 4.4 or later, git, and
   Node.js, as their user.

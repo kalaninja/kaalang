@@ -1,0 +1,17 @@
+service(signals) replays the string periodically for exactly 12 ticks
+starting at t=0, one character per tick. An empty string runs no ticks.
+Return the integer 1 if at least 5 jobs complete AND their total latency
+is at most 15. Otherwise return 0. The worker starts empty.
+At the start of every tick, even while paused, remove all expired jobs.
+Then lane 0 submits at ticks 0,3,6,... with lifetime 9 and lane 1 at
+ticks 1,5,9,... with lifetime 8, in lane order. A job expires at birth plus
+lifetime. Drop each arrival that would exceed 4 pending jobs.
+Unless paused, attempt one ready job if possible. Choose the earliest
+expiry, then fewest prior failures, earliest birth and lowest lane.
+New jobs are ready immediately. A '1' completes the job, adding its age
+plus one to the latency. A '0' makes it ready again 2 ticks after its first
+failure or 4 after its second. It occupies a slot until expiry, completion
+or its third failure, which drops it. After every pair of consecutive
+failed attempts pause attempts for the next two ticks and clear the failure
+streak. Success also clears the streak. Ignore signals on ticks without an
+attempt. Stop without draining the queue.

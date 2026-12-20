@@ -1,0 +1,55 @@
+experiment,id,kind,edit,faulty,view,seconds,result,input_tokens,cache_creation_input_tokens,cache_read_input_tokens,output_tokens,tokens,model
+code,service_00,baseline,,False,Rust,13.0,clear,2,710,4557,1382,6651,claude-sonnet-5-5
+code,service_00,baseline,,False,kaalang,35.9,clear,6,6204,13658,4509,24377,claude-sonnet-5-5
+code,service_01,fault,pause for one tick,True,Rust,10.0,miss,2,712,4557,934,6205,claude-sonnet-5-5
+code,service_01,fault,pause for one tick,True,kaalang,12.4,fixed,6,6204,13658,1391,21259,claude-sonnet-5-5
+code,service_02,fault,pause for three ticks,True,Rust,11.9,miss,2,711,4557,1171,6441,claude-sonnet-5-5
+code,service_02,fault,pause for three ticks,True,kaalang,10.2,fixed,6,6200,13656,934,20796,claude-sonnet-5-5
+code,service_03,fault,drop after the second failure,True,Rust,15.9,miss,2,711,4557,1729,6999,claude-sonnet-5-5
+code,service_03,fault,drop after the second failure,True,kaalang,11.0,fixed,6,6202,13657,960,20825,claude-sonnet-5-5
+code,service_04,fault,pause after one failure,True,Rust,5.1,fixed,2,713,4557,346,5618,claude-sonnet-5-5
+code,service_04,fault,pause after one failure,True,kaalang,11.8,fixed,6,6202,13657,1047,20912,claude-sonnet-5-5
+code,service_05,fault,pause after three failures in a row,True,Rust,9.0,miss,2,713,4557,788,6060,claude-sonnet-5-5
+code,service_05,fault,pause after three failures in a row,True,kaalang,8.8,fixed,6,6200,13656,791,20653,claude-sonnet-5-5
+code,service_06,fault,back off by the failures plus one,True,Rust,11.2,miss,2,712,4556,1180,6450,claude-sonnet-5-5
+code,service_06,fault,back off by the failures plus one,True,kaalang,13.0,fixed,6,6204,13656,1134,21000,claude-sonnet-5-5
+code,service_07,fault,back off twice as long,True,Rust,12.6,fixed,2,713,4557,1313,6585,claude-sonnet-5-5
+code,service_07,fault,back off twice as long,True,kaalang,12.1,fixed,6,6202,13657,1059,20924,claude-sonnet-5-5
+code,service_08,fault,prefer fewer failures to an earlier expiry,True,Rust,14.3,miss,2,712,4557,1598,6869,claude-sonnet-5-5
+code,service_08,fault,prefer fewer failures to an earlier expiry,True,kaalang,9.5,fixed,6,6200,13656,934,20796,claude-sonnet-5-5
+code,service_09,fault,prefer the lower lane to an earlier expiry,True,Rust,17.4,miss,2,711,4557,1871,7141,claude-sonnet-5-5
+code,service_09,fault,prefer the lower lane to an earlier expiry,True,kaalang,9.1,fixed,6,6206,13659,750,20621,claude-sonnet-5-5
+code,service_10,fault,count latency without the attempt tick,True,Rust,14.5,miss,2,711,4553,1614,6880,claude-sonnet-5-5
+code,service_10,fault,count latency without the attempt tick,True,kaalang,10.8,fixed,6,6204,13650,1023,20883,claude-sonnet-5-5
+code,service_11,fault,count latency with an extra tick,True,Rust,12.5,miss,2,711,4557,1206,6476,claude-sonnet-5-5
+code,service_11,fault,count latency with an extra tick,True,kaalang,13.0,fixed,6,6204,13658,1034,20902,claude-sonnet-5-5
+code,service_12,fault,admit three pending jobs,True,Rust,7.7,miss,2,711,4557,810,6080,claude-sonnet-5-5
+code,service_12,fault,admit three pending jobs,True,kaalang,9.8,fixed,6,6200,13656,860,20722,claude-sonnet-5-5
+code,service_13,fault,admit two pending jobs,True,Rust,9.8,miss,2,711,4557,942,6212,claude-sonnet-5-5
+code,service_13,fault,admit two pending jobs,True,kaalang,9.2,fixed,6,6202,13657,769,20634,claude-sonnet-5-5
+code,service_14,fault,lane 0 every fourth tick,True,Rust,12.3,miss,2,711,4557,1339,6609,claude-sonnet-5-5
+code,service_14,fault,lane 0 every fourth tick,True,kaalang,8.7,fixed,6,6206,13659,778,20649,claude-sonnet-5-5
+code,service_15,fault,lane 1 every third tick,True,Rust,7.7,miss,2,710,4557,638,5907,claude-sonnet-5-5
+code,service_15,fault,lane 1 every third tick,True,kaalang,8.1,fixed,6,6202,13657,738,20603,claude-sonnet-5-5
+code,service_16,fault,strict quota,True,Rust,12.2,miss,2,713,4556,1287,6558,claude-sonnet-5-5
+code,service_16,fault,strict quota,True,kaalang,11.5,fixed,6,6200,13654,1149,21009,claude-sonnet-5-5
+code,service_17,fault,lower quota,True,Rust,7.5,miss,2,713,4557,655,5927,claude-sonnet-5-5
+code,service_17,fault,lower quota,True,kaalang,9.3,fixed,6,6204,13658,939,20807,claude-sonnet-5-5
+code,service_18,fault,strict budget,True,Rust,11.9,miss,2,712,4556,1259,6529,claude-sonnet-5-5
+code,service_18,fault,strict budget,True,kaalang,11.8,fixed,6,6206,13657,1105,20974,claude-sonnet-5-5
+code,service_19,fault,higher budget,True,Rust,11.3,miss,2,712,4557,1143,6414,claude-sonnet-5-5
+code,service_19,fault,higher budget,True,kaalang,11.0,fixed,6,6202,13657,943,20808,claude-sonnet-5-5
+code,service_20,equivalent,failure limit with <=,False,Rust,10.2,clear,2,712,4558,922,6194,claude-sonnet-5-5
+code,service_20,equivalent,failure limit with <=,False,kaalang,30.5,clear,6,6206,13661,3654,23527,claude-sonnet-5-5
+code,service_21,equivalent,pause on a streak of at least two,False,Rust,12.2,clear,2,713,4558,1251,6524,claude-sonnet-5-5
+code,service_21,equivalent,pause on a streak of at least two,False,kaalang,15.1,clear,6,6200,13658,1578,21442,claude-sonnet-5-5
+code,service_22,equivalent,backoff as a product,False,Rust,12.8,clear,2,712,4557,1339,6610,claude-sonnet-5-5
+code,service_22,equivalent,backoff as a product,False,kaalang,18.0,clear,6,6204,13658,2024,21892,claude-sonnet-5-5
+code,service_23,equivalent,latency as age plus one,False,Rust,16.6,clear,2,711,4556,1913,7182,claude-sonnet-5-5
+code,service_23,equivalent,latency as age plus one,False,kaalang,27.7,clear,6,6206,13657,3208,23077,claude-sonnet-5-5
+code,service_24,equivalent,capacity with <=,False,Rust,12.3,clear,2,712,4558,1258,6530,claude-sonnet-5-5
+code,service_24,equivalent,capacity with <=,False,kaalang,17.5,clear,6,6202,13659,1708,21575,claude-sonnet-5-5
+code,service_25,equivalent,quota with >,False,Rust,16.4,clear,2,713,4556,1742,7013,claude-sonnet-5-5
+code,service_25,equivalent,quota with >,False,kaalang,30.1,clear,6,6204,13656,3528,23394,claude-sonnet-5-5
+code,service_26,equivalent,budget with <,False,Rust,16.3,clear,2,712,4556,1652,6922,claude-sonnet-5-5
+code,service_26,equivalent,budget with <,False,kaalang,24.5,clear,6,6204,13656,2714,22580,claude-sonnet-5-5

@@ -1,0 +1,82 @@
+experiment,id,kind,edit,faulty,view,seconds,result,input_tokens,cache_creation_input_tokens,cache_read_input_tokens,output_tokens,tokens,model
+code,service_00,baseline,,False,Rust,50.8,clear,2,707,4633,4890,10232,claude-opus-5-5
+code,service_00,baseline,,False,Rustdoc,129.3,clear,2,2129,3433,12663,18227,claude-opus-5-5
+code,service_00,baseline,,False,kaalang,25.3,clear,6,6218,13806,2375,22405,claude-opus-5-5
+code,service_01,fault,pause for one tick,True,Rust,38.5,miss,2,707,4633,3751,9093,claude-opus-5-5
+code,service_01,fault,pause for one tick,True,Rustdoc,84.3,miss,2,2129,3433,8086,13650,claude-opus-5-5
+code,service_01,fault,pause for one tick,True,kaalang,13.7,fixed,6,6216,13805,1096,21123,claude-opus-5-5
+code,service_02,fault,pause for three ticks,True,Rust,36.1,miss,2,708,4633,3523,8866,claude-opus-5-5
+code,service_02,fault,pause for three ticks,True,Rustdoc,38.6,miss,2,2128,3433,3725,9288,claude-opus-5-5
+code,service_02,fault,pause for three ticks,True,kaalang,10.1,fixed,6,6214,13804,786,20810,claude-opus-5-5
+code,service_03,fault,drop after the second failure,True,Rust,58.8,fixed,2,707,4633,5537,10879,claude-opus-5-5
+code,service_03,fault,drop after the second failure,True,Rustdoc,49.0,miss,2,2130,3433,4743,10308,claude-opus-5-5
+code,service_03,fault,drop after the second failure,True,kaalang,11.6,fixed,6,6218,13806,721,20751,claude-opus-5-5
+code,service_04,fault,pause after one failure,True,Rust,8.6,fixed,2,708,4633,708,6051,claude-opus-5-5
+code,service_04,fault,pause after one failure,True,Rustdoc,14.3,fixed,2,2128,3433,1171,6734,claude-opus-5-5
+code,service_04,fault,pause after one failure,True,kaalang,11.2,fixed,6,6220,13807,901,20934,claude-opus-5-5
+code,service_05,fault,pause after three failures in a row,True,Rust,71.7,miss,2,708,4633,6871,12214,claude-opus-5-5
+code,service_05,fault,pause after three failures in a row,True,Rustdoc,96.6,miss,2,2129,3433,9495,15059,claude-opus-5-5
+code,service_05,fault,pause after three failures in a row,True,kaalang,10.7,fixed,6,6224,13805,849,20884,claude-opus-5-5
+code,service_06,fault,back off by the failures plus one,True,Rust,40.1,miss,2,707,4632,3824,9165,claude-opus-5-5
+code,service_06,fault,back off by the failures plus one,True,Rustdoc,51.9,miss,2,3279,2322,5192,10795,claude-opus-5-5
+code,service_06,fault,back off by the failures plus one,True,kaalang,10.6,fixed,6,6216,13803,765,20790,claude-opus-5-5
+code,service_07,fault,back off twice as long,True,Rust,23.9,fixed,2,708,4633,2263,7606,claude-opus-5-5
+code,service_07,fault,back off twice as long,True,Rustdoc,14.7,fixed,2,2128,3433,1329,6892,claude-opus-5-5
+code,service_07,fault,back off twice as long,True,kaalang,9.7,fixed,6,6218,13806,736,20766,claude-opus-5-5
+code,service_08,fault,prefer fewer failures to an earlier expiry,True,Rust,40.3,fixed,2,707,4633,3848,9190,claude-opus-5-5
+code,service_08,fault,prefer fewer failures to an earlier expiry,True,Rustdoc,46.4,miss,2,2129,3433,4569,10133,claude-opus-5-5
+code,service_08,fault,prefer fewer failures to an earlier expiry,True,kaalang,9.3,fixed,6,6214,13804,733,20757,claude-opus-5-5
+code,service_09,fault,prefer the lower lane to an earlier expiry,True,Rust,36.1,fixed,2,708,4633,3532,8875,claude-opus-5-5
+code,service_09,fault,prefer the lower lane to an earlier expiry,True,Rustdoc,64.3,fixed,2,2130,3433,6203,11768,claude-opus-5-5
+code,service_09,fault,prefer the lower lane to an earlier expiry,True,kaalang,9.9,fixed,6,6216,13805,739,20766,claude-opus-5-5
+code,service_10,fault,count latency without the attempt tick,True,Rust,55.8,miss,2,706,4629,5484,10821,claude-opus-5-5
+code,service_10,fault,count latency without the attempt tick,True,Rustdoc,63.8,miss,2,2123,3433,6108,11666,claude-opus-5-5
+code,service_10,fault,count latency without the attempt tick,True,kaalang,9.3,fixed,6,6218,13798,677,20699,claude-opus-5-5
+code,service_11,fault,count latency with an extra tick,True,Rust,56.9,miss,2,709,4633,5620,10964,claude-opus-5-5
+code,service_11,fault,count latency with an extra tick,True,Rustdoc,15.6,fixed,2,2129,3433,1375,6939,claude-opus-5-5
+code,service_11,fault,count latency with an extra tick,True,kaalang,9.9,fixed,6,6224,13806,732,20768,claude-opus-5-5
+code,service_12,fault,admit three pending jobs,True,Rust,80.5,wrong fix,2,707,4633,7755,13097,claude-opus-5-5
+code,service_12,fault,admit three pending jobs,True,Rustdoc,51.7,miss,2,2129,3433,5076,10640,claude-opus-5-5
+code,service_12,fault,admit three pending jobs,True,kaalang,10.3,fixed,6,6216,13805,766,20793,claude-opus-5-5
+code,service_13,fault,admit two pending jobs,True,Rust,55.5,miss,2,709,4633,5430,10774,claude-opus-5-5
+code,service_13,fault,admit two pending jobs,True,Rustdoc,161.5,miss,2,2129,3433,16044,21608,claude-opus-5-5
+code,service_13,fault,admit two pending jobs,True,kaalang,9.1,fixed,6,6214,13804,657,20681,claude-opus-5-5
+code,service_14,fault,lane 0 every fourth tick,True,Rust,129.6,miss,2,709,4633,12428,17772,claude-opus-5-5
+code,service_14,fault,lane 0 every fourth tick,True,Rustdoc,53.4,miss,2,2130,3433,5357,10922,claude-opus-5-5
+code,service_14,fault,lane 0 every fourth tick,True,kaalang,9.6,fixed,6,6218,13806,751,20781,claude-opus-5-5
+code,service_15,fault,lane 1 every third tick,True,Rust,39.4,miss,2,707,4633,3776,9118,claude-opus-5-5
+code,service_15,fault,lane 1 every third tick,True,Rustdoc,54.9,miss,2,2128,3433,5039,10602,claude-opus-5-5
+code,service_15,fault,lane 1 every third tick,True,kaalang,9.8,fixed,6,6216,13805,709,20736,claude-opus-5-5
+code,service_16,fault,strict quota,True,Rust,51.0,miss,2,708,4632,4970,10312,claude-opus-5-5
+code,service_16,fault,strict quota,True,Rustdoc,87.4,miss,2,2128,3433,8634,14197,claude-opus-5-5
+code,service_16,fault,strict quota,True,kaalang,11.4,fixed,6,6216,13803,937,20962,claude-opus-5-5
+code,service_17,fault,lower quota,True,Rust,34.0,miss,2,708,4633,3328,8671,claude-opus-5-5
+code,service_17,fault,lower quota,True,Rustdoc,50.9,miss,2,2129,3433,4843,10407,claude-opus-5-5
+code,service_17,fault,lower quota,True,kaalang,9.4,fixed,6,9338,10768,745,20857,claude-opus-5-5
+code,service_18,fault,strict budget,True,Rust,85.3,miss,2,709,4632,8362,13705,claude-opus-5-5
+code,service_18,fault,strict budget,True,Rustdoc,34.6,miss,2,2129,3433,3186,8750,claude-opus-5-5
+code,service_18,fault,strict budget,True,kaalang,11.3,fixed,6,6224,13804,764,20798,claude-opus-5-5
+code,service_19,fault,higher budget,True,Rust,73.4,miss,2,708,4633,7005,12348,claude-opus-5-5
+code,service_19,fault,higher budget,True,Rustdoc,64.2,miss,2,2129,3433,6240,11804,claude-opus-5-5
+code,service_19,fault,higher budget,True,kaalang,8.3,fixed,6,6222,13805,549,20582,claude-opus-5-5
+code,service_20,equivalent,failure limit with <=,False,Rust,49.2,clear,2,707,4634,4784,10127,claude-opus-5-5
+code,service_20,equivalent,failure limit with <=,False,Rustdoc,65.2,clear,2,2131,3433,6488,12054,claude-opus-5-5
+code,service_20,equivalent,failure limit with <=,False,kaalang,39.3,clear,6,6218,13808,3937,23969,claude-opus-5-5
+code,service_21,equivalent,pause on a streak of at least two,False,Rust,22.4,clear,2,709,4634,2042,7387,claude-opus-5-5
+code,service_21,equivalent,pause on a streak of at least two,False,Rustdoc,42.5,clear,2,2131,3433,4139,9705,claude-opus-5-5
+code,service_21,equivalent,pause on a streak of at least two,False,kaalang,23.7,clear,6,6198,13807,2145,22156,claude-opus-5-5
+code,service_22,equivalent,backoff as a product,False,Rust,24.5,clear,2,709,4633,2293,7637,claude-opus-5-5
+code,service_22,equivalent,backoff as a product,False,Rustdoc,127.6,clear,2,2128,3433,12611,18174,claude-opus-5-5
+code,service_22,equivalent,backoff as a product,False,kaalang,49.8,clear,6,6218,13806,4981,25011,claude-opus-5-5
+code,service_23,equivalent,latency as age plus one,False,Rust,101.6,clear,2,708,4632,9620,14962,claude-opus-5-5
+code,service_23,equivalent,latency as age plus one,False,Rustdoc,62.2,clear,2,2128,3433,5825,11388,claude-opus-5-5
+code,service_23,equivalent,latency as age plus one,False,kaalang,19.7,clear,6,6226,13805,1420,21457,claude-opus-5-5
+code,service_24,equivalent,capacity with <=,False,Rust,47.9,clear,2,706,4634,4574,9916,claude-opus-5-5
+code,service_24,equivalent,capacity with <=,False,Rustdoc,50.4,false alarm,2,2130,3433,4894,10459,claude-opus-5-5
+code,service_24,equivalent,capacity with <=,False,kaalang,19.3,clear,6,6214,13806,1772,21798,claude-opus-5-5
+code,service_25,equivalent,quota with >,False,Rust,38.6,clear,2,708,4632,3523,8865,claude-opus-5-5
+code,service_25,equivalent,quota with >,False,Rustdoc,63.3,clear,2,2127,3433,6218,11780,claude-opus-5-5
+code,service_25,equivalent,quota with >,False,kaalang,19.9,clear,6,6226,13804,1817,21853,claude-opus-5-5
+code,service_26,equivalent,budget with <,False,Rust,57.2,clear,2,708,4632,5621,10963,claude-opus-5-5
+code,service_26,equivalent,budget with <,False,Rustdoc,40.5,clear,2,2127,3433,3849,9411,claude-opus-5-5
+code,service_26,equivalent,budget with <,False,kaalang,23.4,clear,6,6216,13803,2123,22148,claude-opus-5-5

@@ -1,0 +1,163 @@
+experiment,id,kind,edit,faulty,view,seconds,result,input_tokens,cached_input_tokens,cache_write_input_tokens,output_tokens,reasoning_output_tokens,tokens
+code,service_00,baseline,,False,Rust,5.7,clear,8850,7680,0,82,70,8932
+code,service_00,baseline,,False,Rustdoc,4.8,clear,8972,7680,0,51,39,9023
+code,service_00,baseline,,False,kaalang,6.1,clear,13880,7680,0,86,74,13966
+spec,service_00,baseline,,False,Rust,3.6,clear,9085,0,0,10,0,9095
+spec,service_00,baseline,,False,Rustdoc,3.9,clear,9201,7680,0,10,0,9211
+spec,service_00,baseline,,False,kaalang,4.7,clear,14105,7680,0,52,40,14157
+code,service_01,fault,pause for one tick,True,Rust,5.1,miss,8850,0,0,85,73,8935
+code,service_01,fault,pause for one tick,True,Rustdoc,6.3,miss,8972,7680,0,139,127,9111
+code,service_01,fault,pause for one tick,True,kaalang,5.4,fixed,13884,0,0,32,0,13916
+spec,service_01,fault,pause for one tick,True,Rust,4.4,fixed,9081,7680,0,32,0,9113
+spec,service_01,fault,pause for one tick,True,Rustdoc,4.0,fixed,9199,7680,0,32,0,9231
+spec,service_01,fault,pause for one tick,True,kaalang,4.2,fixed,14111,7680,0,32,0,14143
+code,service_02,fault,pause for three ticks,True,Rust,4.8,miss,8854,7680,0,61,49,8915
+code,service_02,fault,pause for three ticks,True,Rustdoc,5.0,miss,8974,7680,0,59,47,9033
+code,service_02,fault,pause for three ticks,True,kaalang,4.5,fixed,13880,0,0,32,0,13912
+spec,service_02,fault,pause for three ticks,True,Rust,4.5,fixed,9081,7680,0,32,0,9113
+spec,service_02,fault,pause for three ticks,True,Rustdoc,5.4,fixed,9197,7680,0,32,0,9229
+spec,service_02,fault,pause for three ticks,True,kaalang,4.2,fixed,14109,0,0,32,0,14141
+code,service_03,fault,drop after the second failure,True,Rust,6.8,miss,8856,7680,0,109,97,8965
+code,service_03,fault,drop after the second failure,True,Rustdoc,5.2,miss,8974,7680,0,70,58,9044
+code,service_03,fault,drop after the second failure,True,kaalang,4.5,fixed,13880,0,0,54,0,13934
+spec,service_03,fault,drop after the second failure,True,Rust,4.3,fixed,9079,7680,0,32,0,9111
+spec,service_03,fault,drop after the second failure,True,Rustdoc,4.1,fixed,9201,7680,0,32,0,9233
+spec,service_03,fault,drop after the second failure,True,kaalang,5.4,fixed,14107,7680,0,54,0,14161
+code,service_04,fault,pause after one failure,True,Rust,8.3,fixed,8850,7680,0,124,90,8974
+code,service_04,fault,pause after one failure,True,Rustdoc,5.0,fixed,8972,7680,0,58,24,9030
+code,service_04,fault,pause after one failure,True,kaalang,4.9,fixed,13882,0,0,62,0,13944
+spec,service_04,fault,pause after one failure,True,Rust,4.1,fixed,9077,0,0,32,0,9109
+spec,service_04,fault,pause after one failure,True,Rustdoc,5.1,fixed,9201,7680,0,32,0,9233
+spec,service_04,fault,pause after one failure,True,kaalang,4.9,fixed,14111,7680,0,62,0,14173
+code,service_05,fault,pause after three failures in a row,True,Rust,5.5,miss,8854,0,0,93,81,8947
+code,service_05,fault,pause after three failures in a row,True,Rustdoc,5.1,miss,8972,7680,0,68,56,9040
+code,service_05,fault,pause after three failures in a row,True,kaalang,4.9,fixed,13882,7680,0,62,0,13944
+spec,service_05,fault,pause after three failures in a row,True,Rust,6.0,fixed,9079,7680,0,32,0,9111
+spec,service_05,fault,pause after three failures in a row,True,Rustdoc,4.8,fixed,9199,7680,0,32,0,9231
+spec,service_05,fault,pause after three failures in a row,True,kaalang,5.9,fixed,14109,7680,0,28,0,14137
+code,service_06,fault,back off by the failures plus one,True,Rust,6.8,miss,8852,7680,0,119,107,8971
+code,service_06,fault,back off by the failures plus one,True,Rustdoc,5.9,miss,8974,7680,0,80,68,9054
+code,service_06,fault,back off by the failures plus one,True,kaalang,4.9,fixed,13880,7680,0,36,0,13916
+spec,service_06,fault,back off by the failures plus one,True,Rust,4.6,fixed,9075,0,0,36,0,9111
+spec,service_06,fault,back off by the failures plus one,True,Rustdoc,4.1,fixed,9199,0,0,36,0,9235
+spec,service_06,fault,back off by the failures plus one,True,kaalang,5.7,fixed,14107,0,0,36,0,14143
+code,service_07,fault,back off twice as long,True,Rust,7.5,fixed,8852,7680,0,144,88,8996
+code,service_07,fault,back off twice as long,True,Rustdoc,6.6,fixed,8974,7680,0,105,49,9079
+code,service_07,fault,back off twice as long,True,kaalang,4.9,fixed,13878,7680,0,54,0,13932
+spec,service_07,fault,back off twice as long,True,Rust,4.1,fixed,9077,0,0,38,0,9115
+spec,service_07,fault,back off twice as long,True,Rustdoc,5.1,fixed,9197,7680,0,38,0,9235
+spec,service_07,fault,back off twice as long,True,kaalang,4.2,fixed,14107,7680,0,38,0,14145
+code,service_08,fault,prefer fewer failures to an earlier expiry,True,Rust,6.4,miss,8852,7680,0,112,100,8964
+code,service_08,fault,prefer fewer failures to an earlier expiry,True,Rustdoc,5.0,miss,8974,7680,0,50,38,9024
+code,service_08,fault,prefer fewer failures to an earlier expiry,True,kaalang,5.5,fixed,13884,7680,0,66,0,13950
+spec,service_08,fault,prefer fewer failures to an earlier expiry,True,Rust,4.9,fixed,9079,7680,0,66,0,9145
+spec,service_08,fault,prefer fewer failures to an earlier expiry,True,Rustdoc,5.3,fixed,9199,7680,0,66,0,9265
+spec,service_08,fault,prefer fewer failures to an earlier expiry,True,kaalang,5.7,fixed,14113,7680,0,66,0,14179
+code,service_09,fault,prefer the lower lane to an earlier expiry,True,Rust,6.0,miss,8850,7680,0,70,58,8920
+code,service_09,fault,prefer the lower lane to an earlier expiry,True,Rustdoc,6.4,miss,8968,7680,0,124,112,9092
+code,service_09,fault,prefer the lower lane to an earlier expiry,True,kaalang,5.1,fixed,13880,0,0,66,0,13946
+spec,service_09,fault,prefer the lower lane to an earlier expiry,True,Rust,5.4,fixed,9077,7680,0,66,0,9143
+spec,service_09,fault,prefer the lower lane to an earlier expiry,True,Rustdoc,5.6,fixed,9201,7680,0,66,0,9267
+spec,service_09,fault,prefer the lower lane to an earlier expiry,True,kaalang,6.6,fixed,14107,0,0,66,0,14173
+code,service_10,fault,count latency without the attempt tick,True,Rust,5.4,miss,8851,7680,0,64,52,8915
+code,service_10,fault,count latency without the attempt tick,True,Rustdoc,5.1,miss,8967,7680,0,53,41,9020
+code,service_10,fault,count latency without the attempt tick,True,kaalang,4.6,fixed,13879,7680,0,39,0,13918
+spec,service_10,fault,count latency without the attempt tick,True,Rust,4.8,fixed,9078,7680,0,39,0,9117
+spec,service_10,fault,count latency without the attempt tick,True,Rustdoc,5.4,fixed,9200,7680,0,39,0,9239
+spec,service_10,fault,count latency without the attempt tick,True,kaalang,4.8,fixed,14102,7680,0,39,0,14141
+code,service_11,fault,count latency with an extra tick,True,Rust,6.1,fixed,8852,7680,0,112,68,8964
+code,service_11,fault,count latency with an extra tick,True,Rustdoc,10.2,fixed,8976,7680,0,273,229,9249
+code,service_11,fault,count latency with an extra tick,True,kaalang,5.6,fixed,13880,0,0,42,0,13922
+spec,service_11,fault,count latency with an extra tick,True,Rust,4.3,fixed,9077,7680,0,42,0,9119
+spec,service_11,fault,count latency with an extra tick,True,Rustdoc,4.3,fixed,9197,7680,0,42,0,9239
+spec,service_11,fault,count latency with an extra tick,True,kaalang,4.3,fixed,14107,7680,0,42,0,14149
+code,service_12,fault,admit three pending jobs,True,Rust,6.1,miss,8858,7680,0,117,105,8975
+code,service_12,fault,admit three pending jobs,True,Rustdoc,4.7,miss,8974,7680,0,47,35,9021
+code,service_12,fault,admit three pending jobs,True,kaalang,4.9,fixed,13880,7680,0,62,0,13942
+spec,service_12,fault,admit three pending jobs,True,Rust,4.8,fixed,9077,7680,0,30,0,9107
+spec,service_12,fault,admit three pending jobs,True,Rustdoc,4.4,fixed,9203,7680,0,30,0,9233
+spec,service_12,fault,admit three pending jobs,True,kaalang,5.2,fixed,14105,0,0,30,0,14135
+code,service_13,fault,admit two pending jobs,True,Rust,5.3,miss,8850,7680,0,93,81,8943
+code,service_13,fault,admit two pending jobs,True,Rustdoc,4.9,miss,8972,7680,0,56,44,9028
+code,service_13,fault,admit two pending jobs,True,kaalang,6.4,fixed,13880,7680,0,62,0,13942
+spec,service_13,fault,admit two pending jobs,True,Rust,4.6,fixed,9079,7680,0,46,0,9125
+spec,service_13,fault,admit two pending jobs,True,Rustdoc,4.8,fixed,9199,7680,0,46,0,9245
+spec,service_13,fault,admit two pending jobs,True,kaalang,5.4,fixed,14107,7680,0,62,0,14169
+code,service_14,fault,lane 0 every fourth tick,True,Rust,4.4,miss,8854,7680,0,44,32,8898
+code,service_14,fault,lane 0 every fourth tick,True,Rustdoc,5.4,miss,8972,7680,0,60,48,9032
+code,service_14,fault,lane 0 every fourth tick,True,kaalang,5.5,fixed,13880,7680,0,62,0,13942
+spec,service_14,fault,lane 0 every fourth tick,True,Rust,7.3,fixed,9081,7680,0,72,0,9153
+spec,service_14,fault,lane 0 every fourth tick,True,Rustdoc,7.0,fixed,9201,0,0,72,0,9273
+spec,service_14,fault,lane 0 every fourth tick,True,kaalang,4.6,fixed,14111,7680,0,52,0,14163
+code,service_15,fault,lane 1 every third tick,True,Rust,5.3,miss,8852,0,0,87,75,8939
+code,service_15,fault,lane 1 every third tick,True,Rustdoc,6.2,miss,8974,7680,0,102,90,9076
+code,service_15,fault,lane 1 every third tick,True,kaalang,4.7,fixed,13880,7680,0,58,0,13938
+spec,service_15,fault,lane 1 every third tick,True,Rust,4.3,fixed,9081,7680,0,52,0,9133
+spec,service_15,fault,lane 1 every third tick,True,Rustdoc,4.5,fixed,9201,7680,0,52,0,9253
+spec,service_15,fault,lane 1 every third tick,True,kaalang,4.5,fixed,14105,0,0,52,0,14157
+code,service_16,fault,strict quota,True,Rust,5.4,miss,8852,7680,0,88,76,8940
+code,service_16,fault,strict quota,True,Rustdoc,7.0,miss,8978,7680,0,91,79,9069
+code,service_16,fault,strict quota,True,kaalang,5.1,fixed,13878,7680,0,52,0,13930
+spec,service_16,fault,strict quota,True,Rust,5.0,fixed,9079,7680,0,48,0,9127
+spec,service_16,fault,strict quota,True,Rustdoc,4.6,fixed,9199,7680,0,48,0,9247
+spec,service_16,fault,strict quota,True,kaalang,5.1,fixed,14107,0,0,52,0,14159
+code,service_17,fault,lower quota,True,Rust,6.9,miss,8852,7680,0,65,53,8917
+code,service_17,fault,lower quota,True,Rustdoc,4.5,miss,8972,7680,0,61,49,9033
+code,service_17,fault,lower quota,True,kaalang,4.9,fixed,13878,7680,0,52,0,13930
+spec,service_17,fault,lower quota,True,Rust,5.5,fixed,9079,7680,0,48,0,9127
+spec,service_17,fault,lower quota,True,Rustdoc,4.5,fixed,9199,7680,0,48,0,9247
+spec,service_17,fault,lower quota,True,kaalang,4.8,fixed,14107,7680,0,52,0,14159
+code,service_18,fault,strict budget,True,Rust,5.5,miss,8852,7680,0,83,71,8935
+code,service_18,fault,strict budget,True,Rustdoc,6.2,miss,8974,7680,0,71,59,9045
+code,service_18,fault,strict budget,True,kaalang,5.1,fixed,13878,7680,0,58,0,13936
+spec,service_18,fault,strict budget,True,Rust,4.4,fixed,9077,7680,0,48,0,9125
+spec,service_18,fault,strict budget,True,Rustdoc,4.4,fixed,9203,7680,0,48,0,9251
+spec,service_18,fault,strict budget,True,kaalang,4.5,fixed,14107,7680,0,58,0,14165
+code,service_19,fault,higher budget,True,Rust,5.0,miss,8852,7680,0,65,53,8917
+code,service_19,fault,higher budget,True,Rustdoc,6.3,miss,8970,0,0,142,130,9112
+code,service_19,fault,higher budget,True,kaalang,4.8,fixed,13876,0,0,58,0,13934
+spec,service_19,fault,higher budget,True,Rust,5.3,fixed,9079,7680,0,28,0,9107
+spec,service_19,fault,higher budget,True,Rustdoc,4.4,fixed,9201,7680,0,48,0,9249
+spec,service_19,fault,higher budget,True,kaalang,4.9,fixed,14109,7680,0,58,0,14167
+code,service_20,equivalent,failure limit with <=,False,Rust,6.3,clear,8850,0,0,135,123,8985
+code,service_20,equivalent,failure limit with <=,False,Rustdoc,5.6,clear,8974,7680,0,52,40,9026
+code,service_20,equivalent,failure limit with <=,False,kaalang,5.5,clear,13884,7680,0,80,68,13964
+spec,service_20,equivalent,failure limit with <=,False,Rust,6.4,clear,9081,7680,0,10,0,9091
+spec,service_20,equivalent,failure limit with <=,False,Rustdoc,5.0,clear,9201,7680,0,10,0,9211
+spec,service_20,equivalent,failure limit with <=,False,kaalang,4.3,clear,14107,7680,0,31,19,14138
+code,service_21,equivalent,pause on a streak of at least two,False,Rust,9.6,clear,8856,7680,0,109,97,8965
+code,service_21,equivalent,pause on a streak of at least two,False,Rustdoc,6.2,clear,8974,7680,0,118,106,9092
+code,service_21,equivalent,pause on a streak of at least two,False,kaalang,6.5,clear,13878,2304,0,152,140,14030
+spec,service_21,equivalent,pause on a streak of at least two,False,Rust,3.6,clear,9081,7680,0,10,0,9091
+spec,service_21,equivalent,pause on a streak of at least two,False,Rustdoc,6.2,clear,9199,0,0,10,0,9209
+spec,service_21,equivalent,pause on a streak of at least two,False,kaalang,4.9,clear,14107,7680,0,55,43,14162
+code,service_22,equivalent,backoff as a product,False,Rust,7.3,clear,8852,0,0,141,129,8993
+code,service_22,equivalent,backoff as a product,False,Rustdoc,4.3,clear,8976,7680,0,36,24,9012
+code,service_22,equivalent,backoff as a product,False,kaalang,5.0,clear,13882,0,0,57,45,13939
+spec,service_22,equivalent,backoff as a product,False,Rust,3.7,clear,9081,7680,0,10,0,9091
+spec,service_22,equivalent,backoff as a product,False,Rustdoc,4.0,clear,9197,7680,0,10,0,9207
+spec,service_22,equivalent,backoff as a product,False,kaalang,6.0,clear,14109,7680,0,72,60,14181
+code,service_23,equivalent,latency as age plus one,False,Rust,8.8,clear,8854,7680,0,246,234,9100
+code,service_23,equivalent,latency as age plus one,False,Rustdoc,5.1,clear,8974,0,0,49,37,9023
+code,service_23,equivalent,latency as age plus one,False,kaalang,7.2,clear,13882,0,0,143,131,14025
+spec,service_23,equivalent,latency as age plus one,False,Rust,4.0,clear,9083,7680,0,10,0,9093
+spec,service_23,equivalent,latency as age plus one,False,Rustdoc,4.4,clear,9199,7680,0,10,0,9209
+spec,service_23,equivalent,latency as age plus one,False,kaalang,6.3,clear,14107,7680,0,117,105,14224
+code,service_24,equivalent,capacity with <=,False,Rust,5.6,clear,8850,7680,0,91,79,8941
+code,service_24,equivalent,capacity with <=,False,Rustdoc,5.7,clear,8970,7680,0,117,105,9087
+code,service_24,equivalent,capacity with <=,False,kaalang,5.8,clear,13880,7680,0,62,50,13942
+spec,service_24,equivalent,capacity with <=,False,Rust,3.7,clear,9079,0,0,10,0,9089
+spec,service_24,equivalent,capacity with <=,False,Rustdoc,3.5,clear,9197,7680,0,10,0,9207
+spec,service_24,equivalent,capacity with <=,False,kaalang,6.1,clear,14111,7680,0,72,60,14183
+code,service_25,equivalent,quota with >,False,Rust,5.1,clear,8854,0,0,74,62,8928
+code,service_25,equivalent,quota with >,False,Rustdoc,4.0,clear,8972,7680,0,36,24,9008
+code,service_25,equivalent,quota with >,False,kaalang,5.2,clear,13882,0,0,70,58,13952
+spec,service_25,equivalent,quota with >,False,Rust,3.9,clear,9077,7680,0,10,0,9087
+spec,service_25,equivalent,quota with >,False,Rustdoc,7.2,clear,9197,7680,0,10,0,9207
+spec,service_25,equivalent,quota with >,False,kaalang,5.3,clear,14109,7680,0,56,44,14165
+code,service_26,equivalent,budget with <,False,Rust,5.6,clear,8854,7680,0,73,61,8927
+code,service_26,equivalent,budget with <,False,Rustdoc,5.2,clear,8970,7680,0,69,57,9039
+code,service_26,equivalent,budget with <,False,kaalang,7.2,clear,13880,0,0,138,126,14018
+spec,service_26,equivalent,budget with <,False,Rust,4.4,clear,9081,7680,0,10,0,9091
+spec,service_26,equivalent,budget with <,False,Rustdoc,4.7,clear,9197,7680,0,10,0,9207
+spec,service_26,equivalent,budget with <,False,kaalang,4.3,clear,14107,0,0,49,37,14156

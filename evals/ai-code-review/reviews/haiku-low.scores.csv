@@ -1,0 +1,55 @@
+experiment,id,kind,edit,faulty,view,seconds,result,input_tokens,cache_creation_input_tokens,cache_read_input_tokens,output_tokens,tokens,model
+code,service_00,baseline,,False,Rust,13.8,clear,2,1934,4160,2618,8714,claude-haiku-5-5
+code,service_00,baseline,,False,kaalang,27.9,clear,4,9364,12168,6013,27549,claude-haiku-5-5
+code,service_01,fault,pause for one tick,True,Rust,9.6,miss,2,1934,4160,1619,7715,claude-haiku-5-5
+code,service_01,fault,pause for one tick,True,kaalang,13.9,fixed,4,9398,12170,2609,24181,claude-haiku-5-5
+code,service_02,fault,pause for three ticks,True,Rust,20.2,miss,2,1934,4160,3914,10010,claude-haiku-5-5
+code,service_02,fault,pause for three ticks,True,kaalang,12.9,fixed,4,9398,12168,2305,23875,claude-haiku-5-5
+code,service_03,fault,drop after the second failure,True,Rust,13.6,miss,2,1934,4160,2510,8606,claude-haiku-5-5
+code,service_03,fault,drop after the second failure,True,kaalang,13.3,fixed,4,9393,12169,2519,24085,claude-haiku-5-5
+code,service_04,fault,pause after one failure,True,Rust,11.4,fixed,2,1932,4160,2115,8209,claude-haiku-5-5
+code,service_04,fault,pause after one failure,True,kaalang,16.3,fixed,4,9366,12169,2947,24486,claude-haiku-5-5
+code,service_05,fault,pause after three failures in a row,True,Rust,12.8,miss,2,1933,4160,2456,8551,claude-haiku-5-5
+code,service_05,fault,pause after three failures in a row,True,kaalang,25.0,fixed,4,9395,12169,5124,26692,claude-haiku-5-5
+code,service_06,fault,back off by the failures plus one,True,Rust,10.7,miss,2,1931,4160,1998,8091,claude-haiku-5-5
+code,service_06,fault,back off by the failures plus one,True,kaalang,11.7,fixed,4,9390,12168,1796,23358,claude-haiku-5-5
+code,service_07,fault,back off twice as long,True,Rust,11.2,miss,2,1933,4160,2176,8271,claude-haiku-5-5
+code,service_07,fault,back off twice as long,True,kaalang,17.5,fixed,4,9402,12169,3404,24979,claude-haiku-5-5
+code,service_08,fault,prefer fewer failures to an earlier expiry,True,Rust,16.5,miss,2,1933,4160,3163,9258,claude-haiku-5-5
+code,service_08,fault,prefer fewer failures to an earlier expiry,True,kaalang,6.7,fixed,4,9366,12169,959,22498,claude-haiku-5-5
+code,service_09,fault,prefer the lower lane to an earlier expiry,True,Rust,11.2,miss,2,3770,2322,2074,8168,claude-haiku-5-5
+code,service_09,fault,prefer the lower lane to an earlier expiry,True,kaalang,12.2,fixed,4,11242,10370,2187,23803,claude-haiku-5-5
+code,service_10,fault,count latency without the attempt tick,True,Rust,15.5,miss,2,1930,4160,2938,9030,claude-haiku-5-5
+code,service_10,fault,count latency without the attempt tick,True,kaalang,10.9,fixed,4,9362,12165,1917,23448,claude-haiku-5-5
+code,service_11,fault,count latency with an extra tick,True,Rust,7.6,fixed,2,1931,4160,1240,7333,claude-haiku-5-5
+code,service_11,fault,count latency with an extra tick,True,kaalang,13.5,fixed,4,9387,12168,2236,23795,claude-haiku-5-5
+code,service_12,fault,admit three pending jobs,True,Rust,17.1,miss,2,1933,4160,3525,9620,claude-haiku-5-5
+code,service_12,fault,admit three pending jobs,True,kaalang,13.4,fixed,4,9403,12169,2405,23981,claude-haiku-5-5
+code,service_13,fault,admit two pending jobs,True,Rust,9.1,miss,2,1932,4160,1541,7635,claude-haiku-5-5
+code,service_13,fault,admit two pending jobs,True,kaalang,12.4,fixed,4,9366,12169,2003,23542,claude-haiku-5-5
+code,service_14,fault,lane 0 every fourth tick,True,Rust,14.2,miss,2,1932,4160,2845,8939,claude-haiku-5-5
+code,service_14,fault,lane 0 every fourth tick,True,kaalang,11.8,fixed,4,9392,12169,1918,23483,claude-haiku-5-5
+code,service_15,fault,lane 1 every third tick,True,Rust,19.2,miss,2,1933,4160,3716,9811,claude-haiku-5-5
+code,service_15,fault,lane 1 every third tick,True,kaalang,17.5,fixed,4,9364,12168,3383,24919,claude-haiku-5-5
+code,service_16,fault,strict quota,True,Rust,12.1,wrong fix,2,1931,4160,2321,8414,claude-haiku-5-5
+code,service_16,fault,strict quota,True,kaalang,13.8,fixed,4,9367,12169,2322,23862,claude-haiku-5-5
+code,service_17,fault,lower quota,True,Rust,13.3,miss,2,1931,4160,2416,8509,claude-haiku-5-5
+code,service_17,fault,lower quota,True,kaalang,13.8,fixed,4,9399,12167,2595,24165,claude-haiku-5-5
+code,service_18,fault,strict budget,True,Rust,17.2,miss,2,1932,4160,3166,9260,claude-haiku-5-5
+code,service_18,fault,strict budget,True,kaalang,16.5,fixed,4,9404,12169,3119,24696,claude-haiku-5-5
+code,service_19,fault,higher budget,True,Rust,14.3,miss,2,1934,4160,2572,8668,claude-haiku-5-5
+code,service_19,fault,higher budget,True,kaalang,9.5,fixed,4,9403,12168,1665,23240,claude-haiku-5-5
+code,service_20,equivalent,failure limit with <=,False,Rust,7.9,clear,2,1934,4160,1293,7389,claude-haiku-5-5
+code,service_20,equivalent,failure limit with <=,False,kaalang,33.4,clear,4,9367,12170,7139,28680,claude-haiku-5-5
+code,service_21,equivalent,pause on a streak of at least two,False,Rust,10.3,clear,2,1933,4160,1817,7912,claude-haiku-5-5
+code,service_21,equivalent,pause on a streak of at least two,False,kaalang,32.6,clear,4,9400,12169,6715,28288,claude-haiku-5-5
+code,service_22,equivalent,backoff as a product,False,Rust,9.1,clear,2,1933,4160,1569,7664,claude-haiku-5-5
+code,service_22,equivalent,backoff as a product,False,kaalang,31.9,clear,4,9401,12168,7109,28682,claude-haiku-5-5
+code,service_23,equivalent,latency as age plus one,False,Rust,11.6,clear,2,1931,4160,2070,8163,claude-haiku-5-5
+code,service_23,equivalent,latency as age plus one,False,kaalang,18.2,clear,4,9367,12169,3672,25212,claude-haiku-5-5
+code,service_24,equivalent,capacity with <=,False,Rust,13.9,clear,2,1934,4160,2747,8843,claude-haiku-5-5
+code,service_24,equivalent,capacity with <=,False,kaalang,26.4,clear,4,9403,12170,5350,26927,claude-haiku-5-5
+code,service_25,equivalent,quota with >,False,Rust,16.9,clear,2,1932,4160,3435,9529,claude-haiku-5-5
+code,service_25,equivalent,quota with >,False,kaalang,26.8,clear,4,9407,12169,5636,27216,claude-haiku-5-5
+code,service_26,equivalent,budget with <,False,Rust,13.1,clear,2,1933,4160,2404,8499,claude-haiku-5-5
+code,service_26,equivalent,budget with <,False,kaalang,31.4,clear,4,9365,12168,6661,28198,claude-haiku-5-5
