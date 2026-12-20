@@ -1,15 +1,16 @@
 # Spec drift
 
-When a request named the file to change, as "In `service.rs`, lower the queue
-capacity from 4 to 3.", Claude Haiku, Sonnet and Opus 5.5 and Codex with
-gpt-6-luna and gpt-6.2-sol left the Rust documents that state its rules as they
-were, in all but two of the runs that changed the code. They updated the kaalang
-descriptions with the code: Claude in every run, Codex in 27 of 29 and 32 of 33
-with gpt-6-luna at low and high effort, and 30 of 33 and 33 of 33 with
-gpt-6.2-sol. Codex fell behind only on that request: it searched for the digit,
-changed `< 4` to `< 3`, and left "Are fewer than four jobs pending?" over it,
-the number spelled out. gpt-6-luna at high effort missed it once the same way
-([runs](runs/)).
+A request that names the file stands in for a large project, where documents
+kept apart from the code are hard to find. With such a request, as "In
+`service.rs`, lower the queue capacity from 4 to 3.", Claude Haiku, Sonnet and
+Opus 5.5 and Codex with gpt-6-luna and gpt-6.2-sol left the Rust documents that
+state the file's rules as they were, in all but two of the runs that changed the
+code. They updated the kaalang descriptions with the code: Claude in every run,
+Codex in 27 of 29 and 32 of 33 with gpt-6-luna at low and high effort, and 30 of
+33 and 33 of 33 with gpt-6.2-sol. Codex fell behind only on that request: it
+searched for the digit, changed `< 4` to `< 3`, and left "Are fewer than four
+jobs pending?" over it, the number spelled out. gpt-6-luna at high effort missed
+it once the same way ([runs](runs/)).
 
 | Model             | Effort | Rust + spec | kaalang |
 | ----------------- | -----: | ----------: | ------: |
@@ -27,10 +28,11 @@ those whose statement of the rule followed: the old statement replaced, or the
 new rule written down. 33/33 means the statement kept up with the code every
 time, 0/33 never.
 
-The first control is the same request in product words, as "Let at most three
-jobs wait at once.", run with Haiku and Sonnet: the agent searched the whole
-repository, found the documents and kept them up in all but at most two of a
-view's runs that changed the code as asked.
+In a repository this small, the documents are found as soon as the agent looks
+for them. The first control is the same request in product words, as "Let at
+most three jobs wait at once.", run with Haiku and Sonnet: the agent searched
+the whole repository, found the documents and kept them up in all but at most
+two of a view's runs that changed the code as asked.
 
 The second control keeps the same documents beside the kaalang version: the
 descriptions followed the code about as often as without them, and the documents
