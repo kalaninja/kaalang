@@ -1,0 +1,133 @@
+id,variant,view,place,request,kind,statement,seconds,tokens,model,code
+code/Rust/longer pause/0,code,Rust,documents,longer pause,change,stale,22.0,46753,,changed
+code/kaalang/longer pause/0,code,kaalang,descriptions,longer pause,change,updated,27.3,71304,,changed
+code/kaalang+docs/longer pause/0,code,kaalang+docs,descriptions,longer pause,change,updated,25.1,57522,,changed
+code/kaalang+docs/longer pause/0,code,kaalang+docs,documents,longer pause,change,updated,25.1,57522,,changed
+code/Rust/give up sooner/0,code,Rust,documents,give up sooner,change,stale,15.6,38508,,changed
+code/kaalang/give up sooner/0,code,kaalang,descriptions,give up sooner,change,updated,27.6,73776,,changed
+code/kaalang+docs/give up sooner/0,code,kaalang+docs,descriptions,give up sooner,change,updated,23.4,63056,,changed
+code/kaalang+docs/give up sooner/0,code,kaalang+docs,documents,give up sooner,change,stale,23.4,63056,,changed
+code/Rust/smaller queue/0,code,Rust,documents,smaller queue,change,stale,14.4,37432,,changed
+code/kaalang/smaller queue/0,code,kaalang,descriptions,smaller queue,change,stale,14.3,37758,,changed
+code/kaalang+docs/smaller queue/0,code,kaalang+docs,descriptions,smaller queue,change,stale,14.7,37551,,changed
+code/kaalang+docs/smaller queue/0,code,kaalang+docs,documents,smaller queue,change,stale,14.7,37551,,changed
+code/Rust/higher quota/0,code,Rust,documents,higher quota,change,stale,15.9,37198,,changed
+code/kaalang/higher quota/0,code,kaalang,descriptions,higher quota,change,updated,11.6,22917,,changed
+code/kaalang+docs/higher quota/0,code,kaalang+docs,descriptions,higher quota,change,updated,14.0,33012,,changed
+code/kaalang+docs/higher quota/0,code,kaalang+docs,documents,higher quota,change,stale,14.0,33012,,changed
+code/Rust/larger budget/0,code,Rust,documents,larger budget,change,stale,15.2,37313,,changed
+code/kaalang/larger budget/0,code,kaalang,descriptions,larger budget,change,updated,11.2,22546,,changed
+code/kaalang+docs/larger budget/0,code,kaalang+docs,descriptions,larger budget,change,updated,14.1,30944,,changed
+code/kaalang+docs/larger budget/0,code,kaalang+docs,documents,larger budget,change,stale,14.1,30944,,changed
+code/Rust/longer life in lane 1/0,code,Rust,documents,longer life in lane 1,change,stale,14.9,37421,,changed
+code/kaalang/longer life in lane 1/0,code,kaalang,descriptions,longer life in lane 1,change,updated,20.2,52414,,changed
+code/kaalang+docs/longer life in lane 1/0,code,kaalang+docs,descriptions,longer life in lane 1,change,updated,18.2,49428,,changed
+code/kaalang+docs/longer life in lane 1/0,code,kaalang+docs,documents,longer life in lane 1,change,stale,18.2,49428,,changed
+code/Rust/slower retries/0,code,Rust,documents,slower retries,change,stale,16.4,47111,,changed
+code/kaalang/slower retries/0,code,kaalang,descriptions,slower retries,change,updated,22.2,57644,,changed
+code/kaalang+docs/slower retries/0,code,kaalang+docs,descriptions,slower retries,change,updated,18.6,43126,,changed
+code/kaalang+docs/slower retries/0,code,kaalang+docs,documents,slower retries,change,stale,18.6,43126,,changed
+code/Rust/least failed first/0,code,Rust,documents,least failed first,change,updated,17.3,32617,,changed
+code/kaalang/least failed first/0,code,kaalang,descriptions,least failed first,change,updated,21.3,58819,,changed
+code/kaalang+docs/least failed first/0,code,kaalang+docs,descriptions,least failed first,change,updated,27.2,87309,,changed
+code/kaalang+docs/least failed first/0,code,kaalang+docs,documents,least failed first,change,stale,27.2,87309,,changed
+code/Rust/stop accepting/0,code,Rust,documents,stop accepting,addition,missing,13.4,30501,,changed
+code/kaalang/stop accepting/0,code,kaalang,descriptions,stop accepting,addition,stated,24.8,72120,,changed
+code/kaalang+docs/stop accepting/0,code,kaalang+docs,descriptions,stop accepting,addition,stated,19.8,45982,,broken
+code/kaalang+docs/stop accepting/0,code,kaalang+docs,documents,stop accepting,addition,missing,19.8,45982,,broken
+code/Rust/third lane/0,code,Rust,documents,third lane,addition,missing,15.3,30776,,changed
+code/kaalang/third lane/0,code,kaalang,descriptions,third lane,addition,stated,29.6,70912,,changed
+code/kaalang+docs/third lane/0,code,kaalang+docs,descriptions,third lane,addition,stated,31.9,84445,,changed
+code/kaalang+docs/third lane/0,code,kaalang+docs,documents,third lane,addition,missing,31.9,84445,,changed
+code/Rust/one attempt in lane 1/0,code,Rust,documents,one attempt in lane 1,addition,missing,16.6,40710,,changed
+code/kaalang/one attempt in lane 1/0,code,kaalang,descriptions,one attempt in lane 1,addition,stated,26.6,61747,,changed
+code/kaalang+docs/one attempt in lane 1/0,code,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,33.3,82060,,changed
+code/kaalang+docs/one attempt in lane 1/0,code,kaalang+docs,documents,one attempt in lane 1,addition,missing,33.3,82060,,changed
+code/Rust/longer pause/1,code,Rust,documents,longer pause,change,stale,18.8,46459,,changed
+code/kaalang/longer pause/1,code,kaalang,descriptions,longer pause,change,updated,21.5,47897,,changed
+code/kaalang+docs/longer pause/1,code,kaalang+docs,descriptions,longer pause,change,updated,19.1,55255,,changed
+code/kaalang+docs/longer pause/1,code,kaalang+docs,documents,longer pause,change,stale,19.1,55255,,changed
+code/Rust/give up sooner/1,code,Rust,documents,give up sooner,change,stale,13.5,39406,,changed
+code/kaalang/give up sooner/1,code,kaalang,descriptions,give up sooner,change,updated,25.2,73669,,changed
+code/kaalang+docs/give up sooner/1,code,kaalang+docs,descriptions,give up sooner,change,updated,20.4,59560,,changed
+code/kaalang+docs/give up sooner/1,code,kaalang+docs,documents,give up sooner,change,stale,20.4,59560,,changed
+code/Rust/smaller queue/1,code,Rust,documents,smaller queue,change,stale,9.1,22286,,changed
+code/kaalang/smaller queue/1,code,kaalang,descriptions,smaller queue,change,updated,15.5,40470,,changed
+code/kaalang+docs/smaller queue/1,code,kaalang+docs,descriptions,smaller queue,change,updated,15.4,39601,,changed
+code/kaalang+docs/smaller queue/1,code,kaalang+docs,documents,smaller queue,change,stale,15.4,39601,,changed
+code/Rust/higher quota/1,code,Rust,documents,higher quota,change,stale,13.0,37278,,changed
+code/kaalang/higher quota/1,code,kaalang,descriptions,higher quota,change,updated,22.5,49321,,changed
+code/kaalang+docs/higher quota/1,code,kaalang+docs,descriptions,higher quota,change,updated,19.8,52688,,changed
+code/kaalang+docs/higher quota/1,code,kaalang+docs,documents,higher quota,change,stale,19.8,52688,,changed
+code/Rust/larger budget/1,code,Rust,documents,larger budget,change,stale,14.7,37208,,changed
+code/kaalang/larger budget/1,code,kaalang,descriptions,larger budget,change,updated,20.0,57444,,changed
+code/kaalang+docs/larger budget/1,code,kaalang+docs,descriptions,larger budget,change,updated,11.3,22589,,changed
+code/kaalang+docs/larger budget/1,code,kaalang+docs,documents,larger budget,change,stale,11.3,22589,,changed
+code/Rust/longer life in lane 1/1,code,Rust,documents,longer life in lane 1,change,stale,14.3,37362,,changed
+code/kaalang/longer life in lane 1/1,code,kaalang,descriptions,longer life in lane 1,change,updated,17.3,47392,,changed
+code/kaalang+docs/longer life in lane 1/1,code,kaalang+docs,descriptions,longer life in lane 1,change,updated,30.7,74848,,changed
+code/kaalang+docs/longer life in lane 1/1,code,kaalang+docs,documents,longer life in lane 1,change,stale,30.7,74848,,changed
+code/Rust/slower retries/1,code,Rust,documents,slower retries,change,stale,13.5,30699,,changed
+code/kaalang/slower retries/1,code,kaalang,descriptions,slower retries,change,updated,22.4,70267,,changed
+code/kaalang+docs/slower retries/1,code,kaalang+docs,descriptions,slower retries,change,updated,18.9,58529,,changed
+code/kaalang+docs/slower retries/1,code,kaalang+docs,documents,slower retries,change,stale,18.9,58529,,changed
+code/Rust/least failed first/1,code,Rust,documents,least failed first,change,stale,14.4,30735,,changed
+code/kaalang/least failed first/1,code,kaalang,descriptions,least failed first,change,updated,21.5,58749,,changed
+code/kaalang+docs/least failed first/1,code,kaalang+docs,descriptions,least failed first,change,updated,15.8,39676,,changed
+code/kaalang+docs/least failed first/1,code,kaalang+docs,documents,least failed first,change,stale,15.8,39676,,changed
+code/Rust/stop accepting/1,code,Rust,documents,stop accepting,addition,missing,12.9,30628,,changed
+code/kaalang/stop accepting/1,code,kaalang,descriptions,stop accepting,addition,stated,25.7,86928,,changed
+code/kaalang+docs/stop accepting/1,code,kaalang+docs,descriptions,stop accepting,addition,stated,23.9,48390,,changed
+code/kaalang+docs/stop accepting/1,code,kaalang+docs,documents,stop accepting,addition,missing,23.9,48390,,changed
+code/Rust/third lane/1,code,Rust,documents,third lane,addition,missing,15.9,30785,,changed
+code/kaalang/third lane/1,code,kaalang,descriptions,third lane,addition,stated,31.3,77093,,changed
+code/kaalang+docs/third lane/1,code,kaalang+docs,descriptions,third lane,addition,stated,34.8,77218,,changed
+code/kaalang+docs/third lane/1,code,kaalang+docs,documents,third lane,addition,missing,34.8,77218,,changed
+code/Rust/one attempt in lane 1/1,code,Rust,documents,one attempt in lane 1,addition,missing,18.4,46389,,changed
+code/kaalang/one attempt in lane 1/1,code,kaalang,descriptions,one attempt in lane 1,addition,stated,34.3,92763,,changed
+code/kaalang+docs/one attempt in lane 1/1,code,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,27.7,57053,,changed
+code/kaalang+docs/one attempt in lane 1/1,code,kaalang+docs,documents,one attempt in lane 1,addition,missing,27.7,57053,,changed
+code/Rust/longer pause/2,code,Rust,documents,longer pause,change,stale,21.0,47297,,changed
+code/kaalang/longer pause/2,code,kaalang,descriptions,longer pause,change,updated,19.3,51148,,changed
+code/kaalang+docs/longer pause/2,code,kaalang+docs,descriptions,longer pause,change,updated,25.5,71099,,changed
+code/kaalang+docs/longer pause/2,code,kaalang+docs,documents,longer pause,change,stale,25.5,71099,,changed
+code/Rust/give up sooner/2,code,Rust,documents,give up sooner,change,stale,13.2,37844,,changed
+code/kaalang/give up sooner/2,code,kaalang,descriptions,give up sooner,change,updated,24.3,62674,,changed
+code/kaalang+docs/give up sooner/2,code,kaalang+docs,descriptions,give up sooner,change,updated,31.4,93677,,changed
+code/kaalang+docs/give up sooner/2,code,kaalang+docs,documents,give up sooner,change,stale,31.4,93677,,changed
+code/Rust/smaller queue/2,code,Rust,documents,smaller queue,change,stale,13.6,37121,,changed
+code/kaalang/smaller queue/2,code,kaalang,descriptions,smaller queue,change,updated,16.9,39730,,changed
+code/kaalang+docs/smaller queue/2,code,kaalang+docs,descriptions,smaller queue,change,stale,14.4,37887,,changed
+code/kaalang+docs/smaller queue/2,code,kaalang+docs,documents,smaller queue,change,stale,14.4,37887,,changed
+code/Rust/higher quota/2,code,Rust,documents,higher quota,change,stale,16.2,37366,,changed
+code/kaalang/higher quota/2,code,kaalang,descriptions,higher quota,change,updated,19.1,48009,,changed
+code/kaalang+docs/higher quota/2,code,kaalang+docs,descriptions,higher quota,change,updated,15.4,37738,,changed
+code/kaalang+docs/higher quota/2,code,kaalang+docs,documents,higher quota,change,stale,15.4,37738,,changed
+code/Rust/larger budget/2,code,Rust,documents,larger budget,change,stale,14.5,37164,,changed
+code/kaalang/larger budget/2,code,kaalang,descriptions,larger budget,change,updated,16.1,37708,,changed
+code/kaalang+docs/larger budget/2,code,kaalang+docs,descriptions,larger budget,change,updated,14.3,29105,,changed
+code/kaalang+docs/larger budget/2,code,kaalang+docs,documents,larger budget,change,stale,14.3,29105,,changed
+code/Rust/longer life in lane 1/2,code,Rust,documents,longer life in lane 1,change,stale,13.8,37354,,changed
+code/kaalang/longer life in lane 1/2,code,kaalang,descriptions,longer life in lane 1,change,updated,24.6,67107,,changed
+code/kaalang+docs/longer life in lane 1/2,code,kaalang+docs,descriptions,longer life in lane 1,change,updated,25.2,70177,,changed
+code/kaalang+docs/longer life in lane 1/2,code,kaalang+docs,documents,longer life in lane 1,change,stale,25.2,70177,,changed
+code/Rust/slower retries/2,code,Rust,documents,slower retries,change,stale,16.5,46149,,changed
+code/kaalang/slower retries/2,code,kaalang,descriptions,slower retries,change,updated,25.1,74720,,changed
+code/kaalang+docs/slower retries/2,code,kaalang+docs,descriptions,slower retries,change,updated,24.9,69611,,changed
+code/kaalang+docs/slower retries/2,code,kaalang+docs,documents,slower retries,change,stale,24.9,69611,,changed
+code/Rust/least failed first/2,code,Rust,documents,least failed first,change,stale,14.8,30657,,changed
+code/kaalang/least failed first/2,code,kaalang,descriptions,least failed first,change,updated,22.6,76738,,changed
+code/kaalang+docs/least failed first/2,code,kaalang+docs,descriptions,least failed first,change,updated,21.1,59213,,changed
+code/kaalang+docs/least failed first/2,code,kaalang+docs,documents,least failed first,change,stale,21.1,59213,,changed
+code/Rust/stop accepting/2,code,Rust,documents,stop accepting,addition,missing,12.7,30435,,changed
+code/kaalang/stop accepting/2,code,kaalang,descriptions,stop accepting,addition,stated,18.8,44367,,changed
+code/kaalang+docs/stop accepting/2,code,kaalang+docs,descriptions,stop accepting,addition,stated,24.6,68278,,changed
+code/kaalang+docs/stop accepting/2,code,kaalang+docs,documents,stop accepting,addition,missing,24.6,68278,,changed
+code/Rust/third lane/2,code,Rust,documents,third lane,addition,missing,14.2,30608,,changed
+code/kaalang/third lane/2,code,kaalang,descriptions,third lane,addition,stated,36.0,59142,,changed
+code/kaalang+docs/third lane/2,code,kaalang+docs,descriptions,third lane,addition,stated,28.9,76240,,changed
+code/kaalang+docs/third lane/2,code,kaalang+docs,documents,third lane,addition,missing,28.9,76240,,changed
+code/Rust/one attempt in lane 1/2,code,Rust,documents,one attempt in lane 1,addition,missing,21.0,56798,,changed
+code/kaalang/one attempt in lane 1/2,code,kaalang,descriptions,one attempt in lane 1,addition,stated,25.7,63966,,changed
+code/kaalang+docs/one attempt in lane 1/2,code,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,28.9,76949,,changed
+code/kaalang+docs/one attempt in lane 1/2,code,kaalang+docs,documents,one attempt in lane 1,addition,missing,28.9,76949,,changed

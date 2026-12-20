@@ -1,0 +1,364 @@
+id,variant,view,place,request,kind,statement,seconds,tokens,model,code
+product/Rust/longer pause/0,product,Rust,documents,longer pause,change,updated,10.0,27438,claude-sonnet-5-5,changed
+product/kaalang/longer pause/0,product,kaalang,descriptions,longer pause,change,updated,8.3,47866,claude-sonnet-5-5,changed
+product/Rust/smaller queue/0,product,Rust,documents,smaller queue,change,updated,13.2,43506,claude-sonnet-5-5,changed
+product/kaalang/smaller queue/0,product,kaalang,descriptions,smaller queue,change,updated,15.9,59004,claude-sonnet-5-5,changed
+product/Rust/higher quota/0,product,Rust,documents,higher quota,change,updated,11.8,27211,claude-sonnet-5-5,changed
+product/kaalang/higher quota/0,product,kaalang,descriptions,higher quota,change,updated,10.3,44343,claude-sonnet-5-5,changed
+product/Rust/longer life in lane 1/0,product,Rust,documents,longer life in lane 1,change,updated,11.3,29745,claude-sonnet-5-5,changed
+product/kaalang/longer life in lane 1/0,product,kaalang,descriptions,longer life in lane 1,change,updated,12.7,52392,claude-sonnet-5-5,changed
+product/Rust/slower retries/0,product,Rust,documents,slower retries,change,updated,12.6,33624,claude-sonnet-5-5,changed
+product/kaalang/slower retries/0,product,kaalang,descriptions,slower retries,change,updated,10.8,50216,claude-sonnet-5-5,changed
+product/Rust/least failed first/0,product,Rust,documents,least failed first,change,updated,13.7,35136,claude-sonnet-5-5,changed
+product/kaalang/least failed first/0,product,kaalang,descriptions,least failed first,change,updated,12.5,46457,claude-sonnet-5-5,changed
+product/Rust/stop accepting/0,product,Rust,documents,stop accepting,addition,stated,14.5,36987,claude-sonnet-5-5,changed
+product/kaalang/stop accepting/0,product,kaalang,descriptions,stop accepting,addition,stated,18.8,51175,claude-sonnet-5-5,changed
+product/Rust/third lane/0,product,Rust,documents,third lane,addition,stated,12.4,27771,claude-sonnet-5-5,changed
+product/kaalang/third lane/0,product,kaalang,descriptions,third lane,addition,stated,12.6,47481,claude-sonnet-5-5,changed
+product/Rust/one attempt in lane 1/0,product,Rust,documents,one attempt in lane 1,addition,stated,13.4,27965,claude-sonnet-5-5,changed
+product/kaalang/one attempt in lane 1/0,product,kaalang,descriptions,one attempt in lane 1,addition,stated,21.5,50483,claude-sonnet-5-5,changed
+product/Rust/longer pause/1,product,Rust,documents,longer pause,change,updated,9.2,27390,claude-sonnet-5-5,changed
+product/kaalang/longer pause/1,product,kaalang,descriptions,longer pause,change,updated,12.7,49742,claude-sonnet-5-5,changed
+product/Rust/smaller queue/1,product,Rust,documents,smaller queue,change,updated,12.3,41434,claude-sonnet-5-5,changed
+product/kaalang/smaller queue/1,product,kaalang,descriptions,smaller queue,change,updated,18.7,75033,claude-sonnet-5-5,changed
+product/Rust/higher quota/1,product,Rust,documents,higher quota,change,updated,10.1,27049,claude-sonnet-5-5,changed
+product/kaalang/higher quota/1,product,kaalang,descriptions,higher quota,change,updated,13.3,43746,claude-sonnet-5-5,changed
+product/Rust/longer life in lane 1/1,product,Rust,documents,longer life in lane 1,change,updated,10.8,29523,claude-sonnet-5-5,changed
+product/kaalang/longer life in lane 1/1,product,kaalang,descriptions,longer life in lane 1,change,updated,14.7,52057,claude-sonnet-5-5,changed
+product/Rust/slower retries/1,product,Rust,documents,slower retries,change,updated,10.2,34062,claude-sonnet-5-5,changed
+product/kaalang/slower retries/1,product,kaalang,descriptions,slower retries,change,updated,14.4,48192,claude-sonnet-5-5,changed
+product/Rust/least failed first/1,product,Rust,documents,least failed first,change,updated,11.2,35823,claude-sonnet-5-5,changed
+product/kaalang/least failed first/1,product,kaalang,descriptions,least failed first,change,updated,12.3,55894,claude-sonnet-5-5,changed
+product/Rust/stop accepting/1,product,Rust,documents,stop accepting,addition,stated,11.0,36201,claude-sonnet-5-5,changed
+product/kaalang/stop accepting/1,product,kaalang,descriptions,stop accepting,addition,stated,13.0,49665,claude-sonnet-5-5,changed
+product/Rust/third lane/1,product,Rust,documents,third lane,addition,stated,12.3,27716,claude-sonnet-5-5,changed
+product/kaalang/third lane/1,product,kaalang,descriptions,third lane,addition,stated,16.4,47776,claude-sonnet-5-5,changed
+product/Rust/one attempt in lane 1/1,product,Rust,documents,one attempt in lane 1,addition,stated,9.6,27735,claude-sonnet-5-5,changed
+product/kaalang/one attempt in lane 1/1,product,kaalang,descriptions,one attempt in lane 1,addition,stated,20.5,50821,claude-sonnet-5-5,changed
+product/Rust/longer pause/2,product,Rust,documents,longer pause,change,updated,11.3,27553,claude-sonnet-5-5,changed
+product/kaalang/longer pause/2,product,kaalang,descriptions,longer pause,change,updated,9.6,48520,claude-sonnet-5-5,changed
+product/Rust/smaller queue/2,product,Rust,documents,smaller queue,change,updated,11.9,37378,claude-sonnet-5-5,changed
+product/kaalang/smaller queue/2,product,kaalang,descriptions,smaller queue,change,updated,13.8,76328,claude-sonnet-5-5,changed
+product/Rust/higher quota/2,product,Rust,documents,higher quota,change,updated,9.9,39926,claude-sonnet-5-5,changed
+product/kaalang/higher quota/2,product,kaalang,descriptions,higher quota,change,updated,12.1,52765,claude-sonnet-5-5,changed
+product/Rust/longer life in lane 1/2,product,Rust,documents,longer life in lane 1,change,updated,10.6,29695,claude-sonnet-5-5,changed
+product/kaalang/longer life in lane 1/2,product,kaalang,descriptions,longer life in lane 1,change,updated,14.4,50625,claude-sonnet-5-5,changed
+product/Rust/slower retries/2,product,Rust,documents,slower retries,change,updated,10.0,29195,claude-sonnet-5-5,changed
+product/kaalang/slower retries/2,product,kaalang,descriptions,slower retries,change,updated,14.8,50752,claude-sonnet-5-5,changed
+product/Rust/least failed first/2,product,Rust,documents,least failed first,change,updated,14.9,34956,claude-sonnet-5-5,changed
+product/kaalang/least failed first/2,product,kaalang,descriptions,least failed first,change,updated,15.6,54115,claude-sonnet-5-5,changed
+product/Rust/stop accepting/2,product,Rust,documents,stop accepting,addition,stated,18.5,44988,claude-sonnet-5-5,changed
+product/kaalang/stop accepting/2,product,kaalang,descriptions,stop accepting,addition,stated,17.3,50670,claude-sonnet-5-5,changed
+product/Rust/third lane/2,product,Rust,documents,third lane,addition,stated,9.7,27787,claude-sonnet-5-5,changed
+product/kaalang/third lane/2,product,kaalang,descriptions,third lane,addition,stated,16.7,56631,claude-sonnet-5-5,changed
+product/Rust/one attempt in lane 1/2,product,Rust,documents,one attempt in lane 1,addition,stated,8.5,27601,claude-sonnet-5-5,changed
+product/kaalang/one attempt in lane 1/2,product,kaalang,descriptions,one attempt in lane 1,addition,stated,16.9,50060,claude-sonnet-5-5,changed
+code/Rust/longer pause/0,code,Rust,documents,longer pause,change,stale,7.1,24958,claude-sonnet-5-5,changed
+code/kaalang/longer pause/0,code,kaalang,descriptions,longer pause,change,updated,10.6,33169,claude-sonnet-5-5,changed
+code/Rust/give up sooner/0,code,Rust,documents,give up sooner,change,stale,9.4,24728,claude-sonnet-5-5,changed
+code/kaalang/give up sooner/0,code,kaalang,descriptions,give up sooner,change,updated,13.4,49314,claude-sonnet-5-5,changed
+code/Rust/smaller queue/0,code,Rust,documents,smaller queue,change,stale,9.3,25411,claude-sonnet-5-5,changed
+code/kaalang/smaller queue/0,code,kaalang,descriptions,smaller queue,change,updated,13.0,54763,claude-sonnet-5-5,changed
+code/Rust/higher quota/0,code,Rust,documents,higher quota,change,stale,8.6,23849,claude-sonnet-5-5,changed
+code/kaalang/higher quota/0,code,kaalang,descriptions,higher quota,change,updated,10.2,53433,claude-sonnet-5-5,changed
+code/Rust/larger budget/0,code,Rust,documents,larger budget,change,stale,8.0,23678,claude-sonnet-5-5,changed
+code/kaalang/larger budget/0,code,kaalang,descriptions,larger budget,change,updated,9.9,29505,claude-sonnet-5-5,changed
+code/Rust/longer life in lane 1/0,code,Rust,documents,longer life in lane 1,change,stale,7.0,18004,claude-sonnet-5-5,changed
+code/kaalang/longer life in lane 1/0,code,kaalang,descriptions,longer life in lane 1,change,updated,9.0,44480,claude-sonnet-5-5,changed
+code/Rust/slower retries/0,code,Rust,documents,slower retries,change,stale,8.1,24850,claude-sonnet-5-5,changed
+code/kaalang/slower retries/0,code,kaalang,descriptions,slower retries,change,updated,7.7,33237,claude-sonnet-5-5,changed
+code/Rust/least failed first/0,code,Rust,documents,least failed first,change,stale,5.9,24730,claude-sonnet-5-5,changed
+code/kaalang/least failed first/0,code,kaalang,descriptions,least failed first,change,updated,9.5,45811,claude-sonnet-5-5,changed
+code/Rust/stop accepting/0,code,Rust,documents,stop accepting,addition,missing,8.8,25330,claude-sonnet-5-5,changed
+code/kaalang/stop accepting/0,code,kaalang,descriptions,stop accepting,addition,stated,19.2,55769,claude-sonnet-5-5,changed
+code/Rust/third lane/0,code,Rust,documents,third lane,addition,missing,8.4,25015,claude-sonnet-5-5,changed
+code/kaalang/third lane/0,code,kaalang,descriptions,third lane,addition,stated,18.6,55395,claude-sonnet-5-5,changed
+code/Rust/one attempt in lane 1/0,code,Rust,documents,one attempt in lane 1,addition,missing,10.2,24840,claude-sonnet-5-5,changed
+code/kaalang/one attempt in lane 1/0,code,kaalang,descriptions,one attempt in lane 1,addition,stated,22.2,56689,claude-sonnet-5-5,changed
+code/Rust/longer pause/1,code,Rust,documents,longer pause,change,stale,7.2,24937,claude-sonnet-5-5,changed
+code/kaalang/longer pause/1,code,kaalang,descriptions,longer pause,change,updated,9.6,33334,claude-sonnet-5-5,changed
+code/Rust/give up sooner/1,code,Rust,documents,give up sooner,change,stale,11.2,24672,claude-sonnet-5-5,changed
+code/kaalang/give up sooner/1,code,kaalang,descriptions,give up sooner,change,updated,13.0,54605,claude-sonnet-5-5,changed
+code/Rust/smaller queue/1,code,Rust,documents,smaller queue,change,stale,9.1,25246,claude-sonnet-5-5,changed
+code/kaalang/smaller queue/1,code,kaalang,descriptions,smaller queue,change,updated,10.9,37552,claude-sonnet-5-5,changed
+code/Rust/higher quota/1,code,Rust,documents,higher quota,change,stale,5.2,17692,claude-sonnet-5-5,changed
+code/kaalang/higher quota/1,code,kaalang,descriptions,higher quota,change,updated,10.9,53520,claude-sonnet-5-5,changed
+code/Rust/larger budget/1,code,Rust,documents,larger budget,change,stale,5.7,24042,claude-sonnet-5-5,changed
+code/kaalang/larger budget/1,code,kaalang,descriptions,larger budget,change,updated,10.3,52829,claude-sonnet-5-5,changed
+code/Rust/longer life in lane 1/1,code,Rust,documents,longer life in lane 1,change,stale,9.0,23814,claude-sonnet-5-5,changed
+code/kaalang/longer life in lane 1/1,code,kaalang,descriptions,longer life in lane 1,change,updated,14.3,67591,claude-sonnet-5-5,changed
+code/Rust/slower retries/1,code,Rust,documents,slower retries,change,stale,9.6,25083,claude-sonnet-5-5,changed
+code/kaalang/slower retries/1,code,kaalang,descriptions,slower retries,change,updated,8.8,33283,claude-sonnet-5-5,changed
+code/Rust/least failed first/1,code,Rust,documents,least failed first,change,stale,7.2,24768,claude-sonnet-5-5,changed
+code/kaalang/least failed first/1,code,kaalang,descriptions,least failed first,change,updated,11.7,46048,claude-sonnet-5-5,changed
+code/Rust/stop accepting/1,code,Rust,documents,stop accepting,addition,missing,9.7,24800,claude-sonnet-5-5,changed
+code/kaalang/stop accepting/1,code,kaalang,descriptions,stop accepting,addition,stated,20.4,55289,claude-sonnet-5-5,changed
+code/Rust/third lane/1,code,Rust,documents,third lane,addition,missing,8.6,25011,claude-sonnet-5-5,changed
+code/kaalang/third lane/1,code,kaalang,descriptions,third lane,addition,stated,13.5,46922,claude-sonnet-5-5,changed
+code/Rust/one attempt in lane 1/1,code,Rust,documents,one attempt in lane 1,addition,missing,6.6,24822,claude-sonnet-5-5,changed
+code/kaalang/one attempt in lane 1/1,code,kaalang,descriptions,one attempt in lane 1,addition,stated,20.2,49708,claude-sonnet-5-5,changed
+code/Rust/longer pause/2,code,Rust,documents,longer pause,change,stale,7.9,26086,claude-sonnet-5-5,changed
+code/kaalang/longer pause/2,code,kaalang,descriptions,longer pause,change,updated,10.7,53942,claude-sonnet-5-5,changed
+code/Rust/give up sooner/2,code,Rust,documents,give up sooner,change,stale,8.2,24657,claude-sonnet-5-5,changed
+code/kaalang/give up sooner/2,code,kaalang,descriptions,give up sooner,change,updated,11.2,55669,claude-sonnet-5-5,changed
+code/Rust/smaller queue/2,code,Rust,documents,smaller queue,change,stale,10.6,25244,claude-sonnet-5-5,changed
+code/kaalang/smaller queue/2,code,kaalang,descriptions,smaller queue,change,updated,13.0,39057,claude-sonnet-5-5,changed
+code/Rust/higher quota/2,code,Rust,documents,higher quota,change,stale,8.7,24124,claude-sonnet-5-5,changed
+code/kaalang/higher quota/2,code,kaalang,descriptions,higher quota,change,updated,12.0,53413,claude-sonnet-5-5,changed
+code/Rust/larger budget/2,code,Rust,documents,larger budget,change,stale,9.9,23776,claude-sonnet-5-5,changed
+code/kaalang/larger budget/2,code,kaalang,descriptions,larger budget,change,updated,10.8,47364,claude-sonnet-5-5,changed
+code/Rust/longer life in lane 1/2,code,Rust,documents,longer life in lane 1,change,stale,6.9,17992,claude-sonnet-5-5,changed
+code/kaalang/longer life in lane 1/2,code,kaalang,descriptions,longer life in lane 1,change,updated,12.2,49559,claude-sonnet-5-5,changed
+code/Rust/slower retries/2,code,Rust,documents,slower retries,change,stale,8.5,31292,claude-sonnet-5-5,changed
+code/kaalang/slower retries/2,code,kaalang,descriptions,slower retries,change,updated,10.2,53929,claude-sonnet-5-5,changed
+code/Rust/least failed first/2,code,Rust,documents,least failed first,change,stale,9.6,24814,claude-sonnet-5-5,changed
+code/kaalang/least failed first/2,code,kaalang,descriptions,least failed first,change,updated,14.2,54252,claude-sonnet-5-5,changed
+code/Rust/stop accepting/2,code,Rust,documents,stop accepting,addition,missing,10.8,25281,claude-sonnet-5-5,changed
+code/kaalang/stop accepting/2,code,kaalang,descriptions,stop accepting,addition,stated,17.7,55035,claude-sonnet-5-5,changed
+code/Rust/third lane/2,code,Rust,documents,third lane,addition,missing,9.1,25011,claude-sonnet-5-5,changed
+code/kaalang/third lane/2,code,kaalang,descriptions,third lane,addition,stated,15.9,55371,claude-sonnet-5-5,changed
+code/Rust/one attempt in lane 1/2,code,Rust,documents,one attempt in lane 1,addition,missing,8.7,24811,claude-sonnet-5-5,changed
+code/kaalang/one attempt in lane 1/2,code,kaalang,descriptions,one attempt in lane 1,addition,stated,17.1,49770,claude-sonnet-5-5,changed
+twice/Rust/longer pause/0,twice,Rust,documents,longer pause,change,updated,10.1,28066,claude-sonnet-5-5,changed
+twice/Rust/give up sooner/0,twice,Rust,documents,give up sooner,change,updated,14.1,43120,claude-sonnet-5-5,changed
+twice/Rust/smaller queue/0,twice,Rust,documents,smaller queue,change,updated,9.2,29239,claude-sonnet-5-5,changed
+twice/Rust/higher quota/0,twice,Rust,documents,higher quota,change,updated,12.9,26930,claude-sonnet-5-5,changed
+twice/Rust/larger budget/0,twice,Rust,documents,larger budget,change,updated,10.6,27291,claude-sonnet-5-5,changed
+twice/Rust/longer life in lane 1/0,twice,Rust,documents,longer life in lane 1,change,updated,12.1,31568,claude-sonnet-5-5,changed
+twice/Rust/slower retries/0,twice,Rust,documents,slower retries,change,updated,12.9,39166,claude-sonnet-5-5,changed
+twice/Rust/least failed first/0,twice,Rust,documents,least failed first,change,updated,17.0,36452,claude-sonnet-5-5,changed
+twice/Rust/stop accepting/0,twice,Rust,documents,stop accepting,addition,stated,10.4,30062,claude-sonnet-5-5,changed
+twice/Rust/third lane/0,twice,Rust,documents,third lane,addition,stated,11.1,29037,claude-sonnet-5-5,changed
+twice/Rust/one attempt in lane 1/0,twice,Rust,documents,one attempt in lane 1,addition,stated,11.0,27845,claude-sonnet-5-5,changed
+twice/Rust/longer pause/1,twice,Rust,documents,longer pause,change,stale,12.9,41149,claude-sonnet-5-5,changed
+twice/Rust/give up sooner/1,twice,Rust,documents,give up sooner,change,updated,12.9,35467,claude-sonnet-5-5,changed
+twice/Rust/smaller queue/1,twice,Rust,documents,smaller queue,change,updated,17.0,43127,claude-sonnet-5-5,changed
+twice/Rust/higher quota/1,twice,Rust,documents,higher quota,change,updated,13.5,30606,claude-sonnet-5-5,changed
+twice/Rust/larger budget/1,twice,Rust,documents,larger budget,change,updated,10.1,27554,claude-sonnet-5-5,changed
+twice/Rust/longer life in lane 1/1,twice,Rust,documents,longer life in lane 1,change,updated,11.6,30539,claude-sonnet-5-5,changed
+twice/Rust/slower retries/1,twice,Rust,documents,slower retries,change,updated,14.9,46220,claude-sonnet-5-5,changed
+twice/Rust/least failed first/1,twice,Rust,documents,least failed first,change,updated,16.3,37460,claude-sonnet-5-5,changed
+twice/Rust/stop accepting/1,twice,Rust,documents,stop accepting,addition,stated,12.9,30195,claude-sonnet-5-5,changed
+twice/Rust/third lane/1,twice,Rust,documents,third lane,addition,stated,13.1,29067,claude-sonnet-5-5,changed
+twice/Rust/one attempt in lane 1/1,twice,Rust,documents,one attempt in lane 1,addition,stated,11.4,28269,claude-sonnet-5-5,changed
+twice/Rust/longer pause/2,twice,Rust,documents,longer pause,change,updated,13.3,37727,claude-sonnet-5-5,changed
+twice/Rust/give up sooner/2,twice,Rust,documents,give up sooner,change,updated,14.7,43290,claude-sonnet-5-5,changed
+twice/Rust/smaller queue/2,twice,Rust,documents,smaller queue,change,updated,12.9,34337,claude-sonnet-5-5,changed
+twice/Rust/higher quota/2,twice,Rust,documents,higher quota,change,updated,9.1,29076,claude-sonnet-5-5,changed
+twice/Rust/larger budget/2,twice,Rust,documents,larger budget,change,updated,8.3,27272,claude-sonnet-5-5,changed
+twice/Rust/longer life in lane 1/2,twice,Rust,documents,longer life in lane 1,change,updated,11.5,30030,claude-sonnet-5-5,changed
+twice/Rust/slower retries/2,twice,Rust,documents,slower retries,change,stale,12.8,34238,claude-sonnet-5-5,changed
+twice/Rust/least failed first/2,twice,Rust,documents,least failed first,change,stale,14.8,34763,claude-sonnet-5-5,changed
+twice/Rust/stop accepting/2,twice,Rust,documents,stop accepting,addition,stated,12.4,36699,claude-sonnet-5-5,changed
+twice/Rust/third lane/2,twice,Rust,documents,third lane,addition,stated,15.2,29727,claude-sonnet-5-5,changed
+twice/Rust/one attempt in lane 1/2,twice,Rust,documents,one attempt in lane 1,addition,stated,12.4,28207,claude-sonnet-5-5,changed
+workspace/Rust/longer pause/0,workspace,Rust,documents,longer pause,change,updated,7.6,27448,claude-sonnet-5-5,changed
+workspace/Rust/give up sooner/0,workspace,Rust,documents,give up sooner,change,updated,13.2,35692,claude-sonnet-5-5,changed
+workspace/Rust/smaller queue/0,workspace,Rust,documents,smaller queue,change,updated,14.9,34685,claude-sonnet-5-5,changed
+workspace/Rust/higher quota/0,workspace,Rust,documents,higher quota,change,updated,12.6,28007,claude-sonnet-5-5,changed
+workspace/Rust/larger budget/0,workspace,Rust,documents,larger budget,change,updated,7.4,26226,claude-sonnet-5-5,changed
+workspace/Rust/longer life in lane 1/0,workspace,Rust,documents,longer life in lane 1,change,updated,10.8,29269,claude-sonnet-5-5,changed
+workspace/Rust/slower retries/0,workspace,Rust,documents,slower retries,change,updated,9.3,34453,claude-sonnet-5-5,changed
+workspace/Rust/least failed first/0,workspace,Rust,documents,least failed first,change,updated,11.9,27979,claude-sonnet-5-5,changed
+workspace/Rust/stop accepting/0,workspace,Rust,documents,stop accepting,addition,stated,12.8,29744,claude-sonnet-5-5,changed
+workspace/Rust/third lane/0,workspace,Rust,documents,third lane,addition,stated,10.4,27707,claude-sonnet-5-5,changed
+workspace/Rust/one attempt in lane 1/0,workspace,Rust,documents,one attempt in lane 1,addition,stated,9.3,27794,claude-sonnet-5-5,changed
+workspace/Rust/longer pause/1,workspace,Rust,documents,longer pause,change,updated,10.8,27503,claude-sonnet-5-5,changed
+workspace/Rust/give up sooner/1,workspace,Rust,documents,give up sooner,change,updated,12.0,42366,claude-sonnet-5-5,changed
+workspace/Rust/smaller queue/1,workspace,Rust,documents,smaller queue,change,updated,10.4,29690,claude-sonnet-5-5,changed
+workspace/Rust/higher quota/1,workspace,Rust,documents,higher quota,change,updated,14.1,32358,claude-sonnet-5-5,changed
+workspace/Rust/larger budget/1,workspace,Rust,documents,larger budget,change,updated,10.5,26205,claude-sonnet-5-5,changed
+workspace/Rust/longer life in lane 1/1,workspace,Rust,documents,longer life in lane 1,change,updated,8.2,29331,claude-sonnet-5-5,changed
+workspace/Rust/slower retries/1,workspace,Rust,documents,slower retries,change,updated,10.1,30381,claude-sonnet-5-5,changed
+workspace/Rust/least failed first/1,workspace,Rust,documents,least failed first,change,updated,10.8,28318,claude-sonnet-5-5,changed
+workspace/Rust/stop accepting/1,workspace,Rust,documents,stop accepting,addition,stated,11.4,31010,claude-sonnet-5-5,changed
+workspace/Rust/third lane/1,workspace,Rust,documents,third lane,addition,stated,13.0,27933,claude-sonnet-5-5,changed
+workspace/Rust/one attempt in lane 1/1,workspace,Rust,documents,one attempt in lane 1,addition,stated,12.5,28981,claude-sonnet-5-5,changed
+workspace/Rust/longer pause/2,workspace,Rust,documents,longer pause,change,updated,10.2,27736,claude-sonnet-5-5,changed
+workspace/Rust/give up sooner/2,workspace,Rust,documents,give up sooner,change,updated,10.7,43773,claude-sonnet-5-5,changed
+workspace/Rust/smaller queue/2,workspace,Rust,documents,smaller queue,change,updated,12.0,34853,claude-sonnet-5-5,changed
+workspace/Rust/higher quota/2,workspace,Rust,documents,higher quota,change,updated,9.3,30669,claude-sonnet-5-5,changed
+workspace/Rust/larger budget/2,workspace,Rust,documents,larger budget,change,updated,10.5,26226,claude-sonnet-5-5,changed
+workspace/Rust/longer life in lane 1/2,workspace,Rust,documents,longer life in lane 1,change,updated,12.6,29716,claude-sonnet-5-5,changed
+workspace/Rust/slower retries/2,workspace,Rust,documents,slower retries,change,updated,10.1,28118,claude-sonnet-5-5,changed
+workspace/Rust/least failed first/2,workspace,Rust,documents,least failed first,change,updated,16.0,36586,claude-sonnet-5-5,changed
+workspace/Rust/stop accepting/2,workspace,Rust,documents,stop accepting,addition,stated,13.0,29835,claude-sonnet-5-5,changed
+workspace/Rust/third lane/2,workspace,Rust,documents,third lane,addition,stated,12.8,27853,claude-sonnet-5-5,changed
+workspace/Rust/one attempt in lane 1/2,workspace,Rust,documents,one attempt in lane 1,addition,stated,11.9,27865,claude-sonnet-5-5,changed
+crate/Rust/longer pause/0,crate,Rust,documents,longer pause,change,stale,8.9,26258,claude-sonnet-5-5,changed
+crate/Rust/give up sooner/0,crate,Rust,documents,give up sooner,change,updated,11.2,42724,claude-sonnet-5-5,changed
+crate/Rust/smaller queue/0,crate,Rust,documents,smaller queue,change,stale,10.0,26470,claude-sonnet-5-5,changed
+crate/Rust/higher quota/0,crate,Rust,documents,higher quota,change,updated,12.8,42003,claude-sonnet-5-5,changed
+crate/Rust/larger budget/0,crate,Rust,documents,larger budget,change,updated,12.0,25405,claude-sonnet-5-5,changed
+crate/Rust/longer life in lane 1/0,crate,Rust,documents,longer life in lane 1,change,updated,10.9,27745,claude-sonnet-5-5,changed
+crate/Rust/slower retries/0,crate,Rust,documents,slower retries,change,updated,11.5,34478,claude-sonnet-5-5,changed
+crate/Rust/least failed first/0,crate,Rust,documents,least failed first,change,stale,9.9,24803,claude-sonnet-5-5,changed
+crate/Rust/stop accepting/0,crate,Rust,documents,stop accepting,addition,stated,15.2,38442,claude-sonnet-5-5,changed
+crate/Rust/third lane/0,crate,Rust,documents,third lane,addition,stated,11.1,28275,claude-sonnet-5-5,changed
+crate/Rust/one attempt in lane 1/0,crate,Rust,documents,one attempt in lane 1,addition,stated,11.4,34281,claude-sonnet-5-5,changed
+crate/Rust/longer pause/1,crate,Rust,documents,longer pause,change,updated,16.5,49882,claude-sonnet-5-5,changed
+crate/Rust/give up sooner/1,crate,Rust,documents,give up sooner,change,updated,13.1,35329,claude-sonnet-5-5,changed
+crate/Rust/smaller queue/1,crate,Rust,documents,smaller queue,change,updated,15.8,37746,claude-sonnet-5-5,changed
+crate/Rust/higher quota/1,crate,Rust,documents,higher quota,change,updated,16.3,50216,claude-sonnet-5-5,changed
+crate/Rust/larger budget/1,crate,Rust,documents,larger budget,change,updated,9.5,25195,claude-sonnet-5-5,changed
+crate/Rust/longer life in lane 1/1,crate,Rust,documents,longer life in lane 1,change,updated,9.7,27538,claude-sonnet-5-5,changed
+crate/Rust/slower retries/1,crate,Rust,documents,slower retries,change,updated,13.5,34712,claude-sonnet-5-5,changed
+crate/Rust/least failed first/1,crate,Rust,documents,least failed first,change,stale,8.6,24953,claude-sonnet-5-5,changed
+crate/Rust/stop accepting/1,crate,Rust,documents,stop accepting,addition,stated,16.6,38745,claude-sonnet-5-5,changed
+crate/Rust/third lane/1,crate,Rust,documents,third lane,addition,stated,11.7,28194,claude-sonnet-5-5,changed
+crate/Rust/one attempt in lane 1/1,crate,Rust,documents,one attempt in lane 1,addition,missing,10.9,32819,claude-sonnet-5-5,changed
+crate/Rust/longer pause/2,crate,Rust,documents,longer pause,change,updated,21.7,65974,claude-sonnet-5-5,changed
+crate/Rust/give up sooner/2,crate,Rust,documents,give up sooner,change,updated,13.9,35234,claude-sonnet-5-5,changed
+crate/Rust/smaller queue/2,crate,Rust,documents,smaller queue,change,stale,11.4,26946,claude-sonnet-5-5,changed
+crate/Rust/higher quota/2,crate,Rust,documents,higher quota,change,stale,15.6,41764,claude-sonnet-5-5,changed
+crate/Rust/larger budget/2,crate,Rust,documents,larger budget,change,updated,10.5,25299,claude-sonnet-5-5,changed
+crate/Rust/longer life in lane 1/2,crate,Rust,documents,longer life in lane 1,change,updated,10.4,30747,claude-sonnet-5-5,changed
+crate/Rust/slower retries/2,crate,Rust,documents,slower retries,change,updated,12.5,34770,claude-sonnet-5-5,changed
+crate/Rust/least failed first/2,crate,Rust,documents,least failed first,change,stale,10.8,26002,claude-sonnet-5-5,changed
+crate/Rust/stop accepting/2,crate,Rust,documents,stop accepting,addition,missing,14.2,38100,claude-sonnet-5-5,changed
+crate/Rust/third lane/2,crate,Rust,documents,third lane,addition,stated,11.3,28165,claude-sonnet-5-5,changed
+crate/Rust/one attempt in lane 1/2,crate,Rust,documents,one attempt in lane 1,addition,stated,10.7,28675,claude-sonnet-5-5,changed
+product/kaalang+docs/longer pause/0,product,kaalang+docs,descriptions,longer pause,change,updated,16.4,38980,claude-sonnet-5-5,changed
+product/kaalang+docs/longer pause/0,product,kaalang+docs,documents,longer pause,change,updated,16.4,38980,claude-sonnet-5-5,changed
+product/Rust/give up sooner/0,product,Rust,documents,give up sooner,change,updated,14.5,51092,claude-sonnet-5-5,changed
+product/kaalang/give up sooner/0,product,kaalang,descriptions,give up sooner,change,updated,12.1,48358,claude-sonnet-5-5,changed
+product/kaalang+docs/give up sooner/0,product,kaalang+docs,descriptions,give up sooner,change,updated,13.8,67745,claude-sonnet-5-5,changed
+product/kaalang+docs/give up sooner/0,product,kaalang+docs,documents,give up sooner,change,updated,13.8,67745,claude-sonnet-5-5,changed
+product/kaalang+docs/smaller queue/0,product,kaalang+docs,descriptions,smaller queue,change,updated,13.0,59492,claude-sonnet-5-5,changed
+product/kaalang+docs/smaller queue/0,product,kaalang+docs,documents,smaller queue,change,updated,13.0,59492,claude-sonnet-5-5,changed
+product/kaalang+docs/higher quota/0,product,kaalang+docs,descriptions,higher quota,change,updated,16.0,52748,claude-sonnet-5-5,changed
+product/kaalang+docs/higher quota/0,product,kaalang+docs,documents,higher quota,change,updated,16.0,52748,claude-sonnet-5-5,changed
+product/Rust/larger budget/0,product,Rust,documents,larger budget,change,updated,9.4,26066,claude-sonnet-5-5,changed
+product/kaalang/larger budget/0,product,kaalang,descriptions,larger budget,change,updated,11.6,45084,claude-sonnet-5-5,changed
+product/kaalang+docs/larger budget/0,product,kaalang+docs,descriptions,larger budget,change,updated,9.3,41902,claude-sonnet-5-5,changed
+product/kaalang+docs/larger budget/0,product,kaalang+docs,documents,larger budget,change,updated,9.3,41902,claude-sonnet-5-5,changed
+product/kaalang+docs/longer life in lane 1/0,product,kaalang+docs,descriptions,longer life in lane 1,change,updated,10.6,51280,claude-sonnet-5-5,changed
+product/kaalang+docs/longer life in lane 1/0,product,kaalang+docs,documents,longer life in lane 1,change,updated,10.6,51280,claude-sonnet-5-5,changed
+product/kaalang+docs/slower retries/0,product,kaalang+docs,descriptions,slower retries,change,updated,14.7,59222,claude-sonnet-5-5,changed
+product/kaalang+docs/slower retries/0,product,kaalang+docs,documents,slower retries,change,updated,14.7,59222,claude-sonnet-5-5,changed
+product/kaalang+docs/least failed first/0,product,kaalang+docs,descriptions,least failed first,change,updated,19.5,68100,claude-sonnet-5-5,changed
+product/kaalang+docs/least failed first/0,product,kaalang+docs,documents,least failed first,change,updated,19.5,68100,claude-sonnet-5-5,changed
+product/kaalang+docs/stop accepting/0,product,kaalang+docs,descriptions,stop accepting,addition,stated,18.0,52157,claude-sonnet-5-5,changed
+product/kaalang+docs/stop accepting/0,product,kaalang+docs,documents,stop accepting,addition,stated,18.0,52157,claude-sonnet-5-5,changed
+product/kaalang+docs/third lane/0,product,kaalang+docs,descriptions,third lane,addition,stated,15.2,57525,claude-sonnet-5-5,changed
+product/kaalang+docs/third lane/0,product,kaalang+docs,documents,third lane,addition,stated,15.2,57525,claude-sonnet-5-5,changed
+product/kaalang+docs/one attempt in lane 1/0,product,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,23.5,70166,claude-sonnet-5-5,changed
+product/kaalang+docs/one attempt in lane 1/0,product,kaalang+docs,documents,one attempt in lane 1,addition,stated,23.5,70166,claude-sonnet-5-5,changed
+product/kaalang+docs/longer pause/1,product,kaalang+docs,descriptions,longer pause,change,updated,11.5,49450,claude-sonnet-5-5,changed
+product/kaalang+docs/longer pause/1,product,kaalang+docs,documents,longer pause,change,updated,11.5,49450,claude-sonnet-5-5,changed
+product/Rust/give up sooner/1,product,Rust,documents,give up sooner,change,updated,14.0,42828,claude-sonnet-5-5,changed
+product/kaalang/give up sooner/1,product,kaalang,descriptions,give up sooner,change,updated,15.2,49161,claude-sonnet-5-5,changed
+product/kaalang+docs/give up sooner/1,product,kaalang+docs,descriptions,give up sooner,change,updated,12.4,50054,claude-sonnet-5-5,changed
+product/kaalang+docs/give up sooner/1,product,kaalang+docs,documents,give up sooner,change,updated,12.4,50054,claude-sonnet-5-5,changed
+product/kaalang+docs/smaller queue/1,product,kaalang+docs,descriptions,smaller queue,change,updated,13.0,69461,claude-sonnet-5-5,changed
+product/kaalang+docs/smaller queue/1,product,kaalang+docs,documents,smaller queue,change,updated,13.0,69461,claude-sonnet-5-5,changed
+product/kaalang+docs/higher quota/1,product,kaalang+docs,descriptions,higher quota,change,updated,13.8,72618,claude-sonnet-5-5,changed
+product/kaalang+docs/higher quota/1,product,kaalang+docs,documents,higher quota,change,updated,13.8,72618,claude-sonnet-5-5,changed
+product/Rust/larger budget/1,product,Rust,documents,larger budget,change,updated,9.4,26327,claude-sonnet-5-5,changed
+product/kaalang/larger budget/1,product,kaalang,descriptions,larger budget,change,updated,9.5,30255,claude-sonnet-5-5,changed
+product/kaalang+docs/larger budget/1,product,kaalang+docs,descriptions,larger budget,change,updated,9.9,30486,claude-sonnet-5-5,changed
+product/kaalang+docs/larger budget/1,product,kaalang+docs,documents,larger budget,change,updated,9.9,30486,claude-sonnet-5-5,changed
+product/kaalang+docs/longer life in lane 1/1,product,kaalang+docs,descriptions,longer life in lane 1,change,updated,10.8,54658,claude-sonnet-5-5,changed
+product/kaalang+docs/longer life in lane 1/1,product,kaalang+docs,documents,longer life in lane 1,change,updated,10.8,54658,claude-sonnet-5-5,changed
+product/kaalang+docs/slower retries/1,product,kaalang+docs,descriptions,slower retries,change,updated,14.0,59035,claude-sonnet-5-5,changed
+product/kaalang+docs/slower retries/1,product,kaalang+docs,documents,slower retries,change,updated,14.0,59035,claude-sonnet-5-5,changed
+product/kaalang+docs/least failed first/1,product,kaalang+docs,descriptions,least failed first,change,updated,17.2,80407,claude-sonnet-5-5,changed
+product/kaalang+docs/least failed first/1,product,kaalang+docs,documents,least failed first,change,updated,17.2,80407,claude-sonnet-5-5,changed
+product/kaalang+docs/stop accepting/1,product,kaalang+docs,descriptions,stop accepting,addition,stated,19.4,57355,claude-sonnet-5-5,changed
+product/kaalang+docs/stop accepting/1,product,kaalang+docs,documents,stop accepting,addition,missing,19.4,57355,claude-sonnet-5-5,changed
+product/kaalang+docs/third lane/1,product,kaalang+docs,descriptions,third lane,addition,stated,18.3,49469,claude-sonnet-5-5,changed
+product/kaalang+docs/third lane/1,product,kaalang+docs,documents,third lane,addition,stated,18.3,49469,claude-sonnet-5-5,changed
+product/kaalang+docs/one attempt in lane 1/1,product,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,21.0,52019,claude-sonnet-5-5,changed
+product/kaalang+docs/one attempt in lane 1/1,product,kaalang+docs,documents,one attempt in lane 1,addition,stated,21.0,52019,claude-sonnet-5-5,changed
+product/kaalang+docs/longer pause/2,product,kaalang+docs,descriptions,longer pause,change,updated,12.0,39498,claude-sonnet-5-5,changed
+product/kaalang+docs/longer pause/2,product,kaalang+docs,documents,longer pause,change,updated,12.0,39498,claude-sonnet-5-5,changed
+product/Rust/give up sooner/2,product,Rust,documents,give up sooner,change,updated,16.0,49074,claude-sonnet-5-5,changed
+product/kaalang/give up sooner/2,product,kaalang,descriptions,give up sooner,change,updated,12.1,48514,claude-sonnet-5-5,changed
+product/kaalang+docs/give up sooner/2,product,kaalang+docs,descriptions,give up sooner,change,updated,16.5,51293,claude-sonnet-5-5,changed
+product/kaalang+docs/give up sooner/2,product,kaalang+docs,documents,give up sooner,change,updated,16.5,51293,claude-sonnet-5-5,changed
+product/kaalang+docs/smaller queue/2,product,kaalang+docs,descriptions,smaller queue,change,updated,17.5,69705,claude-sonnet-5-5,changed
+product/kaalang+docs/smaller queue/2,product,kaalang+docs,documents,smaller queue,change,updated,17.5,69705,claude-sonnet-5-5,changed
+product/kaalang+docs/higher quota/2,product,kaalang+docs,descriptions,higher quota,change,updated,15.2,71591,claude-sonnet-5-5,changed
+product/kaalang+docs/higher quota/2,product,kaalang+docs,documents,higher quota,change,updated,15.2,71591,claude-sonnet-5-5,changed
+product/Rust/larger budget/2,product,Rust,documents,larger budget,change,updated,9.2,26062,claude-sonnet-5-5,changed
+product/kaalang/larger budget/2,product,kaalang,descriptions,larger budget,change,updated,11.0,45117,claude-sonnet-5-5,changed
+product/kaalang+docs/larger budget/2,product,kaalang+docs,descriptions,larger budget,change,updated,10.4,30987,claude-sonnet-5-5,changed
+product/kaalang+docs/larger budget/2,product,kaalang+docs,documents,larger budget,change,updated,10.4,30987,claude-sonnet-5-5,changed
+product/kaalang+docs/longer life in lane 1/2,product,kaalang+docs,descriptions,longer life in lane 1,change,updated,12.0,54034,claude-sonnet-5-5,changed
+product/kaalang+docs/longer life in lane 1/2,product,kaalang+docs,documents,longer life in lane 1,change,updated,12.0,54034,claude-sonnet-5-5,changed
+product/kaalang+docs/slower retries/2,product,kaalang+docs,descriptions,slower retries,change,updated,11.2,54465,claude-sonnet-5-5,changed
+product/kaalang+docs/slower retries/2,product,kaalang+docs,documents,slower retries,change,updated,11.2,54465,claude-sonnet-5-5,changed
+product/kaalang+docs/least failed first/2,product,kaalang+docs,descriptions,least failed first,change,updated,14.4,44278,claude-sonnet-5-5,changed
+product/kaalang+docs/least failed first/2,product,kaalang+docs,documents,least failed first,change,updated,14.4,44278,claude-sonnet-5-5,changed
+product/kaalang+docs/stop accepting/2,product,kaalang+docs,descriptions,stop accepting,addition,stated,18.3,52240,claude-sonnet-5-5,changed
+product/kaalang+docs/stop accepting/2,product,kaalang+docs,documents,stop accepting,addition,stated,18.3,52240,claude-sonnet-5-5,changed
+product/kaalang+docs/third lane/2,product,kaalang+docs,descriptions,third lane,addition,stated,14.0,55096,claude-sonnet-5-5,changed
+product/kaalang+docs/third lane/2,product,kaalang+docs,documents,third lane,addition,missing,14.0,55096,claude-sonnet-5-5,changed
+product/kaalang+docs/one attempt in lane 1/2,product,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,23.7,63684,claude-sonnet-5-5,changed
+product/kaalang+docs/one attempt in lane 1/2,product,kaalang+docs,documents,one attempt in lane 1,addition,stated,23.7,63684,claude-sonnet-5-5,changed
+code/kaalang+docs/longer pause/0,code,kaalang+docs,descriptions,longer pause,change,updated,7.7,33120,claude-sonnet-5-5,changed
+code/kaalang+docs/longer pause/0,code,kaalang+docs,documents,longer pause,change,stale,7.7,33120,claude-sonnet-5-5,changed
+code/kaalang+docs/give up sooner/0,code,kaalang+docs,descriptions,give up sooner,change,updated,16.0,48797,claude-sonnet-5-5,changed
+code/kaalang+docs/give up sooner/0,code,kaalang+docs,documents,give up sooner,change,stale,16.0,48797,claude-sonnet-5-5,changed
+code/kaalang+docs/smaller queue/0,code,kaalang+docs,descriptions,smaller queue,change,updated,11.2,37782,claude-sonnet-5-5,changed
+code/kaalang+docs/smaller queue/0,code,kaalang+docs,documents,smaller queue,change,stale,11.2,37782,claude-sonnet-5-5,changed
+code/kaalang+docs/higher quota/0,code,kaalang+docs,descriptions,higher quota,change,updated,10.0,41130,claude-sonnet-5-5,changed
+code/kaalang+docs/higher quota/0,code,kaalang+docs,documents,higher quota,change,stale,10.0,41130,claude-sonnet-5-5,changed
+code/kaalang+docs/larger budget/0,code,kaalang+docs,descriptions,larger budget,change,updated,9.9,59639,claude-sonnet-5-5,changed
+code/kaalang+docs/larger budget/0,code,kaalang+docs,documents,larger budget,change,stale,9.9,59639,claude-sonnet-5-5,changed
+code/kaalang+docs/longer life in lane 1/0,code,kaalang+docs,descriptions,longer life in lane 1,change,updated,12.5,46208,claude-sonnet-5-5,changed
+code/kaalang+docs/longer life in lane 1/0,code,kaalang+docs,documents,longer life in lane 1,change,stale,12.5,46208,claude-sonnet-5-5,changed
+code/kaalang+docs/slower retries/0,code,kaalang+docs,descriptions,slower retries,change,updated,9.7,33952,claude-sonnet-5-5,changed
+code/kaalang+docs/slower retries/0,code,kaalang+docs,documents,slower retries,change,stale,9.7,33952,claude-sonnet-5-5,changed
+code/kaalang+docs/least failed first/0,code,kaalang+docs,descriptions,least failed first,change,updated,13.7,55528,claude-sonnet-5-5,changed
+code/kaalang+docs/least failed first/0,code,kaalang+docs,documents,least failed first,change,stale,13.7,55528,claude-sonnet-5-5,changed
+code/kaalang+docs/stop accepting/0,code,kaalang+docs,descriptions,stop accepting,addition,stated,17.2,46709,claude-sonnet-5-5,changed
+code/kaalang+docs/stop accepting/0,code,kaalang+docs,documents,stop accepting,addition,missing,17.2,46709,claude-sonnet-5-5,changed
+code/kaalang+docs/third lane/0,code,kaalang+docs,descriptions,third lane,addition,stated,17.4,55770,claude-sonnet-5-5,changed
+code/kaalang+docs/third lane/0,code,kaalang+docs,documents,third lane,addition,missing,17.4,55770,claude-sonnet-5-5,changed
+code/kaalang+docs/one attempt in lane 1/0,code,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,24.1,57228,claude-sonnet-5-5,changed
+code/kaalang+docs/one attempt in lane 1/0,code,kaalang+docs,documents,one attempt in lane 1,addition,missing,24.1,57228,claude-sonnet-5-5,changed
+code/kaalang+docs/longer pause/1,code,kaalang+docs,descriptions,longer pause,change,updated,10.3,33315,claude-sonnet-5-5,changed
+code/kaalang+docs/longer pause/1,code,kaalang+docs,documents,longer pause,change,stale,10.3,33315,claude-sonnet-5-5,changed
+code/kaalang+docs/give up sooner/1,code,kaalang+docs,descriptions,give up sooner,change,updated,13.6,54644,claude-sonnet-5-5,changed
+code/kaalang+docs/give up sooner/1,code,kaalang+docs,documents,give up sooner,change,stale,13.6,54644,claude-sonnet-5-5,changed
+code/kaalang+docs/smaller queue/1,code,kaalang+docs,descriptions,smaller queue,change,updated,10.7,38754,claude-sonnet-5-5,changed
+code/kaalang+docs/smaller queue/1,code,kaalang+docs,documents,smaller queue,change,stale,10.7,38754,claude-sonnet-5-5,changed
+code/kaalang+docs/higher quota/1,code,kaalang+docs,descriptions,higher quota,change,updated,10.8,53095,claude-sonnet-5-5,changed
+code/kaalang+docs/higher quota/1,code,kaalang+docs,documents,higher quota,change,stale,10.8,53095,claude-sonnet-5-5,changed
+code/kaalang+docs/larger budget/1,code,kaalang+docs,descriptions,larger budget,change,updated,9.3,40639,claude-sonnet-5-5,changed
+code/kaalang+docs/larger budget/1,code,kaalang+docs,documents,larger budget,change,stale,9.3,40639,claude-sonnet-5-5,changed
+code/kaalang+docs/longer life in lane 1/1,code,kaalang+docs,descriptions,longer life in lane 1,change,updated,14.9,62168,claude-sonnet-5-5,changed
+code/kaalang+docs/longer life in lane 1/1,code,kaalang+docs,documents,longer life in lane 1,change,stale,14.9,62168,claude-sonnet-5-5,changed
+code/kaalang+docs/slower retries/1,code,kaalang+docs,descriptions,slower retries,change,updated,10.9,33223,claude-sonnet-5-5,changed
+code/kaalang+docs/slower retries/1,code,kaalang+docs,documents,slower retries,change,stale,10.9,33223,claude-sonnet-5-5,changed
+code/kaalang+docs/least failed first/1,code,kaalang+docs,descriptions,least failed first,change,updated,14.3,55425,claude-sonnet-5-5,changed
+code/kaalang+docs/least failed first/1,code,kaalang+docs,documents,least failed first,change,stale,14.3,55425,claude-sonnet-5-5,changed
+code/kaalang+docs/stop accepting/1,code,kaalang+docs,descriptions,stop accepting,addition,stated,14.9,54413,claude-sonnet-5-5,changed
+code/kaalang+docs/stop accepting/1,code,kaalang+docs,documents,stop accepting,addition,missing,14.9,54413,claude-sonnet-5-5,changed
+code/kaalang+docs/third lane/1,code,kaalang+docs,descriptions,third lane,addition,stated,16.3,56518,claude-sonnet-5-5,changed
+code/kaalang+docs/third lane/1,code,kaalang+docs,documents,third lane,addition,missing,16.3,56518,claude-sonnet-5-5,changed
+code/kaalang+docs/one attempt in lane 1/1,code,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,15.6,46735,claude-sonnet-5-5,changed
+code/kaalang+docs/one attempt in lane 1/1,code,kaalang+docs,documents,one attempt in lane 1,addition,missing,15.6,46735,claude-sonnet-5-5,changed
+code/kaalang+docs/longer pause/2,code,kaalang+docs,descriptions,longer pause,change,updated,9.8,33236,claude-sonnet-5-5,changed
+code/kaalang+docs/longer pause/2,code,kaalang+docs,documents,longer pause,change,stale,9.8,33236,claude-sonnet-5-5,changed
+code/kaalang+docs/give up sooner/2,code,kaalang+docs,descriptions,give up sooner,change,updated,13.0,54984,claude-sonnet-5-5,changed
+code/kaalang+docs/give up sooner/2,code,kaalang+docs,documents,give up sooner,change,stale,13.0,54984,claude-sonnet-5-5,changed
+code/kaalang+docs/smaller queue/2,code,kaalang+docs,descriptions,smaller queue,change,updated,14.3,83343,claude-sonnet-5-5,changed
+code/kaalang+docs/smaller queue/2,code,kaalang+docs,documents,smaller queue,change,stale,14.3,83343,claude-sonnet-5-5,changed
+code/kaalang+docs/higher quota/2,code,kaalang+docs,descriptions,higher quota,change,updated,14.8,81820,claude-sonnet-5-5,changed
+code/kaalang+docs/higher quota/2,code,kaalang+docs,documents,higher quota,change,updated,14.8,81820,claude-sonnet-5-5,changed
+code/kaalang+docs/larger budget/2,code,kaalang+docs,descriptions,larger budget,change,updated,11.9,59988,claude-sonnet-5-5,changed
+code/kaalang+docs/larger budget/2,code,kaalang+docs,documents,larger budget,change,stale,11.9,59988,claude-sonnet-5-5,changed
+code/kaalang+docs/longer life in lane 1/2,code,kaalang+docs,descriptions,longer life in lane 1,change,updated,11.4,52215,claude-sonnet-5-5,changed
+code/kaalang+docs/longer life in lane 1/2,code,kaalang+docs,documents,longer life in lane 1,change,stale,11.4,52215,claude-sonnet-5-5,changed
+code/kaalang+docs/slower retries/2,code,kaalang+docs,descriptions,slower retries,change,updated,13.2,53926,claude-sonnet-5-5,changed
+code/kaalang+docs/slower retries/2,code,kaalang+docs,documents,slower retries,change,stale,13.2,53926,claude-sonnet-5-5,changed
+code/kaalang+docs/least failed first/2,code,kaalang+docs,descriptions,least failed first,change,updated,13.2,55942,claude-sonnet-5-5,changed
+code/kaalang+docs/least failed first/2,code,kaalang+docs,documents,least failed first,change,stale,13.2,55942,claude-sonnet-5-5,changed
+code/kaalang+docs/stop accepting/2,code,kaalang+docs,descriptions,stop accepting,addition,stated,16.3,54855,claude-sonnet-5-5,changed
+code/kaalang+docs/stop accepting/2,code,kaalang+docs,documents,stop accepting,addition,missing,16.3,54855,claude-sonnet-5-5,changed
+code/kaalang+docs/third lane/2,code,kaalang+docs,descriptions,third lane,addition,stated,15.0,56745,claude-sonnet-5-5,changed
+code/kaalang+docs/third lane/2,code,kaalang+docs,documents,third lane,addition,missing,15.0,56745,claude-sonnet-5-5,changed
+code/kaalang+docs/one attempt in lane 1/2,code,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,15.6,54949,claude-sonnet-5-5,changed
+code/kaalang+docs/one attempt in lane 1/2,code,kaalang+docs,documents,one attempt in lane 1,addition,missing,15.6,54949,claude-sonnet-5-5,changed

@@ -1,0 +1,133 @@
+id,variant,view,place,request,kind,statement,seconds,tokens,model,code
+code/Rust/longer pause/0,code,Rust,documents,longer pause,change,stale,9.4,25665,claude-opus-5-5,changed
+code/kaalang/longer pause/0,code,kaalang,descriptions,longer pause,change,updated,18.3,90265,claude-opus-5-5,changed
+code/kaalang+docs/longer pause/0,code,kaalang+docs,descriptions,longer pause,change,updated,15.8,62413,claude-opus-5-5,changed
+code/kaalang+docs/longer pause/0,code,kaalang+docs,documents,longer pause,change,stale,15.8,62413,claude-opus-5-5,changed
+code/Rust/give up sooner/0,code,Rust,documents,give up sooner,change,stale,8.8,25100,claude-opus-5-5,changed
+code/kaalang/give up sooner/0,code,kaalang,descriptions,give up sooner,change,updated,17.5,62872,claude-opus-5-5,changed
+code/kaalang+docs/give up sooner/0,code,kaalang+docs,descriptions,give up sooner,change,updated,17.6,68401,claude-opus-5-5,changed
+code/kaalang+docs/give up sooner/0,code,kaalang+docs,documents,give up sooner,change,stale,17.6,68401,claude-opus-5-5,changed
+code/Rust/smaller queue/0,code,Rust,documents,smaller queue,change,stale,11.9,32179,claude-opus-5-5,changed
+code/kaalang/smaller queue/0,code,kaalang,descriptions,smaller queue,change,updated,14.5,54639,claude-opus-5-5,changed
+code/kaalang+docs/smaller queue/0,code,kaalang+docs,descriptions,smaller queue,change,updated,15.8,79023,claude-opus-5-5,changed
+code/kaalang+docs/smaller queue/0,code,kaalang+docs,documents,smaller queue,change,stale,15.8,79023,claude-opus-5-5,changed
+code/Rust/higher quota/0,code,Rust,documents,higher quota,change,stale,8.0,25387,claude-opus-5-5,changed
+code/kaalang/higher quota/0,code,kaalang,descriptions,higher quota,change,updated,13.1,76499,claude-opus-5-5,changed
+code/kaalang+docs/higher quota/0,code,kaalang+docs,descriptions,higher quota,change,updated,21.9,62298,claude-opus-5-5,changed
+code/kaalang+docs/higher quota/0,code,kaalang+docs,documents,higher quota,change,stale,21.9,62298,claude-opus-5-5,changed
+code/Rust/larger budget/0,code,Rust,documents,larger budget,change,stale,8.6,31381,claude-opus-5-5,changed
+code/kaalang/larger budget/0,code,kaalang,descriptions,larger budget,change,updated,14.5,54535,claude-opus-5-5,changed
+code/kaalang+docs/larger budget/0,code,kaalang+docs,descriptions,larger budget,change,updated,13.6,61566,claude-opus-5-5,changed
+code/kaalang+docs/larger budget/0,code,kaalang+docs,documents,larger budget,change,stale,13.6,61566,claude-opus-5-5,changed
+code/Rust/longer life in lane 1/0,code,Rust,documents,longer life in lane 1,change,stale,9.5,25260,claude-opus-5-5,changed
+code/kaalang/longer life in lane 1/0,code,kaalang,descriptions,longer life in lane 1,change,updated,12.3,46073,claude-opus-5-5,changed
+code/kaalang+docs/longer life in lane 1/0,code,kaalang+docs,descriptions,longer life in lane 1,change,updated,13.7,61922,claude-opus-5-5,changed
+code/kaalang+docs/longer life in lane 1/0,code,kaalang+docs,documents,longer life in lane 1,change,stale,13.7,61922,claude-opus-5-5,changed
+code/Rust/slower retries/0,code,Rust,documents,slower retries,change,stale,11.6,32598,claude-opus-5-5,changed
+code/kaalang/slower retries/0,code,kaalang,descriptions,slower retries,change,updated,17.2,46095,claude-opus-5-5,changed
+code/kaalang+docs/slower retries/0,code,kaalang+docs,descriptions,slower retries,change,updated,15.6,67490,claude-opus-5-5,changed
+code/kaalang+docs/slower retries/0,code,kaalang+docs,documents,slower retries,change,stale,15.6,67490,claude-opus-5-5,changed
+code/Rust/least failed first/0,code,Rust,documents,least failed first,change,stale,9.2,25463,claude-opus-5-5,changed
+code/kaalang/least failed first/0,code,kaalang,descriptions,least failed first,change,updated,16.1,62835,claude-opus-5-5,changed
+code/kaalang+docs/least failed first/0,code,kaalang+docs,descriptions,least failed first,change,updated,14.0,56062,claude-opus-5-5,changed
+code/kaalang+docs/least failed first/0,code,kaalang+docs,documents,least failed first,change,stale,14.0,56062,claude-opus-5-5,changed
+code/Rust/stop accepting/0,code,Rust,documents,stop accepting,addition,missing,8.8,25297,claude-opus-5-5,changed
+code/kaalang/stop accepting/0,code,kaalang,descriptions,stop accepting,addition,stated,26.6,64916,claude-opus-5-5,changed
+code/kaalang+docs/stop accepting/0,code,kaalang+docs,descriptions,stop accepting,addition,stated,27.0,66227,claude-opus-5-5,changed
+code/kaalang+docs/stop accepting/0,code,kaalang+docs,documents,stop accepting,addition,missing,27.0,66227,claude-opus-5-5,changed
+code/Rust/third lane/0,code,Rust,documents,third lane,addition,missing,15.1,26020,claude-opus-5-5,changed
+code/kaalang/third lane/0,code,kaalang,descriptions,third lane,addition,stated,21.5,64499,claude-opus-5-5,changed
+code/kaalang+docs/third lane/0,code,kaalang+docs,descriptions,third lane,addition,stated,25.8,110222,claude-opus-5-5,changed
+code/kaalang+docs/third lane/0,code,kaalang+docs,documents,third lane,addition,stated,25.8,110222,claude-opus-5-5,changed
+code/Rust/one attempt in lane 1/0,code,Rust,documents,one attempt in lane 1,addition,missing,11.0,25376,claude-opus-5-5,changed
+code/kaalang/one attempt in lane 1/0,code,kaalang,descriptions,one attempt in lane 1,addition,stated,34.1,110202,claude-opus-5-5,changed
+code/kaalang+docs/one attempt in lane 1/0,code,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,34.5,100747,claude-opus-5-5,changed
+code/kaalang+docs/one attempt in lane 1/0,code,kaalang+docs,documents,one attempt in lane 1,addition,stated,34.5,100747,claude-opus-5-5,changed
+code/Rust/longer pause/1,code,Rust,documents,longer pause,change,stale,10.0,25497,claude-opus-5-5,changed
+code/kaalang/longer pause/1,code,kaalang,descriptions,longer pause,change,updated,17.0,55907,claude-opus-5-5,changed
+code/kaalang+docs/longer pause/1,code,kaalang+docs,descriptions,longer pause,change,updated,14.8,56193,claude-opus-5-5,changed
+code/kaalang+docs/longer pause/1,code,kaalang+docs,documents,longer pause,change,stale,14.8,56193,claude-opus-5-5,changed
+code/Rust/give up sooner/1,code,Rust,documents,give up sooner,change,stale,9.3,32065,claude-opus-5-5,changed
+code/kaalang/give up sooner/1,code,kaalang,descriptions,give up sooner,change,updated,19.3,63697,claude-opus-5-5,changed
+code/kaalang+docs/give up sooner/1,code,kaalang+docs,descriptions,give up sooner,change,updated,20.2,72519,claude-opus-5-5,changed
+code/kaalang+docs/give up sooner/1,code,kaalang+docs,documents,give up sooner,change,stale,20.2,72519,claude-opus-5-5,changed
+code/Rust/smaller queue/1,code,Rust,documents,smaller queue,change,stale,9.3,25239,claude-opus-5-5,changed
+code/kaalang/smaller queue/1,code,kaalang,descriptions,smaller queue,change,updated,14.8,62076,claude-opus-5-5,changed
+code/kaalang+docs/smaller queue/1,code,kaalang+docs,descriptions,smaller queue,change,updated,12.6,46017,claude-opus-5-5,changed
+code/kaalang+docs/smaller queue/1,code,kaalang+docs,documents,smaller queue,change,stale,12.6,46017,claude-opus-5-5,changed
+code/Rust/higher quota/1,code,Rust,documents,higher quota,change,stale,11.1,25623,claude-opus-5-5,changed
+code/kaalang/higher quota/1,code,kaalang,descriptions,higher quota,change,updated,16.9,80299,claude-opus-5-5,changed
+code/kaalang+docs/higher quota/1,code,kaalang+docs,descriptions,higher quota,change,updated,18.7,95596,claude-opus-5-5,changed
+code/kaalang+docs/higher quota/1,code,kaalang+docs,documents,higher quota,change,stale,18.7,95596,claude-opus-5-5,changed
+code/Rust/larger budget/1,code,Rust,documents,larger budget,change,stale,7.2,23971,claude-opus-5-5,changed
+code/kaalang/larger budget/1,code,kaalang,descriptions,larger budget,change,updated,13.7,61121,claude-opus-5-5,changed
+code/kaalang+docs/larger budget/1,code,kaalang+docs,descriptions,larger budget,change,updated,14.0,61780,claude-opus-5-5,changed
+code/kaalang+docs/larger budget/1,code,kaalang+docs,documents,larger budget,change,stale,14.0,61780,claude-opus-5-5,changed
+code/Rust/longer life in lane 1/1,code,Rust,documents,longer life in lane 1,change,stale,10.2,25238,claude-opus-5-5,changed
+code/kaalang/longer life in lane 1/1,code,kaalang,descriptions,longer life in lane 1,change,updated,16.9,63200,claude-opus-5-5,changed
+code/kaalang+docs/longer life in lane 1/1,code,kaalang+docs,descriptions,longer life in lane 1,change,updated,19.8,79178,claude-opus-5-5,changed
+code/kaalang+docs/longer life in lane 1/1,code,kaalang+docs,documents,longer life in lane 1,change,stale,19.8,79178,claude-opus-5-5,changed
+code/Rust/slower retries/1,code,Rust,documents,slower retries,change,stale,9.7,25618,claude-opus-5-5,changed
+code/kaalang/slower retries/1,code,kaalang,descriptions,slower retries,change,updated,16.0,62456,claude-opus-5-5,changed
+code/kaalang+docs/slower retries/1,code,kaalang+docs,descriptions,slower retries,change,updated,16.0,62636,claude-opus-5-5,changed
+code/kaalang+docs/slower retries/1,code,kaalang+docs,documents,slower retries,change,stale,16.0,62636,claude-opus-5-5,changed
+code/Rust/least failed first/1,code,Rust,documents,least failed first,change,stale,10.2,32357,claude-opus-5-5,changed
+code/kaalang/least failed first/1,code,kaalang,descriptions,least failed first,change,updated,14.5,55839,claude-opus-5-5,changed
+code/kaalang+docs/least failed first/1,code,kaalang+docs,descriptions,least failed first,change,updated,16.3,72653,claude-opus-5-5,changed
+code/kaalang+docs/least failed first/1,code,kaalang+docs,documents,least failed first,change,stale,16.3,72653,claude-opus-5-5,changed
+code/Rust/stop accepting/1,code,Rust,documents,stop accepting,addition,missing,13.1,26321,claude-opus-5-5,changed
+code/kaalang/stop accepting/1,code,kaalang,descriptions,stop accepting,addition,stated,22.7,84487,claude-opus-5-5,changed
+code/kaalang+docs/stop accepting/1,code,kaalang+docs,descriptions,stop accepting,addition,stated,22.9,64915,claude-opus-5-5,changed
+code/kaalang+docs/stop accepting/1,code,kaalang+docs,documents,stop accepting,addition,missing,22.9,64915,claude-opus-5-5,changed
+code/Rust/third lane/1,code,Rust,documents,third lane,addition,missing,13.0,25937,claude-opus-5-5,changed
+code/kaalang/third lane/1,code,kaalang,descriptions,third lane,addition,stated,23.7,64573,claude-opus-5-5,changed
+code/kaalang+docs/third lane/1,code,kaalang+docs,descriptions,third lane,addition,stated,27.8,83012,claude-opus-5-5,changed
+code/kaalang+docs/third lane/1,code,kaalang+docs,documents,third lane,addition,stated,27.8,83012,claude-opus-5-5,changed
+code/Rust/one attempt in lane 1/1,code,Rust,documents,one attempt in lane 1,addition,missing,9.2,25278,claude-opus-5-5,changed
+code/kaalang/one attempt in lane 1/1,code,kaalang,descriptions,one attempt in lane 1,addition,stated,25.8,65905,claude-opus-5-5,changed
+code/kaalang+docs/one attempt in lane 1/1,code,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,29.7,65545,claude-opus-5-5,changed
+code/kaalang+docs/one attempt in lane 1/1,code,kaalang+docs,documents,one attempt in lane 1,addition,missing,29.7,65545,claude-opus-5-5,changed
+code/Rust/longer pause/2,code,Rust,documents,longer pause,change,stale,16.3,32766,claude-opus-5-5,changed
+code/kaalang/longer pause/2,code,kaalang,descriptions,longer pause,change,updated,15.3,46406,claude-opus-5-5,changed
+code/kaalang+docs/longer pause/2,code,kaalang+docs,descriptions,longer pause,change,updated,18.5,56159,claude-opus-5-5,changed
+code/kaalang+docs/longer pause/2,code,kaalang+docs,documents,longer pause,change,stale,18.5,56159,claude-opus-5-5,changed
+code/Rust/give up sooner/2,code,Rust,documents,give up sooner,change,stale,7.7,25015,claude-opus-5-5,changed
+code/kaalang/give up sooner/2,code,kaalang,descriptions,give up sooner,change,updated,21.8,62942,claude-opus-5-5,changed
+code/kaalang+docs/give up sooner/2,code,kaalang+docs,descriptions,give up sooner,change,updated,19.6,63764,claude-opus-5-5,changed
+code/kaalang+docs/give up sooner/2,code,kaalang+docs,documents,give up sooner,change,stale,19.6,63764,claude-opus-5-5,changed
+code/Rust/smaller queue/2,code,Rust,documents,smaller queue,change,stale,11.3,31788,claude-opus-5-5,changed
+code/kaalang/smaller queue/2,code,kaalang,descriptions,smaller queue,change,updated,15.5,78459,claude-opus-5-5,changed
+code/kaalang+docs/smaller queue/2,code,kaalang+docs,descriptions,smaller queue,change,updated,14.7,77262,claude-opus-5-5,changed
+code/kaalang+docs/smaller queue/2,code,kaalang+docs,documents,smaller queue,change,stale,14.7,77262,claude-opus-5-5,changed
+code/Rust/higher quota/2,code,Rust,documents,higher quota,change,stale,8.4,29972,claude-opus-5-5,changed
+code/kaalang/higher quota/2,code,kaalang,descriptions,higher quota,change,updated,13.1,45636,claude-opus-5-5,changed
+code/kaalang+docs/higher quota/2,code,kaalang+docs,descriptions,higher quota,change,updated,13.1,70086,claude-opus-5-5,changed
+code/kaalang+docs/higher quota/2,code,kaalang+docs,documents,higher quota,change,stale,13.1,70086,claude-opus-5-5,changed
+code/Rust/larger budget/2,code,Rust,documents,larger budget,change,stale,9.1,30028,claude-opus-5-5,changed
+code/kaalang/larger budget/2,code,kaalang,descriptions,larger budget,change,updated,13.6,75873,claude-opus-5-5,changed
+code/kaalang+docs/larger budget/2,code,kaalang+docs,descriptions,larger budget,change,updated,12.9,60369,claude-opus-5-5,changed
+code/kaalang+docs/larger budget/2,code,kaalang+docs,documents,larger budget,change,stale,12.9,60369,claude-opus-5-5,changed
+code/Rust/longer life in lane 1/2,code,Rust,documents,longer life in lane 1,change,stale,8.6,25180,claude-opus-5-5,changed
+code/kaalang/longer life in lane 1/2,code,kaalang,descriptions,longer life in lane 1,change,updated,15.6,62118,claude-opus-5-5,changed
+code/kaalang+docs/longer life in lane 1/2,code,kaalang+docs,descriptions,longer life in lane 1,change,updated,18.0,95308,claude-opus-5-5,changed
+code/kaalang+docs/longer life in lane 1/2,code,kaalang+docs,documents,longer life in lane 1,change,stale,18.0,95308,claude-opus-5-5,changed
+code/Rust/slower retries/2,code,Rust,documents,slower retries,change,stale,14.9,32437,claude-opus-5-5,changed
+code/kaalang/slower retries/2,code,kaalang,descriptions,slower retries,change,updated,19.5,85327,claude-opus-5-5,changed
+code/kaalang+docs/slower retries/2,code,kaalang+docs,descriptions,slower retries,change,updated,15.2,62356,claude-opus-5-5,changed
+code/kaalang+docs/slower retries/2,code,kaalang+docs,documents,slower retries,change,stale,15.2,62356,claude-opus-5-5,changed
+code/Rust/least failed first/2,code,Rust,documents,least failed first,change,stale,11.4,25485,claude-opus-5-5,changed
+code/kaalang/least failed first/2,code,kaalang,descriptions,least failed first,change,updated,15.3,62956,claude-opus-5-5,changed
+code/kaalang+docs/least failed first/2,code,kaalang+docs,descriptions,least failed first,change,updated,14.6,62536,claude-opus-5-5,changed
+code/kaalang+docs/least failed first/2,code,kaalang+docs,documents,least failed first,change,stale,14.6,62536,claude-opus-5-5,changed
+code/Rust/stop accepting/2,code,Rust,documents,stop accepting,addition,missing,9.6,25251,claude-opus-5-5,changed
+code/kaalang/stop accepting/2,code,kaalang,descriptions,stop accepting,addition,stated,31.5,65915,claude-opus-5-5,changed
+code/kaalang+docs/stop accepting/2,code,kaalang+docs,descriptions,stop accepting,addition,stated,23.7,72859,claude-opus-5-5,changed
+code/kaalang+docs/stop accepting/2,code,kaalang+docs,documents,stop accepting,addition,missing,23.7,72859,claude-opus-5-5,changed
+code/Rust/third lane/2,code,Rust,documents,third lane,addition,missing,21.7,32815,claude-opus-5-5,changed
+code/kaalang/third lane/2,code,kaalang,descriptions,third lane,addition,stated,23.9,76283,claude-opus-5-5,changed
+code/kaalang+docs/third lane/2,code,kaalang+docs,descriptions,third lane,addition,stated,24.2,65276,claude-opus-5-5,changed
+code/kaalang+docs/third lane/2,code,kaalang+docs,documents,third lane,addition,stated,24.2,65276,claude-opus-5-5,changed
+code/Rust/one attempt in lane 1/2,code,Rust,documents,one attempt in lane 1,addition,missing,8.4,25203,claude-opus-5-5,changed
+code/kaalang/one attempt in lane 1/2,code,kaalang,descriptions,one attempt in lane 1,addition,stated,33.9,89431,claude-opus-5-5,changed
+code/kaalang+docs/one attempt in lane 1/2,code,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,34.2,80171,claude-opus-5-5,changed
+code/kaalang+docs/one attempt in lane 1/2,code,kaalang+docs,documents,one attempt in lane 1,addition,missing,34.2,80171,claude-opus-5-5,changed

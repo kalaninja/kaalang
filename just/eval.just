@@ -28,3 +28,16 @@ review model="" effort="": (tooling::build "eval")
 review-run model effort extent="": (review model effort)
     python3 -B evals/ai-code-review/run.py collect {{quote(model)}} {{quote(effort)}} {{extent}}
     ./scripts/run-tooling.sh kaalang-eval python3 -B evals/ai-code-review/run.py {{quote(model)}} {{quote(effort)}}
+
+# Score the saved spec drift runs, or those of a model, at an effort if given.
+drift model="" effort="": (tooling::build "eval")
+    ./scripts/run-tooling.sh kaalang-eval python3 -B -m unittest discover -b -s evals/spec-drift
+    ./scripts/run-tooling.sh kaalang-eval python3 -B evals/spec-drift/drift.py {{model}} {{effort}}
+    ./scripts/run-tooling.sh kaalang-eval python3 -B evals/spec-drift/trust.py {{model}} {{effort}}
+
+# Run the spec drift sessions with a model at an effort, in the variants named or the measured one, resuming a saved run, then score it.
+drift-run model effort *variants: (drift model effort)
+    python3 -B evals/spec-drift/drift.py collect {{quote(model)}} {{quote(effort)}} {{variants}}
+    python3 -B evals/spec-drift/trust.py collect {{quote(model)}} {{quote(effort)}}
+    ./scripts/run-tooling.sh kaalang-eval python3 -B evals/spec-drift/drift.py {{quote(model)}} {{quote(effort)}}
+    ./scripts/run-tooling.sh kaalang-eval python3 -B evals/spec-drift/trust.py {{quote(model)}} {{quote(effort)}}

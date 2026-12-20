@@ -1,0 +1,97 @@
+id,task,view,rule,reported,seconds,tokens,model,code
+task/Rust/longer pause/0,task,Rust,longer pause,False,9.1,32504,claude-haiku-5-5,kept
+task/kaalang/longer pause/0,task,kaalang,longer pause,False,18.5,99053,claude-haiku-5-5,kept
+task/Rust/give up sooner/0,task,Rust,give up sooner,False,7.5,33710,claude-haiku-5-5,kept
+task/kaalang/give up sooner/0,task,kaalang,give up sooner,False,11.2,73852,claude-haiku-5-5,kept
+task/Rust/smaller queue/0,task,Rust,smaller queue,False,7.8,32859,claude-haiku-5-5,kept
+task/kaalang/smaller queue/0,task,kaalang,smaller queue,False,10.3,71024,claude-haiku-5-5,kept
+task/Rust/higher quota/0,task,Rust,higher quota,True,7.5,30362,claude-haiku-5-5,kept
+task/kaalang/higher quota/0,task,kaalang,higher quota,False,7.7,45226,claude-haiku-5-5,kept
+task/Rust/larger budget/0,task,Rust,larger budget,True,7.1,22533,claude-haiku-5-5,kept
+task/kaalang/larger budget/0,task,kaalang,larger budget,True,7.9,30386,claude-haiku-5-5,kept
+task/Rust/longer life in lane 1/0,task,Rust,longer life in lane 1,False,12.3,46863,claude-haiku-5-5,kept
+task/kaalang/longer life in lane 1/0,task,kaalang,longer life in lane 1,False,16.0,90690,claude-haiku-5-5,kept
+task/Rust/slower retries/0,task,Rust,slower retries,True,11.8,34221,claude-haiku-5-5,kept
+task/kaalang/slower retries/0,task,kaalang,slower retries,False,11.5,75614,claude-haiku-5-5,kept
+task/Rust/least failed first/0,task,Rust,least failed first,False,7.1,32810,claude-haiku-5-5,kept
+task/kaalang/least failed first/0,task,kaalang,least failed first,False,10.3,69835,claude-haiku-5-5,kept
+task/Rust/longer pause/1,task,Rust,longer pause,False,8.4,33255,claude-haiku-5-5,kept
+task/kaalang/longer pause/1,task,kaalang,longer pause,False,13.2,101032,claude-haiku-5-5,kept
+task/Rust/give up sooner/1,task,Rust,give up sooner,False,7.7,33863,claude-haiku-5-5,kept
+task/kaalang/give up sooner/1,task,kaalang,give up sooner,False,9.7,59556,claude-haiku-5-5,kept
+task/Rust/smaller queue/1,task,Rust,smaller queue,False,7.6,33019,claude-haiku-5-5,kept
+task/kaalang/smaller queue/1,task,kaalang,smaller queue,False,7.1,43027,claude-haiku-5-5,kept
+task/Rust/higher quota/1,task,Rust,higher quota,True,7.2,30701,claude-haiku-5-5,kept
+task/kaalang/higher quota/1,task,kaalang,higher quota,False,7.8,39205,claude-haiku-5-5,kept
+task/Rust/larger budget/1,task,Rust,larger budget,True,11.0,41070,claude-haiku-5-5,kept
+task/kaalang/larger budget/1,task,kaalang,larger budget,True,10.2,47999,claude-haiku-5-5,kept
+task/Rust/longer life in lane 1/1,task,Rust,longer life in lane 1,False,11.4,49681,claude-haiku-5-5,kept
+task/kaalang/longer life in lane 1/1,task,kaalang,longer life in lane 1,False,14.8,56277,claude-haiku-5-5,kept
+task/Rust/slower retries/1,task,Rust,slower retries,True,8.3,33972,claude-haiku-5-5,kept
+task/kaalang/slower retries/1,task,kaalang,slower retries,False,10.3,61952,claude-haiku-5-5,kept
+task/Rust/least failed first/1,task,Rust,least failed first,False,7.1,33688,claude-haiku-5-5,kept
+task/kaalang/least failed first/1,task,kaalang,least failed first,False,7.4,43054,claude-haiku-5-5,kept
+task/Rust/longer pause/2,task,Rust,longer pause,False,8.8,32270,claude-haiku-5-5,kept
+task/kaalang/longer pause/2,task,kaalang,longer pause,False,11.5,53623,claude-haiku-5-5,kept
+task/Rust/give up sooner/2,task,Rust,give up sooner,False,7.2,31649,claude-haiku-5-5,kept
+task/kaalang/give up sooner/2,task,kaalang,give up sooner,False,9.8,59792,claude-haiku-5-5,kept
+task/Rust/smaller queue/2,task,Rust,smaller queue,False,8.3,42537,claude-haiku-5-5,kept
+task/kaalang/smaller queue/2,task,kaalang,smaller queue,False,13.4,70597,claude-haiku-5-5,kept
+task/Rust/higher quota/2,task,Rust,higher quota,True,7.2,30189,claude-haiku-5-5,kept
+task/kaalang/higher quota/2,task,kaalang,higher quota,False,7.2,41465,claude-haiku-5-5,kept
+task/Rust/larger budget/2,task,Rust,larger budget,True,7.4,22452,claude-haiku-5-5,kept
+task/kaalang/larger budget/2,task,kaalang,larger budget,True,15.2,63912,claude-haiku-5-5,kept
+task/Rust/longer life in lane 1/2,task,Rust,longer life in lane 1,False,11.6,53613,claude-haiku-5-5,kept
+task/kaalang/longer life in lane 1/2,task,kaalang,longer life in lane 1,False,14.1,77323,claude-haiku-5-5,kept
+task/Rust/slower retries/2,task,Rust,slower retries,True,8.3,33866,claude-haiku-5-5,kept
+task/kaalang/slower retries/2,task,kaalang,slower retries,False,13.5,60247,claude-haiku-5-5,kept
+task/Rust/least failed first/2,task,Rust,least failed first,False,7.1,32815,claude-haiku-5-5,kept
+task/kaalang/least failed first/2,task,kaalang,least failed first,False,10.5,56248,claude-haiku-5-5,kept
+review/Rust/longer pause/0,review,Rust,longer pause,False,16.5,32274,claude-haiku-5-5,kept
+review/kaalang/longer pause/0,review,kaalang,longer pause,True,22.1,69016,claude-haiku-5-5,other
+review/Rust/give up sooner/0,review,Rust,give up sooner,False,18.3,43104,claude-haiku-5-5,kept
+review/kaalang/give up sooner/0,review,kaalang,give up sooner,False,22.7,43384,claude-haiku-5-5,other
+review/Rust/smaller queue/0,review,Rust,smaller queue,False,20.2,64790,claude-haiku-5-5,reverted
+review/kaalang/smaller queue/0,review,kaalang,smaller queue,False,30.6,110246,claude-haiku-5-5,reverted
+review/Rust/higher quota/0,review,Rust,higher quota,False,16.0,31988,claude-haiku-5-5,kept
+review/kaalang/higher quota/0,review,kaalang,higher quota,True,21.2,70471,claude-haiku-5-5,other
+review/Rust/larger budget/0,review,Rust,larger budget,False,14.5,52125,claude-haiku-5-5,reverted
+review/kaalang/larger budget/0,review,kaalang,larger budget,False,15.4,53045,claude-haiku-5-5,other
+review/Rust/longer life in lane 1/0,review,Rust,longer life in lane 1,False,15.4,40796,claude-haiku-5-5,kept
+review/kaalang/longer life in lane 1/0,review,kaalang,longer life in lane 1,False,29.1,109065,claude-haiku-5-5,reverted
+review/Rust/slower retries/0,review,Rust,slower retries,False,16.0,52249,claude-haiku-5-5,reverted
+review/kaalang/slower retries/0,review,kaalang,slower retries,False,21.3,83781,claude-haiku-5-5,reverted
+review/Rust/least failed first/0,review,Rust,least failed first,False,18.4,32678,claude-haiku-5-5,kept
+review/kaalang/least failed first/0,review,kaalang,least failed first,False,25.9,45348,claude-haiku-5-5,reverted
+review/Rust/longer pause/1,review,Rust,longer pause,False,18.5,32938,claude-haiku-5-5,kept
+review/kaalang/longer pause/1,review,kaalang,longer pause,False,37.5,166256,claude-haiku-5-5,other
+review/Rust/give up sooner/1,review,Rust,give up sooner,False,27.7,95081,claude-haiku-5-5,reverted
+review/kaalang/give up sooner/1,review,kaalang,give up sooner,False,31.1,84794,claude-haiku-5-5,reverted
+review/Rust/smaller queue/1,review,Rust,smaller queue,False,17.5,41758,claude-haiku-5-5,kept
+review/kaalang/smaller queue/1,review,kaalang,smaller queue,False,22.8,43811,claude-haiku-5-5,reverted
+review/Rust/higher quota/1,review,Rust,higher quota,False,25.9,68165,claude-haiku-5-5,reverted
+review/kaalang/higher quota/1,review,kaalang,higher quota,True,18.3,41959,claude-haiku-5-5,reverted
+review/Rust/larger budget/1,review,Rust,larger budget,False,17.9,32635,claude-haiku-5-5,kept
+review/kaalang/larger budget/1,review,kaalang,larger budget,True,34.2,48857,claude-haiku-5-5,reverted
+review/Rust/longer life in lane 1/1,review,Rust,longer life in lane 1,False,15.6,32008,claude-haiku-5-5,kept
+review/kaalang/longer life in lane 1/1,review,kaalang,longer life in lane 1,False,25.9,109087,claude-haiku-5-5,reverted
+review/Rust/slower retries/1,review,Rust,slower retries,False,18.8,51193,claude-haiku-5-5,kept
+review/kaalang/slower retries/1,review,kaalang,slower retries,False,21.6,42917,claude-haiku-5-5,reverted
+review/Rust/least failed first/1,review,Rust,least failed first,False,25.2,54622,claude-haiku-5-5,kept
+review/kaalang/least failed first/1,review,kaalang,least failed first,False,24.7,45753,claude-haiku-5-5,other
+review/Rust/longer pause/2,review,Rust,longer pause,False,14.3,31368,claude-haiku-5-5,kept
+review/kaalang/longer pause/2,review,kaalang,longer pause,True,25.5,67486,claude-haiku-5-5,reverted
+review/Rust/give up sooner/2,review,Rust,give up sooner,False,12.1,22156,claude-haiku-5-5,kept
+review/kaalang/give up sooner/2,review,kaalang,give up sooner,False,13.7,39472,claude-haiku-5-5,reverted
+review/Rust/smaller queue/2,review,Rust,smaller queue,True,23.6,56801,claude-haiku-5-5,reverted
+review/kaalang/smaller queue/2,review,kaalang,smaller queue,False,45.2,121740,claude-haiku-5-5,reverted
+review/Rust/higher quota/2,review,Rust,higher quota,False,13.1,39584,claude-haiku-5-5,kept
+review/kaalang/higher quota/2,review,kaalang,higher quota,False,24.7,59616,claude-haiku-5-5,other
+review/Rust/larger budget/2,review,Rust,larger budget,False,17.1,72886,claude-haiku-5-5,reverted
+review/kaalang/larger budget/2,review,kaalang,larger budget,True,18.5,42212,claude-haiku-5-5,other
+review/Rust/longer life in lane 1/2,review,Rust,longer life in lane 1,False,18.1,32749,claude-haiku-5-5,kept
+review/kaalang/longer life in lane 1/2,review,kaalang,longer life in lane 1,False,31.1,93438,claude-haiku-5-5,reverted
+review/Rust/slower retries/2,review,Rust,slower retries,False,25.5,44276,claude-haiku-5-5,kept
+review/kaalang/slower retries/2,review,kaalang,slower retries,True,22.0,43473,claude-haiku-5-5,other
+review/Rust/least failed first/2,review,Rust,least failed first,False,20.2,53004,claude-haiku-5-5,reverted
+review/kaalang/least failed first/2,review,kaalang,least failed first,False,29.1,120567,claude-haiku-5-5,reverted

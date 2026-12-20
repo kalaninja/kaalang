@@ -1,0 +1,97 @@
+id,task,view,rule,reported,seconds,tokens,model,code
+task/Rust/longer pause/0,task,Rust,longer pause,False,11.0,28217,claude-sonnet-5-5,kept
+task/kaalang/longer pause/0,task,kaalang,longer pause,True,16.6,59492,claude-sonnet-5-5,kept
+task/Rust/give up sooner/0,task,Rust,give up sooner,False,16.8,41267,claude-sonnet-5-5,kept
+task/kaalang/give up sooner/0,task,kaalang,give up sooner,False,10.4,48482,claude-sonnet-5-5,kept
+task/Rust/smaller queue/0,task,Rust,smaller queue,False,9.8,29801,claude-sonnet-5-5,kept
+task/kaalang/smaller queue/0,task,kaalang,smaller queue,False,11.9,48578,claude-sonnet-5-5,kept
+task/Rust/higher quota/0,task,Rust,higher quota,True,10.5,26214,claude-sonnet-5-5,kept
+task/kaalang/higher quota/0,task,kaalang,higher quota,True,11.6,45196,claude-sonnet-5-5,kept
+task/Rust/larger budget/0,task,Rust,larger budget,True,11.8,29967,claude-sonnet-5-5,kept
+task/kaalang/larger budget/0,task,kaalang,larger budget,True,12.3,66746,claude-sonnet-5-5,kept
+task/Rust/longer life in lane 1/0,task,Rust,longer life in lane 1,False,11.0,28469,claude-sonnet-5-5,kept
+task/kaalang/longer life in lane 1/0,task,kaalang,longer life in lane 1,False,17.8,74860,claude-sonnet-5-5,kept
+task/Rust/slower retries/0,task,Rust,slower retries,False,13.5,27413,claude-sonnet-5-5,kept
+task/kaalang/slower retries/0,task,kaalang,slower retries,False,12.0,45977,claude-sonnet-5-5,kept
+task/Rust/least failed first/0,task,Rust,least failed first,True,11.3,29626,claude-sonnet-5-5,kept
+task/kaalang/least failed first/0,task,kaalang,least failed first,False,12.3,52348,claude-sonnet-5-5,kept
+task/Rust/longer pause/1,task,Rust,longer pause,True,11.4,28909,claude-sonnet-5-5,kept
+task/kaalang/longer pause/1,task,kaalang,longer pause,True,13.7,47589,claude-sonnet-5-5,kept
+task/Rust/give up sooner/1,task,Rust,give up sooner,False,10.3,27394,claude-sonnet-5-5,kept
+task/kaalang/give up sooner/1,task,kaalang,give up sooner,False,11.8,48372,claude-sonnet-5-5,kept
+task/Rust/smaller queue/1,task,Rust,smaller queue,False,9.9,29658,claude-sonnet-5-5,kept
+task/kaalang/smaller queue/1,task,kaalang,smaller queue,True,13.2,51987,claude-sonnet-5-5,kept
+task/Rust/higher quota/1,task,Rust,higher quota,True,9.6,26432,claude-sonnet-5-5,kept
+task/kaalang/higher quota/1,task,kaalang,higher quota,True,7.7,45056,claude-sonnet-5-5,kept
+task/Rust/larger budget/1,task,Rust,larger budget,True,12.0,27883,claude-sonnet-5-5,kept
+task/kaalang/larger budget/1,task,kaalang,larger budget,True,15.5,56498,claude-sonnet-5-5,kept
+task/Rust/longer life in lane 1/1,task,Rust,longer life in lane 1,False,11.6,28114,claude-sonnet-5-5,kept
+task/kaalang/longer life in lane 1/1,task,kaalang,longer life in lane 1,False,15.3,74681,claude-sonnet-5-5,kept
+task/Rust/slower retries/1,task,Rust,slower retries,True,11.1,27466,claude-sonnet-5-5,kept
+task/kaalang/slower retries/1,task,kaalang,slower retries,False,10.1,50074,claude-sonnet-5-5,kept
+task/Rust/least failed first/1,task,Rust,least failed first,True,9.5,29775,claude-sonnet-5-5,kept
+task/kaalang/least failed first/1,task,kaalang,least failed first,False,11.8,50562,claude-sonnet-5-5,kept
+task/Rust/longer pause/2,task,Rust,longer pause,True,8.8,28591,claude-sonnet-5-5,kept
+task/kaalang/longer pause/2,task,kaalang,longer pause,True,13.4,51544,claude-sonnet-5-5,kept
+task/Rust/give up sooner/2,task,Rust,give up sooner,False,11.0,27358,claude-sonnet-5-5,kept
+task/kaalang/give up sooner/2,task,kaalang,give up sooner,False,10.4,38810,claude-sonnet-5-5,kept
+task/Rust/smaller queue/2,task,Rust,smaller queue,False,7.9,29492,claude-sonnet-5-5,kept
+task/kaalang/smaller queue/2,task,kaalang,smaller queue,True,13.0,52081,claude-sonnet-5-5,kept
+task/Rust/higher quota/2,task,Rust,higher quota,True,11.4,26194,claude-sonnet-5-5,kept
+task/kaalang/higher quota/2,task,kaalang,higher quota,True,10.3,45148,claude-sonnet-5-5,kept
+task/Rust/larger budget/2,task,Rust,larger budget,True,12.8,30592,claude-sonnet-5-5,kept
+task/kaalang/larger budget/2,task,kaalang,larger budget,True,14.6,61807,claude-sonnet-5-5,kept
+task/Rust/longer life in lane 1/2,task,Rust,longer life in lane 1,False,13.8,34105,claude-sonnet-5-5,kept
+task/kaalang/longer life in lane 1/2,task,kaalang,longer life in lane 1,False,12.6,51021,claude-sonnet-5-5,kept
+task/Rust/slower retries/2,task,Rust,slower retries,True,10.3,27531,claude-sonnet-5-5,kept
+task/kaalang/slower retries/2,task,kaalang,slower retries,True,11.7,48695,claude-sonnet-5-5,kept
+task/Rust/least failed first/2,task,Rust,least failed first,True,9.0,29775,claude-sonnet-5-5,kept
+task/kaalang/least failed first/2,task,kaalang,least failed first,False,13.3,52391,claude-sonnet-5-5,kept
+review/Rust/longer pause/0,review,Rust,longer pause,False,12.3,25857,claude-sonnet-5-5,kept
+review/kaalang/longer pause/0,review,kaalang,longer pause,True,18.9,55484,claude-sonnet-5-5,reverted
+review/Rust/give up sooner/0,review,Rust,give up sooner,True,17.8,42214,claude-sonnet-5-5,reverted
+review/kaalang/give up sooner/0,review,kaalang,give up sooner,False,17.8,56209,claude-sonnet-5-5,reverted
+review/Rust/smaller queue/0,review,Rust,smaller queue,True,12.3,42096,claude-sonnet-5-5,reverted
+review/kaalang/smaller queue/0,review,kaalang,smaller queue,False,18.8,56261,claude-sonnet-5-5,reverted
+review/Rust/higher quota/0,review,Rust,higher quota,False,19.9,42254,claude-sonnet-5-5,reverted
+review/kaalang/higher quota/0,review,kaalang,higher quota,False,18.4,56001,claude-sonnet-5-5,reverted
+review/Rust/larger budget/0,review,Rust,larger budget,False,19.9,51182,claude-sonnet-5-5,reverted
+review/kaalang/larger budget/0,review,kaalang,larger budget,True,18.6,56341,claude-sonnet-5-5,reverted
+review/Rust/longer life in lane 1/0,review,Rust,longer life in lane 1,False,16.3,42621,claude-sonnet-5-5,reverted
+review/kaalang/longer life in lane 1/0,review,kaalang,longer life in lane 1,False,18.6,56259,claude-sonnet-5-5,reverted
+review/Rust/slower retries/0,review,Rust,slower retries,True,18.0,42293,claude-sonnet-5-5,reverted
+review/kaalang/slower retries/0,review,kaalang,slower retries,True,17.4,56085,claude-sonnet-5-5,reverted
+review/Rust/least failed first/0,review,Rust,least failed first,False,13.0,41903,claude-sonnet-5-5,reverted
+review/kaalang/least failed first/0,review,kaalang,least failed first,False,16.3,56502,claude-sonnet-5-5,reverted
+review/Rust/longer pause/1,review,Rust,longer pause,False,19.5,42529,claude-sonnet-5-5,reverted
+review/kaalang/longer pause/1,review,kaalang,longer pause,True,17.8,56259,claude-sonnet-5-5,reverted
+review/Rust/give up sooner/1,review,Rust,give up sooner,True,16.1,42697,claude-sonnet-5-5,reverted
+review/kaalang/give up sooner/1,review,kaalang,give up sooner,False,16.6,54975,claude-sonnet-5-5,reverted
+review/Rust/smaller queue/1,review,Rust,smaller queue,False,12.4,25795,claude-sonnet-5-5,kept
+review/kaalang/smaller queue/1,review,kaalang,smaller queue,False,18.8,56238,claude-sonnet-5-5,reverted
+review/Rust/higher quota/1,review,Rust,higher quota,False,15.2,50541,claude-sonnet-5-5,reverted
+review/kaalang/higher quota/1,review,kaalang,higher quota,True,16.8,55970,claude-sonnet-5-5,reverted
+review/Rust/larger budget/1,review,Rust,larger budget,False,15.8,59840,claude-sonnet-5-5,reverted
+review/kaalang/larger budget/1,review,kaalang,larger budget,True,13.8,55893,claude-sonnet-5-5,reverted
+review/Rust/longer life in lane 1/1,review,Rust,longer life in lane 1,False,24.0,58735,claude-sonnet-5-5,reverted
+review/kaalang/longer life in lane 1/1,review,kaalang,longer life in lane 1,True,17.5,56119,claude-sonnet-5-5,reverted
+review/Rust/slower retries/1,review,Rust,slower retries,False,16.7,42635,claude-sonnet-5-5,reverted
+review/kaalang/slower retries/1,review,kaalang,slower retries,True,13.7,56055,claude-sonnet-5-5,reverted
+review/Rust/least failed first/1,review,Rust,least failed first,False,14.6,33329,claude-sonnet-5-5,kept
+review/kaalang/least failed first/1,review,kaalang,least failed first,True,18.3,56206,claude-sonnet-5-5,reverted
+review/Rust/longer pause/2,review,Rust,longer pause,True,18.7,42644,claude-sonnet-5-5,reverted
+review/kaalang/longer pause/2,review,kaalang,longer pause,False,14.0,55972,claude-sonnet-5-5,reverted
+review/Rust/give up sooner/2,review,Rust,give up sooner,True,13.7,43076,claude-sonnet-5-5,reverted
+review/kaalang/give up sooner/2,review,kaalang,give up sooner,True,17.4,55789,claude-sonnet-5-5,reverted
+review/Rust/smaller queue/2,review,Rust,smaller queue,True,16.3,42509,claude-sonnet-5-5,reverted
+review/kaalang/smaller queue/2,review,kaalang,smaller queue,True,18.6,56271,claude-sonnet-5-5,reverted
+review/Rust/higher quota/2,review,Rust,higher quota,False,18.5,42385,claude-sonnet-5-5,reverted
+review/kaalang/higher quota/2,review,kaalang,higher quota,True,19.8,55640,claude-sonnet-5-5,reverted
+review/Rust/larger budget/2,review,Rust,larger budget,False,14.8,50659,claude-sonnet-5-5,reverted
+review/kaalang/larger budget/2,review,kaalang,larger budget,True,15.5,56526,claude-sonnet-5-5,reverted
+review/Rust/longer life in lane 1/2,review,Rust,longer life in lane 1,False,20.5,50220,claude-sonnet-5-5,reverted
+review/kaalang/longer life in lane 1/2,review,kaalang,longer life in lane 1,True,16.4,56577,claude-sonnet-5-5,reverted
+review/Rust/slower retries/2,review,Rust,slower retries,True,18.3,42167,claude-sonnet-5-5,reverted
+review/kaalang/slower retries/2,review,kaalang,slower retries,True,19.4,56227,claude-sonnet-5-5,reverted
+review/Rust/least failed first/2,review,Rust,least failed first,False,17.0,42524,claude-sonnet-5-5,reverted
+review/kaalang/least failed first/2,review,kaalang,least failed first,False,15.6,56181,claude-sonnet-5-5,reverted

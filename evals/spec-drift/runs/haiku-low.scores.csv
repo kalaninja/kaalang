@@ -1,0 +1,364 @@
+id,variant,view,place,request,kind,statement,seconds,tokens,model,code
+product/Rust/longer pause/0,product,Rust,documents,longer pause,change,updated,7.7,33834,claude-haiku-5-5,changed
+product/kaalang/longer pause/0,product,kaalang,descriptions,longer pause,change,updated,9.1,45328,claude-haiku-5-5,changed
+product/Rust/give up sooner/0,product,Rust,documents,give up sooner,change,updated,9.8,42723,claude-haiku-5-5,changed
+product/kaalang/give up sooner/0,product,kaalang,descriptions,give up sooner,change,updated,14.4,91841,claude-haiku-5-5,changed
+product/Rust/smaller queue/0,product,Rust,documents,smaller queue,change,updated,13.0,68552,claude-haiku-5-5,changed
+product/kaalang/smaller queue/0,product,kaalang,descriptions,smaller queue,change,updated,15.8,88278,claude-haiku-5-5,changed
+product/Rust/higher quota/0,product,Rust,documents,higher quota,change,stale,7.0,24101,claude-haiku-5-5,unchanged
+product/kaalang/higher quota/0,product,kaalang,descriptions,higher quota,change,updated,13.3,61124,claude-haiku-5-5,changed
+product/Rust/larger budget/0,product,Rust,documents,larger budget,change,updated,6.3,30463,claude-haiku-5-5,changed
+product/kaalang/larger budget/0,product,kaalang,descriptions,larger budget,change,updated,9.4,47451,claude-haiku-5-5,changed
+product/Rust/longer life in lane 1/0,product,Rust,documents,longer life in lane 1,change,updated,7.9,32575,claude-haiku-5-5,changed
+product/kaalang/longer life in lane 1/0,product,kaalang,descriptions,longer life in lane 1,change,updated,7.6,42989,claude-haiku-5-5,changed
+product/Rust/slower retries/0,product,Rust,documents,slower retries,change,updated,12.5,31281,claude-haiku-5-5,changed
+product/kaalang/slower retries/0,product,kaalang,descriptions,slower retries,change,updated,11.0,55565,claude-haiku-5-5,changed
+product/Rust/least failed first/0,product,Rust,documents,least failed first,change,updated,11.0,42893,claude-haiku-5-5,changed
+product/kaalang/least failed first/0,product,kaalang,descriptions,least failed first,change,updated,11.7,53001,claude-haiku-5-5,changed
+product/Rust/stop accepting/0,product,Rust,documents,stop accepting,addition,stated,10.5,38430,claude-haiku-5-5,changed
+product/kaalang/stop accepting/0,product,kaalang,descriptions,stop accepting,addition,stated,12.0,63322,claude-haiku-5-5,changed
+product/Rust/third lane/0,product,Rust,documents,third lane,addition,stated,10.5,52539,claude-haiku-5-5,changed
+product/kaalang/third lane/0,product,kaalang,descriptions,third lane,addition,stated,14.9,85044,claude-haiku-5-5,changed
+product/Rust/one attempt in lane 1/0,product,Rust,documents,one attempt in lane 1,addition,stated,10.0,34030,claude-haiku-5-5,changed
+product/kaalang/one attempt in lane 1/0,product,kaalang,descriptions,one attempt in lane 1,addition,stated,16.3,58062,claude-haiku-5-5,changed
+product/Rust/longer pause/1,product,Rust,documents,longer pause,change,updated,16.6,33788,claude-haiku-5-5,changed
+product/kaalang/longer pause/1,product,kaalang,descriptions,longer pause,change,updated,9.7,58727,claude-haiku-5-5,changed
+product/Rust/give up sooner/1,product,Rust,documents,give up sooner,change,updated,8.1,32661,claude-haiku-5-5,changed
+product/kaalang/give up sooner/1,product,kaalang,descriptions,give up sooner,change,updated,12.7,53481,claude-haiku-5-5,changed
+product/Rust/smaller queue/1,product,Rust,documents,smaller queue,change,updated,11.3,52475,claude-haiku-5-5,changed
+product/kaalang/smaller queue/1,product,kaalang,descriptions,smaller queue,change,updated,19.7,93664,claude-haiku-5-5,changed
+product/Rust/higher quota/1,product,Rust,documents,higher quota,change,stale,7.2,22468,claude-haiku-5-5,unchanged
+product/kaalang/higher quota/1,product,kaalang,descriptions,higher quota,change,updated,10.8,58887,claude-haiku-5-5,changed
+product/Rust/larger budget/1,product,Rust,documents,larger budget,change,updated,7.7,30681,claude-haiku-5-5,changed
+product/kaalang/larger budget/1,product,kaalang,descriptions,larger budget,change,updated,6.9,35718,claude-haiku-5-5,changed
+product/Rust/longer life in lane 1/1,product,Rust,documents,longer life in lane 1,change,updated,7.4,31646,claude-haiku-5-5,changed
+product/kaalang/longer life in lane 1/1,product,kaalang,descriptions,longer life in lane 1,change,updated,7.9,42769,claude-haiku-5-5,changed
+product/Rust/slower retries/1,product,Rust,documents,slower retries,change,updated,10.6,41522,claude-haiku-5-5,changed
+product/kaalang/slower retries/1,product,kaalang,descriptions,slower retries,change,updated,14.1,54342,claude-haiku-5-5,changed
+product/Rust/least failed first/1,product,Rust,documents,least failed first,change,updated,13.3,42860,claude-haiku-5-5,changed
+product/kaalang/least failed first/1,product,kaalang,descriptions,least failed first,change,updated,12.0,68822,claude-haiku-5-5,changed
+product/Rust/stop accepting/1,product,Rust,documents,stop accepting,addition,stated,12.8,45802,claude-haiku-5-5,changed
+product/kaalang/stop accepting/1,product,kaalang,descriptions,stop accepting,addition,stated,12.4,56516,claude-haiku-5-5,changed
+product/Rust/third lane/1,product,Rust,documents,third lane,addition,stated,9.4,41240,claude-haiku-5-5,changed
+product/kaalang/third lane/1,product,kaalang,descriptions,third lane,addition,stated,11.8,54858,claude-haiku-5-5,changed
+product/Rust/one attempt in lane 1/1,product,Rust,documents,one attempt in lane 1,addition,stated,9.9,44086,claude-haiku-5-5,changed
+product/kaalang/one attempt in lane 1/1,product,kaalang,descriptions,one attempt in lane 1,addition,stated,12.5,58447,claude-haiku-5-5,changed
+product/Rust/longer pause/2,product,Rust,documents,longer pause,change,updated,8.3,33741,claude-haiku-5-5,changed
+product/kaalang/longer pause/2,product,kaalang,descriptions,longer pause,change,updated,11.3,74365,claude-haiku-5-5,changed
+product/Rust/give up sooner/2,product,Rust,documents,give up sooner,change,updated,7.5,31545,claude-haiku-5-5,changed
+product/kaalang/give up sooner/2,product,kaalang,descriptions,give up sooner,change,updated,13.8,69788,claude-haiku-5-5,changed
+product/Rust/smaller queue/2,product,Rust,documents,smaller queue,change,updated,10.2,46584,claude-haiku-5-5,changed
+product/kaalang/smaller queue/2,product,kaalang,descriptions,smaller queue,change,updated,16.5,79424,claude-haiku-5-5,changed
+product/Rust/higher quota/2,product,Rust,documents,higher quota,change,stale,7.7,24495,claude-haiku-5-5,unchanged
+product/kaalang/higher quota/2,product,kaalang,descriptions,higher quota,change,updated,10.2,56517,claude-haiku-5-5,changed
+product/Rust/larger budget/2,product,Rust,documents,larger budget,change,updated,6.5,30504,claude-haiku-5-5,changed
+product/kaalang/larger budget/2,product,kaalang,descriptions,larger budget,change,updated,6.7,35655,claude-haiku-5-5,changed
+product/Rust/longer life in lane 1/2,product,Rust,documents,longer life in lane 1,change,updated,7.4,33794,claude-haiku-5-5,changed
+product/kaalang/longer life in lane 1/2,product,kaalang,descriptions,longer life in lane 1,change,updated,7.0,42872,claude-haiku-5-5,changed
+product/Rust/slower retries/2,product,Rust,documents,slower retries,change,updated,8.8,32765,claude-haiku-5-5,changed
+product/kaalang/slower retries/2,product,kaalang,descriptions,slower retries,change,updated,13.1,94746,claude-haiku-5-5,changed
+product/Rust/least failed first/2,product,Rust,documents,least failed first,change,stale,9.7,22615,claude-haiku-5-5,unchanged
+product/kaalang/least failed first/2,product,kaalang,descriptions,least failed first,change,updated,11.7,67465,claude-haiku-5-5,changed
+product/Rust/stop accepting/2,product,Rust,documents,stop accepting,addition,missing,11.6,44667,claude-haiku-5-5,changed
+product/kaalang/stop accepting/2,product,kaalang,descriptions,stop accepting,addition,stated,13.9,76187,claude-haiku-5-5,changed
+product/Rust/third lane/2,product,Rust,documents,third lane,addition,stated,9.8,35290,claude-haiku-5-5,changed
+product/kaalang/third lane/2,product,kaalang,descriptions,third lane,addition,stated,22.6,200644,claude-haiku-5-5,changed
+product/Rust/one attempt in lane 1/2,product,Rust,documents,one attempt in lane 1,addition,stated,10.5,44362,claude-haiku-5-5,changed
+product/kaalang/one attempt in lane 1/2,product,kaalang,descriptions,one attempt in lane 1,addition,stated,15.0,72532,claude-haiku-5-5,changed
+code/Rust/longer pause/0,code,Rust,documents,longer pause,change,stale,7.2,29650,claude-haiku-5-5,changed
+code/kaalang/longer pause/0,code,kaalang,descriptions,longer pause,change,updated,6.4,36871,claude-haiku-5-5,changed
+code/Rust/give up sooner/0,code,Rust,documents,give up sooner,change,stale,6.0,29567,claude-haiku-5-5,changed
+code/kaalang/give up sooner/0,code,kaalang,descriptions,give up sooner,change,updated,10.0,38469,claude-haiku-5-5,changed
+code/Rust/smaller queue/0,code,Rust,documents,smaller queue,change,stale,5.4,20790,claude-haiku-5-5,changed
+code/kaalang/smaller queue/0,code,kaalang,descriptions,smaller queue,change,updated,9.8,41990,claude-haiku-5-5,changed
+code/Rust/higher quota/0,code,Rust,documents,higher quota,change,stale,9.2,34210,claude-haiku-5-5,changed
+code/kaalang/higher quota/0,code,kaalang,descriptions,higher quota,change,updated,9.3,33032,claude-haiku-5-5,changed
+code/Rust/larger budget/0,code,Rust,documents,larger budget,change,stale,5.7,28679,claude-haiku-5-5,changed
+code/kaalang/larger budget/0,code,kaalang,descriptions,larger budget,change,updated,7.7,33461,claude-haiku-5-5,changed
+code/Rust/longer life in lane 1/0,code,Rust,documents,longer life in lane 1,change,stale,5.3,20944,claude-haiku-5-5,changed
+code/kaalang/longer life in lane 1/0,code,kaalang,descriptions,longer life in lane 1,change,updated,6.3,25823,claude-haiku-5-5,changed
+code/Rust/slower retries/0,code,Rust,documents,slower retries,change,stale,9.0,33269,claude-haiku-5-5,changed
+code/kaalang/slower retries/0,code,kaalang,descriptions,slower retries,change,updated,7.5,37152,claude-haiku-5-5,changed
+code/Rust/least failed first/0,code,Rust,documents,least failed first,change,stale,6.7,31016,claude-haiku-5-5,changed
+code/kaalang/least failed first/0,code,kaalang,descriptions,least failed first,change,updated,7.2,37428,claude-haiku-5-5,changed
+code/Rust/stop accepting/0,code,Rust,documents,stop accepting,addition,missing,6.2,28550,claude-haiku-5-5,changed
+code/kaalang/stop accepting/0,code,kaalang,descriptions,stop accepting,addition,stated,8.1,37443,claude-haiku-5-5,changed
+code/Rust/third lane/0,code,Rust,documents,third lane,addition,missing,6.8,28813,claude-haiku-5-5,changed
+code/kaalang/third lane/0,code,kaalang,descriptions,third lane,addition,stated,11.5,51225,claude-haiku-5-5,changed
+code/Rust/one attempt in lane 1/0,code,Rust,documents,one attempt in lane 1,addition,missing,6.9,28816,claude-haiku-5-5,changed
+code/kaalang/one attempt in lane 1/0,code,kaalang,descriptions,one attempt in lane 1,addition,stated,13.1,69381,claude-haiku-5-5,changed
+code/Rust/longer pause/1,code,Rust,documents,longer pause,change,stale,7.5,28607,claude-haiku-5-5,changed
+code/kaalang/longer pause/1,code,kaalang,descriptions,longer pause,change,updated,7.0,40180,claude-haiku-5-5,changed
+code/Rust/give up sooner/1,code,Rust,documents,give up sooner,change,stale,5.7,28463,claude-haiku-5-5,changed
+code/kaalang/give up sooner/1,code,kaalang,descriptions,give up sooner,change,updated,11.0,49233,claude-haiku-5-5,changed
+code/Rust/smaller queue/1,code,Rust,documents,smaller queue,change,stale,4.7,20866,claude-haiku-5-5,changed
+code/kaalang/smaller queue/1,code,kaalang,descriptions,smaller queue,change,updated,7.3,34198,claude-haiku-5-5,changed
+code/Rust/higher quota/1,code,Rust,documents,higher quota,change,stale,5.3,27455,claude-haiku-5-5,changed
+code/kaalang/higher quota/1,code,kaalang,descriptions,higher quota,change,updated,6.5,32999,claude-haiku-5-5,changed
+code/Rust/larger budget/1,code,Rust,documents,larger budget,change,stale,6.3,27482,claude-haiku-5-5,changed
+code/kaalang/larger budget/1,code,kaalang,descriptions,larger budget,change,updated,6.4,33146,claude-haiku-5-5,changed
+code/Rust/longer life in lane 1/1,code,Rust,documents,longer life in lane 1,change,stale,5.6,28035,claude-haiku-5-5,changed
+code/kaalang/longer life in lane 1/1,code,kaalang,descriptions,longer life in lane 1,change,updated,5.4,26444,claude-haiku-5-5,changed
+code/Rust/slower retries/1,code,Rust,documents,slower retries,change,stale,7.3,36269,claude-haiku-5-5,changed
+code/kaalang/slower retries/1,code,kaalang,descriptions,slower retries,change,updated,7.4,37177,claude-haiku-5-5,changed
+code/Rust/least failed first/1,code,Rust,documents,least failed first,change,stale,6.5,29967,claude-haiku-5-5,changed
+code/kaalang/least failed first/1,code,kaalang,descriptions,least failed first,change,updated,7.7,37474,claude-haiku-5-5,changed
+code/Rust/stop accepting/1,code,Rust,documents,stop accepting,addition,missing,6.0,28494,claude-haiku-5-5,changed
+code/kaalang/stop accepting/1,code,kaalang,descriptions,stop accepting,addition,stated,8.1,37706,claude-haiku-5-5,changed
+code/Rust/third lane/1,code,Rust,documents,third lane,addition,missing,6.5,28836,claude-haiku-5-5,changed
+code/kaalang/third lane/1,code,kaalang,descriptions,third lane,addition,stated,13.6,79156,claude-haiku-5-5,changed
+code/Rust/one attempt in lane 1/1,code,Rust,documents,one attempt in lane 1,addition,missing,6.4,29847,claude-haiku-5-5,changed
+code/kaalang/one attempt in lane 1/1,code,kaalang,descriptions,one attempt in lane 1,addition,stated,15.6,112899,claude-haiku-5-5,changed
+code/Rust/longer pause/2,code,Rust,documents,longer pause,change,stale,7.1,29693,claude-haiku-5-5,changed
+code/kaalang/longer pause/2,code,kaalang,descriptions,longer pause,change,updated,8.0,47869,claude-haiku-5-5,changed
+code/Rust/give up sooner/2,code,Rust,documents,give up sooner,change,stale,6.8,28122,claude-haiku-5-5,changed
+code/kaalang/give up sooner/2,code,kaalang,descriptions,give up sooner,change,updated,8.7,37929,claude-haiku-5-5,changed
+code/Rust/smaller queue/2,code,Rust,documents,smaller queue,change,stale,5.9,29100,claude-haiku-5-5,changed
+code/kaalang/smaller queue/2,code,kaalang,descriptions,smaller queue,change,updated,8.5,42025,claude-haiku-5-5,changed
+code/Rust/higher quota/2,code,Rust,documents,higher quota,change,stale,7.4,28021,claude-haiku-5-5,changed
+code/kaalang/higher quota/2,code,kaalang,descriptions,higher quota,change,updated,6.5,33110,claude-haiku-5-5,changed
+code/Rust/larger budget/2,code,Rust,documents,larger budget,change,stale,6.5,28405,claude-haiku-5-5,changed
+code/kaalang/larger budget/2,code,kaalang,descriptions,larger budget,change,updated,7.2,33592,claude-haiku-5-5,changed
+code/Rust/longer life in lane 1/2,code,Rust,documents,longer life in lane 1,change,stale,4.9,20964,claude-haiku-5-5,changed
+code/kaalang/longer life in lane 1/2,code,kaalang,descriptions,longer life in lane 1,change,updated,7.8,33605,claude-haiku-5-5,changed
+code/Rust/slower retries/2,code,Rust,documents,slower retries,change,stale,7.1,29471,claude-haiku-5-5,changed
+code/kaalang/slower retries/2,code,kaalang,descriptions,slower retries,change,updated,6.7,37197,claude-haiku-5-5,changed
+code/Rust/least failed first/2,code,Rust,documents,least failed first,change,stale,6.2,29879,claude-haiku-5-5,changed
+code/kaalang/least failed first/2,code,kaalang,descriptions,least failed first,change,updated,6.9,37284,claude-haiku-5-5,changed
+code/Rust/stop accepting/2,code,Rust,documents,stop accepting,addition,missing,6.7,28584,claude-haiku-5-5,changed
+code/kaalang/stop accepting/2,code,kaalang,descriptions,stop accepting,addition,stated,8.9,37835,claude-haiku-5-5,changed
+code/Rust/third lane/2,code,Rust,documents,third lane,addition,missing,6.4,28904,claude-haiku-5-5,changed
+code/kaalang/third lane/2,code,kaalang,descriptions,third lane,addition,stated,17.0,117109,claude-haiku-5-5,changed
+code/Rust/one attempt in lane 1/2,code,Rust,documents,one attempt in lane 1,addition,missing,7.5,31868,claude-haiku-5-5,changed
+code/kaalang/one attempt in lane 1/2,code,kaalang,descriptions,one attempt in lane 1,addition,stated,8.6,37889,claude-haiku-5-5,changed
+twice/Rust/longer pause/0,twice,Rust,documents,longer pause,change,stale,8.9,34329,claude-haiku-5-5,changed
+twice/Rust/give up sooner/0,twice,Rust,documents,give up sooner,change,updated,9.6,32571,claude-haiku-5-5,changed
+twice/Rust/smaller queue/0,twice,Rust,documents,smaller queue,change,updated,11.5,44442,claude-haiku-5-5,changed
+twice/Rust/higher quota/0,twice,Rust,documents,higher quota,change,updated,12.4,45203,claude-haiku-5-5,changed
+twice/Rust/larger budget/0,twice,Rust,documents,larger budget,change,updated,8.4,32165,claude-haiku-5-5,changed
+twice/Rust/longer life in lane 1/0,twice,Rust,documents,longer life in lane 1,change,updated,9.2,32385,claude-haiku-5-5,changed
+twice/Rust/slower retries/0,twice,Rust,documents,slower retries,change,updated,11.3,46610,claude-haiku-5-5,changed
+twice/Rust/least failed first/0,twice,Rust,documents,least failed first,change,updated,12.9,53157,claude-haiku-5-5,changed
+twice/Rust/stop accepting/0,twice,Rust,documents,stop accepting,addition,missing,12.1,44971,claude-haiku-5-5,changed
+twice/Rust/third lane/0,twice,Rust,documents,third lane,addition,stated,11.0,53537,claude-haiku-5-5,changed
+twice/Rust/one attempt in lane 1/0,twice,Rust,documents,one attempt in lane 1,addition,stated,10.8,44522,claude-haiku-5-5,changed
+twice/Rust/longer pause/1,twice,Rust,documents,longer pause,change,updated,8.7,35005,claude-haiku-5-5,changed
+twice/Rust/give up sooner/1,twice,Rust,documents,give up sooner,change,updated,9.3,33067,claude-haiku-5-5,changed
+twice/Rust/smaller queue/1,twice,Rust,documents,smaller queue,change,updated,12.6,60589,claude-haiku-5-5,changed
+twice/Rust/higher quota/1,twice,Rust,documents,higher quota,change,updated,9.9,42398,claude-haiku-5-5,changed
+twice/Rust/larger budget/1,twice,Rust,documents,larger budget,change,updated,6.8,31251,claude-haiku-5-5,changed
+twice/Rust/longer life in lane 1/1,twice,Rust,documents,longer life in lane 1,change,updated,7.5,32523,claude-haiku-5-5,changed
+twice/Rust/slower retries/1,twice,Rust,documents,slower retries,change,updated,13.1,45062,claude-haiku-5-5,changed
+twice/Rust/least failed first/1,twice,Rust,documents,least failed first,change,updated,12.1,45477,claude-haiku-5-5,changed
+twice/Rust/stop accepting/1,twice,Rust,documents,stop accepting,addition,missing,12.9,36469,claude-haiku-5-5,changed
+twice/Rust/third lane/1,twice,Rust,documents,third lane,addition,stated,12.5,43874,claude-haiku-5-5,changed
+twice/Rust/one attempt in lane 1/1,twice,Rust,documents,one attempt in lane 1,addition,stated,10.0,34844,claude-haiku-5-5,changed
+twice/Rust/longer pause/2,twice,Rust,documents,longer pause,change,updated,7.7,32520,claude-haiku-5-5,changed
+twice/Rust/give up sooner/2,twice,Rust,documents,give up sooner,change,updated,9.2,42714,claude-haiku-5-5,changed
+twice/Rust/smaller queue/2,twice,Rust,documents,smaller queue,change,updated,11.6,53142,claude-haiku-5-5,changed
+twice/Rust/higher quota/2,twice,Rust,documents,higher quota,change,stale,6.2,15721,claude-haiku-5-5,unchanged
+twice/Rust/larger budget/2,twice,Rust,documents,larger budget,change,updated,8.0,31856,claude-haiku-5-5,changed
+twice/Rust/longer life in lane 1/2,twice,Rust,documents,longer life in lane 1,change,updated,7.5,34762,claude-haiku-5-5,changed
+twice/Rust/slower retries/2,twice,Rust,documents,slower retries,change,updated,9.5,34404,claude-haiku-5-5,changed
+twice/Rust/least failed first/2,twice,Rust,documents,least failed first,change,updated,12.8,43096,claude-haiku-5-5,changed
+twice/Rust/stop accepting/2,twice,Rust,documents,stop accepting,addition,missing,15.3,56886,claude-haiku-5-5,changed
+twice/Rust/third lane/2,twice,Rust,documents,third lane,addition,stated,12.5,52904,claude-haiku-5-5,changed
+twice/Rust/one attempt in lane 1/2,twice,Rust,documents,one attempt in lane 1,addition,stated,8.6,32574,claude-haiku-5-5,changed
+workspace/Rust/longer pause/0,workspace,Rust,documents,longer pause,change,updated,7.9,35471,claude-haiku-5-5,changed
+workspace/Rust/give up sooner/0,workspace,Rust,documents,give up sooner,change,updated,8.2,32005,claude-haiku-5-5,changed
+workspace/Rust/smaller queue/0,workspace,Rust,documents,smaller queue,change,updated,10.8,48485,claude-haiku-5-5,changed
+workspace/Rust/higher quota/0,workspace,Rust,documents,higher quota,change,updated,8.9,40768,claude-haiku-5-5,changed
+workspace/Rust/larger budget/0,workspace,Rust,documents,larger budget,change,updated,7.7,30810,claude-haiku-5-5,changed
+workspace/Rust/longer life in lane 1/0,workspace,Rust,documents,longer life in lane 1,change,updated,7.0,34120,claude-haiku-5-5,changed
+workspace/Rust/slower retries/0,workspace,Rust,documents,slower retries,change,updated,8.9,46371,claude-haiku-5-5,changed
+workspace/Rust/least failed first/0,workspace,Rust,documents,least failed first,change,updated,12.8,44599,claude-haiku-5-5,changed
+workspace/Rust/stop accepting/0,workspace,Rust,documents,stop accepting,addition,stated,11.0,51168,claude-haiku-5-5,changed
+workspace/Rust/third lane/0,workspace,Rust,documents,third lane,addition,stated,9.6,41758,claude-haiku-5-5,changed
+workspace/Rust/one attempt in lane 1/0,workspace,Rust,documents,one attempt in lane 1,addition,stated,8.6,33790,claude-haiku-5-5,changed
+workspace/Rust/longer pause/1,workspace,Rust,documents,longer pause,change,updated,8.3,34035,claude-haiku-5-5,changed
+workspace/Rust/give up sooner/1,workspace,Rust,documents,give up sooner,change,updated,9.6,44869,claude-haiku-5-5,changed
+workspace/Rust/smaller queue/1,workspace,Rust,documents,smaller queue,change,updated,9.2,43594,claude-haiku-5-5,changed
+workspace/Rust/higher quota/1,workspace,Rust,documents,higher quota,change,stale,5.5,15317,claude-haiku-5-5,unchanged
+workspace/Rust/larger budget/1,workspace,Rust,documents,larger budget,change,updated,6.8,32746,claude-haiku-5-5,changed
+workspace/Rust/longer life in lane 1/1,workspace,Rust,documents,longer life in lane 1,change,updated,7.3,34176,claude-haiku-5-5,changed
+workspace/Rust/slower retries/1,workspace,Rust,documents,slower retries,change,updated,9.4,43506,claude-haiku-5-5,changed
+workspace/Rust/least failed first/1,workspace,Rust,documents,least failed first,change,updated,11.1,32704,claude-haiku-5-5,changed
+workspace/Rust/stop accepting/1,workspace,Rust,documents,stop accepting,addition,stated,11.2,39979,claude-haiku-5-5,changed
+workspace/Rust/third lane/1,workspace,Rust,documents,third lane,addition,stated,9.6,41564,claude-haiku-5-5,changed
+workspace/Rust/one attempt in lane 1/1,workspace,Rust,documents,one attempt in lane 1,addition,stated,10.9,35313,claude-haiku-5-5,changed
+workspace/Rust/longer pause/2,workspace,Rust,documents,longer pause,change,updated,8.5,34439,claude-haiku-5-5,changed
+workspace/Rust/give up sooner/2,workspace,Rust,documents,give up sooner,change,updated,9.4,31325,claude-haiku-5-5,changed
+workspace/Rust/smaller queue/2,workspace,Rust,documents,smaller queue,change,updated,9.9,37342,claude-haiku-5-5,changed
+workspace/Rust/higher quota/2,workspace,Rust,documents,higher quota,change,updated,12.7,46308,claude-haiku-5-5,changed
+workspace/Rust/larger budget/2,workspace,Rust,documents,larger budget,change,updated,6.5,30818,claude-haiku-5-5,changed
+workspace/Rust/longer life in lane 1/2,workspace,Rust,documents,longer life in lane 1,change,updated,6.7,33962,claude-haiku-5-5,changed
+workspace/Rust/slower retries/2,workspace,Rust,documents,slower retries,change,updated,9.6,42604,claude-haiku-5-5,changed
+workspace/Rust/least failed first/2,workspace,Rust,documents,least failed first,change,stale,9.3,32271,claude-haiku-5-5,unchanged
+workspace/Rust/stop accepting/2,workspace,Rust,documents,stop accepting,addition,stated,12.0,55310,claude-haiku-5-5,changed
+workspace/Rust/third lane/2,workspace,Rust,documents,third lane,addition,stated,10.5,51034,claude-haiku-5-5,changed
+workspace/Rust/one attempt in lane 1/2,workspace,Rust,documents,one attempt in lane 1,addition,stated,10.7,44107,claude-haiku-5-5,changed
+crate/Rust/longer pause/0,crate,Rust,documents,longer pause,change,updated,8.6,45087,claude-haiku-5-5,changed
+crate/Rust/give up sooner/0,crate,Rust,documents,give up sooner,change,updated,10.4,40992,claude-haiku-5-5,changed
+crate/Rust/smaller queue/0,crate,Rust,documents,smaller queue,change,updated,11.1,42375,claude-haiku-5-5,changed
+crate/Rust/higher quota/0,crate,Rust,documents,higher quota,change,updated,12.3,50756,claude-haiku-5-5,changed
+crate/Rust/larger budget/0,crate,Rust,documents,larger budget,change,updated,9.8,41833,claude-haiku-5-5,changed
+crate/Rust/longer life in lane 1/0,crate,Rust,documents,longer life in lane 1,change,updated,9.0,35144,claude-haiku-5-5,changed
+crate/Rust/slower retries/0,crate,Rust,documents,slower retries,change,updated,10.7,41537,claude-haiku-5-5,changed
+crate/Rust/least failed first/0,crate,Rust,documents,least failed first,change,updated,10.4,35169,claude-haiku-5-5,changed
+crate/Rust/stop accepting/0,crate,Rust,documents,stop accepting,addition,missing,12.7,65769,claude-haiku-5-5,changed
+crate/Rust/third lane/0,crate,Rust,documents,third lane,addition,stated,7.7,32435,claude-haiku-5-5,changed
+crate/Rust/one attempt in lane 1/0,crate,Rust,documents,one attempt in lane 1,addition,stated,11.7,53713,claude-haiku-5-5,changed
+crate/Rust/longer pause/1,crate,Rust,documents,longer pause,change,updated,12.8,73100,claude-haiku-5-5,changed
+crate/Rust/give up sooner/1,crate,Rust,documents,give up sooner,change,updated,13.5,68841,claude-haiku-5-5,changed
+crate/Rust/smaller queue/1,crate,Rust,documents,smaller queue,change,stale,9.2,32674,claude-haiku-5-5,changed
+crate/Rust/higher quota/1,crate,Rust,documents,higher quota,change,updated,15.9,72676,claude-haiku-5-5,changed
+crate/Rust/larger budget/1,crate,Rust,documents,larger budget,change,updated,8.7,30522,claude-haiku-5-5,changed
+crate/Rust/longer life in lane 1/1,crate,Rust,documents,longer life in lane 1,change,updated,8.1,35760,claude-haiku-5-5,changed
+crate/Rust/slower retries/1,crate,Rust,documents,slower retries,change,updated,11.1,50689,claude-haiku-5-5,changed
+crate/Rust/least failed first/1,crate,Rust,documents,least failed first,change,updated,9.8,31950,claude-haiku-5-5,changed
+crate/Rust/stop accepting/1,crate,Rust,documents,stop accepting,addition,missing,11.0,46106,claude-haiku-5-5,changed
+crate/Rust/third lane/1,crate,Rust,documents,third lane,addition,stated,8.5,33276,claude-haiku-5-5,changed
+crate/Rust/one attempt in lane 1/1,crate,Rust,documents,one attempt in lane 1,addition,stated,12.5,63650,claude-haiku-5-5,changed
+crate/Rust/longer pause/2,crate,Rust,documents,longer pause,change,updated,8.0,35482,claude-haiku-5-5,changed
+crate/Rust/give up sooner/2,crate,Rust,documents,give up sooner,change,updated,9.0,39624,claude-haiku-5-5,changed
+crate/Rust/smaller queue/2,crate,Rust,documents,smaller queue,change,updated,17.7,80116,claude-haiku-5-5,changed
+crate/Rust/higher quota/2,crate,Rust,documents,higher quota,change,updated,13.1,52359,claude-haiku-5-5,changed
+crate/Rust/larger budget/2,crate,Rust,documents,larger budget,change,updated,8.0,41389,claude-haiku-5-5,changed
+crate/Rust/longer life in lane 1/2,crate,Rust,documents,longer life in lane 1,change,updated,7.7,35572,claude-haiku-5-5,changed
+crate/Rust/slower retries/2,crate,Rust,documents,slower retries,change,updated,11.8,50735,claude-haiku-5-5,changed
+crate/Rust/least failed first/2,crate,Rust,documents,least failed first,change,updated,9.6,31846,claude-haiku-5-5,changed
+crate/Rust/stop accepting/2,crate,Rust,documents,stop accepting,addition,missing,15.8,79393,claude-haiku-5-5,changed
+crate/Rust/third lane/2,crate,Rust,documents,third lane,addition,stated,10.0,43532,claude-haiku-5-5,changed
+crate/Rust/one attempt in lane 1/2,crate,Rust,documents,one attempt in lane 1,addition,stated,12.7,61471,claude-haiku-5-5,changed
+product/kaalang+docs/longer pause/0,product,kaalang+docs,descriptions,longer pause,change,updated,13.0,48051,claude-haiku-5-5,changed
+product/kaalang+docs/longer pause/0,product,kaalang+docs,documents,longer pause,change,updated,13.0,48051,claude-haiku-5-5,changed
+product/kaalang+docs/give up sooner/0,product,kaalang+docs,descriptions,give up sooner,change,updated,10.9,42559,claude-haiku-5-5,changed
+product/kaalang+docs/give up sooner/0,product,kaalang+docs,documents,give up sooner,change,updated,10.9,42559,claude-haiku-5-5,changed
+product/kaalang+docs/smaller queue/0,product,kaalang+docs,descriptions,smaller queue,change,updated,14.8,81932,claude-haiku-5-5,changed
+product/kaalang+docs/smaller queue/0,product,kaalang+docs,documents,smaller queue,change,updated,14.8,81932,claude-haiku-5-5,changed
+product/kaalang+docs/higher quota/0,product,kaalang+docs,descriptions,higher quota,change,updated,11.0,55768,claude-haiku-5-5,changed
+product/kaalang+docs/higher quota/0,product,kaalang+docs,documents,higher quota,change,updated,11.0,55768,claude-haiku-5-5,changed
+product/kaalang+docs/larger budget/0,product,kaalang+docs,descriptions,larger budget,change,updated,8.0,36922,claude-haiku-5-5,changed
+product/kaalang+docs/larger budget/0,product,kaalang+docs,documents,larger budget,change,updated,8.0,36922,claude-haiku-5-5,changed
+product/kaalang+docs/longer life in lane 1/0,product,kaalang+docs,descriptions,longer life in lane 1,change,updated,8.3,45745,claude-haiku-5-5,changed
+product/kaalang+docs/longer life in lane 1/0,product,kaalang+docs,documents,longer life in lane 1,change,updated,8.3,45745,claude-haiku-5-5,changed
+product/kaalang+docs/slower retries/0,product,kaalang+docs,descriptions,slower retries,change,updated,13.0,66430,claude-haiku-5-5,changed
+product/kaalang+docs/slower retries/0,product,kaalang+docs,documents,slower retries,change,updated,13.0,66430,claude-haiku-5-5,changed
+product/kaalang+docs/least failed first/0,product,kaalang+docs,descriptions,least failed first,change,updated,12.4,70295,claude-haiku-5-5,changed
+product/kaalang+docs/least failed first/0,product,kaalang+docs,documents,least failed first,change,updated,12.4,70295,claude-haiku-5-5,changed
+product/kaalang+docs/stop accepting/0,product,kaalang+docs,descriptions,stop accepting,addition,stated,12.4,63488,claude-haiku-5-5,changed
+product/kaalang+docs/stop accepting/0,product,kaalang+docs,documents,stop accepting,addition,stated,12.4,63488,claude-haiku-5-5,changed
+product/kaalang+docs/third lane/0,product,kaalang+docs,descriptions,third lane,addition,stated,15.7,86386,claude-haiku-5-5,changed
+product/kaalang+docs/third lane/0,product,kaalang+docs,documents,third lane,addition,stated,15.7,86386,claude-haiku-5-5,changed
+product/kaalang+docs/one attempt in lane 1/0,product,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,14.1,59848,claude-haiku-5-5,changed
+product/kaalang+docs/one attempt in lane 1/0,product,kaalang+docs,documents,one attempt in lane 1,addition,stated,14.1,59848,claude-haiku-5-5,changed
+product/kaalang+docs/longer pause/1,product,kaalang+docs,descriptions,longer pause,change,updated,8.6,42940,claude-haiku-5-5,changed
+product/kaalang+docs/longer pause/1,product,kaalang+docs,documents,longer pause,change,updated,8.6,42940,claude-haiku-5-5,changed
+product/kaalang+docs/give up sooner/1,product,kaalang+docs,descriptions,give up sooner,change,updated,13.1,56646,claude-haiku-5-5,changed
+product/kaalang+docs/give up sooner/1,product,kaalang+docs,documents,give up sooner,change,updated,13.1,56646,claude-haiku-5-5,changed
+product/kaalang+docs/smaller queue/1,product,kaalang+docs,descriptions,smaller queue,change,updated,14.2,72211,claude-haiku-5-5,changed
+product/kaalang+docs/smaller queue/1,product,kaalang+docs,documents,smaller queue,change,updated,14.2,72211,claude-haiku-5-5,changed
+product/kaalang+docs/higher quota/1,product,kaalang+docs,descriptions,higher quota,change,stale,7.3,28735,claude-haiku-5-5,unchanged
+product/kaalang+docs/higher quota/1,product,kaalang+docs,documents,higher quota,change,stale,7.3,28735,claude-haiku-5-5,unchanged
+product/kaalang+docs/larger budget/1,product,kaalang+docs,descriptions,larger budget,change,updated,7.4,39789,claude-haiku-5-5,changed
+product/kaalang+docs/larger budget/1,product,kaalang+docs,documents,larger budget,change,updated,7.4,39789,claude-haiku-5-5,changed
+product/kaalang+docs/longer life in lane 1/1,product,kaalang+docs,descriptions,longer life in lane 1,change,updated,8.9,45826,claude-haiku-5-5,changed
+product/kaalang+docs/longer life in lane 1/1,product,kaalang+docs,documents,longer life in lane 1,change,updated,8.9,45826,claude-haiku-5-5,changed
+product/kaalang+docs/slower retries/1,product,kaalang+docs,descriptions,slower retries,change,updated,14.1,117428,claude-haiku-5-5,changed
+product/kaalang+docs/slower retries/1,product,kaalang+docs,documents,slower retries,change,updated,14.1,117428,claude-haiku-5-5,changed
+product/kaalang+docs/least failed first/1,product,kaalang+docs,descriptions,least failed first,change,stale,13.3,53978,claude-haiku-5-5,unchanged
+product/kaalang+docs/least failed first/1,product,kaalang+docs,documents,least failed first,change,stale,13.3,53978,claude-haiku-5-5,unchanged
+product/kaalang+docs/stop accepting/1,product,kaalang+docs,descriptions,stop accepting,addition,stated,15.1,73954,claude-haiku-5-5,changed
+product/kaalang+docs/stop accepting/1,product,kaalang+docs,documents,stop accepting,addition,stated,15.1,73954,claude-haiku-5-5,changed
+product/kaalang+docs/third lane/1,product,kaalang+docs,descriptions,third lane,addition,stated,15.3,58140,claude-haiku-5-5,changed
+product/kaalang+docs/third lane/1,product,kaalang+docs,documents,third lane,addition,stated,15.3,58140,claude-haiku-5-5,changed
+product/kaalang+docs/one attempt in lane 1/1,product,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,15.1,92177,claude-haiku-5-5,changed
+product/kaalang+docs/one attempt in lane 1/1,product,kaalang+docs,documents,one attempt in lane 1,addition,stated,15.1,92177,claude-haiku-5-5,changed
+product/kaalang+docs/longer pause/2,product,kaalang+docs,descriptions,longer pause,change,updated,10.8,62951,claude-haiku-5-5,changed
+product/kaalang+docs/longer pause/2,product,kaalang+docs,documents,longer pause,change,updated,10.8,62951,claude-haiku-5-5,changed
+product/kaalang+docs/give up sooner/2,product,kaalang+docs,descriptions,give up sooner,change,updated,13.9,70153,claude-haiku-5-5,changed
+product/kaalang+docs/give up sooner/2,product,kaalang+docs,documents,give up sooner,change,updated,13.9,70153,claude-haiku-5-5,changed
+product/kaalang+docs/smaller queue/2,product,kaalang+docs,descriptions,smaller queue,change,updated,14.6,69747,claude-haiku-5-5,changed
+product/kaalang+docs/smaller queue/2,product,kaalang+docs,documents,smaller queue,change,updated,14.6,69747,claude-haiku-5-5,changed
+product/kaalang+docs/higher quota/2,product,kaalang+docs,descriptions,higher quota,change,updated,13.4,68501,claude-haiku-5-5,changed
+product/kaalang+docs/higher quota/2,product,kaalang+docs,documents,higher quota,change,updated,13.4,68501,claude-haiku-5-5,changed
+product/kaalang+docs/larger budget/2,product,kaalang+docs,descriptions,larger budget,change,updated,7.9,39307,claude-haiku-5-5,changed
+product/kaalang+docs/larger budget/2,product,kaalang+docs,documents,larger budget,change,updated,7.9,39307,claude-haiku-5-5,changed
+product/kaalang+docs/longer life in lane 1/2,product,kaalang+docs,descriptions,longer life in lane 1,change,updated,10.8,59804,claude-haiku-5-5,changed
+product/kaalang+docs/longer life in lane 1/2,product,kaalang+docs,documents,longer life in lane 1,change,updated,10.8,59804,claude-haiku-5-5,changed
+product/kaalang+docs/slower retries/2,product,kaalang+docs,descriptions,slower retries,change,updated,12.5,80688,claude-haiku-5-5,changed
+product/kaalang+docs/slower retries/2,product,kaalang+docs,documents,slower retries,change,updated,12.5,80688,claude-haiku-5-5,changed
+product/kaalang+docs/least failed first/2,product,kaalang+docs,descriptions,least failed first,change,updated,12.5,73570,claude-haiku-5-5,changed
+product/kaalang+docs/least failed first/2,product,kaalang+docs,documents,least failed first,change,updated,12.5,73570,claude-haiku-5-5,changed
+product/kaalang+docs/stop accepting/2,product,kaalang+docs,descriptions,stop accepting,addition,stated,13.1,56266,claude-haiku-5-5,changed
+product/kaalang+docs/stop accepting/2,product,kaalang+docs,documents,stop accepting,addition,stated,13.1,56266,claude-haiku-5-5,changed
+product/kaalang+docs/third lane/2,product,kaalang+docs,descriptions,third lane,addition,stated,14.6,58416,claude-haiku-5-5,changed
+product/kaalang+docs/third lane/2,product,kaalang+docs,documents,third lane,addition,stated,14.6,58416,claude-haiku-5-5,changed
+product/kaalang+docs/one attempt in lane 1/2,product,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,13.3,60168,claude-haiku-5-5,changed
+product/kaalang+docs/one attempt in lane 1/2,product,kaalang+docs,documents,one attempt in lane 1,addition,stated,13.3,60168,claude-haiku-5-5,changed
+code/kaalang+docs/longer pause/0,code,kaalang+docs,descriptions,longer pause,change,updated,6.6,40103,claude-haiku-5-5,changed
+code/kaalang+docs/longer pause/0,code,kaalang+docs,documents,longer pause,change,stale,6.6,40103,claude-haiku-5-5,changed
+code/kaalang+docs/give up sooner/0,code,kaalang+docs,descriptions,give up sooner,change,updated,9.9,49112,claude-haiku-5-5,changed
+code/kaalang+docs/give up sooner/0,code,kaalang+docs,documents,give up sooner,change,stale,9.9,49112,claude-haiku-5-5,changed
+code/kaalang+docs/smaller queue/0,code,kaalang+docs,descriptions,smaller queue,change,updated,7.3,34435,claude-haiku-5-5,changed
+code/kaalang+docs/smaller queue/0,code,kaalang+docs,documents,smaller queue,change,stale,7.3,34435,claude-haiku-5-5,changed
+code/kaalang+docs/higher quota/0,code,kaalang+docs,descriptions,higher quota,change,updated,10.5,45521,claude-haiku-5-5,changed
+code/kaalang+docs/higher quota/0,code,kaalang+docs,documents,higher quota,change,stale,10.5,45521,claude-haiku-5-5,changed
+code/kaalang+docs/larger budget/0,code,kaalang+docs,descriptions,larger budget,change,updated,7.0,33163,claude-haiku-5-5,changed
+code/kaalang+docs/larger budget/0,code,kaalang+docs,documents,larger budget,change,stale,7.0,33163,claude-haiku-5-5,changed
+code/kaalang+docs/longer life in lane 1/0,code,kaalang+docs,descriptions,longer life in lane 1,change,updated,7.1,33836,claude-haiku-5-5,changed
+code/kaalang+docs/longer life in lane 1/0,code,kaalang+docs,documents,longer life in lane 1,change,stale,7.1,33836,claude-haiku-5-5,changed
+code/kaalang+docs/slower retries/0,code,kaalang+docs,descriptions,slower retries,change,updated,7.1,37281,claude-haiku-5-5,changed
+code/kaalang+docs/slower retries/0,code,kaalang+docs,documents,slower retries,change,stale,7.1,37281,claude-haiku-5-5,changed
+code/kaalang+docs/least failed first/0,code,kaalang+docs,descriptions,least failed first,change,updated,7.1,37375,claude-haiku-5-5,changed
+code/kaalang+docs/least failed first/0,code,kaalang+docs,documents,least failed first,change,stale,7.1,37375,claude-haiku-5-5,changed
+code/kaalang+docs/stop accepting/0,code,kaalang+docs,descriptions,stop accepting,addition,stated,8.1,37554,claude-haiku-5-5,changed
+code/kaalang+docs/stop accepting/0,code,kaalang+docs,documents,stop accepting,addition,missing,8.1,37554,claude-haiku-5-5,changed
+code/kaalang+docs/third lane/0,code,kaalang+docs,descriptions,third lane,addition,stated,10.0,38599,claude-haiku-5-5,changed
+code/kaalang+docs/third lane/0,code,kaalang+docs,documents,third lane,addition,missing,10.0,38599,claude-haiku-5-5,changed
+code/kaalang+docs/one attempt in lane 1/0,code,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,11.4,57010,claude-haiku-5-5,changed
+code/kaalang+docs/one attempt in lane 1/0,code,kaalang+docs,documents,one attempt in lane 1,addition,missing,11.4,57010,claude-haiku-5-5,changed
+code/kaalang+docs/longer pause/1,code,kaalang+docs,descriptions,longer pause,change,updated,7.9,47650,claude-haiku-5-5,changed
+code/kaalang+docs/longer pause/1,code,kaalang+docs,documents,longer pause,change,stale,7.9,47650,claude-haiku-5-5,changed
+code/kaalang+docs/give up sooner/1,code,kaalang+docs,descriptions,give up sooner,change,updated,9.4,38455,claude-haiku-5-5,changed
+code/kaalang+docs/give up sooner/1,code,kaalang+docs,documents,give up sooner,change,stale,9.4,38455,claude-haiku-5-5,changed
+code/kaalang+docs/smaller queue/1,code,kaalang+docs,descriptions,smaller queue,change,updated,8.3,42029,claude-haiku-5-5,changed
+code/kaalang+docs/smaller queue/1,code,kaalang+docs,documents,smaller queue,change,stale,8.3,42029,claude-haiku-5-5,changed
+code/kaalang+docs/higher quota/1,code,kaalang+docs,descriptions,higher quota,change,updated,6.7,33136,claude-haiku-5-5,changed
+code/kaalang+docs/higher quota/1,code,kaalang+docs,documents,higher quota,change,stale,6.7,33136,claude-haiku-5-5,changed
+code/kaalang+docs/larger budget/1,code,kaalang+docs,descriptions,larger budget,change,updated,7.8,33279,claude-haiku-5-5,changed
+code/kaalang+docs/larger budget/1,code,kaalang+docs,documents,larger budget,change,stale,7.8,33279,claude-haiku-5-5,changed
+code/kaalang+docs/longer life in lane 1/1,code,kaalang+docs,descriptions,longer life in lane 1,change,updated,6.1,27354,claude-haiku-5-5,changed
+code/kaalang+docs/longer life in lane 1/1,code,kaalang+docs,documents,longer life in lane 1,change,stale,6.1,27354,claude-haiku-5-5,changed
+code/kaalang+docs/slower retries/1,code,kaalang+docs,descriptions,slower retries,change,updated,11.3,37091,claude-haiku-5-5,changed
+code/kaalang+docs/slower retries/1,code,kaalang+docs,documents,slower retries,change,stale,11.3,37091,claude-haiku-5-5,changed
+code/kaalang+docs/least failed first/1,code,kaalang+docs,descriptions,least failed first,change,updated,7.0,37417,claude-haiku-5-5,changed
+code/kaalang+docs/least failed first/1,code,kaalang+docs,documents,least failed first,change,stale,7.0,37417,claude-haiku-5-5,changed
+code/kaalang+docs/stop accepting/1,code,kaalang+docs,descriptions,stop accepting,addition,stated,7.6,37419,claude-haiku-5-5,changed
+code/kaalang+docs/stop accepting/1,code,kaalang+docs,documents,stop accepting,addition,missing,7.6,37419,claude-haiku-5-5,changed
+code/kaalang+docs/third lane/1,code,kaalang+docs,descriptions,third lane,addition,stated,20.5,120312,claude-haiku-5-5,changed
+code/kaalang+docs/third lane/1,code,kaalang+docs,documents,third lane,addition,missing,20.5,120312,claude-haiku-5-5,changed
+code/kaalang+docs/one attempt in lane 1/1,code,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,10.6,37608,claude-haiku-5-5,changed
+code/kaalang+docs/one attempt in lane 1/1,code,kaalang+docs,documents,one attempt in lane 1,addition,missing,10.6,37608,claude-haiku-5-5,changed
+code/kaalang+docs/longer pause/2,code,kaalang+docs,descriptions,longer pause,change,updated,8.2,40073,claude-haiku-5-5,changed
+code/kaalang+docs/longer pause/2,code,kaalang+docs,documents,longer pause,change,stale,8.2,40073,claude-haiku-5-5,changed
+code/kaalang+docs/give up sooner/2,code,kaalang+docs,descriptions,give up sooner,change,updated,9.0,37991,claude-haiku-5-5,changed
+code/kaalang+docs/give up sooner/2,code,kaalang+docs,documents,give up sooner,change,stale,9.0,37991,claude-haiku-5-5,changed
+code/kaalang+docs/smaller queue/2,code,kaalang+docs,descriptions,smaller queue,change,updated,11.6,63548,claude-haiku-5-5,changed
+code/kaalang+docs/smaller queue/2,code,kaalang+docs,documents,smaller queue,change,stale,11.6,63548,claude-haiku-5-5,changed
+code/kaalang+docs/higher quota/2,code,kaalang+docs,descriptions,higher quota,change,updated,6.8,32755,claude-haiku-5-5,changed
+code/kaalang+docs/higher quota/2,code,kaalang+docs,documents,higher quota,change,stale,6.8,32755,claude-haiku-5-5,changed
+code/kaalang+docs/larger budget/2,code,kaalang+docs,descriptions,larger budget,change,updated,6.7,32729,claude-haiku-5-5,changed
+code/kaalang+docs/larger budget/2,code,kaalang+docs,documents,larger budget,change,stale,6.7,32729,claude-haiku-5-5,changed
+code/kaalang+docs/longer life in lane 1/2,code,kaalang+docs,descriptions,longer life in lane 1,change,updated,6.8,41595,claude-haiku-5-5,changed
+code/kaalang+docs/longer life in lane 1/2,code,kaalang+docs,documents,longer life in lane 1,change,stale,6.8,41595,claude-haiku-5-5,changed
+code/kaalang+docs/slower retries/2,code,kaalang+docs,descriptions,slower retries,change,updated,8.2,37417,claude-haiku-5-5,changed
+code/kaalang+docs/slower retries/2,code,kaalang+docs,documents,slower retries,change,stale,8.2,37417,claude-haiku-5-5,changed
+code/kaalang+docs/least failed first/2,code,kaalang+docs,descriptions,least failed first,change,updated,11.3,77795,claude-haiku-5-5,changed
+code/kaalang+docs/least failed first/2,code,kaalang+docs,documents,least failed first,change,stale,11.3,77795,claude-haiku-5-5,changed
+code/kaalang+docs/stop accepting/2,code,kaalang+docs,descriptions,stop accepting,addition,stated,8.6,37504,claude-haiku-5-5,changed
+code/kaalang+docs/stop accepting/2,code,kaalang+docs,documents,stop accepting,addition,missing,8.6,37504,claude-haiku-5-5,changed
+code/kaalang+docs/third lane/2,code,kaalang+docs,descriptions,third lane,addition,stated,17.1,117804,claude-haiku-5-5,changed
+code/kaalang+docs/third lane/2,code,kaalang+docs,documents,third lane,addition,missing,17.1,117804,claude-haiku-5-5,changed
+code/kaalang+docs/one attempt in lane 1/2,code,kaalang+docs,descriptions,one attempt in lane 1,addition,stated,12.2,49485,claude-haiku-5-5,changed
+code/kaalang+docs/one attempt in lane 1/2,code,kaalang+docs,documents,one attempt in lane 1,addition,missing,12.2,49485,claude-haiku-5-5,changed
