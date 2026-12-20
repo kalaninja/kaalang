@@ -323,11 +323,12 @@ correspondence checks, standard spacing realizes the same arrangement. Drawings
 with bent back edges use standard spacing except where their recorded contours
 need a wider gap.
 
-When a label and a straight back edge compete for one column gap, the renderer
-widens that gap in finite steps. Wrapped label widths and node sizes are fixed,
-so the maximum necessary slack is bounded by the widest label plus the contours'
-reach, the side padding of every cycle boundary, and one lane. A conflict beyond
-that bound is a renderer defect, not an invalid topology.
+When a label and a straight back edge compete for one column gap, or a cycle
+boundary overlaps content it does not own, the renderer widens the gap in finite
+steps. Wrapped label widths and node sizes are fixed, so the maximum necessary
+slack is bounded by the widest label plus the contours' reach, the side padding
+of every cycle boundary, and one lane. A conflict beyond that bound is a
+renderer defect, not an invalid topology.
 
 Bent back edges use a common map from column, side, and lane to pixels. It
 reserves node and label width before the first contour lane, with room for both
@@ -353,10 +354,12 @@ accessible text. Captions never enlarge cycle boundaries.
 
 Layout is deterministic. Compact construction first tries arrangements with
 preferred back edge sides, unsunk iteration tails, and direct routes into
-destination columns. On a conflict, it varies three finite choices: which tails
-sink below otherwise independent vertices, which side each back edge takes, and
-whether a forward route turns near its source, near its destination, or outside
-the intervening content.
+destination columns. In them, a merge starts below every branch that never
+rejoins it, and a tail that an exit of a nested cycle reaches starts below that
+cycle; compaction lifts either where it fits. On a conflict, it varies three
+finite choices: which tails sink below otherwise independent vertices, which
+side each back edge takes, and whether a forward route turns near its source,
+near its destination, or outside the intervening content.
 
 A convergence group's **footprint** comprises the columns of its branches and
 shared continuation. Shared continuation blocks run sequentially in source order
