@@ -89,7 +89,11 @@ tasks {
     }
 
     prepareSandbox {
-        from("../assets/THIRD-PARTY-NOTICES.txt") { into(pluginName) }
+        from(
+            files("../assets/THIRD-PARTY-NOTICES.txt", "../../LICENSE-MIT", "../../LICENSE-APACHE"),
+        ) {
+            into(pluginName)
+        }
     }
 
     test { useJUnitPlatform() }
