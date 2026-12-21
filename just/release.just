@@ -76,7 +76,7 @@ rustrover-check: (tooling::build "release")
 rustrover-package: wasm::build (tooling::build "release")
     {{ run }} sh -c 'cd ide/rustrover && gradle signPlugin verifyPlugin'
 
-# Sign the RustRover plugin rustrover-package built, with the key in CERTIFICATE_CHAIN, PRIVATE_KEY, and PRIVATE_KEY_PASSWORD, without building it again.
+# Sign the RustRover plugin rustrover-package built, with the key in CERTIFICATE_CHAIN and PRIVATE_KEY, without building it again.
 rustrover-sign: (tooling::build "release")
     {{ run }} scripts/release.sh sign rustrover
 

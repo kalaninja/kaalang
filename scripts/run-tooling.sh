@@ -29,7 +29,6 @@ if [[ "${image}" == kaalang-release ]]; then
     --env PUBLISH_TOKEN
     --env CERTIFICATE_CHAIN
     --env PRIVATE_KEY
-    --env PRIVATE_KEY_PASSWORD
     --env GITHUB_ACTIONS
     --env ACTIONS_ID_TOKEN_REQUEST_URL
     --env ACTIONS_ID_TOKEN_REQUEST_TOKEN

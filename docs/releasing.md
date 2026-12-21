@@ -118,15 +118,17 @@ The steps that read the tag run only for a pushed tag.
    for repository `kalaninja/kaalang`, workflow `release.yml`, and environment
    `release`.
 2. Open VSX: an Eclipse account that signed the publisher agreement, a token,
-   and the namespace, made with
-   `npx ovsx create-namespace kalaninja -p <token>`.
+   and namespace `kalaninja`, made with
+   `npx ovsx create-namespace kalaninja -p <token>` and
+   [claimed](https://github.com/eclipse-openvsx/openvsx/wiki/Namespace-Access):
+   an unclaimed namespace can leave its extensions inactive.
 3. JetBrains Marketplace: an account and a token. The plugin's first version is
    uploaded by hand.
 4. crates.io: a token that can publish new crates.
-5. A plugin signing certificate and key, made with `openssl` as
+5. A plugin signing certificate and an unencrypted key, made with `openssl` as
    [JetBrains documents](https://plugins.jetbrains.com/docs/intellij/plugin-signing.html).
 6. GitHub: environment `release`, deployable only from tags `v*`, `vscode-v*`,
    and `rustrover-v*`, with secrets `CARGO_REGISTRY_TOKEN`, `OVSX_PAT`,
-   `PUBLISH_TOKEN`, `CERTIFICATE_CHAIN`, `PRIVATE_KEY`, and
-   `PRIVATE_KEY_PASSWORD`; and releases left mutable, so that a failed release
+   `JETBRAINS_MARKETPLACE_TOKEN`, `RUSTROVER_CERTIFICATE_CHAIN`, and
+   `RUSTROVER_PRIVATE_KEY`; and releases left mutable, so that a failed release
    can be deleted with its tag and started again.

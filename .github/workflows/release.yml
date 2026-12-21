@@ -144,9 +144,8 @@ jobs:
       - name: Sign the RustRover plugin
         if: contains(env.COMPONENTS, 'rustrover')
         env:
-          CERTIFICATE_CHAIN: ${{ secrets.CERTIFICATE_CHAIN }}
-          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
-          PRIVATE_KEY_PASSWORD: ${{ secrets.PRIVATE_KEY_PASSWORD }}
+          CERTIFICATE_CHAIN: ${{ secrets.RUSTROVER_CERTIFICATE_CHAIN }}
+          PRIVATE_KEY: ${{ secrets.RUSTROVER_PRIVATE_KEY }}
         run: just release rustrover-sign
 
       # Before the plugins are published, so that a version a registry refuses,
@@ -178,7 +177,7 @@ jobs:
       - name: Publish to JetBrains Marketplace
         if: contains(env.COMPONENTS, 'rustrover')
         env:
-          PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
+          PUBLISH_TOKEN: ${{ secrets.JETBRAINS_MARKETPLACE_TOKEN }}
         run: |
           just release rustrover-publish
           scripts/release.sh tag rustrover
