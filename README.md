@@ -140,9 +140,12 @@ cargo kaalang diagram --flow binary_search::binary_search \
 
 ### IDEs
 
-- **VS Code:** `kaalang` from VS Code Marketplace or Open VSX; it needs
+- **VS Code:** `kaalang` from
+  [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=kalaninja.kaalang)
+  or [Open VSX](https://open-vsx.org/extension/kalaninja/kaalang); it needs
   rust-analyzer and offers to install it.
-- **RustRover:** `kaalang` from JetBrains Marketplace.
+- **RustRover:** `kaalang` from
+  [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37562-kaalang).
 
 The plugin draws the flow or the type at the cursor beside the code and redraws
 it as the code changes; Ctrl+click (Cmd+click on macOS) on a block, a wire, or a
