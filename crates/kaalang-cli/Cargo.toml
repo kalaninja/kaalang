@@ -2,7 +2,7 @@
 name = "kaalang-cli"
 description = "Draws kaalang flows and types as SVG diagrams"
 readme = "../../README.md"
-keywords = ["code-visualization", "flowchart", "cargo", "cli"]
+keywords = ["code-visualization", "flowchart", "cargo", "cli", "ai"]
 categories = ["command-line-utilities", "development-tools::cargo-plugins", "visualization"]
 version.workspace = true
 edition.workspace = true

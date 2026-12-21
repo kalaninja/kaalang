@@ -28,7 +28,8 @@
   "keywords": [
     "rust",
     "diagram",
-    "flowchart"
+    "flowchart",
+    "ai"
   ],
   "main": "./out/extension.js",
   "activationEvents": [
