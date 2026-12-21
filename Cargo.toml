@@ -19,21 +19,21 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/kalaninja/kaalang"
 rust-version = "1.99"
-version = "0.3.0"
+version = "0.4.0"
 
 [profile.release]
 lto = true
 codegen-units = 1
 
 [workspace.dependencies]
-kaalang-arrange = { version = "0.3.0", path = "crates/kaalang-arrange" }
-kaalang-compiler = { version = "0.3.0", path = "crates/kaalang-compiler" }
-kaalang-macros = { version = "0.3.0", path = "crates/kaalang-macros" }
-kaalang-model = { version = "0.3.0", path = "crates/kaalang-model" }
-kaalang-render = { version = "0.3.0", path = "crates/kaalang-render" }
-kaalang-svg = { version = "0.3.0", path = "crates/kaalang-svg" }
+kaalang-arrange = { version = "0.4.0", path = "crates/kaalang-arrange" }
+kaalang-compiler = { version = "0.4.0", path = "crates/kaalang-compiler" }
+kaalang-macros = { version = "0.4.0", path = "crates/kaalang-macros" }
+kaalang-model = { version = "0.4.0", path = "crates/kaalang-model" }
+kaalang-render = { version = "0.4.0", path = "crates/kaalang-render" }
+kaalang-svg = { version = "0.4.0", path = "crates/kaalang-svg" }
 kaalang-testing = { path = "crates/kaalang-testing" }
-kaalang-workspace = { version = "0.3.0", path = "crates/kaalang-workspace" }
+kaalang-workspace = { version = "0.4.0", path = "crates/kaalang-workspace" }
 
 cargo-platform = "0.3.3"
 cargo_metadata = "0.23.1"

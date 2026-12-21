@@ -253,7 +253,7 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "kaalang"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "kaalang-compiler",
  "kaalang-macros",
@@ -265,7 +265,7 @@ dependencies = [
 
 [[package]]
 name = "kaalang-arrange"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "kaalang-model",
  "kaalang-testing",
@@ -273,7 +273,7 @@ dependencies = [
 
 [[package]]
 name = "kaalang-cli"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cargo_metadata",
  "clap",
@@ -291,7 +291,7 @@ dependencies = [
 
 [[package]]
 name = "kaalang-compiler"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cargo-platform",
  "kaalang-arrange",
@@ -304,7 +304,7 @@ dependencies = [
 
 [[package]]
 name = "kaalang-js"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "kaalang-compiler",
  "kaalang-model",
@@ -319,7 +319,7 @@ dependencies = [
 
 [[package]]
 name = "kaalang-macros"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "kaalang-compiler",
  "syn",
@@ -327,11 +327,11 @@ dependencies = [
 
 [[package]]
 name = "kaalang-model"
-version = "0.3.0"
+version = "0.4.0"
 
 [[package]]
 name = "kaalang-render"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "kaalang-arrange",
  "kaalang-compiler",
@@ -341,7 +341,7 @@ dependencies = [
 
 [[package]]
 name = "kaalang-svg"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "kaalang-compiler",
  "kaalang-model",
@@ -354,7 +354,7 @@ dependencies = [
 
 [[package]]
 name = "kaalang-testing"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "kaalang-compiler",
  "kaalang-model",
@@ -363,7 +363,7 @@ dependencies = [
 
 [[package]]
 name = "kaalang-workspace"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "kaalang-compiler",
  "proc-macro2",

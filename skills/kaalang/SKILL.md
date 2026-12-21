@@ -54,10 +54,10 @@ draws it).
    answers (`cargo install kaalang-cli`).
 2. Check that this skill is the project's. It serves the kaalang versions its
    branch matches, and is installed with
-   `npx skills add kalaninja/kaalang#release/0.3.x`. `cargo pkgid kaalang` ends
-   with the project's version, after the last `#` or `@`: `…#kaalang@0.3.1` for
-   a crates.io dependency, `…/kaalang#0.3.1` for a path one, and for a git one
-   `…/kaalang?tag=v0.3.1#0.3.1` or `…/kaalang.git#kaalang@0.3.1`, depending on
+   `npx skills add kalaninja/kaalang#release/0.4.x`. `cargo pkgid kaalang` ends
+   with the project's version, after the last `#` or `@`: `…#kaalang@0.4.1` for
+   a crates.io dependency, `…/kaalang#0.4.1` for a path one, and for a git one
+   `…/kaalang?tag=v0.4.1#0.4.1` or `…/kaalang.git#kaalang@0.4.1`, depending on
    the URL and pin; without a `Cargo.lock`, run `cargo generate-lockfile` first.
    When its major or minor number differs, the project uses another kaalang,
    whose syntax and diagnostics differ from what this skill teaches: tell the

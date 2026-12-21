@@ -151,14 +151,14 @@ type goes to its code.
 ### AI skills
 
 The
-[kaalang skill](https://github.com/kalaninja/kaalang/tree/main/skills/kaalang)
+[kaalang skill](https://github.com/kalaninja/kaalang/tree/release/0.4.x/skills/kaalang)
 teaches an AI agent to write kaalang: its syntax, its diagnostics, and how to
 shape a flow so that its diagram reads as a story whose main route runs straight
 down. Install it into the project from the branch of the project's kaalang
 version, and update it with `npx skills update`:
 
 ```sh
-npx skills add kalaninja/kaalang#main
+npx skills add kalaninja/kaalang#release/0.4.x
 ```
 
 It installs neither the crate nor the CLI: the agent checks for both once and
