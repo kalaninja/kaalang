@@ -7,6 +7,10 @@
 [![crates.io][crates-io-badge]][crates-io] [![docs.rs][docs-rs-badge]][docs-rs]
 [![CI][ci-badge]][ci]
 
+[![VS Code Marketplace][vscode-badge]][vscode]
+[![Open VSX][open-vsx-badge]][open-vsx]
+[![JetBrains Marketplace][jetbrains-badge]][jetbrains]
+
 [Introduction](#introduction) · [Try it](#try-it) ·
 [Writing flows](#writing-flows) · [Describing types](#describing-types)
 
@@ -140,12 +144,9 @@ cargo kaalang diagram --flow binary_search::binary_search \
 
 ### IDEs
 
-- **VS Code:** `kaalang` from
-  [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=kalaninja.kaalang)
-  or [Open VSX](https://open-vsx.org/extension/kalaninja/kaalang); it needs
-  rust-analyzer and offers to install it.
-- **RustRover:** `kaalang` from
-  [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37562-kaalang).
+- **VS Code:** `kaalang` from [VS Code Marketplace][vscode] or [Open
+  VSX][open-vsx]; it needs rust-analyzer and offers to install it.
+- **RustRover:** `kaalang` from [JetBrains Marketplace][jetbrains].
 
 The plugin draws the flow or the type at the cursor beside the code and redraws
 it as the code changes; Ctrl+click (Cmd+click on macOS) on a block, a wire, or a
@@ -564,3 +565,11 @@ node (except a trait method's), carry a UML visibility marker: `+` for `pub`,
 [crates-io-badge]: https://img.shields.io/crates/v/kaalang.svg
 [docs-rs]: https://docs.rs/kaalang
 [docs-rs-badge]: https://docs.rs/kaalang/badge.svg
+[vscode]: https://marketplace.visualstudio.com/items?itemName=kalaninja.kaalang
+[vscode-badge]:
+  https://vsmarketplacebadges.dev/version/kalaninja.kaalang.svg?label=vscode
+[open-vsx]: https://open-vsx.org/extension/kalaninja/kaalang
+[open-vsx-badge]: https://img.shields.io/open-vsx/v/kalaninja/kaalang?label=ovsx
+[jetbrains]: https://plugins.jetbrains.com/plugin/37562-kaalang
+[jetbrains-badge]:
+  https://img.shields.io/jetbrains/plugin/v/37562?label=rustrover
