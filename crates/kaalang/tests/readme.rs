@@ -55,7 +55,7 @@ fn readme_links_the_skill_of_the_workspace_line() {
     // A first visitor reads the skill they would install, not main's.
     let link = format!(
         "https://github.com/kalaninja/kaalang/tree/{}/skills/kaalang)",
-        skill_branch()
+        release_branch()
     );
     assert!(
         readme().contains(&link),
@@ -65,22 +65,11 @@ fn readme_links_the_skill_of_the_workspace_line() {
 
 #[test]
 fn readme_installs_the_skill_of_the_workspace_line() {
-    let install = format!("npx skills add kalaninja/kaalang#{}", skill_branch());
+    let install = format!("npx skills add kalaninja/kaalang#{}", release_branch());
     assert!(
         readme().contains(&install),
         "the README does not show `{install}`"
     );
-}
-
-// TODO: after 0.4.0 is released, use `release_branch()` instead: the 0.3 line
-// has no branch and no skill, so until then the README installs main's.
-fn skill_branch() -> String {
-    let branch = release_branch();
-    if branch == "release/0.3.x" {
-        "main".to_owned()
-    } else {
-        branch
-    }
 }
 
 #[test]
