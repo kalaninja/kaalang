@@ -5,6 +5,12 @@ flow dialect of Rust. You write an algorithm as described steps, decisions, and
 cycles with explicit inputs and outputs; this extension draws it beside the code
 and redraws it as you type.
 
+<p>
+  <a href="https://raw.githubusercontent.com/kalaninja/kaalang/main/ide/assets/screenshots/vscode/flow.png"><img src="https://raw.githubusercontent.com/kalaninja/kaalang/main/ide/assets/screenshots/vscode/flow.png" width="32%" alt="A flow diagram beside its code"></a>
+  <a href="https://raw.githubusercontent.com/kalaninja/kaalang/main/ide/assets/screenshots/vscode/wires.png"><img src="https://raw.githubusercontent.com/kalaninja/kaalang/main/ide/assets/screenshots/vscode/wires.png" width="32%" alt="The wires of a connection with their Rust types"></a>
+  <a href="https://raw.githubusercontent.com/kalaninja/kaalang/main/ide/assets/screenshots/vscode/type.png"><img src="https://raw.githubusercontent.com/kalaninja/kaalang/main/ide/assets/screenshots/vscode/type.png" width="32%" alt="A type diagram under the types that refer to it"></a>
+</p>
+
 ## Features
 
 - **Flow diagrams.** The `#[kaa]` flow at the cursor, its blocks and the wires
