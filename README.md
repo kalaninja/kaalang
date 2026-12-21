@@ -48,7 +48,7 @@ drift][spec-drift].
 A flow is a Rust function marked with `#[kaa]`. Here is a diagram and the flow
 it is drawn from:
 
-[![Diagram of the FizzBuzz flow](https://raw.githubusercontent.com/kalaninja/kaalang/main/crates/kaalang/examples/gallery/fizzbuzz/fizzbuzz.svg)](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/fizzbuzz/fizzbuzz.svg)
+[![Diagram of the FizzBuzz flow](https://raw.githubusercontent.com/kalaninja/kaalang/release/0.4.x/crates/kaalang/examples/gallery/fizzbuzz/fizzbuzz.svg)](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/examples/gallery/fizzbuzz/fizzbuzz.svg)
 
 ```rust
 use kaalang::kaa;
@@ -83,7 +83,7 @@ fn fizzbuzz(number: u32) -> String {
 }
 ```
 
-[Source](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/fizzbuzz/mod.rs)
+[Source](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/examples/gallery/fizzbuzz/mod.rs)
 
 ### Reading the flow
 
@@ -228,10 +228,10 @@ such as `r#"<color name="red">…</color>"#`. Formatting changes only the diagra
 the generated Rust is the same. A marker without its pair stays literal, and a
 backslash before a marker keeps it literal: `\\*` in an ordinary string, `\*` in
 a raw one. Diagrams show
-[the text effects](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/tests/flow/syntax/render_markdown.svg),
-[formulas](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/tests/flow/syntax/render_formulas.svg),
+[the text effects](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/tests/flow/syntax/render_markdown.svg),
+[formulas](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/tests/flow/syntax/render_formulas.svg),
 and
-[literal fallbacks](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/tests/flow/syntax/render_markup_fallbacks.svg).
+[literal fallbacks](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/tests/flow/syntax/render_markup_fallbacks.svg).
 
 ### Kinds
 
@@ -262,7 +262,7 @@ from which the flow continues once the items run out.
 
 #### Example: binary search
 
-[![Diagram of binary search in kaalang](https://raw.githubusercontent.com/kalaninja/kaalang/main/crates/kaalang/examples/gallery/binary_search/binary_search.svg)](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/binary_search/binary_search.svg)
+[![Diagram of binary search in kaalang](https://raw.githubusercontent.com/kalaninja/kaalang/release/0.4.x/crates/kaalang/examples/gallery/binary_search/binary_search.svg)](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/examples/gallery/binary_search/binary_search.svg)
 
 <details>
 <summary>See the code</summary>
@@ -321,7 +321,7 @@ fn binary_search(values: &[i32], target: i32) -> Option<usize> {
 
 </details>
 
-[Source](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/binary_search/mod.rs)
+[Source](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/examples/gallery/binary_search/mod.rs)
 
 The cycle's blocks capture the surrounding `left` and `right`, declared `mut` so
 the `less` and `greater` branches can update them. Both then produce `stepped`,
@@ -333,23 +333,23 @@ returns it.
 <details>
 <summary>See the same flow with its cycle collapsed</summary>
 
-[![Binary search with its cycle collapsed](https://raw.githubusercontent.com/kalaninja/kaalang/main/crates/kaalang/examples/gallery/binary_search/binary_search_collapsed.svg)](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/binary_search/binary_search_collapsed.svg)
+[![Binary search with its cycle collapsed](https://raw.githubusercontent.com/kalaninja/kaalang/release/0.4.x/crates/kaalang/examples/gallery/binary_search/binary_search_collapsed.svg)](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/examples/gallery/binary_search/binary_search_collapsed.svg)
 
 The cycle's description and interface remain visible while its body is hidden.
 
 </details>
 
 Both examples are
-[gallery examples](https://github.com/kalaninja/kaalang/tree/main/crates/kaalang/examples/gallery),
+[gallery examples](https://github.com/kalaninja/kaalang/tree/release/0.4.x/crates/kaalang/examples/gallery),
 with SVGs generated from their source through `cargo kaalang`. The gallery also
 includes
-[swap](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/swap/mod.rs),
+[swap](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/examples/gallery/swap/mod.rs),
 a flow that returns its inputs without a computational block,
-[bubble sort](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/sorting/bubble_sort.rs),
+[bubble sort](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/examples/gallery/sorting/bubble_sort.rs),
 with nested cycles,
-[quicksort](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/sorting/quick_sort.rs),
+[quicksort](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/examples/gallery/sorting/quick_sort.rs),
 with stages for in-place partitioning and recursion, and
-[KMP search](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/kmp_search/mod.rs),
+[KMP search](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/examples/gallery/kmp_search/mod.rs),
 with stages for comparison, advancement, and prefix fallback.
 
 ### Stages
@@ -362,24 +362,24 @@ that stage's signal as one of its declared outputs, and the stage that holds
 
 This empty state machine only follows `First → Second → Finish`. With stages:
 
-[![State machine with stages](https://raw.githubusercontent.com/kalaninja/kaalang/main/crates/kaalang/tests/flow/stage/state_machine.svg)](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/tests/flow/stage/state_machine.svg)
+[![State machine with stages](https://raw.githubusercontent.com/kalaninja/kaalang/release/0.4.x/crates/kaalang/tests/flow/stage/state_machine.svg)](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/tests/flow/stage/state_machine.svg)
 
-[Source](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/tests/flow/stage/state_machine.rs)
+[Source](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/tests/flow/stage/state_machine.rs)
 
 Without stages, the diagram shows the cycle and the choice that selects the
 current state:
 
-[![State machine with an explicit dispatcher](https://raw.githubusercontent.com/kalaninja/kaalang/main/crates/kaalang/tests/flow/stage/state_machine_without_stages.svg)](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/tests/flow/stage/state_machine_without_stages.svg)
+[![State machine with an explicit dispatcher](https://raw.githubusercontent.com/kalaninja/kaalang/release/0.4.x/crates/kaalang/tests/flow/stage/state_machine_without_stages.svg)](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/tests/flow/stage/state_machine_without_stages.svg)
 
-[Source](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/tests/flow/stage/state_machine_without_stages.rs)
+[Source](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/tests/flow/stage/state_machine_without_stages.rs)
 
 #### Example: quicksort
 
 With its partitioning cycle collapsed, the four stages are easy to see:
 
-[![Quicksort with its partitioning cycle collapsed](https://raw.githubusercontent.com/kalaninja/kaalang/main/crates/kaalang/examples/gallery/sorting/quick_sort_collapsed.svg)](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/sorting/quick_sort_collapsed.svg)
+[![Quicksort with its partitioning cycle collapsed](https://raw.githubusercontent.com/kalaninja/kaalang/release/0.4.x/crates/kaalang/examples/gallery/sorting/quick_sort_collapsed.svg)](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/examples/gallery/sorting/quick_sort_collapsed.svg)
 
-[Expanded diagram](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/sorting/quick_sort.svg)
+[Expanded diagram](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/examples/gallery/sorting/quick_sort.svg)
 
 <details>
 <summary>See the code</summary>
@@ -484,7 +484,7 @@ pub(crate) fn quick_sort<T: Ord>(values: &mut [T]) {
 
 </details>
 
-[Source](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/sorting/quick_sort.rs)
+[Source](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/examples/gallery/sorting/quick_sort.rs)
 
 Only the smaller outer group is sorted recursively. The `values` signal sends
 the larger group back to the first stage, keeping the recursive call stack
@@ -495,9 +495,9 @@ logarithmic.
 A struct, enum, union, or type alias marked `#[kaa]` is a datatype. A type's
 diagram draws it under every type that refers to it:
 
-[![Diagram of the Order type under the types that refer to it](https://raw.githubusercontent.com/kalaninja/kaalang/main/crates/kaalang/examples/gallery/order/order.svg)](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/order/order.svg)
+[![Diagram of the Order type under the types that refer to it](https://raw.githubusercontent.com/kalaninja/kaalang/release/0.4.x/crates/kaalang/examples/gallery/order/order.svg)](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/examples/gallery/order/order.svg)
 
-[Source](https://github.com/kalaninja/kaalang/blob/main/crates/kaalang/examples/gallery/order/mod.rs)
+[Source](https://github.com/kalaninja/kaalang/blob/release/0.4.x/crates/kaalang/examples/gallery/order/mod.rs)
 
 The diagram combines self-references, a tuple identifier with
 `repr(transparent)`, generic events, a borrowed receipt, an enum with `repr(u8)`
@@ -542,17 +542,17 @@ node (except a trait method's), carry a UML visibility marker: `+` for `pub`,
 
 ## Read more
 
-- [RFCs](https://github.com/kalaninja/kaalang/tree/main/docs/rfcs), the source
+- [RFCs](https://github.com/kalaninja/kaalang/tree/release/0.4.x/docs/rfcs), the source
   of truth for syntax, semantics, and diagrams.
-- [Contributing](https://github.com/kalaninja/kaalang/blob/main/CONTRIBUTING.md)
+- [Contributing](https://github.com/kalaninja/kaalang/blob/release/0.4.x/CONTRIBUTING.md)
 
 [variable-substitution]:
-  https://github.com/kalaninja/kaalang/tree/main/evals/variable-substitution
+  https://github.com/kalaninja/kaalang/tree/release/0.4.x/evals/variable-substitution
 [control-flow-mutations]:
-  https://github.com/kalaninja/kaalang/tree/main/evals/control-flow-mutations
+  https://github.com/kalaninja/kaalang/tree/release/0.4.x/evals/control-flow-mutations
 [ai-code-review]:
-  https://github.com/kalaninja/kaalang/tree/main/evals/ai-code-review
-[spec-drift]: https://github.com/kalaninja/kaalang/tree/main/evals/spec-drift
+  https://github.com/kalaninja/kaalang/tree/release/0.4.x/evals/ai-code-review
+[spec-drift]: https://github.com/kalaninja/kaalang/tree/release/0.4.x/evals/spec-drift
 [spring-running]: https://www.gutenberg.org/cache/epub/37364/pg37364-images.html
 [ci]: https://github.com/kalaninja/kaalang/actions/workflows/ci.yml
 [ci-badge]:
