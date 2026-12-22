@@ -4,12 +4,11 @@
 
 **A visual flow dialect of Rust.**
 
-[![crates.io][crates-io-badge]][crates-io] [![docs.rs][docs-rs-badge]][docs-rs]
-[![CI][ci-badge]][ci]
-
+[![crates.io][crates-io-badge]][crates-io]
 [![VS Code Marketplace][vscode-badge]][vscode]
 [![Open VSX][open-vsx-badge]][open-vsx]
 [![JetBrains Marketplace][jetbrains-badge]][jetbrains]
+[![docs.rs][docs-rs-badge]][docs-rs] [![CI][ci-badge]][ci]
 
 [Introduction](#introduction) · [Try it](#try-it) ·
 [Writing flows](#writing-flows) · [Describing types](#describing-types)
