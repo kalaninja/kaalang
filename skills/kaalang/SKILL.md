@@ -29,19 +29,21 @@ takes goes straight down the page.
 Write as a flow every function that makes a decision or repeats work, and every
 function whose steps are worth reading one by one.
 
-Mark every struct, enum, and alias those flows take, return, or build with
-`#[kaa]`, and describe the type and each of its fields or variants. Do this for
-types that were already in the code too: a flow's diagram shows only their
-names, and an unannotated type's diagram only its Rust fields, so without
-descriptions the reviewer cannot tell what the flow hands over. The annotations
-change nothing in the Rust declarations.
+Mark every new struct, enum, and alias those flows take, return, or build with
+`#[kaa]`, and describe the type and each of its fields or variants: a flow's
+diagram shows only their names, and an unannotated type's diagram only its Rust
+fields, so without descriptions the reviewer cannot tell what the flow hands
+over. Describe a field or variant you add to a marked type the same way. The
+annotations change nothing in the Rust declarations.
 
 Leave as plain Rust what has nothing to show: a one-expression helper, an
 accessor, a trait impl that only forwards. Flows call such functions from a
 `call` block or inside a body.
 
-When you change the logic of an existing plain function, convert it to a flow as
-part of the change and say so. Leave unrelated functions alone.
+Leave existing plain functions and types as they are unless asked to convert
+them. Asked to convert a function, convert it first without changing behavior
+and run its tests, then make any other change in the flow. A function that
+cannot be a flow stays plain: say why.
 
 These cannot be flows: an `async fn`, a closure, a function whose parameters are
 patterns rather than names, and code a macro generates (it compiles, but nothing
