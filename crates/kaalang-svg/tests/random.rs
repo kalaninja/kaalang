@@ -21,7 +21,9 @@ fn failure(seed: u64) -> Option<String> {
     let file = SourceFile::parse(&source, CfgSet::EMPTY).expect("a random flow parses");
     [false, true].into_iter().find_map(|collapsed| {
         let failed = match file.flow(0, &|_| collapsed) {
-            Ok(flow) => kaalang_svg::render_flow(flow).err()?.to_string(),
+            Ok(flow) => kaalang_svg::render_flow(flow, kaalang_svg::Look::default())
+                .err()?
+                .to_string(),
             Err(refused) => refused.to_string(),
         };
         Some(format!(

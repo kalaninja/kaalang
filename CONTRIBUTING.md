@@ -127,6 +127,12 @@ type's incoming types there are those in the same file that refer to it by its
 bare name. The Rust and WebAssembly tests draw the fixtures for the same 64-bit
 Linux target from `crates/kaalang/tests/diagram-target.cfg`.
 
+Style fixtures live in `crates/kaalang/tests/style/`: a flow and types that hold
+everything a style paints. Each style's directory there has their diagrams in
+that style, light and dark, and `index.html` shows a whole style on one page;
+list new styles and diagrams in it. Extend the fixtures when a style paints
+something new.
+
 Hand-written stress fixtures live in `crates/kaalang/tests/stress/<flow>/mod.rs`
 with their tests and diagrams. They combine language features heavily and get
 the stress tier of the corpus budgets.

@@ -192,7 +192,11 @@ optimization, not the search: a state it does not hold is explored again.
 
 `kaalang-svg` keeps each diagram's steps in its own module, `flow/` and
 `datatype/`, over the text measurement in `text.rs` and the SVG markup in
-`markup.rs` that both share.
+`markup.rs` that both share. A caller passes the look, one of the styles in
+[`style/`](../crates/kaalang-svg/src/style/mod.rs) with its light or dark
+palette, which only serialization reads. The page names the styles itself, in
+[`styles.js`](../ide/page/styles.js), and each plugin's settings list them
+again; tests hold the lists together.
 
 `kaalang-render`'s
 [`ArrangementVerifier`](../crates/kaalang-render/src/verify/mod.rs) checks each
@@ -272,17 +276,18 @@ lists the ribbon of a clicked connection or merge, and asks its host to reveal a
 range, to run the editor's own go-to action at a position, for the types of
 values, and for the files that refer to a type, each with its references and its
 place in the module tree; a host gives the text, the cursor, the target's cfg
-set, and what the editor knows. With the set comes the version of `kaalang` that
-the file's package depends on, when the host knows it; code on a release that
-the module's own version is not compatible with, as Cargo reads compatibility,
-gets a message in place of its diagram. The page decides when to ask: for the
-set on a new document and once changes pause, and for the references again after
-that pause when the host has reported a change the engine may answer otherwise.
-Between calls the bindings keep what the last type drawing's referring texts
-gave, which holds no span, and release every text they read; since WebAssembly
-memory never shrinks, the page starts another worker once the module has held
-more than `WORKER_MEMORY_LIMIT` through a pause of `WORKER_IDLE`. In both hosts
-a worker runs the bindings' module-tree jobs through
+set, the style and theme from the editor's settings, and what the editor knows.
+With the cfg set comes the version of `kaalang` that the file's package depends
+on, when the host knows it; code on a release that the module's own version is
+not compatible with, as Cargo reads compatibility, gets a message in place of
+its diagram. The page decides when to ask: for the set on a new document and
+once changes pause, and for the references again after that pause when the host
+has reported a change the engine may answer otherwise. Between calls the
+bindings keep what the last type drawing's referring texts gave, which holds no
+span, and release every text they read; since WebAssembly memory never shrinks,
+the page starts another worker once the module has held more than
+`WORKER_MEMORY_LIMIT` through a pause of `WORKER_IDLE`. In both hosts a worker
+runs the bindings' module-tree jobs through
 [`module-jobs.mjs`](../ide/page/module-jobs.mjs); the bindings join a module's
 path themselves, on the host's system, and a host gives only file-system calls.
 

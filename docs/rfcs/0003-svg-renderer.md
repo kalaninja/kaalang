@@ -403,15 +403,17 @@ arrowhead belongs to the horizontal arrival at the entry junction.
 ## 3. SVG output
 
 The renderer produces standalone SVG with embedded styles and no JavaScript,
-external fonts, or external rendering programs. It lightly tints nodes, mostly
-by block kind; shape and labels remain independent type indicators. An action
-and a call share one tint; their shapes tell them apart. The presentation
-choices left open by RFC 0002 are internal to the renderer and may change
-without changing the visual language.
+external fonts, or external rendering programs. The reader chooses the diagram's
+style, which sets its colors and lines. A style may round the corners of nodes
+and the right angles of routes (RFC 0002 §8), may draw a call's bars along the
+sides instead of inset (RFC 0002 §4.3), and sets a cycle caption's height above
+the body; it moves no node, route, or other label. Shape and labels identify a
+node's kind in every style. The presentation choices left open by RFC 0002 are
+internal to the renderer and may change without changing the visual language.
 
-Serialize forward connections as subpaths of one SVG path, so shared
-distributors and merge rails are stroked once without darkening their
-antialiased edges. Draw merge nodes over that path. Keep iteration back edge
+Serialize forward connections of one width as subpaths of one SVG path, so
+shared distributors and merge rails are stroked once without darkening their
+antialiased edges. Draw merge nodes over these paths. Keep iteration back edge
 paths separate for their arrowhead markers.
 
 The renderer preserves Unicode text and escapes XML content. For the start and

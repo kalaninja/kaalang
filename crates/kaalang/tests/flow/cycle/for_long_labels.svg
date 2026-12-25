@@ -3,32 +3,42 @@
   <desc id="kaalang-description">Cycles: Add every price. with inputs prices, mut total_of_all_prices and outputs all_prices_have_been_added; Add every discount. with inputs all_prices_have_been_added, discounts, mut total_of_all_discounts and outputs all_discounts_have_been_added. Nodes: Start: for_long_labels with parameters prices: &amp;[u32]; discounts: &amp;[u32]; Action: Start both totals at zero. capturing nothing handing over mut total_of_all_prices, mut total_of_all_discounts; For entry: Add every price. capturing prices, &amp;mut total_of_all_prices handing over price; Action: Add the price. capturing price, &amp;mut total_of_all_prices; For end: Add every price. handing over all_prices_have_been_added; For entry: Add every discount. capturing all_prices_have_been_added, discounts, &amp;mut total_of_all_discounts handing over discount; Action: Add the discount. capturing discount, &amp;mut total_of_all_discounts; For end: Add every discount. handing over all_discounts_have_been_added; End: (u32, u32) capturing total_of_all_prices, total_of_all_discounts. Connections: Start: for_long_labels to Action: Start both totals at zero.; Action: Start both totals at zero. to For entry: Add every price.; For entry: Add every price. to Action: Add the price.; Action: Add the price. to For end: Add every price.; For end: Add every price. to For entry: Add every discount.; For entry: Add every discount. to Action: Add the discount.; Action: Add the discount. to For end: Add every discount.; For end: Add every discount. to End: (u32, u32).</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .for-entry .node-shape, .for-end .node-shape { fill: #f0fdf4; }
-      .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
   </g>
   <g class="connections">
@@ -69,39 +79,47 @@
     </g>
     <g class="node action" transform="translate(173 202)">
       <title xml:space="preserve">Start both totals at zero.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start both totals at zero.</tspan></text>
     </g>
     <g class="node for-entry" transform="translate(173 351)">
       <title xml:space="preserve">Add every price.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
+      <clipPath id="kaalang-accent-2"><path d="M -148 -40 L 148 -40 L 148 -25 L -148 -25 Z"/></clipPath>
+      <polygon class="node-accent" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16" clip-path="url(#kaalang-accent-2)"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Add every price.</tspan></text>
     </g>
     <g class="node action" transform="translate(173 500)">
       <title xml:space="preserve">Add the price.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Add the price.</tspan></text>
     </g>
     <g class="node for-end" transform="translate(173 636)">
       <title xml:space="preserve">Add every price.</title>
       <polygon class="node-shape" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16"/>
+      <clipPath id="kaalang-accent-4"><path d="M -148 25 L 148 25 L 148 40 L -148 40 Z"/></clipPath>
+      <polygon class="node-accent" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16" clip-path="url(#kaalang-accent-4)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Add every price.</tspan></text>
     </g>
     <g class="node for-entry" transform="translate(173 813)">
       <title xml:space="preserve">Add every discount.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
+      <clipPath id="kaalang-accent-5"><path d="M -148 -40 L 148 -40 L 148 -25 L -148 -25 Z"/></clipPath>
+      <polygon class="node-accent" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16" clip-path="url(#kaalang-accent-5)"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Add every discount.</tspan></text>
     </g>
     <g class="node action" transform="translate(173 962)">
       <title xml:space="preserve">Add the discount.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Add the discount.</tspan></text>
     </g>
     <g class="node for-end" transform="translate(173 1098)">
       <title xml:space="preserve">Add every discount.</title>
       <polygon class="node-shape" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16"/>
+      <clipPath id="kaalang-accent-7"><path d="M -148 25 L 148 25 L 148 40 L -148 40 Z"/></clipPath>
+      <polygon class="node-accent" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16" clip-path="url(#kaalang-accent-7)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Add every discount.</tspan></text>
     </g>
     <g class="node end" transform="translate(173 1244)">

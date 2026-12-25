@@ -64,6 +64,48 @@
         "icon": "$(go-to-file)"
       }
     ],
+    "configuration": {
+      "title": "kaalang",
+      "properties": {
+        "kaalang.diagram.style": {
+          "type": "string",
+          "enum": [
+            "cards",
+            "rails",
+            "classic",
+            "blueprint"
+          ],
+          "enumItemLabels": [
+            "Cards",
+            "Rails",
+            "Classic",
+            "Blueprint"
+          ],
+          "default": "cards",
+          "description": "The style diagrams are drawn in."
+        },
+        "kaalang.diagram.theme": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "light",
+            "dark"
+          ],
+          "enumItemLabels": [
+            "Auto",
+            "Light",
+            "Dark"
+          ],
+          "enumDescriptions": [
+            "The ones that suit the editor's theme.",
+            "The style's light colors.",
+            "The style's dark colors."
+          ],
+          "default": "auto",
+          "description": "Which of the style's colors diagrams are drawn in."
+        }
+      }
+    },
     "menus": {
       "commandPalette": [
         {

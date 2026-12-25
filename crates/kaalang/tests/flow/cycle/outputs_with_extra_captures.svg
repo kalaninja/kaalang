@@ -3,70 +3,83 @@
   <desc id="kaalang-description">Cycles: Settle on a colour. with inputs mut state and outputs red or green or blue. Nodes: Start: outputs_with_extra_captures with parameters mut state: u8; bonus: u8; Select: Which colour is it? capturing &amp;state; Case: Red. handing over red; Case: Green. handing over green; Case: Blue. handing over blue; Case: Not settled yet. handing over other; Action: Try again. capturing other, &amp;mut state handing over stepped; Action: Score red. capturing red, bonus handing over score; Action: Score green. capturing green, bonus handing over score; Action: Score blue. capturing blue, bonus handing over score; End: u8 capturing score; Merge: score. Connections: Start: outputs_with_extra_captures to the entry of the cycle; Select: Which colour is it? to Case: Red.; Select: Which colour is it? to Case: Green.; Select: Which colour is it? to Case: Blue.; Select: Which colour is it? to Case: Not settled yet.; Case: Red. to the red result of the cycle; Case: Green. to the green result of the cycle; Case: Blue. to the blue result of the cycle; Case: Not settled yet. to Action: Try again.; Action: Try again. to the iteration tail of the cycle; Action: Score red. to the score merge; Action: Score green. to the score merge; Action: Score blue. to the score merge; the score merge to End: u8; the entry of the cycle to Select: Which colour is it?; the red result of the cycle to Action: Score red.; the green result of the cycle to Action: Score green.; the blue result of the cycle to Action: Score blue.; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Settle on a colour.</title>
-    <rect class="cycle-boundary" x="32" y="135" width="1436" height="564" rx="12"/>
-    <text class="cycle-caption" x="1456" y="149" text-anchor="end" xml:space="preserve"><tspan x="1456" dy="0">Settle on a colour.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="135" width="1436" height="564" rx="18"/>
+    <path class="caption-tab" d="M 1333 135 H 1450 A 18 18 0 0 1 1468 153 V 159 A 0 0 0 0 1 1468 159 H 1343 A 10 10 0 0 1 1333 149 V 135 A 0 0 0 0 1 1333 135 Z"/>
+    <text class="cycle-caption" x="1456" y="151" text-anchor="end" xml:space="preserve"><tspan x="1456" dy="0">Settle on a colour.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 200 98 L 200 170
       M 200 314 L 200 386
-      M 328 278 L 560 278 L 560 386
-      M 328 278 L 920 278 L 920 386
-      M 328 278 L 1280 278 L 1280 386
+      M 328 278 L 548 278 Q 560 278 560 290 L 560 386
+      M 328 278 L 908 278 Q 920 278 920 290 L 920 386
+      M 328 278 L 1268 278 Q 1280 278 1280 290 L 1280 386
       M 200 456 L 200 664
       M 560 456 L 560 664
       M 920 456 L 920 664
       M 1280 456 L 1280 528
-      M 1280 592 L 1280 664
+      M 1280 592 L 1280 640
       M 200 800 L 200 876
-      M 560 800 L 560 876 L 200 876
-      M 920 800 L 920 876 L 200 876
+      M 560 800 L 560 864 Q 560 876 548 876 L 200 876
+      M 920 800 L 920 864 Q 920 876 908 876 L 200 876
       M 200 876 L 200 952
       M 200 170 L 200 242
       M 200 664 L 200 736
       M 560 664 L 560 736
       M 920 664 L 920 736
     "/>
-    <path class="connection" d="
-      M 1280 664 L 1440 664 L 1440 170 L 200 170
+    <path class="connection back-edge" d="
+      M 1280 640 L 1280 652 Q 1280 664 1292 664 L 1428 664 Q 1440 664 1440 652 L 1440 182 Q 1440 170 1428 170 L 210.9 170
     " marker-end="url(#back-edge-arrow)"/>
     <text class="connection-label code" x="213" y="894" xml:space="preserve"><tspan x="213" dy="0">score</tspan></text>
-    <text class="connection-label code" x="213" y="474" xml:space="preserve"><tspan x="213" dy="0">red</tspan></text>
-    <text class="connection-label code" x="573" y="474" xml:space="preserve"><tspan x="573" dy="0">green</tspan></text>
-    <text class="connection-label code" x="933" y="474" xml:space="preserve"><tspan x="933" dy="0">blue</tspan></text>
-    <text class="connection-label code" x="1293" y="474" xml:space="preserve"><tspan x="1293" dy="0">other</tspan></text>
-    <text class="connection-label code" x="1293" y="610" xml:space="preserve"><tspan x="1293" dy="0">stepped</tspan></text>
-    <text class="connection-label code" x="213" y="231" xml:space="preserve"><tspan x="213" dy="0">&amp;state</tspan></text>
-    <text class="connection-label code" x="1293" y="517" xml:space="preserve"><tspan x="1293" dy="0">other, &amp;mut state</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="474" xml:space="preserve"><tspan x="213" dy="0">red</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="573" y="474" xml:space="preserve"><tspan x="573" dy="0">green</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="933" y="474" xml:space="preserve"><tspan x="933" dy="0">blue</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1293" y="474" xml:space="preserve"><tspan x="1293" dy="0">other</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1293" y="610" xml:space="preserve"><tspan x="1293" dy="0">stepped</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="231" xml:space="preserve"><tspan x="213" dy="0">&amp;state</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1293" y="517" xml:space="preserve"><tspan x="1293" dy="0">other, &amp;mut state</tspan></text>
     <text class="connection-label code" x="213" y="725" xml:space="preserve"><tspan x="213" dy="0">red, bonus</tspan></text>
     <text class="connection-label code" x="573" y="725" xml:space="preserve"><tspan x="573" dy="0">green, bonus</tspan></text>
     <text class="connection-label code" x="933" y="725" xml:space="preserve"><tspan x="933" dy="0">blue, bonus</tspan></text>
@@ -79,7 +92,7 @@
     </g>
     <g class="node merge" transform="translate(200 876)">
       <title xml:space="preserve">the score merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(200 65)">
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
@@ -92,46 +105,56 @@
     <g class="node select" transform="translate(200 278)">
       <title xml:space="preserve">Which colour is it?</title>
       <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <clipPath id="kaalang-accent-1"><path d="M -148 -44 L -103.33333333333333 -44 L -132.66666666666666 44 L -148 44 ZM 148 44 L 103.33333333333333 44 L 132.66666666666666 -44 L 148 -44 Z"/></clipPath>
+      <polygon class="node-accent" points="-116,-36 140,-36 116,36 -140,36" clip-path="url(#kaalang-accent-1)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Which colour is it?</tspan></text>
     </g>
     <g class="node case" transform="translate(200 421)">
       <title xml:space="preserve">Red.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-2"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-2)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Red.</tspan></text>
     </g>
     <g class="node case" transform="translate(560 421)">
       <title xml:space="preserve">Green.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-3"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-3)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Green.</tspan></text>
     </g>
     <g class="node case" transform="translate(920 421)">
       <title xml:space="preserve">Blue.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-4"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-4)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Blue.</tspan></text>
     </g>
     <g class="node case" transform="translate(1280 421)">
       <title xml:space="preserve">Not settled yet.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-5"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-5)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Not settled yet.</tspan></text>
     </g>
     <g class="node action" transform="translate(1280 560)">
       <title xml:space="preserve">Try again.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Try again.</tspan></text>
     </g>
     <g class="node action" transform="translate(200 768)">
       <title xml:space="preserve">Score red.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Score red.</tspan></text>
     </g>
     <g class="node action" transform="translate(560 768)">
       <title xml:space="preserve">Score green.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Score green.</tspan></text>
     </g>
     <g class="node action" transform="translate(920 768)">
       <title xml:space="preserve">Score blue.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Score blue.</tspan></text>
     </g>
     <g class="node end" transform="translate(200 981)">

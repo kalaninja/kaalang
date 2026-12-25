@@ -3,86 +3,100 @@
   <desc id="kaalang-description">Cycles: Heat the oven. with inputs cold, mut heat and outputs ready; Bake every batch. with inputs ready, mut left, mut heat and outputs done. Nodes: Start: cycle_merge_after_a_merge_through_a_cycle with parameters oven: u8; mut heat: u32; mut left: u32; Select: How is the oven? capturing oven; Case: Warm. handing over ready; Case: Cold. handing over cold; Case: Broken. handing over broken; Action: Turn up the heat. capturing &amp;mut heat handing over turned; Question: Is it warm now? capturing turned, &amp;heat handing over ready / again; Question: Is every batch baked? capturing &amp;left handing over done / more; Question: Did the batch burn? capturing more, &amp;mut left, &amp;heat handing over next / fine; Action: Box the batch. capturing fine handing over next; Action: Call for a repair. capturing broken handing over done; End: u32 capturing heat; Merge: ready; Merge: done; Merge: next. Connections: Start: cycle_merge_after_a_merge_through_a_cycle to Select: How is the oven?; Select: How is the oven? to Case: Warm.; Select: How is the oven? to Case: Cold.; Select: How is the oven? to Case: Broken.; Case: Warm. to the ready merge; Case: Cold. to the entry of the cycle; Case: Broken. to Action: Call for a repair.; Action: Turn up the heat. to Question: Is it warm now?; Question: Is it warm now? branch 1 to the ready merge; Question: Is it warm now? branch 2 to the iteration tail of the cycle; Question: Is every batch baked? branch 1 to the done merge; Question: Is every batch baked? branch 2 to Question: Did the batch burn?; Question: Did the batch burn? branch 1 to the next merge at the iteration tail of the cycle; Question: Did the batch burn? branch 2 to Action: Box the batch.; Action: Box the batch. to the next merge at the iteration tail of the cycle; Action: Call for a repair. to the done merge; the ready merge to the entry of the cycle; the done merge to End: u32; the entry of the cycle to Action: Turn up the heat.; the entry of the cycle to Question: Is every batch baked?; Repeat from the next merge at the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Heat the oven.</title>
-    <rect class="cycle-boundary" x="392" y="471" width="576" height="382" rx="12"/>
-    <text class="cycle-caption" x="956" y="485" text-anchor="end" xml:space="preserve"><tspan x="956" dy="0">Heat the oven.</tspan></text>
+    <rect class="cycle-boundary" x="392" y="471" width="576" height="382" rx="18"/>
+    <path class="caption-tab" d="M 858 471 H 950 A 18 18 0 0 1 968 489 V 495 A 0 0 0 0 1 968 495 H 868 A 10 10 0 0 1 858 485 V 471 A 0 0 0 0 1 858 471 Z"/>
+    <text class="cycle-caption" x="956" y="487" text-anchor="end" xml:space="preserve"><tspan x="956" dy="0">Heat the oven.</tspan></text>
     </g>
     <g>
       <title xml:space="preserve">Bake every batch.</title>
-    <rect class="cycle-boundary" x="32" y="935" width="1076" height="570" rx="12"/>
-    <text class="cycle-caption" x="1096" y="949" text-anchor="end" xml:space="preserve"><tspan x="1096" dy="0">Bake every batch.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="935" width="1076" height="570" rx="18"/>
+    <path class="caption-tab" d="M 977 935 H 1090 A 18 18 0 0 1 1108 953 V 959 A 0 0 0 0 1 1108 959 H 987 A 10 10 0 0 1 977 949 V 935 A 0 0 0 0 1 977 935 Z"/>
+    <text class="cycle-caption" x="1096" y="951" text-anchor="end" xml:space="preserve"><tspan x="1096" dy="0">Bake every batch.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 200 107 L 200 188
       M 200 260 L 200 332
-      M 328 224 L 560 224 L 560 332
-      M 328 224 L 1280 224 L 1280 332
+      M 328 224 L 548 224 Q 560 224 560 236 L 560 332
+      M 328 224 L 1268 224 Q 1280 224 1280 236 L 1280 332
       M 200 402 L 200 894
       M 560 402 L 560 506
       M 1280 402 L 1280 474
       M 560 674 L 560 746
-      M 560 818 L 560 894 L 200 894
+      M 560 818 L 560 882 Q 560 894 548 894 L 200 894
       M 700 782 L 920 782
       M 200 1114 L 200 1550
-      M 340 1078 L 560 1078 L 560 1186
-      M 560 1258 L 560 1470 L 920 1470
-      M 700 1222 L 920 1222 L 920 1330
+      M 340 1078 L 548 1078 Q 560 1078 560 1090 L 560 1186
+      M 560 1258 L 560 1458 Q 560 1470 572 1470 L 920 1470
+      M 700 1222 L 908 1222 Q 920 1222 920 1234 L 920 1330
       M 920 1394 L 920 1470
-      M 1280 538 L 1280 1550 L 200 1550
+      M 1280 538 L 1280 1538 Q 1280 1550 1268 1550 L 200 1550
       M 200 894 L 200 970
       M 200 1550 L 200 1626
       M 560 506 L 560 610
       M 200 970 L 200 1042
     "/>
-    <path class="connection" d="
-      M 920 1470 L 1080 1470 L 1080 970 L 200 970
+    <path class="connection back-edge" d="
+      M 920 1470 L 1068 1470 Q 1080 1470 1080 1458 L 1080 982 Q 1080 970 1068 970 L 210.9 970
     " marker-end="url(#back-edge-arrow)"/>
-    <path class="connection" d="
-      M 920 782 L 940 782 L 940 506 L 560 506
+    <path class="connection back-edge" d="
+      M 920 782 L 930 782 Q 940 782 940 772 L 940 518 Q 940 506 928 506 L 570.9 506
     " marker-end="url(#back-edge-arrow)"/>
     <text class="connection-label code" x="213" y="912" xml:space="preserve"><tspan x="213" dy="0">ready</tspan></text>
     <text class="connection-label code" x="213" y="1568" xml:space="preserve"><tspan x="213" dy="0">done</tspan></text>
-    <text class="connection-label code" x="933" y="1488" xml:space="preserve"><tspan x="933" dy="0">next</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="933" y="1488" xml:space="preserve"><tspan x="933" dy="0">next</tspan></text>
     <text class="connection-label code" x="1293" y="463" xml:space="preserve"><tspan x="1293" dy="0">broken</tspan></text>
-    <text class="connection-label code" x="933" y="1319" xml:space="preserve"><tspan x="933" dy="0">fine</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="933" y="1319" xml:space="preserve"><tspan x="933" dy="0">fine</tspan></text>
     <text class="connection-label code" x="573" y="420" xml:space="preserve"><tspan x="573" dy="0">cold</tspan></text>
-    <text class="connection-label code" x="573" y="692" xml:space="preserve"><tspan x="573" dy="0">turned</tspan></text>
-    <text class="connection-label code" x="713" y="800" xml:space="preserve"><tspan x="713" dy="0">again</tspan></text>
-    <text class="connection-label code" x="353" y="1096" xml:space="preserve"><tspan x="353" dy="0">more</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="573" y="692" xml:space="preserve"><tspan x="573" dy="0">turned</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="713" y="800" xml:space="preserve"><tspan x="713" dy="0">again</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="353" y="1096" xml:space="preserve"><tspan x="353" dy="0">more</tspan></text>
     <text class="connection-label code" x="213" y="177" xml:space="preserve"><tspan x="213" dy="0">oven</tspan></text>
-    <text class="connection-label code" x="573" y="599" xml:space="preserve"><tspan x="573" dy="0">&amp;mut heat</tspan></text>
-    <text class="connection-label code" x="573" y="735" xml:space="preserve"><tspan x="573" dy="0">turned, &amp;heat</tspan></text>
-    <text class="connection-label code" x="213" y="1031" xml:space="preserve"><tspan x="213" dy="0">&amp;left</tspan></text>
-    <text class="connection-label code" x="573" y="1175" xml:space="preserve"><tspan x="573" dy="0">more, &amp;mut left, &amp;heat</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="573" y="599" xml:space="preserve"><tspan x="573" dy="0">&amp;mut heat</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="573" y="735" xml:space="preserve"><tspan x="573" dy="0">turned, &amp;heat</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="1031" xml:space="preserve"><tspan x="213" dy="0">&amp;left</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="573" y="1175" xml:space="preserve"><tspan x="573" dy="0">more, &amp;mut left, &amp;heat</tspan></text>
     <text class="connection-label code" x="213" y="1615" xml:space="preserve"><tspan x="213" dy="0">heat</tspan></text>
   </g>
   <g class="nodes">
@@ -93,15 +107,15 @@
     </g>
     <g class="node merge" transform="translate(200 894)">
       <title xml:space="preserve">the ready merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(200 1550)">
       <title xml:space="preserve">the done merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(920 1470)">
       <title xml:space="preserve">the next merge at the iteration tail of the cycle</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(200 74)">
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
@@ -114,51 +128,65 @@
     <g class="node select" transform="translate(200 224)">
       <title xml:space="preserve">How is the oven?</title>
       <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <clipPath id="kaalang-accent-1"><path d="M -148 -44 L -103.33333333333333 -44 L -132.66666666666666 44 L -148 44 ZM 148 44 L 103.33333333333333 44 L 132.66666666666666 -44 L 148 -44 Z"/></clipPath>
+      <polygon class="node-accent" points="-116,-36 140,-36 116,36 -140,36" clip-path="url(#kaalang-accent-1)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">How is the oven?</tspan></text>
     </g>
     <g class="node case" transform="translate(200 367)">
       <title xml:space="preserve">Warm.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-2"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-2)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Warm.</tspan></text>
     </g>
     <g class="node case" transform="translate(560 367)">
       <title xml:space="preserve">Cold.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-3"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-3)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Cold.</tspan></text>
     </g>
     <g class="node case" transform="translate(1280 367)">
       <title xml:space="preserve">Broken.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-4"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-4)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Broken.</tspan></text>
     </g>
     <g class="node action" transform="translate(560 642)">
       <title xml:space="preserve">Turn up the heat.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Turn up the heat.</tspan></text>
     </g>
     <g class="node question" transform="translate(560 782)">
       <title xml:space="preserve">Is it warm now?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-6"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-6)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is it warm now?</tspan></text>
     </g>
     <g class="node question" transform="translate(200 1078)">
       <title xml:space="preserve">Is every batch baked?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-7"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-7)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is every batch baked?</tspan></text>
     </g>
     <g class="node question" transform="translate(560 1222)">
       <title xml:space="preserve">Did the batch burn?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-8"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-8)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Did the batch burn?</tspan></text>
     </g>
     <g class="node action" transform="translate(920 1362)">
       <title xml:space="preserve">Box the batch.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Box the batch.</tspan></text>
     </g>
     <g class="node action" transform="translate(1280 506)">
       <title xml:space="preserve">Call for a repair.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Call for a repair.</tspan></text>
     </g>
     <g class="node end" transform="translate(200 1655)">

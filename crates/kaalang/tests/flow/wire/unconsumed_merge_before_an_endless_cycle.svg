@@ -3,58 +3,71 @@
   <desc id="kaalang-description">Cycles: Serve forever. with inputs ready, mut count and outputs (). Nodes: Start: unconsumed_merge_before_an_endless_cycle with parameters mode: u8; mut count: u32; Select: How does it start? capturing mode; Case: Warm. handing over warm; Case: Restart. handing over restart; Case: Cold. handing over cold; Action: Load the cache. capturing warm handing over _logged, loaded; Action: Reload the cache. capturing restart handing over loaded; Action: Open the cache. capturing loaded handing over ready; Action: Build the cache. capturing cold handing over _logged, ready; Action: Serve a request. capturing &amp;mut count handing over served; Merge: loaded; Merge: ready. Connections: Start: unconsumed_merge_before_an_endless_cycle to Select: How does it start?; Select: How does it start? to Case: Warm.; Select: How does it start? to Case: Restart.; Select: How does it start? to Case: Cold.; Case: Warm. to Action: Load the cache.; Case: Restart. to Action: Reload the cache.; Case: Cold. to Action: Build the cache.; Action: Load the cache. to the loaded merge; Action: Reload the cache. to the loaded merge; Action: Open the cache. to the ready merge; Action: Build the cache. to the ready merge; Action: Serve a request. to the iteration tail of the cycle; the loaded merge to Action: Open the cache.; the ready merge to the entry of the cycle; the entry of the cycle to Action: Serve a request.; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Serve forever.</title>
-    <rect class="cycle-boundary" x="32" y="853" width="356" height="278" rx="12"/>
-    <text class="cycle-caption" x="376" y="867" text-anchor="end" xml:space="preserve"><tspan x="376" dy="0">Serve forever.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="853" width="356" height="278" rx="18"/>
+    <path class="caption-tab" d="M 275 853 H 370 A 18 18 0 0 1 388 871 V 877 A 0 0 0 0 1 388 877 H 285 A 10 10 0 0 1 275 867 V 853 A 0 0 0 0 1 275 853 Z"/>
+    <text class="cycle-caption" x="376" y="869" text-anchor="end" xml:space="preserve"><tspan x="376" dy="0">Serve forever.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 220 98 L 220 170
       M 220 242 L 220 314
-      M 348 206 L 580 206 L 580 314
-      M 348 206 L 940 206 L 940 314
+      M 348 206 L 568 206 Q 580 206 580 218 L 580 314
+      M 348 206 L 928 206 Q 940 206 940 218 L 940 314
       M 220 384 L 220 456
       M 580 384 L 580 456
       M 940 384 L 940 456
       M 220 520 L 220 596
-      M 580 520 L 580 596 L 220 596
+      M 580 520 L 580 584 Q 580 596 568 596 L 220 596
       M 220 736 L 220 812
-      M 940 520 L 940 812 L 220 812
-      M 220 1024 L 220 1096
+      M 940 520 L 940 800 Q 940 812 928 812 L 220 812
+      M 220 1024 L 220 1072
       M 220 596 L 220 672
       M 220 812 L 220 888
       M 220 888 L 220 960
     "/>
-    <path class="connection" d="
-      M 220 1096 L 60 1096 L 60 888 L 220 888
+    <path class="connection back-edge" d="
+      M 220 1072 L 220 1084 Q 220 1096 208 1096 L 72 1096 Q 60 1096 60 1084 L 60 900 Q 60 888 72 888 L 209.1 888
     " marker-end="url(#back-edge-arrow)"/>
     <text class="connection-label code" x="233" y="445" xml:space="preserve"><tspan x="233" dy="0">warm</tspan></text>
     <text class="connection-label code" x="593" y="445" xml:space="preserve"><tspan x="593" dy="0">restart</tspan></text>
@@ -63,10 +76,10 @@
     <text class="connection-label code" x="593" y="538" xml:space="preserve"><tspan x="593" dy="0">loaded</tspan></text>
     <text class="connection-label code" x="233" y="754" xml:space="preserve"><tspan x="233" dy="0">ready</tspan></text>
     <text class="connection-label code" x="953" y="538" xml:space="preserve"><tspan x="953" dy="0">_logged, ready</tspan></text>
-    <text class="connection-label code" x="233" y="1042" xml:space="preserve"><tspan x="233" dy="0">served</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="233" y="1042" xml:space="preserve"><tspan x="233" dy="0">served</tspan></text>
     <text class="connection-label code" x="233" y="159" xml:space="preserve"><tspan x="233" dy="0">mode</tspan></text>
     <text class="connection-label code" x="233" y="661" xml:space="preserve"><tspan x="233" dy="0">loaded</tspan></text>
-    <text class="connection-label code" x="233" y="949" xml:space="preserve"><tspan x="233" dy="0">&amp;mut count</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="233" y="949" xml:space="preserve"><tspan x="233" dy="0">&amp;mut count</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 360 65 L 456 65"/>
@@ -76,11 +89,11 @@
     </g>
     <g class="node merge" transform="translate(220 596)">
       <title xml:space="preserve">the loaded merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(220 812)">
       <title xml:space="preserve">the ready merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(220 65)">
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
@@ -93,46 +106,54 @@
     <g class="node select" transform="translate(220 206)">
       <title xml:space="preserve">How does it start?</title>
       <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <clipPath id="kaalang-accent-1"><path d="M -148 -44 L -103.33333333333333 -44 L -132.66666666666666 44 L -148 44 ZM 148 44 L 103.33333333333333 44 L 132.66666666666666 -44 L 148 -44 Z"/></clipPath>
+      <polygon class="node-accent" points="-116,-36 140,-36 116,36 -140,36" clip-path="url(#kaalang-accent-1)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">How does it start?</tspan></text>
     </g>
     <g class="node case" transform="translate(220 349)">
       <title xml:space="preserve">Warm.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-2"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-2)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Warm.</tspan></text>
     </g>
     <g class="node case" transform="translate(580 349)">
       <title xml:space="preserve">Restart.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-3"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-3)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Restart.</tspan></text>
     </g>
     <g class="node case" transform="translate(940 349)">
       <title xml:space="preserve">Cold.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-4"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-4)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Cold.</tspan></text>
     </g>
     <g class="node action" transform="translate(220 488)">
       <title xml:space="preserve">Load the cache.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Load the cache.</tspan></text>
     </g>
     <g class="node action" transform="translate(580 488)">
       <title xml:space="preserve">Reload the cache.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Reload the cache.</tspan></text>
     </g>
     <g class="node action" transform="translate(220 704)">
       <title xml:space="preserve">Open the cache.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Open the cache.</tspan></text>
     </g>
     <g class="node action" transform="translate(940 488)">
       <title xml:space="preserve">Build the cache.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Build the cache.</tspan></text>
     </g>
     <g class="node action" transform="translate(220 992)">
       <title xml:space="preserve">Serve a request.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Serve a request.</tspan></text>
     </g>
   </g>

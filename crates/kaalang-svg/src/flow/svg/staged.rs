@@ -7,55 +7,82 @@ use kaalang_model::{
     topology::{NodeId, NodeKind},
 };
 
-use super::{STROKE_WIDTH, describe, escape, serialize};
+use super::{
+    arrow_marker, arrow_path, describe, line_path, serialize, write_canvas, write_svg_open,
+};
 use crate::{
+    Look,
     flow::layout::{Point, StagedScene},
-    markup::{ARROW_MIDPOINT, ARROW_SIZE},
 };
 
-const RETURN_ARROW_SIZE: i32 = 8;
+const RETURN_ARROW: &str = "stage-return-arrow";
 
-pub(crate) fn serialize_staged(scene: &StagedScene, root: &SemanticModel, name: &str) -> String {
-    let mut svg = format!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{}\" height=\"{}\" viewBox=\"0 0 {} {}\" role=\"img\" aria-labelledby=\"kaalang-title\" aria-describedby=\"kaalang-description\"><title id=\"kaalang-title\">kaalang diagram for {}</title><desc id=\"kaalang-description\">{}</desc><rect width=\"100%\" height=\"100%\" fill=\"white\"/>\n",
-        scene.width,
-        scene.height,
-        scene.width,
-        scene.height,
-        escape(name),
-        escape(&staged_description(scene, root)),
+pub(crate) fn serialize_staged(
+    scene: &StagedScene,
+    root: &SemanticModel,
+    name: &str,
+    look: Look,
+) -> String {
+    let (style, rail) = (look.style, look.palette().stage_rail);
+    let mut svg = String::new();
+    write_svg_open(
+        &mut svg,
+        (scene.width, scene.height),
+        "kaalang-",
+        &format!("kaalang diagram for {name}"),
+        &staged_description(scene, root),
     );
-    emit_inline!(
+    write_canvas(&mut svg, look);
+    emit!(
         svg,
-        "<defs><marker id=\"stage-return-arrow\" viewBox=\"0 0 {ARROW_SIZE} {ARROW_SIZE}\" refX=\"{ARROW_SIZE}\" refY=\"{ARROW_MIDPOINT}\" markerWidth=\"{RETURN_ARROW_SIZE}\" markerHeight=\"{RETURN_ARROW_SIZE}\" orient=\"auto\"><path d=\"M 0 0 L {ARROW_SIZE} {ARROW_MIDPOINT} L 0 {ARROW_SIZE} Z\" fill=\"#1f2937\"/></marker></defs>\n<g class=\"stage-connections\" fill=\"none\" stroke=\"#1f2937\" stroke-width=\"{STROKE_WIDTH}\">\n"
+        "  <defs>{}</defs>\n  <g class=\"stage-connections\" fill=\"none\" stroke=\"{rail}\" stroke-width=\"{}\" stroke-linecap=\"{}\" stroke-linejoin=\"round\">",
+        arrow_marker(RETURN_ARROW, look, rail),
+        style.wire_width,
+        style.wire_cap
     );
-    for points in &scene.connections {
-        write_route(&mut svg, points, false);
+    let (lines, return_line) = rails(scene);
+    for points in &lines {
+        emit!(svg, "    <path d=\"{}\"/>", line_path(points, style.bend));
     }
-    if let Some(route) = &scene.return_route {
-        write_route(&mut svg, route, true);
+    if let Some(points) = return_line {
+        // It joins preparation's first line, or the rail that stands for it.
+        let main_width = style.main_width.filter(|_| scene.direct_entry.is_none());
+        let across = main_width.unwrap_or(style.wire_width);
+        emit!(
+            svg,
+            "    <path d=\"{}\" marker-end=\"url(#{RETURN_ARROW})\"/>",
+            arrow_path(&points, look, style.bend, across)
+        );
     }
-    svg.push_str("</g>\n");
+    svg.push_str("  </g>\n");
     for (part, (local, placement)) in scene.parts.iter().enumerate() {
         let (x, y) = (placement.x, placement.y);
-        let nested = serialize(local, name, Some(part));
+        let nested = serialize(local, name, Some(part), look);
         let _ = writeln!(svg, "<g transform=\"translate({x} {y})\">{nested}</g>");
     }
     svg.push_str("</svg>\n");
     svg
 }
 
-fn write_route(svg: &mut String, points: &[Point], arrow: bool) {
-    svg.push_str("<path d=\"");
-    for (index, point) in points.iter().enumerate() {
-        let command = if index == 0 { 'M' } else { 'L' };
-        let _ = write!(svg, "{command} {} {} ", point.x, point.y);
+/// The scene's connections and its return route, the two that meet at each end
+/// of a rail joined into one line, whose corner a style may round.
+fn rails(scene: &StagedScene) -> (Vec<Vec<Point>>, Option<Vec<Point>>) {
+    let mut lines: Vec<Vec<Point>> = scene.connections.iter().map(|line| line.to_vec()).collect();
+    let mut return_line = scene.return_route.map(|route| route.to_vec());
+    if let Some(route) = &mut return_line
+        && let Some(last) = lines.iter().position(|line| line[1] == route[0])
+    {
+        route.insert(0, lines.remove(last)[0]);
     }
-    svg.push('"');
-    if arrow {
-        svg.push_str(" marker-end=\"url(#stage-return-arrow)\"");
+    // The entry rail, the only level connection, ends above the last stage.
+    if let Some(rail) = lines.iter().position(|line| line[0].y == line[1].y)
+        && let Some(last) = lines.iter().position(|line| line[0] == lines[rail][1])
+    {
+        let entry = lines[last][1];
+        lines[rail].push(entry);
+        lines.remove(last);
     }
-    svg.push_str("/>\n");
+    (lines, return_line)
 }
 
 fn staged_description(scene: &StagedScene, root: &SemanticModel) -> String {

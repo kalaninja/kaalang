@@ -4,7 +4,7 @@ use std::{collections::BTreeMap, ops::Range};
 
 use kaalang_compiler::SourceError;
 use kaalang_model::Places;
-use kaalang_svg::{HotspotKind, RibbonWire};
+use kaalang_svg::{HotspotKind, Look, RibbonWire};
 use serde::Serialize;
 
 use crate::utf16;
@@ -82,6 +82,7 @@ pub(crate) fn flow(
     position: usize,
     collapsed: &[u32],
     path: Option<String>,
+    look: Look,
     declared: bool,
 ) -> Result<String, String> {
     let file = crate::parse(text, cfg)?;
@@ -108,7 +109,8 @@ pub(crate) fn flow(
         .collect();
     let cycles: Vec<u32> = descriptions.keys().copied().collect();
     let captured = |binding: (u32, u32)| by_binding.get(&binding).cloned().unwrap_or_default();
-    let (svg, hotspots) = kaalang_svg::render_flow(flow).map_err(|error| error.to_string())?;
+    let (svg, hotspots) =
+        kaalang_svg::render_flow(flow, look).map_err(|error| error.to_string())?;
     let mut wires = Vec::new();
     let mut listed = BTreeMap::new();
     // The positions of `ribbon` in `wires`, each listed at its first use. A
@@ -251,7 +253,8 @@ fn pick(condition: bool, first: u8) -> u8 {
 
     /// The diagram of the first flow in `source`, as JSON.
     fn drawn(source: &str) -> Value {
-        serde_json::from_str(&flow(source, "", 0, &[], None, false).unwrap()).unwrap()
+        serde_json::from_str(&flow(source, "", 0, &[], None, Look::default(), false).unwrap())
+            .unwrap()
     }
 
     /// The ribbon of a hotspot of `drawn`, from the answer's table.
@@ -353,7 +356,8 @@ fn pick(condition: bool, first: u8) -> u8 {
 
     /// The diagram of [`NESTED`] with the cycles at `collapsed` as one node.
     fn nested(collapsed: &[u32]) -> Value {
-        serde_json::from_str(&flow(NESTED, "", 0, collapsed, None, false).unwrap()).unwrap()
+        serde_json::from_str(&flow(NESTED, "", 0, collapsed, None, Look::default(), false).unwrap())
+            .unwrap()
     }
 
     /// Where each cycle hotspot of `drawn` starts, and whether it is collapsed.
@@ -418,7 +422,7 @@ fn pick(condition: bool, first: u8) -> u8 {
     #[test]
     fn text_that_does_not_parse_says_so() {
         assert!(
-            flow("fn", "", 0, &[], None, false)
+            flow("fn", "", 0, &[], None, Look::default(), false)
                 .unwrap_err()
                 .contains("could not parse")
         );
@@ -427,7 +431,10 @@ fn pick(condition: bool, first: u8) -> u8 {
     #[test]
     fn a_drawing_lists_the_declarations_only_when_asked() {
         let drawn = |declared| -> Value {
-            serde_json::from_str(&flow(SOURCE, "", 0, &[], None, declared).unwrap()).unwrap()
+            serde_json::from_str(
+                &flow(SOURCE, "", 0, &[], None, Look::default(), declared).unwrap(),
+            )
+            .unwrap()
         };
         let listed: Value =
             serde_json::from_str(&crate::declared::ranges(SOURCE, "").unwrap()).unwrap();
@@ -437,13 +444,16 @@ fn pick(condition: bool, first: u8) -> u8 {
 
     #[test]
     fn no_flow_at_a_position_draws_nothing() {
-        assert_eq!(flow(SOURCE, "", 1, &[], None, false), Ok("null".into()));
+        assert_eq!(
+            flow(SOURCE, "", 1, &[], None, Look::default(), false),
+            Ok("null".into())
+        );
     }
 
     #[test]
     fn a_cfg_that_does_not_parse_says_so() {
         assert!(
-            flow(SOURCE, "not a cfg", 0, &[], None, false)
+            flow(SOURCE, "not a cfg", 0, &[], None, Look::default(), false)
                 .unwrap_err()
                 .contains("not a cfg")
         );

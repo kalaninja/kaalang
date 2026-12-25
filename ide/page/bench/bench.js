@@ -4,6 +4,7 @@
 // a binding's name for its type.
 
 import { start } from "../page.js";
+import { STYLES } from "../styles.js";
 
 const editor = document.querySelector("#editor");
 const log = document.querySelector("#log");
@@ -136,6 +137,11 @@ for (const event of ["input", "keyup", "click", "select"]) {
 document.querySelector("#dark").addEventListener("change", ({ target }) => {
   page.classList.toggle("dark", target.checked);
 });
+const style = document.querySelector("#style");
+for (const name of STYLES) style.add(new Option(name, name));
+style.addEventListener("change", () =>
+  receive({ type: "settings", style: style.value, theme: "auto" }),
+);
 document.querySelector("#outlines").addEventListener("change", ({ target }) => {
   page.classList.toggle("kaalang-show-hotspots", target.checked);
 });

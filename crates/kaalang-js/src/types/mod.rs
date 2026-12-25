@@ -8,7 +8,7 @@ use std::{
 use kaalang_compiler::{SourceError, SourceFile};
 use kaalang_model::SourceType;
 use kaalang_render::CardPath;
-use kaalang_svg::{CardError, HotspotKind, TypeCard, TypeOptions};
+use kaalang_svg::{CardError, HotspotKind, Look, TypeCard, TypeOptions};
 use serde::{Deserialize, Serialize};
 
 pub(crate) use self::order::{Place, Target};
@@ -205,6 +205,7 @@ pub(crate) fn ty(
     cfg: &str,
     path: &str,
     context: &str,
+    look: Look,
     declared: bool,
 ) -> Result<String, String> {
     let context: Context = if context.is_empty() {
@@ -242,7 +243,7 @@ pub(crate) fn ty(
         let readings: Vec<Option<&Reading>> = std::iter::once(Some(&own))
             .chain(kept.iter().map(|kept| kept.reading.as_ref()))
             .collect();
-        drawn(&focus, &readings, declared)
+        drawn(&focus, &readings, look, declared)
     })
 }
 
@@ -250,13 +251,14 @@ pub(crate) fn ty(
 fn drawn(
     focus: &SourceType,
     readings: &[Option<&Reading>],
+    look: Look,
     declared: Option<serde_json::Value>,
 ) -> Result<String, String> {
     let reading = |number: usize| readings[number].expect("a card's source is read");
     let place = reading(0).place_of(focus);
     let (own, mut incoming) = cards(readings, focus, place.as_ref());
     let (svg, hotspots) = loop {
-        match draw(focus, &own, &incoming, place.as_ref()) {
+        match draw(focus, &own, &incoming, place.as_ref(), look) {
             Ok(drawn) => break drawn,
             Err(CardError { card: 0, error }) => return Err(error.to_string()),
             Err(error) => {
@@ -324,6 +326,7 @@ fn draw(
     own: &[usize],
     incoming: &[Incoming],
     place: Option<&Place>,
+    look: Look,
 ) -> Result<(String, Vec<kaalang_svg::Hotspot>), CardError> {
     let (header, headers) = headers(focus, incoming, place);
     let focus_card = TypeCard {
@@ -348,7 +351,10 @@ fn draw(
         &focus_card,
         &incoming_cards,
         &groups,
-        TypeOptions::default(),
+        TypeOptions {
+            look,
+            ..TypeOptions::default()
+        },
     )
 }
 
@@ -440,6 +446,7 @@ fn headers(
 
 #[cfg(test)]
 mod tests {
+    use kaalang_svg::Look;
     use serde_json::{Value, json};
 
     use super::ty;
@@ -469,8 +476,18 @@ pub struct Review {
 "#;
 
     fn drawn(context: &Value) -> Value {
-        serde_json::from_str(&ty(MODEL, "", "Member", &context.to_string(), false).unwrap())
-            .unwrap()
+        serde_json::from_str(
+            &ty(
+                MODEL,
+                "",
+                "Member",
+                &context.to_string(),
+                Look::default(),
+                false,
+            )
+            .unwrap(),
+        )
+        .unwrap()
     }
 
     /// The paths of the cards of `drawn`, the focus first.
@@ -486,7 +503,8 @@ pub struct Review {
     #[test]
     fn the_focus_draws_alone_without_references() {
         let drawn: Value =
-            serde_json::from_str(&ty(MODEL, "", "Member", "", false).unwrap()).unwrap();
+            serde_json::from_str(&ty(MODEL, "", "Member", "", Look::default(), false).unwrap())
+                .unwrap();
         assert!(drawn["svg"].as_str().unwrap().starts_with("<svg "));
         assert_eq!(cards(&drawn), ["Member"]);
         assert_eq!(drawn["cards"][0]["start"], unit(MODEL, "Member {"));
@@ -591,7 +609,8 @@ pub struct Review {
     #[test]
     fn a_type_drawing_lists_its_declarations_when_asked() {
         let drawn: Value =
-            serde_json::from_str(&ty(MODEL, "", "Member", "", true).unwrap()).unwrap();
+            serde_json::from_str(&ty(MODEL, "", "Member", "", Look::default(), true).unwrap())
+                .unwrap();
         let listed: Value =
             serde_json::from_str(&crate::declared::ranges(MODEL, "").unwrap()).unwrap();
         assert_eq!(drawn["declared"], listed);
@@ -656,7 +675,16 @@ pub struct Review {
     #[test]
     fn a_flow_drawing_keeps_the_referring_texts() {
         read_drawing(&reviewed("Member as"));
-        crate::draw::flow(crate::fixture::SOURCE, "", 0, &[], None, false).unwrap();
+        crate::draw::flow(
+            crate::fixture::SOURCE,
+            "",
+            0,
+            &[],
+            None,
+            Look::default(),
+            false,
+        )
+        .unwrap();
         let (again, _) = read_drawing(&reviewed("Member as"));
         assert_eq!(again, MODEL.len());
     }
@@ -690,6 +718,9 @@ pub struct Review {
 
     #[test]
     fn no_type_at_the_path_draws_nothing() {
-        assert_eq!(ty(MODEL, "", "Missing", "", false), Ok("null".into()));
+        assert_eq!(
+            ty(MODEL, "", "Missing", "", Look::default(), false),
+            Ok("null".into())
+        );
     }
 }

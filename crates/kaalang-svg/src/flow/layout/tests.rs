@@ -1568,7 +1568,7 @@ fn every_generated_shape_the_model_accepts_also_renders() {
     for source in &sources {
         match crate::read_path(source, "probe", false) {
             Ok(flow) => {
-                crate::render_flow(flow).unwrap_or_else(|error| {
+                crate::render_flow(flow, crate::Look::default()).unwrap_or_else(|error| {
                     panic!("{source}\nan accepted flow did not render: {error}")
                 });
                 drawn += 1;
@@ -1657,7 +1657,10 @@ fn every_accepted_nested_shape_renders_with_each_cycle_collapsed_alone() {
         for &(start, _) in &expanded.cycles {
             file.flow(0, &|cycle| cycle == start)
                 .map_err(|error| error.to_string())
-                .and_then(|flow| crate::render_flow(flow).map_err(|error| error.to_string()))
+                .and_then(|flow| {
+                    crate::render_flow(flow, crate::Look::default())
+                        .map_err(|error| error.to_string())
+                })
                 .unwrap_or_else(|error| {
                     panic!("{source}\nthe cycle at {start} did not draw alone: {error}")
                 });
@@ -1675,7 +1678,7 @@ fn draw_in_both_views(sources: impl IntoIterator<Item = String>) -> usize {
         for collapse_cycles in [false, true] {
             match crate::read_path(&source, "probe", collapse_cycles) {
                 Ok(flow) => {
-                    crate::render_flow(flow).unwrap_or_else(|error| {
+                    crate::render_flow(flow, crate::Look::default()).unwrap_or_else(|error| {
                         panic!("{source}\nan accepted flow did not render: {error}")
                     });
                     drawn += 1;
@@ -1717,7 +1720,8 @@ fn every_accepted_staged_shape_renders_in_both_views() {
             let flow = file
                 .flow(0, &|_| collapse_cycles)
                 .unwrap_or_else(|error| panic!("{source}\n{error}"));
-            crate::render_flow(flow).unwrap_or_else(|error| panic!("{source}\n{error}"));
+            crate::render_flow(flow, crate::Look::default())
+                .unwrap_or_else(|error| panic!("{source}\n{error}"));
             rendered += 1;
         }
     }

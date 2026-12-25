@@ -1,8 +1,11 @@
 use std::{num::NonZeroUsize, path::PathBuf};
 
-use clap::{ArgGroup, builder::NonEmptyStringValueParser};
+use clap::{
+    ArgGroup,
+    builder::{NonEmptyStringValueParser, PossibleValue, PossibleValuesParser, TypedValueParser},
+};
 use kaalang_compiler::{SourceError, SourceFile};
-use kaalang_svg::RenderError;
+use kaalang_svg::{Look, RenderError, Style};
 use syn::ext::IdentExt;
 
 use crate::{datatype, output, workspace};
@@ -31,6 +34,12 @@ pub(super) struct Diagram {
     /// Incoming types to a row [default: as many as fit a Full HD screen]
     #[arg(long, conflicts_with = "flow")]
     columns: Option<NonZeroUsize>,
+    /// How the diagram looks
+    #[arg(long, value_parser = style(), default_value = Style::ALL[0].name)]
+    style: &'static Style,
+    /// Draw in the style's colors for a dark background
+    #[arg(long)]
+    dark: bool,
     /// Multiply the SVG's displayed width and height; the drawing keeps its units
     #[arg(long, value_parser = positive_scale, allow_negative_numbers = true)]
     scale: Option<f64>,
@@ -47,6 +56,7 @@ impl Diagram {
             (Some(flow), _) => (flow, self.flow(flow, &crates)?),
             (None, Some(ty)) => {
                 let options = kaalang_svg::TypeOptions {
+                    look: self.look(),
                     columns: self.columns,
                 };
                 (ty, datatype::draw(&crates, ty, package, options)?)
@@ -82,6 +92,13 @@ impl Diagram {
         Ok(())
     }
 
+    const fn look(&self) -> Look {
+        Look {
+            style: self.style,
+            dark: self.dark,
+        }
+    }
+
     /// Renders the flow at `path` in its declaring crate's configuration.
     fn flow(&self, path: &str, crates: &[workspace::Crate]) -> Result<String, String> {
         let found = workspace::find(crates, path, self.package.as_deref())?;
@@ -95,7 +112,7 @@ impl Diagram {
                 }
                 located(&error)
             })?;
-        let (svg, _) = kaalang_svg::render_flow(flow).map_err(|mut error| {
+        let (svg, _) = kaalang_svg::render_flow(flow, self.look()).map_err(|mut error| {
             if let RenderError::UnroutableTopology { name, .. } = &mut error {
                 path.clone_into(name);
             }
@@ -103,6 +120,15 @@ impl Diagram {
         })?;
         Ok(svg)
     }
+}
+
+/// A built-in style by its name.
+fn style() -> impl TypedValueParser<Value = &'static Style> {
+    let names = Style::ALL
+        .iter()
+        .map(|style| PossibleValue::new(style.name).help(style.summary));
+    PossibleValuesParser::new(names)
+        .map(|name| Style::named(&name).expect("clap accepts only a style's name"))
 }
 
 /// A positive finite number, as `--scale` takes.
@@ -144,6 +170,19 @@ mod tests {
             .err()
             .expect("the scale is negative");
         assert_eq!(error.kind(), clap::error::ErrorKind::ValueValidation);
+    }
+
+    #[test]
+    fn takes_only_a_built_in_style() {
+        let line = |style: &str| format!("cargo-kaalang diagram --flow decide --style {style}");
+        for style in kaalang_svg::Style::ALL {
+            assert!(
+                Cli::try_parse_from(line(style.name).split_whitespace()).is_ok(),
+                "{}",
+                style.name
+            );
+        }
+        assert!(Cli::try_parse_from(line("neon").split_whitespace()).is_err());
     }
 
     #[test]

@@ -3,63 +3,76 @@
   <desc id="kaalang-description">Cycles: Cool it down. with inputs cooling, mut degrees and outputs ready. Nodes: Start: merge_above_an_unrelated_block with parameters hot: bool; mut degrees: u32; Question: Is the oven hot? capturing hot handing over cooling / ready; Question: Is it cool enough? capturing &amp;degrees handing over ready / warm; Action: Wait a minute. capturing warm, &amp;mut degrees handing over waited; Action: Read the thermometer. capturing &amp;degrees handing over reading; Action: Open the door. capturing ready, reading handing over opened_at; End: u32 capturing opened_at; Merge: ready. Connections: Start: merge_above_an_unrelated_block to Question: Is the oven hot?; Question: Is the oven hot? branch 1 to the entry of the cycle; Question: Is the oven hot? branch 2 to the ready merge; Question: Is it cool enough? branch 1 to the ready merge; Question: Is it cool enough? branch 2 to Action: Wait a minute.; Action: Wait a minute. to the iteration tail of the cycle; Action: Read the thermometer. to Action: Open the door.; Action: Open the door. to End: u32; the ready merge to Action: Read the thermometer.; the entry of the cycle to Question: Is it cool enough?; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Cool it down.</title>
-    <rect class="cycle-boundary" x="32" y="279" width="716" height="422" rx="12"/>
-    <text class="cycle-caption" x="736" y="293" text-anchor="end" xml:space="preserve"><tspan x="736" dy="0">Cool it down.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="279" width="716" height="422" rx="18"/>
+    <path class="caption-tab" d="M 646 279 H 730 A 18 18 0 0 1 748 297 V 303 A 0 0 0 0 1 748 303 H 656 A 10 10 0 0 1 646 293 V 279 A 0 0 0 0 1 646 279 Z"/>
+    <text class="cycle-caption" x="736" y="295" text-anchor="end" xml:space="preserve"><tspan x="736" dy="0">Cool it down.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 200 98 L 200 170
       M 200 242 L 200 314
-      M 340 206 L 920 206 L 920 742 L 200 742
+      M 340 206 L 908 206 Q 920 206 920 218 L 920 730 Q 920 742 908 742 L 200 742
       M 200 458 L 200 742
-      M 340 422 L 560 422 L 560 530
-      M 560 594 L 560 666
+      M 340 422 L 548 422 Q 560 422 560 434 L 560 530
+      M 560 594 L 560 642
       M 200 882 L 200 954
       M 200 1018 L 200 1090
       M 200 742 L 200 818
       M 200 314 L 200 386
     "/>
-    <path class="connection" d="
-      M 560 666 L 720 666 L 720 314 L 200 314
+    <path class="connection back-edge" d="
+      M 560 642 L 560 654 Q 560 666 572 666 L 708 666 Q 720 666 720 654 L 720 326 Q 720 314 708 314 L 210.9 314
     " marker-end="url(#back-edge-arrow)"/>
     <text class="connection-label code" x="213" y="760" xml:space="preserve"><tspan x="213" dy="0">ready</tspan></text>
     <text class="connection-label code" x="213" y="1079" xml:space="preserve"><tspan x="213" dy="0">opened_at</tspan></text>
     <text class="connection-label code" x="213" y="260" xml:space="preserve"><tspan x="213" dy="0">cooling</tspan></text>
-    <text class="connection-label code" x="353" y="440" xml:space="preserve"><tspan x="353" dy="0">warm</tspan></text>
-    <text class="connection-label code" x="573" y="612" xml:space="preserve"><tspan x="573" dy="0">waited</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="353" y="440" xml:space="preserve"><tspan x="353" dy="0">warm</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="573" y="612" xml:space="preserve"><tspan x="573" dy="0">waited</tspan></text>
     <text class="connection-label code" x="213" y="900" xml:space="preserve"><tspan x="213" dy="0">reading</tspan></text>
     <text class="connection-label code" x="213" y="159" xml:space="preserve"><tspan x="213" dy="0">hot</tspan></text>
-    <text class="connection-label code" x="213" y="375" xml:space="preserve"><tspan x="213" dy="0">&amp;degrees</tspan></text>
-    <text class="connection-label code" x="573" y="519" xml:space="preserve"><tspan x="573" dy="0">warm, &amp;mut degrees</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="375" xml:space="preserve"><tspan x="213" dy="0">&amp;degrees</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="573" y="519" xml:space="preserve"><tspan x="573" dy="0">warm, &amp;mut degrees</tspan></text>
     <text class="connection-label code" x="213" y="807" xml:space="preserve"><tspan x="213" dy="0">&amp;degrees</tspan></text>
     <text class="connection-label code" x="213" y="943" xml:space="preserve"><tspan x="213" dy="0">ready, reading</tspan></text>
   </g>
@@ -71,7 +84,7 @@
     </g>
     <g class="node merge" transform="translate(200 742)">
       <title xml:space="preserve">the ready merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(200 65)">
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
@@ -84,26 +97,30 @@
     <g class="node question" transform="translate(200 206)">
       <title xml:space="preserve">Is the oven hot?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-1"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-1)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is the oven hot?</tspan></text>
     </g>
     <g class="node question" transform="translate(200 422)">
       <title xml:space="preserve">Is it cool enough?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-2"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-2)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is it cool enough?</tspan></text>
     </g>
     <g class="node action" transform="translate(560 562)">
       <title xml:space="preserve">Wait a minute.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Wait a minute.</tspan></text>
     </g>
     <g class="node action" transform="translate(200 850)">
       <title xml:space="preserve">Read the thermometer.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Read the thermometer.</tspan></text>
     </g>
     <g class="node action" transform="translate(200 986)">
       <title xml:space="preserve">Open the door.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Open the door.</tspan></text>
     </g>
     <g class="node end" transform="translate(200 1119)">

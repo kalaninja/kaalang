@@ -20,6 +20,8 @@ and redraws it as you type.
 - **Navigation.** Ctrl+click (Cmd+click on macOS) on a block, a wire, or a type
   goes to its code, and Go Back returns.
 - **Wire types.** A click on a connection lists its wires with their Rust types.
+- **Styles.** `kaalang.diagram.style` in the settings sets the diagrams' style,
+  and `kaalang.diagram.theme` whether their colors follow the editor's theme.
 - **The target's code.** The diagram counts the code the editor shows as active,
   under the target's `cfg` options and the package's features.
 

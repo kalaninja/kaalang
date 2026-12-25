@@ -2,47 +2,58 @@
 
 use std::fmt::Write;
 
+use kaalang_model::geometry::Point;
 use latex_rust::Dim;
 use unicode_segmentation::UnicodeSegmentation;
 
-use crate::text::{
-    BADGE_CENTER, BADGE_GLYPH_DROP, Color, FORMULA_STRIKETHROUGH_OFFSET, FORMULA_UNDERLINE_OFFSET,
-    FORMULA_UNDERLINE_PADDING, Formula, RichText, SCRIPT_FONT_SCALE, SUBSCRIPT_SHIFT,
-    SUPERSCRIPT_SHIFT, Script, Style, StyledSpan, TEXT_ADVANCE_SCALE, block_metrics, line_ink,
-    shaping_spans, svg_dimension,
+use crate::{
+    Look,
+    style::Markdown,
+    text::{
+        BADGE_CENTER, BADGE_GLYPH_DROP, Color, FORMULA_STRIKETHROUGH_OFFSET,
+        FORMULA_UNDERLINE_OFFSET, FORMULA_UNDERLINE_PADDING, Formula, RichText, SCRIPT_FONT_SCALE,
+        SUBSCRIPT_SHIFT, SUPERSCRIPT_SHIFT, Script, Style, StyledSpan, TEXT_ADVANCE_SCALE,
+        block_metrics, line_ink, shaping_spans, svg_dimension,
+    },
 };
 
 /// The margin around a flow or type diagram; a staged flow's composition keeps
 /// its own.
 pub(crate) const MARGIN: i32 = 32;
-/// The dot that marks a merge, or where a relationship leaves its tile.
+/// The dot where a relationship leaves its tile, and the room for a merge's.
 pub(crate) const DOT_RADIUS: i32 = 4;
-/// Every outline and line: nodes, cards, cycle boundaries, and connections. A
-/// type diagram draws its focus card heavier.
-pub(crate) const STROKE_WIDTH: f64 = 1.75;
 pub(crate) const FONT_WEIGHT_REGULAR: i32 = 400;
 pub(crate) const FONT_WEIGHT_MEDIUM: i32 = 500;
 pub(crate) const FONT_WEIGHT_SEMIBOLD: i32 = 600;
 pub(crate) const FONT_WEIGHT_BOLD: i32 = 700;
 /// Markdown bold, visibly stronger than any label's own weight, as RFC 0005 asks.
 const FONT_WEIGHT_HEAVY: i32 = 800;
-pub(crate) const BASE_STYLE: &str = r#"svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }"#;
+const SANS_SERIF: &str =
+    r#"Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif"#;
 pub(crate) const MONOSPACE: &str =
     r#"ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace"#;
-/// Secondary text: wire labels, a card's kind, field names.
-pub(crate) const SECONDARY_COLOR: &str = "#64748b";
 const FORMULA_BOLD_STROKE: f64 = 0.7;
 const FORMULA_DECORATION_STROKE: i32 = 1;
 const FORMULA_CLIP_PADDING: i32 = 1;
 // The skew angle matching text::FORMULA_SLANT, rounded for SVG output.
 const FORMULA_SKEW_DEGREES: f64 = -8.5308;
-pub(crate) const ARROW_SIZE: i32 = 10;
-pub(crate) const ARROW_MIDPOINT: i32 = ARROW_SIZE / 2;
-const BACK_EDGE_ARROW_TIP_INSET: i32 = 1;
-const BACK_EDGE_ARROW_REF_X: i32 = ARROW_SIZE - BACK_EDGE_ARROW_TIP_INSET;
+
+/// The rules every diagram starts with.
+pub(crate) fn base_styles(look: Look) -> String {
+    let palette = look.palette();
+    format!(
+        "      svg {{ color: {}; font-family: {SANS_SERIF}; text-rendering: optimizeLegibility; }}
+      .md-badge {{ fill: {}; stroke: none; font-size: 0.9em; font-weight: {FONT_WEIGHT_BOLD}; }}
+",
+        palette.text, palette.muted
+    )
+}
 
 /// The Markdown rules, when any of these lines needs one.
-pub(crate) fn markdown_styles<'a>(mut lines: impl Iterator<Item = &'a RichText>) -> String {
+pub(crate) fn markdown_styles<'a>(
+    look: Look,
+    mut lines: impl Iterator<Item = &'a RichText>,
+) -> String {
     if lines.any(|line| {
         line.spans()
             .iter()
@@ -56,7 +67,7 @@ pub(crate) fn markdown_styles<'a>(mut lines: impl Iterator<Item = &'a RichText>)
       .md-strikethrough {{ text-decoration: line-through; }}
       .md-underline {{ text-decoration: underline; }}
       .md-strikethrough.md-underline {{ text-decoration: underline line-through; }}
-      .md-highlight-box {{ fill: #fef08a; stroke: none; }}
+      .md-highlight-box {{ stroke: none; }}
       .md-superscript, .md-subscript {{ font-size: {script_font_percent}%; }}
       .md-superscript {{ baseline-shift: {superscript_shift}em; }}
       .md-subscript {{ baseline-shift: -{subscript_shift}em; }}
@@ -64,25 +75,151 @@ pub(crate) fn markdown_styles<'a>(mut lines: impl Iterator<Item = &'a RichText>)
       .md-math path, .md-math rect:not([stroke]) {{ stroke: none; vector-effect: non-scaling-stroke; }}
       .md-math.md-bold path {{ stroke: currentColor; stroke-width: {FORMULA_BOLD_STROKE}px; stroke-linejoin: round; }}
       .md-math.md-bold g[stroke] path {{ stroke: inherit; }}
-      .md-color-red, .md-math.md-color-red {{ fill: #b91c1c; color: #b91c1c; }}
-      .md-color-green, .md-math.md-color-green {{ fill: #166534; color: #166534; }}
-      .md-color-blue, .md-math.md-color-blue {{ fill: #1d4ed8; color: #1d4ed8; }}
-      .md-color-purple, .md-math.md-color-purple {{ fill: #6d28d9; color: #6d28d9; }}
-      .md-color-muted, .md-math.md-color-muted {{ fill: #475569; color: #475569; }}
-",
+{colors}",
             script_font_percent = SCRIPT_FONT_SCALE.0 * 100 / SCRIPT_FONT_SCALE.1,
             superscript_shift = f64::from(SUPERSCRIPT_SHIFT.0) / f64::from(SUPERSCRIPT_SHIFT.1),
             subscript_shift = f64::from(SUBSCRIPT_SHIFT.0) / f64::from(SUBSCRIPT_SHIFT.1),
+            colors = markdown_colors("", &look.palette().markdown),
         )
     } else {
         String::new()
     }
 }
 
-/// The arrowhead every diagram draws at a line's end, its tip just inside it.
-pub(crate) fn arrow_marker(id: &str) -> String {
+/// The colors a description may select, inside `scope`, a selector's start.
+pub(crate) fn markdown_colors(scope: &str, markdown: &Markdown) -> String {
+    let mut rules = format!(
+        "      {scope}.md-highlight-box {{ fill: {}; }}\n",
+        markdown.highlight
+    );
+    for (name, color) in [
+        ("red", markdown.red),
+        ("green", markdown.green),
+        ("blue", markdown.blue),
+        ("purple", markdown.purple),
+        ("muted", markdown.muted),
+    ] {
+        emit!(
+            rules,
+            "      {scope}.md-color-{name}, {scope}.md-math.md-color-{name} {{ fill: {color}; color: {color}; }}"
+        );
+    }
+    rules
+}
+
+/// Paints the ground under the whole diagram.
+pub(crate) fn write_canvas(svg: &mut String, look: Look) {
+    let palette = look.palette();
+    emit!(
+        svg,
+        "  <rect width=\"100%\" height=\"100%\" fill=\"{}\"/>",
+        palette.canvas
+    );
+    if let Some(grid) = palette.grid {
+        emit!(
+            svg,
+            r#"  <defs><pattern id="kaalang-grid" width="100" height="100" patternUnits="userSpaceOnUse" fill="none" stroke="{grid}"><path d="M 20 0 V 100 M 40 0 V 100 M 60 0 V 100 M 80 0 V 100 M 0 20 H 100 M 0 40 H 100 M 0 60 H 100 M 0 80 H 100" stroke-width="0.5"/><path d="M 0 0 H 100 M 0 0 V 100" stroke-width="1.5"/></pattern></defs>
+  <rect width="100%" height="100%" fill="url(#kaalang-grid)"/>"#
+        );
+    }
+}
+
+/// The filter that casts a shape's shadow `drop` pixels down, or nothing.
+pub(crate) fn shadow(look: Look, drop: i32, blur: i32) -> String {
+    look.palette().shadow.map_or_else(String::new, |color| {
+        format!(" filter: drop-shadow(0 1px 1px {color}) drop-shadow(0 {drop}px {blur}px {color});")
+    })
+}
+
+/// The arrowhead of an [`arrow_path`], its base over the end of the line, which
+/// may be wider than its tip.
+pub(crate) fn arrow_marker(id: &str, look: Look, color: &str) -> String {
+    let size = look.style.arrow;
     format!(
-        "<marker id=\"{id}\" markerWidth=\"{ARROW_SIZE}\" markerHeight=\"{ARROW_SIZE}\" refX=\"{BACK_EDGE_ARROW_REF_X}\" refY=\"{ARROW_MIDPOINT}\" orient=\"auto\" markerUnits=\"userSpaceOnUse\"><path d=\"M 0 0 L {ARROW_SIZE} {ARROW_MIDPOINT} L 0 {ARROW_SIZE} Z\" fill=\"currentColor\"/></marker>"
+        "<marker id=\"{id}\" viewBox=\"0 0 10 10\" markerWidth=\"{size}\" markerHeight=\"{size}\" refX=\"1\" refY=\"5\" orient=\"auto\" markerUnits=\"userSpaceOnUse\"><path d=\"M 0 0 L 10 5 L 0 10 Z\" fill=\"{color}\"/></marker>"
+    )
+}
+
+/// The path along `points`, its corners rounded to `bend`, or to as much as
+/// half of the shorter side leaves.
+pub(crate) fn line_path(points: &[Point], bend: f64) -> String {
+    let points: Vec<_> = points
+        .iter()
+        .map(|point| (f64::from(point.x), f64::from(point.y)))
+        .collect();
+    path_through(&points, bend)
+}
+
+/// The path along `points` to an arrowhead of `look`, whose tip touches the
+/// line `across` wide that runs through the last point.
+pub(crate) fn arrow_path(points: &[Point], look: Look, bend: f64, across: f64) -> String {
+    let mut points: Vec<_> = points
+        .iter()
+        .map(|point| (f64::from(point.x), f64::from(point.y)))
+        .collect();
+    if let [.., before, last] = points.as_mut_slice() {
+        let arrow = look.style.arrow.mul_add(0.9, across / 2.0);
+        let short = arrow.min(distance(*before, *last) * 0.85);
+        *last = toward(*last, *before, short);
+    }
+    path_through(&points, bend)
+}
+
+fn path_through(points: &[(f64, f64)], bend: f64) -> String {
+    let mut path = String::new();
+    for (index, &(x, y)) in points.iter().enumerate() {
+        if index == 0 {
+            emit_inline!(path, "M {x} {y}");
+            continue;
+        }
+        let corner = points.get(index + 1).map(|&next| {
+            let before = points[index - 1];
+            let near = distance(before, (x, y)).min(distance((x, y), next)) / 2.0;
+            (before, next, near.min(bend))
+        });
+        match corner {
+            Some((before, next, radius)) if radius > 0.0 => {
+                let (from_x, from_y) = toward((x, y), before, radius);
+                let (to_x, to_y) = toward((x, y), next, radius);
+                emit_inline!(path, " L {from_x} {from_y} Q {x} {y} {to_x} {to_y}");
+            }
+            _ => emit_inline!(path, " L {x} {y}"),
+        }
+    }
+    path
+}
+
+/// Between two points on one row or column.
+fn distance(from: (f64, f64), to: (f64, f64)) -> f64 {
+    (from.0 - to.0).abs() + (from.1 - to.1).abs()
+}
+
+/// `by` from `from` toward `to`, on their row or column.
+fn toward(from: (f64, f64), to: (f64, f64), by: f64) -> (f64, f64) {
+    let share = by / distance(from, to);
+    (
+        (to.0 - from.0).mul_add(share, from.0),
+        (to.1 - from.1).mul_add(share, from.1),
+    )
+}
+
+/// The path around left, top, right, and bottom, with a radius for the top
+/// left corner and on clockwise.
+pub(crate) fn corners_path(
+    (left, top, right, bottom): (i32, i32, i32, i32),
+    [top_left, top_right, bottom_right, bottom_left]: [i32; 4],
+) -> String {
+    format!(
+        "M {} {top} H {} A {top_right} {top_right} 0 0 1 {right} {} V {} A {bottom_right} {bottom_right} 0 0 1 {} {bottom} H {} A {bottom_left} {bottom_left} 0 0 1 {left} {} V {} A {top_left} {top_left} 0 0 1 {} {top} Z",
+        left + top_left,
+        right - top_right,
+        top + top_right,
+        bottom - bottom_right,
+        right - bottom_right,
+        left + bottom_left,
+        bottom - bottom_left,
+        top + top_left,
+        left + top_left,
     )
 }
 
@@ -191,10 +328,6 @@ fn badge_center_y(baseline: i32, font_size: i32) -> Dim {
             i64::from(BADGE_CENTER.1),
         )
 }
-
-/// The visibility badge: its marker in the secondary color.
-pub(crate) const BADGE_STYLE: &str =
-    "      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }\n";
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn write_composed_lines(
@@ -481,7 +614,37 @@ pub(crate) fn escape(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::escape;
+    use super::{Point, arrow_path, escape, line_path};
+    use crate::{Look, Style};
+
+    const ROUTE: [Point; 4] = [
+        Point { x: 0, y: 0 },
+        Point { x: 0, y: 40 },
+        Point { x: 10, y: 40 },
+        Point { x: 10, y: 100 },
+    ];
+
+    #[test]
+    fn a_corner_rounds_no_further_than_half_of_its_shorter_side() {
+        assert_eq!(line_path(&ROUTE, 0.0), "M 0 0 L 0 40 L 10 40 L 10 100");
+        assert_eq!(
+            line_path(&ROUTE, 12.0),
+            "M 0 0 L 0 35 Q 0 40 5 40 L 5 40 Q 10 40 10 45 L 10 100"
+        );
+    }
+
+    #[test]
+    fn a_line_stops_where_its_arrowhead_touches_the_line_across_it() {
+        let look = Look {
+            style: Style::named("classic").unwrap(),
+            dark: false,
+        };
+        assert!(arrow_path(&ROUTE, look, 0.0, 0.0).ends_with("L 10 91"));
+        assert!(arrow_path(&ROUTE, look, 0.0, 4.0).ends_with("L 10 89"));
+        // A line shorter than the arrowhead keeps its direction.
+        let short = [Point { x: 0, y: 100 }, Point { x: 0, y: 110 }];
+        assert!(arrow_path(&short, look, 0.0, 4.0).ends_with("L 0 101.5"));
+    }
 
     #[test]
     fn escapes_xml_text() {

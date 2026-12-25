@@ -214,6 +214,7 @@ class DiagramView(private val project: Project, parent: Disposable, file: Diagra
                                     // A page started anew has no text.
                                     sent = null
                                     // Before the document, so that the first diagram shows in it.
+                                    settings()
                                     val kept = service<KeptView>().state.view
                                     val view = kept?.let {
                                         runCatching { json.readTree(it) }.getOrNull()
@@ -324,6 +325,10 @@ class DiagramView(private val project: Project, parent: Disposable, file: Diagra
         val application = ApplicationManager.getApplication().messageBus.connect(this)
         application.subscribe(LafManagerListener.TOPIC, LafManagerListener { restyle() })
         application.subscribe(EditorColorsManager.TOPIC, EditorColorsListener { restyle() })
+        application.subscribe(
+            DiagramSettings.CHANGED,
+            DiagramSettings.Listener { if (ready) settings() },
+        )
         val events = EditorFactory.getInstance().eventMulticaster
         events.addCaretListener(
             object : CaretListener {
@@ -467,6 +472,15 @@ class DiagramView(private val project: Project, parent: Disposable, file: Diagra
     private fun changed() {
         missed = !visible
         if (ready && visible) post(message("changed"))
+    }
+
+    private fun settings() {
+        val state = service<DiagramSettings>().state
+        post(
+            message("settings")
+                .put("style", state.style.name.lowercase())
+                .put("theme", state.theme.name.lowercase()),
+        )
     }
 
     private fun restyle() {

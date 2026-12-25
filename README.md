@@ -137,6 +137,8 @@ cargo kaalang diagram --flow fizzbuzz::fizzbuzz            # ./fizzbuzz.svg
 cargo kaalang diagram --type order::Order                  # ./Order.svg
 cargo kaalang diagram --flow binary_search::binary_search \
   --collapse-cycles                                        # ./binary_search_collapsed.svg
+cargo kaalang diagram --flow swap::swap \
+  --style rails --dark                                     # ./swap.svg
 ```
 
 `cargo kaalang diagram --help` lists every option.
@@ -149,7 +151,8 @@ cargo kaalang diagram --flow binary_search::binary_search \
 
 The plugin draws the flow or the type at the cursor beside the code and redraws
 it as the code changes; Ctrl+click (Cmd+click on macOS) on a block, a wire, or a
-type goes to its code.
+type goes to its code. The plugin's settings hold the diagrams' style and
+whether their colors follow the editor's theme.
 
 ### AI skills
 

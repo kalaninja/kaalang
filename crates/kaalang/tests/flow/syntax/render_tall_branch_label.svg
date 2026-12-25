@@ -3,28 +3,40 @@
   <desc id="kaalang-description">Cycles: Add the digits from right to left. with inputs mut number, mut sum_of_digits and outputs all_digits_added. Nodes: Start: render_tall_branch_label with parameters mut number: u32; Action: Start with an empty sum. capturing nothing handing over mut sum_of_digits; Action: Add the last digit; remove it from the number. capturing &amp;mut number, &amp;mut sum_of_digits; Question: Have all digits been added? capturing number handing over all_digits_added / again described as branch 1: \sum_{i=0}^{n} d_i / branch 2: NO; Action: Double the sum. capturing all_digits_added, mut sum_of_digits handing over doubled; End: u32 capturing doubled. Connections: Start: render_tall_branch_label to Action: Start with an empty sum.; Action: Start with an empty sum. to the entry of the cycle; Action: Add the last digit; remove it from the number. to Question: Have all digits been added?; Question: Have all digits been added? branch 1 to Action: Double the sum.; Question: Have all digits been added? branch 2 to the iteration tail of the cycle; Action: Double the sum. to End: u32; the entry of the cycle to Action: Add the last digit; remove it from the number.; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .cycle-caption .md-math { color: #166534; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
+      .cycle-caption .md-math { color: #14532d; }
       .md-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 600; }
       .md-bold { font-weight: 800; }
       .md-italic { font-style: italic; }
@@ -32,7 +44,7 @@
       .md-strikethrough { text-decoration: line-through; }
       .md-underline { text-decoration: underline; }
       .md-strikethrough.md-underline { text-decoration: underline line-through; }
-      .md-highlight-box { fill: #fef08a; stroke: none; }
+      .md-highlight-box { stroke: none; }
       .md-superscript, .md-subscript { font-size: 75%; }
       .md-superscript { baseline-shift: 0.4em; }
       .md-subscript { baseline-shift: -0.2em; }
@@ -40,6 +52,7 @@
       .md-math path, .md-math rect:not([stroke]) { stroke: none; vector-effect: non-scaling-stroke; }
       .md-math.md-bold path { stroke: currentColor; stroke-width: 0.7px; stroke-linejoin: round; }
       .md-math.md-bold g[stroke] path { stroke: inherit; }
+      .md-highlight-box { fill: #fef08a; }
       .md-color-red, .md-math.md-color-red { fill: #b91c1c; color: #b91c1c; }
       .md-color-green, .md-math.md-color-green { fill: #166534; color: #166534; }
       .md-color-blue, .md-math.md-color-blue { fill: #1d4ed8; color: #1d4ed8; }
@@ -47,16 +60,17 @@
       .md-color-muted, .md-math.md-color-muted { fill: #475569; color: #475569; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Add the digits from right to left.</title>
-    <rect class="cycle-boundary" x="32" y="263" width="576" height="380" rx="12"/>
-    <text class="cycle-caption" x="596" y="277" text-anchor="end" xml:space="preserve"><tspan x="596" dy="0">Add the digits from right to left.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="263" width="576" height="380" rx="18"/>
+    <path class="caption-tab" d="M 382 263 H 590 A 18 18 0 0 1 608 281 V 287 A 0 0 0 0 1 608 287 H 392 A 10 10 0 0 1 382 277 V 263 A 0 0 0 0 1 382 263 Z"/>
+    <text class="cycle-caption" x="596" y="279" text-anchor="end" xml:space="preserve"><tspan x="596" dy="0">Add the digits from right to left.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 200 90 L 200 162
       M 200 226 L 200 298
@@ -66,12 +80,12 @@
       M 200 755 L 200 827
       M 200 298 L 200 383
     "/>
-    <path class="connection" d="
-      M 560 557 L 580 557 L 580 298 L 200 298
+    <path class="connection back-edge" d="
+      M 560 557 L 570 557 Q 580 557 580 547 L 580 310 Q 580 298 568 298 L 210.9 298
     " marker-end="url(#back-edge-arrow)"/>
     <text class="connection-label code" x="213" y="816" xml:space="preserve"><tspan x="213" dy="0">doubled</tspan></text>
     <text class="connection-label code" x="213" y="244" xml:space="preserve"><tspan x="213" dy="0">mut sum_of_digits</tspan></text>
-    <g class="connection-label branch-label" style="font-size: 14px">
+    <g class="connection-label branch-label" style="font-size: 14px; stroke: #eaf6ee">
       <svg class="md-math" x="213" y="599.8464" width="30.5125" height="37.324" viewBox="0 0 2.1795 2.666" aria-hidden="true">
 
 <g fill="inherit">
@@ -85,10 +99,10 @@
 </g>
       </svg>
     </g>
-    <text class="connection-label branch-label" style="font-size: 14px" x="353" y="545" xml:space="preserve"><tspan x="353" dy="0">NO</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px; stroke: #eaf6ee" x="353" y="545" xml:space="preserve"><tspan x="353" dy="0">NO</tspan></text>
     <text class="connection-label code" x="213" y="151" xml:space="preserve"><tspan x="213" dy="0">()</tspan></text>
-    <text class="connection-label code" x="213" y="358" xml:space="preserve"><tspan x="213" dy="0">&amp;mut number, &amp;mut </tspan><tspan x="213" dy="14">sum_of_digits</tspan></text>
-    <text class="connection-label code" x="213" y="510" xml:space="preserve"><tspan x="213" dy="0">number</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="358" xml:space="preserve"><tspan x="213" dy="0">&amp;mut number, &amp;mut </tspan><tspan x="213" dy="14">sum_of_digits</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="510" xml:space="preserve"><tspan x="213" dy="0">number</tspan></text>
     <text class="connection-label code" x="213" y="666" xml:space="preserve"><tspan x="213" dy="0">all_digits_added, mut </tspan><tspan x="213" dy="14">sum_of_digits</tspan></text>
   </g>
   <g class="nodes">
@@ -106,22 +120,24 @@
     </g>
     <g class="node action" transform="translate(200 194)">
       <title xml:space="preserve">Start with an empty sum.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start with an empty sum.</tspan></text>
     </g>
     <g class="node action" transform="translate(200 416)">
       <title xml:space="preserve">Add the last digit; remove it from the number.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Add the last digit; remove it from </tspan><tspan x="-124" dy="18">the number.</tspan></text>
     </g>
     <g class="node question" transform="translate(200 557)">
       <title xml:space="preserve">Have all digits been added?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-3"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-3)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Have all digits been added?</tspan></text>
     </g>
     <g class="node action" transform="translate(200 723)">
       <title xml:space="preserve">Double the sum.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Double the sum.</tspan></text>
     </g>
     <g class="node end" transform="translate(200 856)">

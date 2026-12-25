@@ -3,58 +3,71 @@
   <desc id="kaalang-description">Cycles: Count down until either stopping condition is met. with inputs stop, mut remaining and outputs leave. Nodes: Start: merged_exit with parameters stop: bool; mut remaining: usize; Question: Stop immediately? capturing stop handing over leave / check; Question: Has the countdown finished? capturing check, remaining handing over leave / again; Action: Advance the countdown. capturing again, &amp;mut remaining; End: usize capturing remaining; Merge: leave. Connections: Start: merged_exit to the entry of the cycle; Question: Stop immediately? branch 1 to the leave merge at the cycle result; Question: Stop immediately? branch 2 to Question: Has the countdown finished?; Question: Has the countdown finished? branch 1 to the leave merge at the cycle result; Question: Has the countdown finished? branch 2 to Action: Advance the countdown.; Action: Advance the countdown. to the iteration tail of the cycle; the leave merge at the cycle result to End: usize; the entry of the cycle to Question: Stop immediately?; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Count down until either stopping condition is met.</title>
-    <rect class="cycle-boundary" x="32" y="135" width="1096" height="570" rx="12"/>
-    <text class="cycle-caption" x="1116" y="149" text-anchor="end" xml:space="preserve"><tspan x="1116" dy="0">Count down until either stopping condition is met.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="135" width="1096" height="570" rx="18"/>
+    <path class="caption-tab" d="M 802 135 H 1110 A 18 18 0 0 1 1128 153 V 159 A 0 0 0 0 1 1128 159 H 812 A 10 10 0 0 1 802 149 V 135 A 0 0 0 0 1 802 135 Z"/>
+    <text class="cycle-caption" x="1116" y="151" text-anchor="end" xml:space="preserve"><tspan x="1116" dy="0">Count down until either stopping condition is met.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 200 94 L 200 170
       M 200 314 L 200 670
-      M 340 278 L 560 278 L 560 386
-      M 560 458 L 560 670 L 200 670
-      M 700 422 L 920 422 L 920 530
-      M 920 594 L 920 670
+      M 340 278 L 548 278 Q 560 278 560 290 L 560 386
+      M 560 458 L 560 658 Q 560 670 548 670 L 200 670
+      M 700 422 L 908 422 Q 920 422 920 434 L 920 530
+      M 920 594 L 920 646
       M 200 670 L 200 746
       M 200 170 L 200 242
     "/>
-    <path class="connection" d="
-      M 920 670 L 1100 670 L 1100 170 L 200 170
+    <path class="connection back-edge" d="
+      M 920 646 L 920 658 Q 920 670 932 670 L 1088 670 Q 1100 670 1100 658 L 1100 182 Q 1100 170 1088 170 L 210.9 170
     " marker-end="url(#back-edge-arrow)"/>
-    <text class="connection-label code" x="213" y="688" xml:space="preserve"><tspan x="213" dy="0">leave</tspan></text>
-    <text class="connection-label code" x="353" y="296" xml:space="preserve"><tspan x="353" dy="0">check</tspan></text>
-    <text class="connection-label code" x="713" y="440" xml:space="preserve"><tspan x="713" dy="0">again</tspan></text>
-    <text class="connection-label code" x="213" y="231" xml:space="preserve"><tspan x="213" dy="0">stop</tspan></text>
-    <text class="connection-label code" x="573" y="375" xml:space="preserve"><tspan x="573" dy="0">check, remaining</tspan></text>
-    <text class="connection-label code" x="933" y="519" xml:space="preserve"><tspan x="933" dy="0">again, &amp;mut remaining</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="688" xml:space="preserve"><tspan x="213" dy="0">leave</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="353" y="296" xml:space="preserve"><tspan x="353" dy="0">check</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="713" y="440" xml:space="preserve"><tspan x="713" dy="0">again</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="231" xml:space="preserve"><tspan x="213" dy="0">stop</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="573" y="375" xml:space="preserve"><tspan x="573" dy="0">check, remaining</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="933" y="519" xml:space="preserve"><tspan x="933" dy="0">again, &amp;mut remaining</tspan></text>
     <text class="connection-label code" x="213" y="735" xml:space="preserve"><tspan x="213" dy="0">remaining</tspan></text>
   </g>
   <g class="nodes">
@@ -65,7 +78,7 @@
     </g>
     <g class="node merge" transform="translate(200 670)">
       <title xml:space="preserve">the leave merge at the cycle result</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(200 65)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
@@ -77,16 +90,20 @@
     <g class="node question" transform="translate(200 278)">
       <title xml:space="preserve">Stop immediately?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-1"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-1)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Stop immediately?</tspan></text>
     </g>
     <g class="node question" transform="translate(560 422)">
       <title xml:space="preserve">Has the countdown finished?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-2"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-2)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Has the countdown </tspan><tspan x="0" dy="18">finished?</tspan></text>
     </g>
     <g class="node action" transform="translate(920 562)">
       <title xml:space="preserve">Advance the countdown.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Advance the countdown.</tspan></text>
     </g>
     <g class="node end" transform="translate(200 775)">

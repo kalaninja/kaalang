@@ -1,18 +1,17 @@
 use std::fmt::Write;
 
-use kaalang_model::topology::{Destination, ExitId, NodeId, NodeKind, Source};
+use kaalang_model::{
+    geometry::contains,
+    topology::{Destination, ExitId, NodeId, NodeKind, Source},
+};
 
 pub(crate) use self::staged::serialize_staged;
 use crate::{
-    flow::layout::{
-        CONNECTION_LABEL_FONT, CONNECTION_LABEL_HALO, CYCLE_CAPTION_FONT, Connection, Label,
-        LabelKind, MERGE_RADIUS, NODE_LABEL_PADDING_X, Node, ParameterPanel, Point, Scene,
-    },
+    Look,
+    flow::layout::{Label, LabelKind, NODE_LABEL_PADDING_X, Node, ParameterPanel, Point, Scene},
     markup::{
-        BADGE_STYLE, BASE_STYLE, FONT_WEIGHT_BOLD, FONT_WEIGHT_MEDIUM, FONT_WEIGHT_REGULAR,
-        FONT_WEIGHT_SEMIBOLD, MONOSPACE, SECONDARY_COLOR, STROKE_WIDTH, TextAnchor, arrow_marker,
-        escape, markdown_styles, needs_composed_lines, write_composed_lines, write_lines,
-        write_svg_open, write_title,
+        TextAnchor, arrow_marker, arrow_path, line_path, needs_composed_lines, write_canvas,
+        write_composed_lines, write_lines, write_svg_open, write_title,
     },
     text::{LABEL_FONT, LINE_HEIGHT, RichText, block_metrics},
 };
@@ -22,61 +21,30 @@ mod call;
 mod choice;
 mod cycle;
 mod question;
+mod sheet;
 mod stage;
 mod staged;
 
-const LOOP_MARKER_FONT: i32 = 20;
-const CYCLE_DASH_LENGTH: i32 = 7;
-const CYCLE_DASH_GAP: i32 = 5;
-const CYCLE_CAPTION_HALO: i32 = 4;
+/// How far a painted area runs past its shape, more than half of any outline.
+const ACCENT_REACH: i32 = 8;
 
-#[allow(clippy::too_many_lines)] // The node and route groups write one complete local SVG.
-pub(crate) fn serialize(scene: &Scene, flow_name: &str, part: Option<usize>) -> String {
+/// A quadrilateral around a shape's center.
+type Area = [(f64, f64); 4];
+
+/// What one node is drawn with.
+struct Pen {
+    look: Look,
+    /// The id of the node's painted areas, its own in the whole SVG.
+    accent: String,
+}
+
+pub(crate) fn serialize(scene: &Scene, flow_name: &str, part: Option<usize>, look: Look) -> String {
     let mut svg = String::new();
     let part_id = part.map_or_else(String::new, |part| format!("part-{part}-"));
     let back_edge_arrow_id = part.map_or_else(
         || "back-edge-arrow".to_owned(),
         |_| format!("kaalang-{part_id}back-edge-arrow"),
     );
-    let markdown_styles = markdown_styles(
-        scene
-            .nodes
-            .iter()
-            .flat_map(|node| markup(&node.lines))
-            .chain(scene.labels.iter().flat_map(|label| markup(&label.lines)))
-            .chain(
-                scene
-                    .cycle_regions
-                    .iter()
-                    .flat_map(|region| &region.caption),
-            ),
-    );
-    // Before the Markdown colors, so that an authored color still wins.
-    let cycle_math = if markdown_styles.is_empty() {
-        ""
-    } else {
-        "      .cycle-caption .md-math { color: #166534; }\n"
-    };
-    let background = if part.is_none() {
-        "  <rect width=\"100%\" height=\"100%\" fill=\"#ffffff\"/>\n"
-    } else {
-        ""
-    };
-    let has = |kind: NodeKind| scene.topology.nodes.iter().any(|node| node.kind == kind);
-    let stage_styles = if has(NodeKind::StageEntry) || has(NodeKind::StageTransition) {
-        format!(
-            "      .stage-entry .node-shape, .stage-transition .node-shape {{ fill: #f5f3ff; }}\n      .stage-entry .label, .stage-transition .label {{ font-weight: {FONT_WEIGHT_SEMIBOLD}; }}\n      .stage-marker {{ fill: currentColor; }}\n"
-        )
-    } else {
-        String::new()
-    };
-    let cap_styles = if has(NodeKind::ForEntry) {
-        format!(
-            "      .for-entry .node-shape, .for-end .node-shape {{ fill: #f0fdf4; }}\n      .for-entry .label, .for-end .label {{ font-weight: {FONT_WEIGHT_MEDIUM}; text-anchor: start; }}\n"
-        )
-    } else {
-        String::new()
-    };
     write_svg_open(
         &mut svg,
         (scene.width, scene.height),
@@ -84,64 +52,31 @@ pub(crate) fn serialize(scene: &Scene, flow_name: &str, part: Option<usize>) -> 
         &format!("kaalang diagram for {flow_name}"),
         &describe(scene),
     );
-    emit_inline!(
+    emit!(
         svg,
-        r#"  <defs>
-    <style>
-      {BASE_STYLE}
-      .connection {{ fill: none; stroke: currentColor; stroke-width: {STROKE_WIDTH}; stroke-linecap: square; stroke-linejoin: round; }}
-      .connection-label {{ fill: {SECONDARY_COLOR}; font-size: {CONNECTION_LABEL_FONT}px; font-weight: {FONT_WEIGHT_REGULAR}; paint-order: stroke; stroke: #ffffff; stroke-width: {CONNECTION_LABEL_HALO}px; stroke-linejoin: round; text-anchor: start; }}
-      .branch-label {{ fill: currentColor; font-weight: {FONT_WEIGHT_MEDIUM}; }}
-      .parameter-link {{ fill: none; stroke: currentColor; stroke-width: {STROKE_WIDTH}; }}
-      .node-shape {{ fill: #ffffff; stroke: currentColor; stroke-width: {STROKE_WIDTH}; }}
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape {{ fill: #f0f9ff; }}
-      .action .node-shape, .call .node-shape {{ fill: #f8fafc; }}
-      .call-bars {{ fill: none; stroke: currentColor; stroke-width: {STROKE_WIDTH}; }}
-      .cycle .node-shape {{ fill: #f0fdf4; }}
-      .loop-marker {{ fill: #15803d; font-size: {LOOP_MARKER_FONT}px; font-weight: {FONT_WEIGHT_BOLD}; text-anchor: middle; }}
-      .question .node-shape {{ fill: #fffbeb; }}
-      .select .node-shape, .case .node-shape {{ fill: #f5f3ff; }}
-      .label {{ fill: currentColor; font-size: {LABEL_FONT}px; text-anchor: middle; }}
-      .start .label, .question .label, .select .label, .case .label, .end .label {{ font-weight: {FONT_WEIGHT_SEMIBOLD}; }}
-      .action .label, .call .label, .cycle .label {{ font-weight: {FONT_WEIGHT_MEDIUM}; text-anchor: start; }}
-      .parameter-panel .label {{ font-weight: {FONT_WEIGHT_REGULAR}; text-anchor: start; }}
-      .code {{ font-family: {MONOSPACE}; }}
-      .cycle-boundary {{ fill: #f0fdf433; stroke: #15803d; stroke-width: {STROKE_WIDTH}; stroke-dasharray: {CYCLE_DASH_LENGTH} {CYCLE_DASH_GAP}; }}
-      .cycle-caption {{ fill: #166534; font-size: {CYCLE_CAPTION_FONT}px; font-weight: {FONT_WEIGHT_SEMIBOLD}; paint-order: stroke; stroke: #ffffff; stroke-width: {CYCLE_CAPTION_HALO}px; }}
-{BADGE_STYLE}{cycle_math}{markdown_styles}{stage_styles}{cap_styles}    </style>
-  </defs>
-{background}  <g class="cycle-regions">
-"#
+        "  <defs>\n    <style>\n{}    </style>\n  </defs>",
+        sheet::styles(scene, look)
     );
+    if part.is_none() {
+        write_canvas(&mut svg, look);
+    }
+    svg.push_str("  <g class=\"cycle-regions\">\n");
     for region in scene.cycle_regions.iter().filter(|region| region.drawn) {
-        cycle::write(&mut svg, region);
+        let holders = regions_around(scene, region.bounds());
+        cycle::write(&mut svg, look, region, holders - 1);
     }
     svg.push_str("  </g>\n  <g class=\"connections\">\n");
     if !scene.topology.back_edges.is_empty() {
         emit!(
             svg,
             "    <defs>{}</defs>",
-            arrow_marker(&back_edge_arrow_id)
+            arrow_marker(&back_edge_arrow_id, look, look.palette().back_edge)
         );
     }
-    // One stroke paints shared distributors and merge rails only once.
-    svg.push_str("    <path class=\"connection\" d=\"\n");
-    for connection in &scene.connections {
-        if !scene.is_back_edge(connection) {
-            write_connection(&mut svg, connection);
-        }
-    }
-    svg.push_str("    \"/>\n");
-    for connection in &scene.connections {
-        if scene.is_back_edge(connection) {
-            svg.push_str("    <path class=\"connection\" d=\"\n");
-            write_connection(&mut svg, connection);
-            emit!(svg, "    \" marker-end=\"url(#{back_edge_arrow_id})\"/>");
-        }
-    }
+    write_connections(&mut svg, scene, look, &back_edge_arrow_id);
     // After the routes, so a label's halo covers the connections it crosses.
     for label in &scene.labels {
-        write_connection_label(&mut svg, label);
+        write_connection_label(&mut svg, scene, label, look);
     }
     svg.push_str("  </g>\n  <g class=\"nodes\">\n");
     if let Some(parameters) = &scene.parameters {
@@ -149,30 +84,113 @@ pub(crate) fn serialize(scene: &Scene, flow_name: &str, part: Option<usize>) -> 
     }
     for junction in 0..scene.topology.junctions.len() {
         if !scene.topology.junctions[junction].merges.is_empty() {
-            write_merge(&mut svg, scene, junction);
+            write_merge(&mut svg, scene, junction, look);
         }
     }
-    for node in &scene.nodes {
-        write_node(&mut svg, scene, node);
+    for (index, node) in scene.nodes.iter().enumerate() {
+        let pen = Pen {
+            look,
+            accent: format!("kaalang-{part_id}accent-{index}"),
+        };
+        write_node(&mut svg, &pen, scene, node);
     }
     svg.push_str("  </g>\n</svg>\n");
 
     svg
 }
 
-fn write_connection(svg: &mut String, connection: &Connection) {
-    let first = connection
-        .points
-        .first()
-        .expect("a routed connection has at least two points");
-    emit_inline!(svg, "      M {} {}", first.x, first.y);
-    for point in &connection.points[1..] {
-        emit_inline!(svg, " L {} {}", point.x, point.y);
-    }
-    svg.push('\n');
+/// How many drawn cycle boundaries hold `bounds`, itself among them for one.
+fn regions_around(scene: &Scene, bounds: (i32, i32, i32, i32)) -> usize {
+    scene
+        .cycle_regions
+        .iter()
+        .filter(|region| region.drawn && contains(region.bounds(), bounds))
+        .count()
 }
 
-fn write_connection_label(svg: &mut String, label: &Label) {
+/// What fills the cycle boundary around a point, or none on the canvas.
+fn ground(scene: &Scene, look: Look, Point { x, y }: Point) -> Option<&'static str> {
+    look.region(regions_around(scene, (x, y, x, y)).checked_sub(1)?)
+}
+
+/// The points of each of the scene's connections. A back edge that goes on from
+/// one line without a merge takes over that line's end, so the turn between
+/// them is its own and a style can round it.
+#[allow(clippy::cast_possible_truncation)] // A bend is a few pixels.
+fn lines(scene: &Scene, bend: f64) -> Vec<Vec<Point>> {
+    let connections = &scene.connections;
+    let mut lines: Vec<_> = connections.iter().map(|line| line.points.clone()).collect();
+    let reach = (2.0 * bend) as i32;
+    if reach == 0 {
+        return lines;
+    }
+    for (index, back) in connections.iter().enumerate() {
+        let Source::Junction(tail) = back.source else {
+            continue;
+        };
+        if !scene.is_back_edge(back) || !scene.topology.junctions[tail].merges.is_empty() {
+            continue;
+        }
+        let mut arrivals = (0..lines.len())
+            .filter(|&line| connections[line].destination == Destination::Junction(tail));
+        let (Some(arrival), None) = (arrivals.next(), arrivals.next()) else {
+            continue;
+        };
+        let (&[.., before, corner], &[_, after, ..]) = (&lines[arrival][..], &lines[index][..])
+        else {
+            continue;
+        };
+        if (before.x == corner.x) == (corner.x == after.x) {
+            continue;
+        }
+        let toward = |from: i32, to: i32| from + ((to - from) / 2).clamp(-reach, reach);
+        let joint = Point {
+            x: toward(corner.x, before.x),
+            y: toward(corner.y, before.y),
+        };
+        *lines[arrival].last_mut().expect("a line has two ends") = joint;
+        lines[index].insert(0, joint);
+    }
+    lines
+}
+
+fn write_connections(svg: &mut String, scene: &Scene, look: Look, back_edge_arrow_id: &str) {
+    let bend = look.style.bend;
+    let column = scene.node(NodeId::Start).x;
+    let is_main = |points: &[Point]| {
+        look.style.main_width.is_some() && points.iter().all(|point| point.x == column)
+    };
+    let (back, forward): (Vec<_>, Vec<_>) = scene
+        .connections
+        .iter()
+        .zip(lines(scene, bend))
+        .partition(|(connection, _)| scene.is_back_edge(connection));
+    let (main, others): (Vec<_>, Vec<_>) =
+        forward.into_iter().partition(|(_, points)| is_main(points));
+    // One stroke paints shared distributors and merge rails only once.
+    for (class, connections) in [("connection", others), ("connection main-route", main)] {
+        if class != "connection" && connections.is_empty() {
+            continue;
+        }
+        emit!(svg, "    <path class=\"{class}\" d=\"");
+        for (_, points) in connections {
+            emit!(svg, "      {}", line_path(&points, bend));
+        }
+        svg.push_str("    \"/>\n");
+    }
+    for (_, points) in back {
+        let entry = points.last().expect("a line has two ends");
+        let main_width = look.style.main_width.filter(|_| entry.x == column);
+        let across = main_width.unwrap_or(look.style.wire_width);
+        emit!(
+            svg,
+            "    <path class=\"connection back-edge\" d=\"\n      {}\n    \" marker-end=\"url(#{back_edge_arrow_id})\"/>",
+            arrow_path(&points, look, bend, across)
+        );
+    }
+}
+
+fn write_connection_label(svg: &mut String, scene: &Scene, label: &Label, look: Look) {
     let Point { x, y } = label.at;
     let source = source(&label.lines);
     let lines = source.as_deref().unwrap_or(&label.lines);
@@ -182,9 +200,16 @@ fn write_connection_label(svg: &mut String, label: &Label) {
         (LabelKind::Branch, false) => "connection-label branch-label",
         (LabelKind::Branch, true) => "connection-label branch-label code",
     };
+    let mut style = Vec::new();
+    if matches!(label.kind, LabelKind::Branch) {
+        style.push(format!("font-size: {}px", label.kind.font_size()));
+    }
+    // The halo takes the color of the ground the label stands on.
+    if let Some(ground) = ground(scene, look, label.at) {
+        style.push(format!("stroke: {ground}"));
+    }
+    let style = (!style.is_empty()).then(|| style.join("; "));
     if needs_composed_lines(lines) {
-        let style = matches!(label.kind, LabelKind::Branch)
-            .then(|| format!("font-size: {}px", label.kind.font_size()));
         write_composed_lines(
             svg,
             "    ",
@@ -200,8 +225,8 @@ fn write_connection_label(svg: &mut String, label: &Label) {
         return;
     }
     emit_inline!(svg, "    <text class=\"{class}\"");
-    if matches!(label.kind, LabelKind::Branch) {
-        emit_inline!(svg, " style=\"font-size: {}px\"", label.kind.font_size());
+    if let Some(style) = style {
+        emit_inline!(svg, " style=\"{style}\"");
     }
     emit_inline!(svg, " x=\"{x}\" y=\"{y}\" xml:space=\"preserve\">");
     write_lines(
@@ -213,7 +238,7 @@ fn write_connection_label(svg: &mut String, label: &Label) {
     );
 }
 
-fn write_merge(svg: &mut String, scene: &Scene, junction: usize) {
+fn write_merge(svg: &mut String, scene: &Scene, junction: usize, look: Look) {
     let point = scene
         .junction_at(junction)
         .expect("a merge has an incident route");
@@ -224,9 +249,13 @@ fn write_merge(svg: &mut String, scene: &Scene, junction: usize) {
         point.y
     );
     write_title(svg, &merge_name(scene, junction));
+    let ring = ground(scene, look, point)
+        .filter(|_| look.style.merge_ring > 0.0)
+        .map_or_else(String::new, |ground| format!(" style=\"stroke: {ground}\""));
     emit!(
         svg,
-        "      <circle class=\"node-shape\" r=\"{MERGE_RADIUS}\" style=\"fill: currentColor\"/>"
+        "      <circle class=\"node-shape\"{ring} r=\"{}\"/>",
+        look.style.merge_radius
     );
     svg.push_str("    </g>\n");
 }
@@ -484,7 +513,7 @@ fn node_name(scene: &Scene, id: NodeId) -> String {
     }
 }
 
-fn write_node(svg: &mut String, scene: &Scene, node: &Node) {
+fn write_node(svg: &mut String, pen: &Pen, scene: &Scene, node: &Node) {
     let projected = scene.topology.node(node.id);
     let class = node_class(projected.kind);
     emit!(
@@ -499,34 +528,90 @@ fn write_node(svg: &mut String, scene: &Scene, node: &Node) {
     match projected.kind {
         // Start and end are the two ends of one flow, drawn alike.
         NodeKind::Start | NodeKind::End => {
-            write_capsule(svg, node);
+            write_shape(svg, pen, &block(node, node.height / 2), &[]);
             write_label(svg, node, 0, 0, TextAnchor::Middle);
         }
-        NodeKind::Action => action::write(svg, node),
-        NodeKind::Call => call::write(svg, node),
-        NodeKind::Cycle => cycle::write_node(svg, node),
-        NodeKind::Question => question::write(svg, node),
-        NodeKind::Select => choice::write_select(svg, node),
-        NodeKind::Case | NodeKind::StageEntry => choice::write_case(svg, node),
-        NodeKind::StageTransition => stage::write_transition(svg, node),
-        NodeKind::ForEntry => cycle::write_cap(svg, node, true),
-        NodeKind::ForEnd => cycle::write_cap(svg, node, false),
+        NodeKind::Action => action::write(svg, pen, node),
+        NodeKind::Call => call::write(svg, pen, node),
+        NodeKind::Cycle => cycle::write_node(svg, pen, node),
+        NodeKind::Question => question::write(svg, pen, node),
+        NodeKind::Select => choice::write_select(svg, pen, node),
+        NodeKind::Case => choice::write_case(svg, pen, node, true),
+        NodeKind::StageEntry => choice::write_case(svg, pen, node, false),
+        NodeKind::StageTransition => stage::write_transition(svg, pen, node),
+        NodeKind::ForEntry => cycle::write_cap(svg, pen, node, true),
+        NodeKind::ForEnd => cycle::write_cap(svg, pen, node, false),
     }
     if scene.captions.back_marker(node.id) {
-        stage::write_marker(svg, node, projected.kind);
+        stage::write_marker(svg, pen.look, node, projected.kind);
     }
     svg.push_str("    </g>\n");
 }
 
-fn write_capsule(svg: &mut String, node: &Node) {
-    let half_width = node.width / 2;
-    let half_height = node.height / 2;
+/// Writes a node's `shape`, a tag and its geometry, and over it the part
+/// inside `areas`, painted, in a style that paints one. A clipped copy of the
+/// shape keeps the corners and the outline.
+fn write_shape(svg: &mut String, pen: &Pen, (tag, shape): &(&str, String), areas: &[Area]) {
+    emit!(svg, "      <{tag} class=\"node-shape\" {shape}/>");
+    if areas.is_empty() || !pen.look.style.accents {
+        return;
+    }
+    let id = &pen.accent;
+    let mut path = String::new();
+    for [a, b, c, d] in areas {
+        emit_inline!(
+            path,
+            "M {} {} L {} {} L {} {} L {} {} Z",
+            a.0,
+            a.1,
+            b.0,
+            b.1,
+            c.0,
+            c.1,
+            d.0,
+            d.1
+        );
+    }
     emit!(
         svg,
-        "      <rect class=\"node-shape\" x=\"-{half_width}\" y=\"-{half_height}\" width=\"{}\" height=\"{}\" rx=\"{half_height}\"/>",
+        "      <clipPath id=\"{id}\"><path d=\"{path}\"/></clipPath>\n      <{tag} class=\"node-accent\" {shape} clip-path=\"url(#{id})\"/>"
+    );
+}
+
+/// The rectangle of `node`.
+fn block(node: &Node, corner: i32) -> (&'static str, String) {
+    let mut shape = format!(
+        "x=\"-{}\" y=\"-{}\" width=\"{}\" height=\"{}\"",
+        node.width / 2,
+        node.height / 2,
         node.width,
         node.height
     );
+    if corner > 0 {
+        emit_inline!(shape, " rx=\"{corner}\"");
+    }
+    ("rect", shape)
+}
+
+fn polygon(points: &[(i32, i32)]) -> (&'static str, String) {
+    let points: Vec<_> = points.iter().map(|(x, y)| format!("{x},{y}")).collect();
+    ("polygon", format!("points=\"{}\"", points.join(" ")))
+}
+
+/// What of `node` lies more than `inner` from its center line, at both sides.
+fn sides(node: &Node, inner: i32) -> [Area; 2] {
+    let far = f64::from(node.width / 2 + ACCENT_REACH);
+    let tall = f64::from(node.height / 2 + ACCENT_REACH);
+    let inner = f64::from(inner);
+    let right = [(inner, -tall), (far, -tall), (far, tall), (inner, tall)];
+    [right.map(|(x, y)| (-x, y)), right]
+}
+
+/// What of `node` lies between two heights.
+fn rows(node: &Node, top: i32, bottom: i32) -> [Area; 1] {
+    let far = f64::from(node.width / 2 + ACCENT_REACH);
+    let (top, bottom) = (f64::from(top), f64::from(bottom));
+    [[(-far, top), (far, top), (far, bottom), (-far, bottom)]]
 }
 
 /// Draws a node's caption from its left padding, as rectangular nodes do.

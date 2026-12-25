@@ -1,5 +1,6 @@
 //! Draws test fixtures beside their source, so a change to the model or
-//! the renderer shows up as a diagram diff.
+//! the renderer shows up as a diagram diff. The style suite's fixtures are drawn
+//! in every style, light and dark, into the directory named after it.
 //!
 //! Every executable fixture must render; a routing failure cannot silently
 //! delete a working diagram. Fixtures must be declared by their module and
@@ -12,6 +13,7 @@ use std::{
 
 use kaalang_compiler::SourceFile;
 use kaalang_model::SourceType;
+use kaalang_svg::{Look, Style};
 use kaalang_testing::corpus::TARGET;
 
 #[test]
@@ -41,46 +43,92 @@ fn draws_a_diagram_beside_every_executable_fixture() {
                     fixture.display()
                 );
             }
-            let source = fs::read_to_string(fixture).unwrap();
-            let file = SourceFile::parse(&source, &TARGET)
-                .unwrap_or_else(|error| panic!("{}: {error}", fixture.display()));
-            let flows = kaalang_compiler::flows(file.items());
-            // A method's diagram is named after the method, without its impl.
-            let names: Vec<&str> = flows
-                .iter()
-                .map(|flow| {
-                    let name = last_segment(&flow.path);
-                    name.strip_prefix("r#").unwrap_or(name)
-                })
-                .collect();
-            // A file without flows draws its types, and a `mod.rs` that
-            // only lists the fixtures beside it draws nothing.
-            if names.is_empty() {
-                for (name, svg) in type_diagrams(&file, fixture, module) {
-                    draw(&mut current, directory.join(format!("{name}.svg")), &svg);
-                    drawn += 1;
-                }
-                continue;
-            }
-
-            let expected = if stem == "mod" { module } else { stem };
-            assert_eq!(names, [expected], "{}", fixture.display());
-
-            for (name, svg) in flow_diagrams(&source, &file, fixture, stem, &names) {
+            let case = if stem == "mod" { module } else { stem };
+            for (name, svg) in fixture_diagrams(fixture, case, Look::default()) {
                 draw(&mut current, directory.join(format!("{name}.svg")), &svg);
-            }
-            drawn += names.len();
-        }
-
-        // A renamed or deleted fixture must not leave its old diagram behind.
-        for path in paths.iter().filter(|path| extension_is(path, "svg")) {
-            if !current.contains(path) {
-                fs::remove_file(path).unwrap();
+                drawn += 1;
             }
         }
+        remove_stale(&directory, &current);
     }
 
     assert!(drawn > 0, "no executable fixture was found under {tests:?}");
+}
+
+#[test]
+#[ignore = "run just rust svg to regenerate fixture diagrams"]
+fn draws_the_style_fixtures_in_every_style() {
+    let suite = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/style");
+    let declarations = fs::read_to_string(suite.join("main.rs")).unwrap();
+    let viewer = fs::read_to_string(suite.join("index.html")).unwrap();
+    let assert_listed = |name: &str| {
+        assert!(
+            viewer.contains(&format!("\"{name}\"")),
+            "index.html does not list {name}"
+        );
+    };
+    let mut current = Vec::new();
+    for fixture in read_directory(&suite).filter(|path| extension_is(path, "rs")) {
+        let case = fixture.file_stem().unwrap().to_str().unwrap();
+        if case == "main" {
+            continue;
+        }
+        assert!(
+            declarations.contains(&format!("mod {case};")),
+            "{} is not declared by the main.rs beside it",
+            fixture.display()
+        );
+        for &style in Style::ALL {
+            assert_listed(style.name);
+            let directory = suite.join(style.name);
+            fs::create_dir_all(&directory).unwrap();
+            for (dark, ground) in [(false, ""), (true, "_dark")] {
+                for (name, svg) in fixture_diagrams(&fixture, case, Look { style, dark }) {
+                    assert_listed(&name);
+                    let diagram = directory.join(format!("{name}{ground}.svg"));
+                    draw(&mut current, diagram, &svg);
+                }
+            }
+        }
+    }
+    // Every directory, so that a removed style leaves nothing behind.
+    for directory in read_directory(&suite).filter(|path| path.is_dir()) {
+        remove_stale(&directory, &current);
+    }
+}
+
+/// The named diagrams of one fixture file: its flow's, or its types' when it
+/// has no flow. A `mod.rs` that only lists the fixtures beside it has none.
+fn fixture_diagrams(fixture: &Path, case: &str, look: Look) -> Vec<(String, String)> {
+    let source = fs::read_to_string(fixture)
+        .unwrap_or_else(|error| panic!("could not read {}: {error}", fixture.display()));
+    let file = SourceFile::parse(&source, &TARGET)
+        .unwrap_or_else(|error| panic!("{}: {error}", fixture.display()));
+    let flows = kaalang_compiler::flows(file.items());
+    // A method's diagram is named after the method, without its impl.
+    let names: Vec<&str> = flows
+        .iter()
+        .map(|flow| {
+            let name = last_segment(&flow.path);
+            name.strip_prefix("r#").unwrap_or(name)
+        })
+        .collect();
+    if names.is_empty() {
+        return type_diagrams(&file, fixture, case, look);
+    }
+    assert_eq!(names, [case], "{}", fixture.display());
+    flow_diagrams(&source, &file, fixture, &names, look)
+}
+
+/// Deletes the directory's diagrams that were not drawn, so that a renamed or
+/// deleted fixture does not leave its old one behind.
+fn remove_stale(directory: &Path, current: &[PathBuf]) {
+    for path in read_directory(directory).filter(|path| extension_is(path, "svg")) {
+        if !current.contains(&path) {
+            fs::remove_file(&path)
+                .unwrap_or_else(|error| panic!("could not remove {}: {error}", path.display()));
+        }
+    }
 }
 
 /// Each flow's diagram as the fixture target compiles it, named after the
@@ -89,8 +137,8 @@ fn flow_diagrams(
     source: &str,
     file: &SourceFile<'_>,
     fixture: &Path,
-    stem: &str,
     names: &[&str],
+    look: Look,
 ) -> Vec<(String, String)> {
     let mut diagrams: Vec<(String, String)> = Vec::new();
     for (position, name) in names.iter().enumerate() {
@@ -99,9 +147,11 @@ fn flow_diagrams(
             let (svg, _) = file
                 .flow(position, &|_| collapse_cycles)
                 .map_err(|error| error.to_string())
-                .and_then(|flow| kaalang_svg::render_flow(flow).map_err(|error| error.to_string()))
+                .and_then(|flow| {
+                    kaalang_svg::render_flow(flow, look).map_err(|error| error.to_string())
+                })
                 .unwrap_or_else(|error| panic!("{}: {error}", fixture.display()));
-            if !collapse_cycles && stem != "mod" {
+            if !collapse_cycles && !fixture.ends_with("mod.rs") {
                 assert!(
                     source.contains("#[test]") || !svg.contains("End:"),
                     "{} declares a flow that finishes and no test that calls it",
@@ -139,7 +189,12 @@ fn draw(current: &mut Vec<PathBuf>, diagram: PathBuf, svg: &str) {
 /// One diagram for every type of a fixture without flows, as the fixture
 /// target compiles it. Incoming types are matched by the bare name a `refer`
 /// writes, standing in for the resolver of `cargo kaalang`.
-fn type_diagrams(file: &SourceFile<'_>, fixture: &Path, case: &str) -> Vec<(String, String)> {
+fn type_diagrams(
+    file: &SourceFile<'_>,
+    fixture: &Path,
+    case: &str,
+    look: Look,
+) -> Vec<(String, String)> {
     let fixture = fixture.display();
     let types: Vec<SourceType> = kaalang_compiler::type_items(file.items())
         .into_iter()
@@ -153,7 +208,10 @@ fn type_diagrams(file: &SourceFile<'_>, fixture: &Path, case: &str) -> Vec<(Stri
             let drawn = kaalang_testing::corpus::type_cards(&types, index);
             let cards: Vec<_> = drawn.iter().map(card).collect();
             let groups = vec![(); cards.len() - 1];
-            let options = kaalang_svg::TypeOptions::default();
+            let options = kaalang_svg::TypeOptions {
+                look,
+                ..Default::default()
+            };
             let focus = &types[index];
             let (svg, _) = kaalang_svg::render_type(&cards[0], &cards[1..], &groups, options)
                 .unwrap_or_else(|error| panic!("{fixture}: {}: {error}", focus.path));

@@ -3,32 +3,42 @@
   <desc id="kaalang-description">Cycles: Update each server. with inputs servers, mut trace and outputs (). Nodes: Start: deploy with parameters servers: &amp;[bool]; Action: Start the log. capturing nothing handing over mut trace; For entry: Update each server. capturing servers handing over healthy; Action: Drain its traffic. capturing &amp;mut trace handing over drained; Action: Stop the old version. capturing drained, &amp;mut trace handing over stopped; Action: Start the new version. capturing stopped, &amp;mut trace handing over started; Action: Check its health. capturing started, &amp;mut trace handing over checked; Question: Is it healthy? capturing checked, healthy handing over serving / failed described as branch 1: YES / branch 2: NO; Action: Stop the new version. capturing failed, &amp;mut trace handing over halted; Action: Start the old version. capturing halted, &amp;mut trace handing over serving; Action: Send its traffic back. capturing serving, &amp;mut trace; Action: Log the server. capturing &amp;mut trace; For end: Update each server.; End: Vec&lt;&amp;&apos;static str&gt; capturing trace; Merge: serving. Connections: Start: deploy to Action: Start the log.; Action: Start the log. to For entry: Update each server.; For entry: Update each server. to Action: Drain its traffic.; Action: Drain its traffic. to Action: Stop the old version.; Action: Stop the old version. to Action: Start the new version.; Action: Start the new version. to Action: Check its health.; Action: Check its health. to Question: Is it healthy?; Question: Is it healthy? branch 1 to the serving merge; Question: Is it healthy? branch 2 to Action: Stop the new version.; Action: Stop the new version. to Action: Start the old version.; Action: Start the old version. to the serving merge; Action: Send its traffic back. to Action: Log the server.; Action: Log the server. to For end: Update each server.; For end: Update each server. to End: Vec&lt;&amp;&apos;static str&gt;; the serving merge to Action: Send its traffic back..</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .for-entry .node-shape, .for-end .node-shape { fill: #f0fdf4; }
-      .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
   </g>
   <g class="connections">
@@ -41,9 +51,9 @@
       M 173 770 L 173 842
       M 173 906 L 173 978
       M 173 1050 L 173 1398
-      M 313 1014 L 533 1014 L 533 1122
+      M 313 1014 L 521 1014 Q 533 1014 533 1026 L 533 1122
       M 533 1186 L 533 1258
-      M 533 1322 L 533 1398 L 173 1398
+      M 533 1322 L 533 1386 Q 533 1398 521 1398 L 173 1398
       M 173 1538 L 173 1610
       M 173 1674 L 173 1746
       M 173 1810 L 173 1882
@@ -80,7 +90,7 @@
     </g>
     <g class="node merge" transform="translate(173 1398)">
       <title xml:space="preserve">the serving merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(173 61)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
@@ -91,63 +101,69 @@
     </g>
     <g class="node action" transform="translate(173 194)">
       <title xml:space="preserve">Start the log.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start the log.</tspan></text>
     </g>
     <g class="node for-entry" transform="translate(173 330)">
       <title xml:space="preserve">Update each server.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
+      <clipPath id="kaalang-accent-2"><path d="M -148 -40 L 148 -40 L 148 -25 L -148 -25 Z"/></clipPath>
+      <polygon class="node-accent" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16" clip-path="url(#kaalang-accent-2)"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Update each server.</tspan></text>
     </g>
     <g class="node action" transform="translate(173 466)">
       <title xml:space="preserve">Drain its traffic.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Drain its traffic.</tspan></text>
     </g>
     <g class="node action" transform="translate(173 602)">
       <title xml:space="preserve">Stop the old version.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Stop the old version.</tspan></text>
     </g>
     <g class="node action" transform="translate(173 738)">
       <title xml:space="preserve">Start the new version.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start the new version.</tspan></text>
     </g>
     <g class="node action" transform="translate(173 874)">
       <title xml:space="preserve">Check its health.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Check its health.</tspan></text>
     </g>
     <g class="node question" transform="translate(173 1014)">
       <title xml:space="preserve">Is it healthy?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-7"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-7)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is it healthy?</tspan></text>
     </g>
     <g class="node action" transform="translate(533 1154)">
       <title xml:space="preserve">Stop the new version.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Stop the new version.</tspan></text>
     </g>
     <g class="node action" transform="translate(533 1290)">
       <title xml:space="preserve">Start the old version.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start the old version.</tspan></text>
     </g>
     <g class="node action" transform="translate(173 1506)">
       <title xml:space="preserve">Send its traffic back.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Send its traffic back.</tspan></text>
     </g>
     <g class="node action" transform="translate(173 1642)">
       <title xml:space="preserve">Log the server.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Log the server.</tspan></text>
     </g>
     <g class="node for-end" transform="translate(173 1778)">
       <title xml:space="preserve">Update each server.</title>
       <polygon class="node-shape" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16"/>
+      <clipPath id="kaalang-accent-12"><path d="M -148 25 L 148 25 L 148 40 L -148 40 Z"/></clipPath>
+      <polygon class="node-accent" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16" clip-path="url(#kaalang-accent-12)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Update each server.</tspan></text>
     </g>
     <g class="node end" transform="translate(173 1911)">

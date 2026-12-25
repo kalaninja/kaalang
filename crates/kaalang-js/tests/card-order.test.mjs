@@ -145,7 +145,7 @@ test("the editor and CLI draw the same cards, paths, and rows", (t) => {
       files: found,
     };
     const diagram = JSON.parse(
-      drawType(lib, "", "Member", JSON.stringify(context)),
+      drawType(lib, "", "Member", JSON.stringify(context), "cards", false),
     );
     assert.equal(diagram.svg, expected);
     for (const card of diagram.cards) {

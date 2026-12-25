@@ -3,32 +3,42 @@
   <desc id="kaalang-description">Cycles: Run every tick. with inputs ticks, lanes, mut queued and outputs (); Check every lane. with inputs lanes, tick, mut queued and outputs (). Nodes: Start: nested_for_side_branches with parameters ticks: &amp;[u32]; lanes: &amp;[u32]; Action: Start with nothing queued. capturing nothing handing over mut queued; For entry: Run every tick. capturing ticks handing over tick; For entry: Check every lane. capturing lanes handing over lane; Question: Does the lane submit on this tick? capturing tick, lane handing over arrival / _checked; Question: Is there room? capturing arrival, &amp;queued handing over admitted / _checked; Action: Queue a job. capturing admitted, &amp;mut queued handing over _checked; For end: Check every lane.; Question: Is the worker paused? capturing tick handing over running / paused described as branch 1: NO / branch 2: YES; Action: Wait out the pause. capturing paused handing over _ticked; Question: Is a job queued? capturing running, &amp;queued handing over ready / _ticked; Action: Finish a job. capturing ready, &amp;mut queued handing over _ticked; For end: Run every tick.; End: u32 capturing queued. Connections: Start: nested_for_side_branches to Action: Start with nothing queued.; Action: Start with nothing queued. to For entry: Run every tick.; For entry: Run every tick. to For entry: Check every lane.; For entry: Check every lane. to Question: Does the lane submit on this tick?; Question: Does the lane submit on this tick? branch 1 to Question: Is there room?; Question: Does the lane submit on this tick? branch 2 to a structural junction; Question: Is there room? branch 1 to Action: Queue a job.; Question: Is there room? branch 2 to a structural junction; Action: Queue a job. to a structural junction; For end: Check every lane. to Question: Is the worker paused?; Question: Is the worker paused? branch 1 to Question: Is a job queued?; Question: Is the worker paused? branch 2 to Action: Wait out the pause.; Action: Wait out the pause. to a structural junction; Question: Is a job queued? branch 1 to Action: Finish a job.; Question: Is a job queued? branch 2 to a structural junction; Action: Finish a job. to a structural junction; For end: Run every tick. to End: u32; a structural junction to For end: Run every tick.; a structural junction to For end: Check every lane..</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .for-entry .node-shape, .for-end .node-shape { fill: #f0fdf4; }
-      .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
   </g>
   <g class="connections">
@@ -38,16 +48,16 @@
       M 174 370 L 174 442
       M 174 506 L 174 578
       M 174 650 L 174 722
-      M 314 614 L 534 614 L 534 1002 L 174 1002
+      M 314 614 L 522 614 Q 534 614 534 626 L 534 990 Q 534 1002 522 1002 L 174 1002
       M 174 794 L 174 866
-      M 314 758 L 534 758 L 534 1002 L 174 1002
+      M 314 758 L 522 758 Q 534 758 534 770 L 534 990 Q 534 1002 522 1002 L 174 1002
       M 174 930 L 174 1002
       M 174 1138 L 174 1210
       M 174 1282 L 174 1354
-      M 314 1246 L 894 1246 L 894 1354
-      M 894 1426 L 894 1634 L 174 1634
+      M 314 1246 L 882 1246 Q 894 1246 894 1258 L 894 1354
+      M 894 1426 L 894 1622 Q 894 1634 882 1634 L 174 1634
       M 174 1426 L 174 1498
-      M 314 1390 L 534 1390 L 534 1634 L 174 1634
+      M 314 1390 L 522 1390 Q 534 1390 534 1402 L 534 1622 Q 534 1634 522 1634 L 174 1634
       M 174 1562 L 174 1634
       M 174 1770 L 174 1842
       M 174 1634 L 174 1706
@@ -93,64 +103,80 @@
     </g>
     <g class="node action" transform="translate(174 202)">
       <title xml:space="preserve">Start with nothing queued.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start with nothing queued.</tspan></text>
     </g>
     <g class="node for-entry" transform="translate(174 338)">
       <title xml:space="preserve">Run every tick.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
+      <clipPath id="kaalang-accent-2"><path d="M -148 -40 L 148 -40 L 148 -25 L -148 -25 Z"/></clipPath>
+      <polygon class="node-accent" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16" clip-path="url(#kaalang-accent-2)"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Run every tick.</tspan></text>
     </g>
     <g class="node for-entry" transform="translate(174 474)">
       <title xml:space="preserve">Check every lane.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
+      <clipPath id="kaalang-accent-3"><path d="M -148 -40 L 148 -40 L 148 -25 L -148 -25 Z"/></clipPath>
+      <polygon class="node-accent" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16" clip-path="url(#kaalang-accent-3)"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Check every lane.</tspan></text>
     </g>
     <g class="node question" transform="translate(174 614)">
       <title xml:space="preserve">Does the lane submit on this tick?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-4"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-4)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Does the lane submit on </tspan><tspan x="0" dy="18">this tick?</tspan></text>
     </g>
     <g class="node question" transform="translate(174 758)">
       <title xml:space="preserve">Is there room?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-5"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-5)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is there room?</tspan></text>
     </g>
     <g class="node action" transform="translate(174 898)">
       <title xml:space="preserve">Queue a job.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Queue a job.</tspan></text>
     </g>
     <g class="node for-end" transform="translate(174 1106)">
       <title xml:space="preserve">Check every lane.</title>
       <polygon class="node-shape" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16"/>
+      <clipPath id="kaalang-accent-7"><path d="M -148 25 L 148 25 L 148 40 L -148 40 Z"/></clipPath>
+      <polygon class="node-accent" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16" clip-path="url(#kaalang-accent-7)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Check every lane.</tspan></text>
     </g>
     <g class="node question" transform="translate(174 1246)">
       <title xml:space="preserve">Is the worker paused?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-8"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-8)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is the worker paused?</tspan></text>
     </g>
     <g class="node action" transform="translate(894 1390)">
       <title xml:space="preserve">Wait out the pause.</title>
-      <rect class="node-shape" x="-140" y="-36" width="280" height="72"/>
+      <rect class="node-shape" x="-140" y="-36" width="280" height="72" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Wait out the pause.</tspan></text>
     </g>
     <g class="node question" transform="translate(174 1390)">
       <title xml:space="preserve">Is a job queued?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-10"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-10)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is a job queued?</tspan></text>
     </g>
     <g class="node action" transform="translate(174 1530)">
       <title xml:space="preserve">Finish a job.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish a job.</tspan></text>
     </g>
     <g class="node for-end" transform="translate(174 1738)">
       <title xml:space="preserve">Run every tick.</title>
       <polygon class="node-shape" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16"/>
+      <clipPath id="kaalang-accent-12"><path d="M -148 25 L 148 25 L 148 40 L -148 40 Z"/></clipPath>
+      <polygon class="node-accent" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16" clip-path="url(#kaalang-accent-12)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Run every tick.</tspan></text>
     </g>
     <g class="node end" transform="translate(174 1871)">

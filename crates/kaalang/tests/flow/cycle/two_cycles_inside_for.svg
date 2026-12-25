@@ -3,102 +3,115 @@
   <desc id="kaalang-description">Cycles: Work every shift. with inputs mut shifts, jobs, mut charge, mut worked and outputs closed; Do every job. with inputs shift, jobs, mut charge, mut worked and outputs finished; Charge for the job. with inputs started, mut charge, need and outputs charged; Work until the charge is gone. with inputs charged, mut charge, mut worked and outputs _reported. Nodes: Start: two_cycles_inside_for with parameters mut shifts: u32; jobs: &amp;[u32]; Action: Start empty. capturing nothing handing over mut charge, mut worked; Question: Any shift left? capturing &amp;shifts handing over shift / closed; For entry: Do every job. capturing shift, &amp;jobs handing over job; Action: Read the job. capturing job handing over started, need; Question: Is the charge too low? capturing &amp;charge, &amp;need handing over low / charged; Action: Charge a little. capturing low, &amp;mut charge handing over more; Question: Any charge left? capturing &amp;charge handing over left / gone; Action: Work a little. capturing left, &amp;mut charge, &amp;mut worked handing over less; Action: Report the job. capturing gone handing over _reported; For end: Do every job. handing over finished; Action: End the shift. capturing finished, &amp;mut shifts handing over ended; End: u32 capturing worked. Connections: Start: two_cycles_inside_for to Action: Start empty.; Action: Start empty. to the entry of the cycle; Question: Any shift left? branch 1 to For entry: Do every job.; Question: Any shift left? branch 2 to End: u32; For entry: Do every job. to Action: Read the job.; Action: Read the job. to the entry of the cycle; Question: Is the charge too low? branch 1 to Action: Charge a little.; Question: Is the charge too low? branch 2 to the entry of the cycle; Action: Charge a little. to the iteration tail of the cycle; Question: Any charge left? branch 1 to Action: Work a little.; Question: Any charge left? branch 2 to Action: Report the job.; Action: Work a little. to the iteration tail of the cycle; Action: Report the job. to For end: Do every job.; For end: Do every job. to Action: End the shift.; Action: End the shift. to the iteration tail of the cycle; the entry of the cycle to Question: Any shift left?; the entry of the cycle to Question: Is the charge too low?; the entry of the cycle to Question: Any charge left?; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .for-entry .node-shape, .for-end .node-shape { fill: #f0fdf4; }
-      .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Work every shift.</title>
-    <rect class="cycle-boundary" x="32" y="271" width="1337" height="1619" rx="12"/>
-    <text class="cycle-caption" x="1357" y="285" text-anchor="end" xml:space="preserve"><tspan x="1357" dy="0">Work every shift.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="271" width="1337" height="1619" rx="18"/>
+    <path class="caption-tab" d="M 1239 271 H 1351 A 18 18 0 0 1 1369 289 V 295 A 0 0 0 0 1 1369 295 H 1249 A 10 10 0 0 1 1239 285 V 271 A 0 0 0 0 1 1239 271 Z"/>
+    <text class="cycle-caption" x="1357" y="287" text-anchor="end" xml:space="preserve"><tspan x="1357" dy="0">Work every shift.</tspan></text>
     </g>
     <g>
       <title xml:space="preserve">Charge for the job.</title>
-    <rect class="cycle-boundary" x="92" y="759" width="426" height="458" rx="12"/>
-    <text class="cycle-caption" x="506" y="773" text-anchor="end" xml:space="preserve"><tspan x="506" dy="0">Charge for the job.</tspan></text>
+    <rect class="cycle-boundary" style="fill: #dbeee2" x="92" y="759" width="426" height="458" rx="18"/>
+    <path class="caption-tab" d="M 380 759 H 500 A 18 18 0 0 1 518 777 V 783 A 0 0 0 0 1 518 783 H 390 A 10 10 0 0 1 380 773 V 759 A 0 0 0 0 1 380 759 Z"/>
+    <text class="cycle-caption" x="506" y="775" text-anchor="end" xml:space="preserve"><tspan x="506" dy="0">Charge for the job.</tspan></text>
     </g>
     <g>
       <title xml:space="preserve">Work until the charge is gone.</title>
-    <rect class="cycle-boundary" x="538" y="1007" width="802" height="467" rx="12"/>
-    <text class="cycle-caption" x="1328" y="1021" text-anchor="end" xml:space="preserve"><tspan x="1328" dy="0">Work until the charge is gone.</tspan></text>
+    <rect class="cycle-boundary" style="fill: #dbeee2" x="538" y="1007" width="802" height="467" rx="18"/>
+    <path class="caption-tab" d="M 1137 1007 H 1322 A 18 18 0 0 1 1340 1025 V 1031 A 0 0 0 0 1 1340 1031 H 1147 A 10 10 0 0 1 1137 1021 V 1007 A 0 0 0 0 1 1137 1007 Z"/>
+    <text class="cycle-caption" x="1328" y="1023" text-anchor="end" xml:space="preserve"><tspan x="1328" dy="0">Work until the charge is gone.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 280 94 L 280 170
       M 280 234 L 280 306
       M 280 450 L 280 522
-      M 420 414 L 1618 414 L 1618 1927
+      M 420 414 L 1606 414 Q 1618 414 1618 426 L 1618 1927
       M 280 586 L 280 658
       M 280 722 L 280 794
       M 280 938 L 280 1010
-      M 420 902 L 726 902 L 726 1042
-      M 280 1074 L 280 1182
+      M 420 902 L 714 902 Q 726 902 726 914 L 726 1042
+      M 280 1074 L 280 1158
       M 726 1218 L 726 1303
-      M 866 1182 L 1172 1182 L 1172 1303
-      M 726 1367 L 726 1439
-      M 1172 1367 L 1172 1511 L 280 1511 L 280 1583
+      M 866 1182 L 1160 1182 Q 1172 1182 1172 1194 L 1172 1303
+      M 726 1367 L 726 1415
+      M 1172 1367 L 1172 1499 Q 1172 1511 1160 1511 L 292 1511 Q 280 1511 280 1523 L 280 1583
       M 280 1647 L 280 1719
-      M 280 1783 L 280 1855
+      M 280 1783 L 280 1831
       M 280 306 L 280 378
       M 280 794 L 280 866
       M 726 1042 L 726 1146
     "/>
-    <path class="connection" d="
-      M 726 1439 L 566 1439 L 566 1042 L 726 1042
+    <path class="connection back-edge" d="
+      M 726 1415 L 726 1427 Q 726 1439 714 1439 L 578 1439 Q 566 1439 566 1427 L 566 1054 Q 566 1042 578 1042 L 715.1 1042
     " marker-end="url(#back-edge-arrow)"/>
-    <path class="connection" d="
-      M 280 1182 L 120 1182 L 120 794 L 280 794
+    <path class="connection back-edge" d="
+      M 280 1158 L 280 1170 Q 280 1182 268 1182 L 132 1182 Q 120 1182 120 1170 L 120 806 Q 120 794 132 794 L 269.1 794
     " marker-end="url(#back-edge-arrow)"/>
-    <path class="connection" d="
-      M 280 1855 L 60 1855 L 60 306 L 280 306
+    <path class="connection back-edge" d="
+      M 280 1831 L 280 1843 Q 280 1855 268 1855 L 72 1855 Q 60 1855 60 1843 L 60 318 Q 60 306 72 306 L 269.1 306
     " marker-end="url(#back-edge-arrow)"/>
-    <text class="connection-label code" x="293" y="647" xml:space="preserve"><tspan x="293" dy="0">job</tspan></text>
-    <text class="connection-label code" x="1185" y="1292" xml:space="preserve"><tspan x="1185" dy="0">gone</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="293" y="647" xml:space="preserve"><tspan x="293" dy="0">job</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="1185" y="1292" xml:space="preserve"><tspan x="1185" dy="0">gone</tspan></text>
     <text class="connection-label code" x="293" y="252" xml:space="preserve"><tspan x="293" dy="0">mut charge, mut worked</tspan></text>
-    <text class="connection-label code" x="293" y="468" xml:space="preserve"><tspan x="293" dy="0">shift</tspan></text>
-    <text class="connection-label code" x="433" y="432" xml:space="preserve"><tspan x="433" dy="0">closed</tspan></text>
-    <text class="connection-label code" x="293" y="740" xml:space="preserve"><tspan x="293" dy="0">started, need</tspan></text>
-    <text class="connection-label code" x="293" y="956" xml:space="preserve"><tspan x="293" dy="0">low</tspan></text>
-    <text class="connection-label code" x="433" y="920" xml:space="preserve"><tspan x="433" dy="0">charged</tspan></text>
-    <text class="connection-label code" x="293" y="1092" xml:space="preserve"><tspan x="293" dy="0">more</tspan></text>
-    <text class="connection-label code" x="739" y="1236" xml:space="preserve"><tspan x="739" dy="0">left</tspan></text>
-    <text class="connection-label code" x="739" y="1385" xml:space="preserve"><tspan x="739" dy="0">less</tspan></text>
-    <text class="connection-label code" x="1185" y="1385" xml:space="preserve"><tspan x="1185" dy="0">_reported</tspan></text>
-    <text class="connection-label code" x="293" y="1665" xml:space="preserve"><tspan x="293" dy="0">finished</tspan></text>
-    <text class="connection-label code" x="293" y="1801" xml:space="preserve"><tspan x="293" dy="0">ended</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="293" y="468" xml:space="preserve"><tspan x="293" dy="0">shift</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="433" y="432" xml:space="preserve"><tspan x="433" dy="0">closed</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="293" y="740" xml:space="preserve"><tspan x="293" dy="0">started, need</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="293" y="956" xml:space="preserve"><tspan x="293" dy="0">low</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="433" y="920" xml:space="preserve"><tspan x="433" dy="0">charged</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="293" y="1092" xml:space="preserve"><tspan x="293" dy="0">more</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="739" y="1236" xml:space="preserve"><tspan x="739" dy="0">left</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="739" y="1385" xml:space="preserve"><tspan x="739" dy="0">less</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="1185" y="1385" xml:space="preserve"><tspan x="1185" dy="0">_reported</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="293" y="1665" xml:space="preserve"><tspan x="293" dy="0">finished</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="293" y="1801" xml:space="preserve"><tspan x="293" dy="0">ended</tspan></text>
     <text class="connection-label code" x="293" y="159" xml:space="preserve"><tspan x="293" dy="0">()</tspan></text>
-    <text class="connection-label code" x="293" y="367" xml:space="preserve"><tspan x="293" dy="0">&amp;shifts</tspan></text>
-    <text class="connection-label code" x="293" y="511" xml:space="preserve"><tspan x="293" dy="0">shift, &amp;jobs</tspan></text>
-    <text class="connection-label code" x="293" y="855" xml:space="preserve"><tspan x="293" dy="0">&amp;charge, &amp;need</tspan></text>
-    <text class="connection-label code" x="293" y="999" xml:space="preserve"><tspan x="293" dy="0">low, &amp;mut charge</tspan></text>
-    <text class="connection-label code" x="739" y="1135" xml:space="preserve"><tspan x="739" dy="0">&amp;charge</tspan></text>
-    <text class="connection-label code" x="739" y="1278" xml:space="preserve"><tspan x="739" dy="0">left, &amp;mut charge, &amp;mut </tspan><tspan x="739" dy="14">worked</tspan></text>
-    <text class="connection-label code" x="293" y="1708" xml:space="preserve"><tspan x="293" dy="0">finished, &amp;mut shifts</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="293" y="367" xml:space="preserve"><tspan x="293" dy="0">&amp;shifts</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="293" y="511" xml:space="preserve"><tspan x="293" dy="0">shift, &amp;jobs</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="293" y="855" xml:space="preserve"><tspan x="293" dy="0">&amp;charge, &amp;need</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="293" y="999" xml:space="preserve"><tspan x="293" dy="0">low, &amp;mut charge</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="739" y="1135" xml:space="preserve"><tspan x="739" dy="0">&amp;charge</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="739" y="1278" xml:space="preserve"><tspan x="739" dy="0">left, &amp;mut charge, &amp;mut </tspan><tspan x="739" dy="14">worked</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="293" y="1708" xml:space="preserve"><tspan x="293" dy="0">finished, &amp;mut shifts</tspan></text>
     <text class="connection-label code" x="1631" y="1916" xml:space="preserve"><tspan x="1631" dy="0">worked</tspan></text>
   </g>
   <g class="nodes">
@@ -116,58 +129,68 @@
     </g>
     <g class="node action" transform="translate(280 202)">
       <title xml:space="preserve">Start empty.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start empty.</tspan></text>
     </g>
     <g class="node question" transform="translate(280 414)">
       <title xml:space="preserve">Any shift left?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-2"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-2)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Any shift left?</tspan></text>
     </g>
     <g class="node for-entry" transform="translate(280 554)">
       <title xml:space="preserve">Do every job.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
+      <clipPath id="kaalang-accent-3"><path d="M -148 -40 L 148 -40 L 148 -25 L -148 -25 Z"/></clipPath>
+      <polygon class="node-accent" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16" clip-path="url(#kaalang-accent-3)"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Do every job.</tspan></text>
     </g>
     <g class="node action" transform="translate(280 690)">
       <title xml:space="preserve">Read the job.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Read the job.</tspan></text>
     </g>
     <g class="node question" transform="translate(280 902)">
       <title xml:space="preserve">Is the charge too low?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-5"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-5)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is the charge too low?</tspan></text>
     </g>
     <g class="node action" transform="translate(280 1042)">
       <title xml:space="preserve">Charge a little.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Charge a little.</tspan></text>
     </g>
     <g class="node question" transform="translate(726 1182)">
       <title xml:space="preserve">Any charge left?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-7"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-7)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Any charge left?</tspan></text>
     </g>
     <g class="node action" transform="translate(726 1335)">
       <title xml:space="preserve">Work a little.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Work a little.</tspan></text>
     </g>
     <g class="node action" transform="translate(1172 1335)">
       <title xml:space="preserve">Report the job.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Report the job.</tspan></text>
     </g>
     <g class="node for-end" transform="translate(280 1615)">
       <title xml:space="preserve">Do every job.</title>
       <polygon class="node-shape" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16"/>
+      <clipPath id="kaalang-accent-10"><path d="M -148 25 L 148 25 L 148 40 L -148 40 Z"/></clipPath>
+      <polygon class="node-accent" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16" clip-path="url(#kaalang-accent-10)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Do every job.</tspan></text>
     </g>
     <g class="node action" transform="translate(280 1751)">
       <title xml:space="preserve">End the shift.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">End the shift.</tspan></text>
     </g>
     <g class="node end" transform="translate(1618 1956)">

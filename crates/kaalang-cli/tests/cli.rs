@@ -148,11 +148,32 @@ fn explicit_output_replaces_an_existing_file() {
             kaalang_compiler::SourceFile::parse(SOURCE, kaalang_compiler::CfgSet::EMPTY)
                 .unwrap()
                 .flow(0, &|_| false)
-                .unwrap_or_else(|error| panic!("{error}"))
+                .unwrap_or_else(|error| panic!("{error}")),
+            kaalang_svg::Look::default()
         )
         .unwrap()
         .0
     );
+}
+
+#[test]
+fn a_style_and_its_dark_colors_change_the_diagram() {
+    let source = format!("{SOURCE}\npub struct Order;\n");
+    let directory = package("cli-style", &source);
+    for (item, file) in [("--flow route", "route.svg"), ("--type Order", "Order.svg")] {
+        let mut drawn = std::collections::BTreeSet::new();
+        for look in [
+            "",
+            "--dark",
+            "--style blueprint",
+            "--style blueprint --dark",
+        ] {
+            let rendered = run(&directory, &format!("diagram {item} {look}"));
+            assert!(rendered.status.success(), "{:?}", rendered.stderr);
+            drawn.insert(fs::read_to_string(directory.join(file)).unwrap());
+        }
+        assert_eq!(drawn.len(), 4, "{item}");
+    }
 }
 
 #[test]

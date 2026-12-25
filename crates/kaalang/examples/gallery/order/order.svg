@@ -3,23 +3,24 @@
   <desc id="kaalang-description">Type order::Order with incoming types OrderNumber, Customer, Payment, Shipment, Hold (3 relationships), Receipt&lt;&apos;a&gt;, OrderEvent&lt;T&gt;, Backlog; it refers to itself 2 times.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .card-shape { fill: #ffffff; }
-      .card-groove { fill: #f8fafc; }
-      .card-outline { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .focus .card-outline { stroke-width: 2.5; }
-      .card-rules { fill: none; stroke: #cbd5e1; stroke-width: 1; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .card-shape { fill: #ffffff; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 6px 14px #1a223321); }
+      .card-groove { fill: #f2f4f8; }
+      .card-header { fill: none; }
+      .card-outline { fill: none; stroke: #c3ccd9; stroke-width: 1; }
+      .focus .card-outline { stroke: #1f2b45; stroke-width: 2; }
+      .card-rules { fill: none; stroke: #e3e8ef; stroke-width: 1; }
       .type-name, .description, .field-type, .variant-name { fill: currentColor; }
-      .type-kind, .field-name, .target { fill: #64748b; font-size: 12px; }
+      .type-kind, .field-name, .target { fill: #5e6a7f; font-size: 12px; }
       .type-name { font-size: 18px; font-weight: 700; }
       .description, .variant-name { font-size: 14px; }
       .field-type { font-size: 12px; }
       .field-name, .field-type, .variant-name { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 600; }
       .target .md-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 400; }
-      .relationship { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; }
-      .relationship-source { fill: currentColor; }
-      .port { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .relationship { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linejoin: round; }
+      .relationship-source { fill: #5d6a80; }
+      .port { fill: #ffffff; stroke: #5d6a80; stroke-width: 2; }
       .md-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 600; }
       .md-bold { font-weight: 800; }
       .md-italic { font-style: italic; }
@@ -27,7 +28,7 @@
       .md-strikethrough { text-decoration: line-through; }
       .md-underline { text-decoration: underline; }
       .md-strikethrough.md-underline { text-decoration: underline line-through; }
-      .md-highlight-box { fill: #fef08a; stroke: none; }
+      .md-highlight-box { stroke: none; }
       .md-superscript, .md-subscript { font-size: 75%; }
       .md-superscript { baseline-shift: 0.4em; }
       .md-subscript { baseline-shift: -0.2em; }
@@ -35,27 +36,37 @@
       .md-math path, .md-math rect:not([stroke]) { stroke: none; vector-effect: non-scaling-stroke; }
       .md-math.md-bold path { stroke: currentColor; stroke-width: 0.7px; stroke-linejoin: round; }
       .md-math.md-bold g[stroke] path { stroke: inherit; }
+      .md-highlight-box { fill: #fef08a; }
       .md-color-red, .md-math.md-color-red { fill: #b91c1c; color: #b91c1c; }
       .md-color-green, .md-math.md-color-green { fill: #166534; color: #166534; }
       .md-color-blue, .md-math.md-color-blue { fill: #1d4ed8; color: #1d4ed8; }
       .md-color-purple, .md-math.md-color-purple { fill: #6d28d9; color: #6d28d9; }
       .md-color-muted, .md-math.md-color-muted { fill: #475569; color: #475569; }
+      .focus .card-header { fill: #1f2b45; }
+      .focus .type-name, .focus .summary { fill: #ffffff; color: #ffffff; }
+      .focus .type-kind, .focus .type-name .md-badge { fill: #b4bfd3; }
+      .focus .summary .md-highlight-box { fill: #574800; }
+      .focus .summary .md-color-red, .focus .summary .md-math.md-color-red { fill: #ffb1b1; color: #ffb1b1; }
+      .focus .summary .md-color-green, .focus .summary .md-math.md-color-green { fill: #86efac; color: #86efac; }
+      .focus .summary .md-color-blue, .focus .summary .md-math.md-color-blue { fill: #a5ccff; color: #a5ccff; }
+      .focus .summary .md-color-purple, .focus .summary .md-math.md-color-purple { fill: #d0c2ff; color: #d0c2ff; }
+      .focus .summary .md-color-muted, .focus .summary .md-math.md-color-muted { fill: #bcc8da; color: #bcc8da; }
     </style>
-    <marker id="relationship-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker>
+    <marker id="relationship-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#5d6a80"/></marker>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cards">
     <g class="card">
       <title xml:space="preserve">OrderNumber</title>
-      <rect class="card-shape" x="32" y="32" width="375" height="126"/>
+      <rect class="card-shape" x="32" y="32" width="375" height="126" rx="12"/>
       <path class="card-rules" d="M 32 102 L 407 102"/>
-      <rect class="card-outline" x="32" y="32" width="375" height="126"/>
+      <rect class="card-outline" x="32" y="32" width="375" height="126" rx="12"/>
       <g class="type-name">
         <text class="md-badge" x="55" y="62.92" text-anchor="middle">+</text>
         <text x="64" y="64" text-anchor="start" xml:space="preserve"> OrderNumber</text>
       </g>
       <text class="type-kind" text-anchor="end" y="64" xml:space="preserve"><tspan x="393" dy="0">struct · repr(transparent)</tspan></text>
-      <text class="description" y="87" xml:space="preserve"><tspan x="46" dy="0">The number of an order, unique in the shop.</tspan></text>
+      <text class="description summary" y="87" xml:space="preserve"><tspan x="46" dy="0">The number of an order, unique in the shop.</tspan></text>
       <g class="field-name">
         <text class="md-badge" x="52" y="122.28" text-anchor="middle">−</text>
         <text x="58" y="123" text-anchor="start" xml:space="preserve"> 0</text>
@@ -66,15 +77,15 @@
     </g>
     <g class="card">
       <title xml:space="preserve">Customer</title>
-      <rect class="card-shape" x="439" y="32" width="345" height="262"/>
+      <rect class="card-shape" x="439" y="32" width="345" height="262" rx="12"/>
       <path class="card-rules" d="M 439 102 L 784 102 M 439 150 L 784 150 M 439 202 L 784 202"/>
-      <rect class="card-outline" x="439" y="32" width="345" height="262"/>
+      <rect class="card-outline" x="439" y="32" width="345" height="262" rx="12"/>
       <g class="type-name">
         <text class="md-badge" x="462" y="62.92" text-anchor="middle">−</text>
         <text x="471" y="64" text-anchor="start" xml:space="preserve"> Customer</text>
       </g>
       <text class="type-kind" text-anchor="end" y="64" xml:space="preserve"><tspan x="770" dy="0">struct</tspan></text>
-      <text class="description" y="87" xml:space="preserve"><tspan x="453" dy="0">A person who buys from the shop.</tspan></text>
+      <text class="description summary" y="87" xml:space="preserve"><tspan x="453" dy="0">A person who buys from the shop.</tspan></text>
       <g class="field-name">
         <text class="md-badge" x="459" y="122.28" text-anchor="middle">−</text>
         <text x="465" y="123" text-anchor="start" xml:space="preserve"> id</text>
@@ -97,15 +108,15 @@
     </g>
     <g class="card">
       <title xml:space="preserve">Payment</title>
-      <rect class="card-shape" x="816" y="32" width="290" height="244"/>
+      <rect class="card-shape" x="816" y="32" width="290" height="244" rx="12"/>
       <path class="card-rules" d="M 816 102 L 1106 102 M 816 176 L 1106 176 M 816 224 L 1106 224"/>
-      <rect class="card-outline" x="816" y="32" width="290" height="244"/>
+      <rect class="card-outline" x="816" y="32" width="290" height="244" rx="12"/>
       <g class="type-name">
         <text class="md-badge" x="839" y="62.92" text-anchor="middle">−</text>
         <text x="848" y="64" text-anchor="start" xml:space="preserve"> Payment</text>
       </g>
       <text class="type-kind" text-anchor="end" y="64" xml:space="preserve"><tspan x="1092" dy="0">struct · repr(C)</tspan></text>
-      <text class="description" y="87" xml:space="preserve"><tspan x="830" dy="0">Money received for an order.</tspan></text>
+      <text class="description summary" y="87" xml:space="preserve"><tspan x="830" dy="0">Money received for an order.</tspan></text>
       <g class="field-name">
         <text class="md-badge" x="836" y="122.28" text-anchor="middle">−</text>
         <text x="842" y="123" text-anchor="start" xml:space="preserve"> order</text>
@@ -128,15 +139,15 @@
     </g>
     <g class="card">
       <title xml:space="preserve">Shipment</title>
-      <rect class="card-shape" x="1138" y="32" width="323" height="178"/>
+      <rect class="card-shape" x="1138" y="32" width="323" height="178" rx="12"/>
       <path class="card-rules" d="M 1138 102 L 1461 102 M 1138 158 L 1461 158"/>
-      <rect class="card-outline" x="1138" y="32" width="323" height="178"/>
+      <rect class="card-outline" x="1138" y="32" width="323" height="178" rx="12"/>
       <g class="type-name">
         <text class="md-badge" x="1161" y="62.92" text-anchor="middle">−</text>
         <text x="1170" y="64" text-anchor="start" xml:space="preserve"> Shipment</text>
       </g>
       <text class="type-kind" text-anchor="end" y="64" xml:space="preserve"><tspan x="1447" dy="0">struct</tspan></text>
-      <text class="description" y="87" xml:space="preserve"><tspan x="1152" dy="0">A parcel on its way to the customer.</tspan></text>
+      <text class="description summary" y="87" xml:space="preserve"><tspan x="1152" dy="0">A parcel on its way to the customer.</tspan></text>
       <g class="field-name">
         <text class="md-badge" x="1158" y="122.28" text-anchor="middle">−</text>
         <text x="1164" y="123" text-anchor="start" xml:space="preserve"> order</text>
@@ -153,15 +164,15 @@
     </g>
     <g class="card">
       <title xml:space="preserve">Hold</title>
-      <rect class="card-shape" x="32" y="326" width="375" height="466"/>
+      <rect class="card-shape" x="32" y="326" width="375" height="466" rx="12"/>
       <path class="card-rules" d="M 32 396 L 407 396 M 48 430 L 407 430 M 32 486 L 407 486 M 48 538 L 407 538 M 48 594 L 407 594 M 32 650 L 407 650 M 48 684 L 407 684 M 48 740 L 407 740"/>
-      <rect class="card-outline" x="32" y="326" width="375" height="466"/>
+      <rect class="card-outline" x="32" y="326" width="375" height="466" rx="12"/>
       <g class="type-name">
         <text class="md-badge" x="55" y="356.92" text-anchor="middle">−</text>
         <text x="64" y="358" text-anchor="start" xml:space="preserve"> Hold</text>
       </g>
       <text class="type-kind" text-anchor="end" y="358" xml:space="preserve"><tspan x="393" dy="0">enum · repr(u8)</tspan></text>
-      <text class="description" y="381" xml:space="preserve"><tspan x="46" dy="0">Why an order is not on its way yet.</tspan></text>
+      <text class="description summary" y="381" xml:space="preserve"><tspan x="46" dy="0">Why an order is not on its way yet.</tspan></text>
       <text class="variant-name" y="419" xml:space="preserve"><tspan x="46" dy="0">AwaitingPayment</tspan></text>
       <text class="description" y="419" xml:space="preserve"><tspan x="188" dy="0">The payment has not arrived.</tspan></text>
       <text class="field-name" y="451" xml:space="preserve"><tspan x="62" dy="0">0</tspan></text>
@@ -190,15 +201,15 @@
     </g>
     <g class="card">
       <title xml:space="preserve">Receipt&lt;&apos;a&gt;</title>
-      <rect class="card-shape" x="439" y="326" width="345" height="192"/>
+      <rect class="card-shape" x="439" y="326" width="345" height="192" rx="12"/>
       <path class="card-rules" d="M 439 396 L 784 396 M 439 470 L 784 470"/>
-      <rect class="card-outline" x="439" y="326" width="345" height="192"/>
+      <rect class="card-outline" x="439" y="326" width="345" height="192" rx="12"/>
       <g class="type-name">
         <text class="md-badge" x="462" y="356.92" text-anchor="middle">−</text>
         <text x="471" y="358" text-anchor="start" xml:space="preserve"> Receipt&lt;&apos;a&gt;</text>
       </g>
       <text class="type-kind" text-anchor="end" y="358" xml:space="preserve"><tspan x="770" dy="0">struct</tspan></text>
-      <text class="description" y="381" xml:space="preserve"><tspan x="453" dy="0">A receipt, printed from the order it lists.</tspan></text>
+      <text class="description summary" y="381" xml:space="preserve"><tspan x="453" dy="0">A receipt, printed from the order it lists.</tspan></text>
       <g class="field-name">
         <text class="md-badge" x="459" y="416.28" text-anchor="middle">−</text>
         <text x="465" y="417" text-anchor="start" xml:space="preserve"> order</text>
@@ -215,15 +226,15 @@
     </g>
     <g class="card">
       <title xml:space="preserve">OrderEvent&lt;T&gt;</title>
-      <rect class="card-shape" x="816" y="326" width="290" height="232"/>
+      <rect class="card-shape" x="816" y="326" width="290" height="232" rx="12"/>
       <path class="card-rules" d="M 816 414 L 1106 414 M 816 488 L 1106 488"/>
-      <rect class="card-outline" x="816" y="326" width="290" height="232"/>
+      <rect class="card-outline" x="816" y="326" width="290" height="232" rx="12"/>
       <g class="type-name">
         <text class="md-badge" x="839" y="356.92" text-anchor="middle">~</text>
         <text x="848" y="358" text-anchor="start" xml:space="preserve"> OrderEvent&lt;T&gt;</text>
       </g>
       <text class="type-kind" text-anchor="end" y="358" xml:space="preserve"><tspan x="1092" dy="0">struct</tspan></text>
-      <text class="description" y="381" xml:space="preserve"><tspan x="830" dy="0">An order event with an </tspan><tspan x="830" dy="18">application-defined payload.</tspan></text>
+      <text class="description summary" y="381" xml:space="preserve"><tspan x="830" dy="0">An order event with an </tspan><tspan x="830" dy="18">application-defined payload.</tspan></text>
       <g class="field-name">
         <text class="md-badge" x="836" y="434.28" text-anchor="middle">+</text>
         <text x="842" y="435" text-anchor="start" xml:space="preserve"> order</text>
@@ -240,30 +251,31 @@
     </g>
     <g class="card">
       <title xml:space="preserve">Backlog</title>
-      <rect class="card-shape" x="1138" y="326" width="323" height="180"/>
+      <rect class="card-shape" x="1138" y="326" width="323" height="180" rx="12"/>
       <path class="card-rules" d="M 1138 414 L 1461 414"/>
-      <rect class="card-outline" x="1138" y="326" width="323" height="180"/>
+      <rect class="card-outline" x="1138" y="326" width="323" height="180" rx="12"/>
       <g class="type-name">
         <text class="md-badge" x="1161" y="356.92" text-anchor="middle">−</text>
         <text x="1170" y="358" text-anchor="start" xml:space="preserve"> Backlog</text>
       </g>
       <text class="type-kind" text-anchor="end" y="358" xml:space="preserve"><tspan x="1447" dy="0">type alias</tspan></text>
-      <text class="description" y="381" xml:space="preserve"><tspan x="1152" dy="0">The orders waiting to be packed, oldest </tspan><tspan x="1152" dy="18">first.</tspan></text>
+      <text class="description summary" y="381" xml:space="preserve"><tspan x="1152" dy="0">The orders waiting to be packed, oldest </tspan><tspan x="1152" dy="18">first.</tspan></text>
       <text class="field-type" y="435" xml:space="preserve"><tspan x="1152" dy="0">Vec&lt;OrderNumber&gt;</tspan></text>
       <text class="description" y="437" xml:space="preserve"><tspan x="1287" dy="0">Paid orders that no </tspan><tspan x="1287" dy="18">shipment has taken </tspan><tspan x="1287" dy="18">yet.</tspan></text>
       <text class="target" text-anchor="end" y="495" xml:space="preserve"><tspan x="1447" dy="0">▸ <tspan class="md-code">Order</tspan></tspan></text>
     </g>
     <g class="card focus">
       <title xml:space="preserve">order::Order</title>
-      <rect class="card-shape" x="32" y="840" width="1471" height="182"/>
+      <rect class="card-shape" x="32" y="840" width="1471" height="182" rx="12"/>
+      <path class="card-header" d="M 44 840 H 1491 A 12 12 0 0 1 1503 852 V 910 A 0 0 0 0 1 1503 910 H 32 A 0 0 0 0 1 32 910 V 852 A 12 12 0 0 1 44 840 Z"/>
       <path class="card-rules" d="M 32 910 L 1503 910 M 327 910 L 327 1022 M 614 910 L 614 1022 M 909 910 L 909 1022 M 1204 910 L 1204 1022"/>
-      <rect class="card-outline" x="32" y="840" width="1471" height="182"/>
+      <rect class="card-outline" x="32" y="840" width="1471" height="182" rx="12"/>
       <g class="type-name">
         <text class="md-badge" x="55" y="870.92" text-anchor="middle">+</text>
         <text x="64" y="872" text-anchor="start" xml:space="preserve"> order::Order</text>
       </g>
       <text class="type-kind" text-anchor="end" y="872" xml:space="preserve"><tspan x="1489" dy="0">struct</tspan></text>
-      <text class="description" y="895" xml:space="preserve"><tspan x="46" dy="0">A <tspan class="md-bold">shop order</tspan>, with its revision history and split shipments.</tspan></text>
+      <text class="description summary" y="895" xml:space="preserve"><tspan x="46" dy="0">A <tspan class="md-bold">shop order</tspan>, with its revision history and split shipments.</tspan></text>
       <g class="field-name">
         <text class="md-badge" x="52" y="930.28" text-anchor="middle">+</text>
         <text x="58" y="931" text-anchor="start" xml:space="preserve"> number</text>
@@ -317,62 +329,62 @@
   <g class="relationships">
     <g class="relationship-route">
       <title xml:space="preserve">OrderNumber → order::Order</title>
-      <path class="relationship" d="M 407 142 L 421 142 L 421 840" marker-end="url(#relationship-arrow)"/>
+      <path class="relationship" d="M 407 142 L 414 142 Q 421 142 421 149 L 421 829.1" marker-end="url(#relationship-arrow)"/>
       <circle class="relationship-source" cx="407" cy="142" r="4"/>
     </g>
     <g class="relationship-route">
       <title xml:space="preserve">Customer → order::Order</title>
-      <path class="relationship" d="M 784 278 L 798 278 L 798 840" marker-end="url(#relationship-arrow)"/>
+      <path class="relationship" d="M 784 278 L 791 278 Q 798 278 798 285 L 798 829.1" marker-end="url(#relationship-arrow)"/>
       <circle class="relationship-source" cx="784" cy="278" r="4"/>
     </g>
     <g class="relationship-route">
       <title xml:space="preserve">Payment → order::Order</title>
-      <path class="relationship" d="M 1106 160 L 1120 160 L 1120 840" marker-end="url(#relationship-arrow)"/>
+      <path class="relationship" d="M 1106 160 L 1113 160 Q 1120 160 1120 167 L 1120 829.1" marker-end="url(#relationship-arrow)"/>
       <circle class="relationship-source" cx="1106" cy="160" r="4"/>
     </g>
     <g class="relationship-route">
       <title xml:space="preserve">Shipment → order::Order</title>
-      <path class="relationship" d="M 1461 142 L 1475 142 L 1475 840" marker-end="url(#relationship-arrow)"/>
+      <path class="relationship" d="M 1461 142 L 1468 142 Q 1475 142 1475 149 L 1475 829.1" marker-end="url(#relationship-arrow)"/>
       <circle class="relationship-source" cx="1461" cy="142" r="4"/>
     </g>
     <g class="relationship-route">
       <title xml:space="preserve">Hold → order::Order</title>
-      <path class="relationship" d="M 407 470 L 421 470 L 421 840" marker-end="url(#relationship-arrow)"/>
+      <path class="relationship" d="M 407 470 L 414 470 Q 421 470 421 477 L 421 829.1" marker-end="url(#relationship-arrow)"/>
       <circle class="relationship-source" cx="407" cy="470" r="4"/>
     </g>
     <g class="relationship-route">
       <title xml:space="preserve">Hold → order::Order</title>
-      <path class="relationship" d="M 407 578 L 421 578 L 421 840" marker-end="url(#relationship-arrow)"/>
+      <path class="relationship" d="M 407 578 L 414 578 Q 421 578 421 585 L 421 829.1" marker-end="url(#relationship-arrow)"/>
       <circle class="relationship-source" cx="407" cy="578" r="4"/>
     </g>
     <g class="relationship-route">
       <title xml:space="preserve">Hold → order::Order</title>
-      <path class="relationship" d="M 407 724 L 421 724 L 421 840" marker-end="url(#relationship-arrow)"/>
+      <path class="relationship" d="M 407 724 L 414 724 Q 421 724 421 731 L 421 829.1" marker-end="url(#relationship-arrow)"/>
       <circle class="relationship-source" cx="407" cy="724" r="4"/>
     </g>
     <g class="relationship-route">
       <title xml:space="preserve">Receipt&lt;&apos;a&gt; → order::Order</title>
-      <path class="relationship" d="M 784 454 L 798 454 L 798 840" marker-end="url(#relationship-arrow)"/>
+      <path class="relationship" d="M 784 454 L 791 454 Q 798 454 798 461 L 798 829.1" marker-end="url(#relationship-arrow)"/>
       <circle class="relationship-source" cx="784" cy="454" r="4"/>
     </g>
     <g class="relationship-route">
       <title xml:space="preserve">OrderEvent&lt;T&gt; → order::Order</title>
-      <path class="relationship" d="M 1106 472 L 1120 472 L 1120 840" marker-end="url(#relationship-arrow)"/>
+      <path class="relationship" d="M 1106 472 L 1113 472 Q 1120 472 1120 479 L 1120 829.1" marker-end="url(#relationship-arrow)"/>
       <circle class="relationship-source" cx="1106" cy="472" r="4"/>
     </g>
     <g class="relationship-route">
       <title xml:space="preserve">Backlog → order::Order</title>
-      <path class="relationship" d="M 1461 490 L 1475 490 L 1475 840" marker-end="url(#relationship-arrow)"/>
+      <path class="relationship" d="M 1461 490 L 1468 490 Q 1475 490 1475 497 L 1475 829.1" marker-end="url(#relationship-arrow)"/>
       <circle class="relationship-source" cx="1461" cy="490" r="4"/>
     </g>
     <g class="relationship-route">
       <title xml:space="preserve">order::Order → order::Order</title>
-      <path class="relationship" d="M 1149 1022 L 1149 1036 L 1517 1036 L 1517 826 L 1489 826 L 1489 840" marker-end="url(#relationship-arrow)"/>
+      <path class="relationship" d="M 1149 1022 L 1149 1029 Q 1149 1036 1156 1036 L 1510 1036 Q 1517 1036 1517 1029 L 1517 819 Q 1517 812 1510 812 L 1496 812 Q 1489 812 1489 819 L 1489 829.1" marker-end="url(#relationship-arrow)"/>
       <circle class="relationship-source" cx="1149" cy="1022" r="4"/>
     </g>
     <g class="relationship-route">
       <title xml:space="preserve">order::Order → order::Order</title>
-      <path class="relationship" d="M 1448 1022 L 1448 1036 L 1517 1036 L 1517 826 L 1489 826 L 1489 840" marker-end="url(#relationship-arrow)"/>
+      <path class="relationship" d="M 1448 1022 L 1448 1029 Q 1448 1036 1455 1036 L 1510 1036 Q 1517 1036 1517 1029 L 1517 819 Q 1517 812 1510 812 L 1496 812 Q 1489 812 1489 819 L 1489 829.1" marker-end="url(#relationship-arrow)"/>
       <circle class="relationship-source" cx="1448" cy="1022" r="4"/>
     </g>
   </g>

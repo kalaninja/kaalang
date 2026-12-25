@@ -1,50 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="4092" height="1197" viewBox="0 0 4092 1197" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description"><title id="kaalang-title">kaalang diagram for kmp_search</title><desc id="kaalang-description">The leftmost flow selects the initial stage. Transitions return to the stage entry rail without repeating the initial flow. Nodes: Start: kmp_search with parameters text: &amp;[u8]; pattern: &amp;[u8]; Call: Build a table for reusing matched beginnings of the pattern. capturing pattern handing over prefix; Action: Start at the first text byte with no pattern bytes matched. capturing nothing handing over mut position, mut matched; Question: Is the pattern empty? capturing pattern handing over nonempty / empty described as branch 1: NO / branch 2: YES; Action: An empty pattern matches at the start of the text. capturing empty; Question: Can the pattern fit inside the text? capturing nonempty, text, pattern handing over too_long described as branch 1: YES / branch 2: NO; Action: The pattern is longer than the text; report no match. capturing too_long; Stage transition: Compare the next pattern byte.; Stage transition: Return the search result.; Merge: . Connections: Start: kmp_search to Call: Build a table for reusing matched beginnings of the pattern.; Call: Build a table for reusing matched beginnings of the pattern. to Action: Start at the first text byte with no pattern bytes matched.; Action: Start at the first text byte with no pattern bytes matched. to Question: Is the pattern empty?; Question: Is the pattern empty? branch 1 to Question: Can the pattern fit inside the text?; Question: Is the pattern empty? branch 2 to Action: An empty pattern matches at the start of the text.; Action: An empty pattern matches at the start of the text. to a structural junction; Question: Can the pattern fit inside the text? branch 1 to Stage transition: Compare the next pattern byte.; Question: Can the pattern fit inside the text? branch 2 to Action: The pattern is longer than the text; report no match.; Action: The pattern is longer than the text; report no match. to a structural junction; a structural junction to Stage transition: Return the search result.. Transition to stage compare. Transition to stage finish. Stage compare. Nodes: Stage: Compare the next pattern byte.; Action: Read the current text byte and the next unmatched pattern byte. capturing text, pattern, position, matched handing over text_byte, pattern_byte; Question: Do these two bytes match? capturing text_byte, pattern_byte handing over extend described as branch 1: YES / branch 2: NO; Action: Count this byte as one more matched pattern byte. capturing extend, matched; Stage transition: Move to the next text byte.; Stage transition: Reuse a shorter match.. Connections: Stage: Compare the next pattern byte. to Action: Read the current text byte and the next unmatched pattern byte.; Action: Read the current text byte and the next unmatched pattern byte. to Question: Do these two bytes match?; Question: Do these two bytes match? branch 1 to Action: Count this byte as one more matched pattern byte.; Question: Do these two bytes match? branch 2 to Stage transition: Reuse a shorter match.; Action: Count this byte as one more matched pattern byte. to Stage transition: Move to the next text byte.. Transition to stage step. Transition to stage retry. Stage step. Nodes: Stage: Move to the next text byte.; Action: Move past this text byte and remember how many pattern bytes matched. capturing step, &amp;mut position, &amp;mut matched; Question: Has the whole pattern matched? capturing pattern, matched handing over remaining / found described as branch 1: NO / branch 2: YES; Action: Report where the matching part of the text begins. capturing found, position, matched; Question: Are there more text bytes to read? capturing remaining, text, position handing over exhausted described as branch 1: YES / branch 2: NO; Action: The text has ended without a full match; report no match. capturing exhausted; Stage transition: Compare the next pattern byte.; Stage transition: Return the search result.; Merge: . Connections: Stage: Move to the next text byte. to Action: Move past this text byte and remember how many pattern bytes matched.; Action: Move past this text byte and remember how many pattern bytes matched. to Question: Has the whole pattern matched?; Question: Has the whole pattern matched? branch 1 to Question: Are there more text bytes to read?; Question: Has the whole pattern matched? branch 2 to Action: Report where the matching part of the text begins.; Action: Report where the matching part of the text begins. to a structural junction; Question: Are there more text bytes to read? branch 1 to Stage transition: Compare the next pattern byte.; Question: Are there more text bytes to read? branch 2 to Action: The text has ended without a full match; report no match.; Action: The text has ended without a full match; report no match. to a structural junction; a structural junction to Stage transition: Return the search result.. Transition to stage compare. Transition to stage finish. Stage retry. Nodes: Stage: Reuse a shorter match.; Question: Have any bytes at the start of the pattern already matched? capturing matched handing over shorten / skip described as branch 1: YES / branch 2: NO; Action: Use the table to keep a shorter matched beginning; retry this text byte. capturing shorten, &amp;prefix, &amp;mut matched; Action: Start a new match after this text byte. capturing skip; Stage transition: Compare the next pattern byte.; Stage transition: Move to the next text byte.. Connections: Stage: Reuse a shorter match. to Question: Have any bytes at the start of the pattern already matched?; Question: Have any bytes at the start of the pattern already matched? branch 1 to Action: Use the table to keep a shorter matched beginning; retry this text byte.; Question: Have any bytes at the start of the pattern already matched? branch 2 to Action: Start a new match after this text byte.; Action: Use the table to keep a shorter matched beginning; retry this text byte. to Stage transition: Compare the next pattern byte.; Action: Start a new match after this text byte. to Stage transition: Move to the next text byte.. Transition to stage compare. Transition to stage step. Stage finish. Nodes: Stage: Return the search result.; End: Option&lt;usize&gt; capturing finish. Connections: Stage: Return the search result. to End: Option&lt;usize&gt;.</desc><rect width="100%" height="100%" fill="white"/>
-<defs><marker id="stage-return-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#1f2937"/></marker></defs>
-<g class="stage-connections" fill="none" stroke="#1f2937" stroke-width="1.75">
-<path d="M 232 1105 L 232 1173 "/>
-<path d="M 592 1105 L 592 1173 "/>
-<path d="M 1332 158 L 1332 194 "/>
-<path d="M 1332 1105 L 1332 1173 "/>
-<path d="M 1692 1105 L 1692 1173 "/>
-<path d="M 2052 158 L 2052 194 "/>
-<path d="M 2052 1105 L 2052 1173 "/>
-<path d="M 2412 1105 L 2412 1173 "/>
-<path d="M 3156 158 L 3156 194 "/>
-<path d="M 3156 1105 L 3156 1173 "/>
-<path d="M 3516 1105 L 3516 1173 "/>
-<path d="M 3896 158 L 3896 194 "/>
-<path d="M 232 158 L 3896 158 "/>
-<path d="M 3516 1173 L 24 1173 L 24 158 L 232 158 " marker-end="url(#stage-return-arrow)"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="4092" height="1197" viewBox="0 0 4092 1197" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for kmp_search</title>
+  <desc id="kaalang-description">The leftmost flow selects the initial stage. Transitions return to the stage entry rail without repeating the initial flow. Nodes: Start: kmp_search with parameters text: &amp;[u8]; pattern: &amp;[u8]; Call: Build a table for reusing matched beginnings of the pattern. capturing pattern handing over prefix; Action: Start at the first text byte with no pattern bytes matched. capturing nothing handing over mut position, mut matched; Question: Is the pattern empty? capturing pattern handing over nonempty / empty described as branch 1: NO / branch 2: YES; Action: An empty pattern matches at the start of the text. capturing empty; Question: Can the pattern fit inside the text? capturing nonempty, text, pattern handing over too_long described as branch 1: YES / branch 2: NO; Action: The pattern is longer than the text; report no match. capturing too_long; Stage transition: Compare the next pattern byte.; Stage transition: Return the search result.; Merge: . Connections: Start: kmp_search to Call: Build a table for reusing matched beginnings of the pattern.; Call: Build a table for reusing matched beginnings of the pattern. to Action: Start at the first text byte with no pattern bytes matched.; Action: Start at the first text byte with no pattern bytes matched. to Question: Is the pattern empty?; Question: Is the pattern empty? branch 1 to Question: Can the pattern fit inside the text?; Question: Is the pattern empty? branch 2 to Action: An empty pattern matches at the start of the text.; Action: An empty pattern matches at the start of the text. to a structural junction; Question: Can the pattern fit inside the text? branch 1 to Stage transition: Compare the next pattern byte.; Question: Can the pattern fit inside the text? branch 2 to Action: The pattern is longer than the text; report no match.; Action: The pattern is longer than the text; report no match. to a structural junction; a structural junction to Stage transition: Return the search result.. Transition to stage compare. Transition to stage finish. Stage compare. Nodes: Stage: Compare the next pattern byte.; Action: Read the current text byte and the next unmatched pattern byte. capturing text, pattern, position, matched handing over text_byte, pattern_byte; Question: Do these two bytes match? capturing text_byte, pattern_byte handing over extend described as branch 1: YES / branch 2: NO; Action: Count this byte as one more matched pattern byte. capturing extend, matched; Stage transition: Move to the next text byte.; Stage transition: Reuse a shorter match.. Connections: Stage: Compare the next pattern byte. to Action: Read the current text byte and the next unmatched pattern byte.; Action: Read the current text byte and the next unmatched pattern byte. to Question: Do these two bytes match?; Question: Do these two bytes match? branch 1 to Action: Count this byte as one more matched pattern byte.; Question: Do these two bytes match? branch 2 to Stage transition: Reuse a shorter match.; Action: Count this byte as one more matched pattern byte. to Stage transition: Move to the next text byte.. Transition to stage step. Transition to stage retry. Stage step. Nodes: Stage: Move to the next text byte.; Action: Move past this text byte and remember how many pattern bytes matched. capturing step, &amp;mut position, &amp;mut matched; Question: Has the whole pattern matched? capturing pattern, matched handing over remaining / found described as branch 1: NO / branch 2: YES; Action: Report where the matching part of the text begins. capturing found, position, matched; Question: Are there more text bytes to read? capturing remaining, text, position handing over exhausted described as branch 1: YES / branch 2: NO; Action: The text has ended without a full match; report no match. capturing exhausted; Stage transition: Compare the next pattern byte.; Stage transition: Return the search result.; Merge: . Connections: Stage: Move to the next text byte. to Action: Move past this text byte and remember how many pattern bytes matched.; Action: Move past this text byte and remember how many pattern bytes matched. to Question: Has the whole pattern matched?; Question: Has the whole pattern matched? branch 1 to Question: Are there more text bytes to read?; Question: Has the whole pattern matched? branch 2 to Action: Report where the matching part of the text begins.; Action: Report where the matching part of the text begins. to a structural junction; Question: Are there more text bytes to read? branch 1 to Stage transition: Compare the next pattern byte.; Question: Are there more text bytes to read? branch 2 to Action: The text has ended without a full match; report no match.; Action: The text has ended without a full match; report no match. to a structural junction; a structural junction to Stage transition: Return the search result.. Transition to stage compare. Transition to stage finish. Stage retry. Nodes: Stage: Reuse a shorter match.; Question: Have any bytes at the start of the pattern already matched? capturing matched handing over shorten / skip described as branch 1: YES / branch 2: NO; Action: Use the table to keep a shorter matched beginning; retry this text byte. capturing shorten, &amp;prefix, &amp;mut matched; Action: Start a new match after this text byte. capturing skip; Stage transition: Compare the next pattern byte.; Stage transition: Move to the next text byte.. Connections: Stage: Reuse a shorter match. to Question: Have any bytes at the start of the pattern already matched?; Question: Have any bytes at the start of the pattern already matched? branch 1 to Action: Use the table to keep a shorter matched beginning; retry this text byte.; Question: Have any bytes at the start of the pattern already matched? branch 2 to Action: Start a new match after this text byte.; Action: Use the table to keep a shorter matched beginning; retry this text byte. to Stage transition: Compare the next pattern byte.; Action: Start a new match after this text byte. to Stage transition: Move to the next text byte.. Transition to stage compare. Transition to stage step. Stage finish. Nodes: Stage: Return the search result.; End: Option&lt;usize&gt; capturing finish. Connections: Stage: Return the search result. to End: Option&lt;usize&gt;.</desc>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
+  <defs><marker id="stage-return-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#8566ee"/></marker></defs>
+  <g class="stage-connections" fill="none" stroke="#8566ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 232 1105 L 232 1173"/>
+    <path d="M 592 1105 L 592 1173"/>
+    <path d="M 1332 158 L 1332 194"/>
+    <path d="M 1332 1105 L 1332 1173"/>
+    <path d="M 1692 1105 L 1692 1173"/>
+    <path d="M 2052 158 L 2052 194"/>
+    <path d="M 2052 1105 L 2052 1173"/>
+    <path d="M 2412 1105 L 2412 1173"/>
+    <path d="M 3156 158 L 3156 194"/>
+    <path d="M 3156 1105 L 3156 1173"/>
+    <path d="M 232 158 L 3884 158 Q 3896 158 3896 170 L 3896 194"/>
+    <path d="M 3516 1105 L 3516 1161 Q 3516 1173 3504 1173 L 36 1173 Q 24 1173 24 1161 L 24 170 Q 24 158 36 158 L 221.1 158" marker-end="url(#stage-return-arrow)"/>
+  </g>
 <g transform="translate(60 24)"><svg xmlns="http://www.w3.org/2000/svg" width="1064" height="1113" viewBox="0 0 1064 1113" role="img" aria-labelledby="kaalang-part-0-title" aria-describedby="kaalang-part-0-description">
   <title id="kaalang-part-0-title">kaalang diagram for kmp_search</title>
   <desc id="kaalang-part-0-description">Nodes: Start: kmp_search with parameters text: &amp;[u8]; pattern: &amp;[u8]; Call: Build a table for reusing matched beginnings of the pattern. capturing pattern handing over prefix; Action: Start at the first text byte with no pattern bytes matched. capturing nothing handing over mut position, mut matched; Question: Is the pattern empty? capturing pattern handing over nonempty / empty described as branch 1: NO / branch 2: YES; Action: An empty pattern matches at the start of the text. capturing empty; Question: Can the pattern fit inside the text? capturing nonempty, text, pattern handing over too_long described as branch 1: YES / branch 2: NO; Action: The pattern is longer than the text; report no match. capturing too_long; Stage transition: Compare the next pattern byte.; Stage transition: Return the search result.; Merge: . Connections: Start: kmp_search to Call: Build a table for reusing matched beginnings of the pattern.; Call: Build a table for reusing matched beginnings of the pattern. to Action: Start at the first text byte with no pattern bytes matched.; Action: Start at the first text byte with no pattern bytes matched. to Question: Is the pattern empty?; Question: Is the pattern empty? branch 1 to Question: Can the pattern fit inside the text?; Question: Is the pattern empty? branch 2 to Action: An empty pattern matches at the start of the text.; Action: An empty pattern matches at the start of the text. to a structural junction; Question: Can the pattern fit inside the text? branch 1 to Stage transition: Compare the next pattern byte.; Question: Can the pattern fit inside the text? branch 2 to Action: The pattern is longer than the text; report no match.; Action: The pattern is longer than the text; report no match. to a structural junction; a structural junction to Stage transition: Return the search result..</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .stage-entry .node-shape, .stage-transition .node-shape { fill: #f5f3ff; }
-      .stage-entry .label, .stage-transition .label { font-weight: 600; }
-      .stage-marker { fill: currentColor; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
   <g class="cycle-regions">
@@ -55,10 +65,10 @@
       M 172 254 L 172 326
       M 172 392 L 172 464
       M 172 536 L 172 608
-      M 312 500 L 892 500 L 892 608
-      M 892 680 L 892 894 L 532 894
+      M 312 500 L 880 500 Q 892 500 892 512 L 892 608
+      M 892 680 L 892 882 Q 892 894 880 894 L 532 894
       M 172 680 L 172 999
-      M 312 644 L 532 644 L 532 752
+      M 312 644 L 520 644 Q 532 644 532 656 L 532 752
       M 532 818 L 532 894
       M 532 894 L 532 999
     "/>
@@ -81,7 +91,7 @@
     </g>
     <g class="node merge" transform="translate(532 894)">
       <title xml:space="preserve">a structural junction</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(172 65)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
@@ -92,33 +102,38 @@
     </g>
     <g class="node call" transform="translate(172 212)">
       <title xml:space="preserve">Build a table for reusing matched beginnings of the pattern.</title>
-      <rect class="node-shape" x="-140" y="-42" width="280" height="84"/>
-      <path class="call-bars" d="M -128 -42 V 42 M 128 -42 V 42"/>
+      <rect class="node-shape" x="-140" y="-42" width="280" height="84" rx="8"/>
+      <clipPath id="kaalang-part-0-accent-1"><path d="M -128 -50 L -148 -50 L -148 50 L -128 50 ZM 128 -50 L 148 -50 L 148 50 L 128 50 Z"/></clipPath>
+      <rect class="node-accent" x="-140" y="-42" width="280" height="84" rx="8" clip-path="url(#kaalang-part-0-accent-1)"/>
       <text class="label" y="-12" xml:space="preserve"><tspan x="-112" dy="0">Build a table for reusing </tspan><tspan x="-112" dy="18">matched beginnings of the </tspan><tspan x="-112" dy="18">pattern.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 359)">
       <title xml:space="preserve">Start at the first text byte with no pattern bytes matched.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Start at the first text byte with </tspan><tspan x="-124" dy="18">no pattern bytes matched.</tspan></text>
     </g>
     <g class="node question" transform="translate(172 500)">
       <title xml:space="preserve">Is the pattern empty?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-part-0-accent-3"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-part-0-accent-3)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is the pattern empty?</tspan></text>
     </g>
     <g class="node action" transform="translate(892 644)">
       <title xml:space="preserve">An empty pattern matches at the start of the text.</title>
-      <rect class="node-shape" x="-140" y="-36" width="280" height="72"/>
+      <rect class="node-shape" x="-140" y="-36" width="280" height="72" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">An empty pattern matches at the </tspan><tspan x="-124" dy="18">start of the text.</tspan></text>
     </g>
     <g class="node question" transform="translate(172 644)">
       <title xml:space="preserve">Can the pattern fit inside the text?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-part-0-accent-5"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-part-0-accent-5)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Can the pattern fit inside </tspan><tspan x="0" dy="18">the text?</tspan></text>
     </g>
     <g class="node action" transform="translate(532 785)">
       <title xml:space="preserve">The pattern is longer than the text; report no match.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">The pattern is longer than the </tspan><tspan x="-124" dy="18">text; report no match.</tspan></text>
     </g>
     <g class="node stage-transition" transform="translate(172 1040)">
@@ -139,30 +154,39 @@
   <desc id="kaalang-part-1-description">Nodes: Stage: Compare the next pattern byte.; Action: Read the current text byte and the next unmatched pattern byte. capturing text, pattern, position, matched handing over text_byte, pattern_byte; Question: Do these two bytes match? capturing text_byte, pattern_byte handing over extend described as branch 1: YES / branch 2: NO; Action: Count this byte as one more matched pattern byte. capturing extend, matched; Stage transition: Move to the next text byte.; Stage transition: Reuse a shorter match.. Connections: Stage: Compare the next pattern byte. to Action: Read the current text byte and the next unmatched pattern byte.; Action: Read the current text byte and the next unmatched pattern byte. to Question: Do these two bytes match?; Question: Do these two bytes match? branch 1 to Action: Count this byte as one more matched pattern byte.; Question: Do these two bytes match? branch 2 to Stage transition: Reuse a shorter match.; Action: Count this byte as one more matched pattern byte. to Stage transition: Move to the next text byte..</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .stage-entry .node-shape, .stage-transition .node-shape { fill: #f5f3ff; }
-      .stage-entry .label, .stage-transition .label { font-weight: 600; }
-      .stage-marker { fill: currentColor; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
   <g class="cycle-regions">
@@ -172,7 +196,7 @@
       M 172 114 L 172 199
       M 172 265 L 172 337
       M 172 409 L 172 481
-      M 312 373 L 532 373 L 532 861
+      M 312 373 L 520 373 Q 532 373 532 385 L 532 861
       M 172 547 L 172 861
     "/>
     <text class="connection-label code" x="185" y="326" xml:space="preserve"><tspan x="185" dy="0">text_byte, pattern_byte</tspan></text>
@@ -190,17 +214,19 @@
     </g>
     <g class="node action" transform="translate(172 232)">
       <title xml:space="preserve">Read the current text byte and the next unmatched pattern byte.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Read the current text byte and </tspan><tspan x="-124" dy="18">the next unmatched pattern byte.</tspan></text>
     </g>
     <g class="node question" transform="translate(172 373)">
       <title xml:space="preserve">Do these two bytes match?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-part-1-accent-2"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-part-1-accent-2)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Do these two bytes match?</tspan></text>
     </g>
     <g class="node action" transform="translate(172 514)">
       <title xml:space="preserve">Count this byte as one more matched pattern byte.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Count this byte as one more </tspan><tspan x="-124" dy="18">matched pattern byte.</tspan></text>
     </g>
     <g class="node stage-transition" transform="translate(172 902)">
@@ -221,30 +247,39 @@
   <desc id="kaalang-part-2-description">Nodes: Stage: Move to the next text byte.; Action: Move past this text byte and remember how many pattern bytes matched. capturing step, &amp;mut position, &amp;mut matched; Question: Has the whole pattern matched? capturing pattern, matched handing over remaining / found described as branch 1: NO / branch 2: YES; Action: Report where the matching part of the text begins. capturing found, position, matched; Question: Are there more text bytes to read? capturing remaining, text, position handing over exhausted described as branch 1: YES / branch 2: NO; Action: The text has ended without a full match; report no match. capturing exhausted; Stage transition: Compare the next pattern byte.; Stage transition: Return the search result.; Merge: . Connections: Stage: Move to the next text byte. to Action: Move past this text byte and remember how many pattern bytes matched.; Action: Move past this text byte and remember how many pattern bytes matched. to Question: Has the whole pattern matched?; Question: Has the whole pattern matched? branch 1 to Question: Are there more text bytes to read?; Question: Has the whole pattern matched? branch 2 to Action: Report where the matching part of the text begins.; Action: Report where the matching part of the text begins. to a structural junction; Question: Are there more text bytes to read? branch 1 to Stage transition: Compare the next pattern byte.; Question: Are there more text bytes to read? branch 2 to Action: The text has ended without a full match; report no match.; Action: The text has ended without a full match; report no match. to a structural junction; a structural junction to Stage transition: Return the search result..</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .stage-entry .node-shape, .stage-transition .node-shape { fill: #f5f3ff; }
-      .stage-entry .label, .stage-transition .label { font-weight: 600; }
-      .stage-marker { fill: currentColor; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
   <g class="cycle-regions">
@@ -254,10 +289,10 @@
       M 172 114 L 172 199
       M 172 283 L 172 355
       M 172 427 L 172 499
-      M 312 391 L 892 391 L 892 499
-      M 892 571 L 892 785 L 532 785
+      M 312 391 L 880 391 Q 892 391 892 403 L 892 499
+      M 892 571 L 892 773 Q 892 785 880 785 L 532 785
       M 172 571 L 172 861
-      M 312 535 L 532 535 L 532 643
+      M 312 535 L 520 535 Q 532 535 532 547 L 532 643
       M 532 709 L 532 785
       M 532 785 L 532 861
     "/>
@@ -273,7 +308,7 @@
   <g class="nodes">
     <g class="node merge" transform="translate(532 785)">
       <title xml:space="preserve">a structural junction</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node stage-entry" transform="translate(172 73)">
       <title xml:space="preserve">Move to the next text byte.</title>
@@ -283,27 +318,31 @@
     </g>
     <g class="node action" transform="translate(172 241)">
       <title xml:space="preserve">Move past this text byte and remember how many pattern bytes matched.</title>
-      <rect class="node-shape" x="-140" y="-42" width="280" height="84"/>
+      <rect class="node-shape" x="-140" y="-42" width="280" height="84" rx="8"/>
       <text class="label" y="-12" xml:space="preserve"><tspan x="-124" dy="0">Move past this text byte and </tspan><tspan x="-124" dy="18">remember how many pattern </tspan><tspan x="-124" dy="18">bytes matched.</tspan></text>
     </g>
     <g class="node question" transform="translate(172 391)">
       <title xml:space="preserve">Has the whole pattern matched?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-part-2-accent-2"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-part-2-accent-2)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Has the whole pattern </tspan><tspan x="0" dy="18">matched?</tspan></text>
     </g>
     <g class="node action" transform="translate(892 535)">
       <title xml:space="preserve">Report where the matching part of the text begins.</title>
-      <rect class="node-shape" x="-140" y="-36" width="280" height="72"/>
+      <rect class="node-shape" x="-140" y="-36" width="280" height="72" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Report where the matching part </tspan><tspan x="-124" dy="18">of the text begins.</tspan></text>
     </g>
     <g class="node question" transform="translate(172 535)">
       <title xml:space="preserve">Are there more text bytes to read?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-part-2-accent-4"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-part-2-accent-4)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Are there more text bytes </tspan><tspan x="0" dy="18">to read?</tspan></text>
     </g>
     <g class="node action" transform="translate(532 676)">
       <title xml:space="preserve">The text has ended without a full match; report no match.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">The text has ended without a full </tspan><tspan x="-124" dy="18">match; report no match.</tspan></text>
     </g>
     <g class="node stage-transition" transform="translate(172 902)">
@@ -325,30 +364,39 @@
   <desc id="kaalang-part-3-description">Nodes: Stage: Reuse a shorter match.; Question: Have any bytes at the start of the pattern already matched? capturing matched handing over shorten / skip described as branch 1: YES / branch 2: NO; Action: Use the table to keep a shorter matched beginning; retry this text byte. capturing shorten, &amp;prefix, &amp;mut matched; Action: Start a new match after this text byte. capturing skip; Stage transition: Compare the next pattern byte.; Stage transition: Move to the next text byte.. Connections: Stage: Reuse a shorter match. to Question: Have any bytes at the start of the pattern already matched?; Question: Have any bytes at the start of the pattern already matched? branch 1 to Action: Use the table to keep a shorter matched beginning; retry this text byte.; Question: Have any bytes at the start of the pattern already matched? branch 2 to Action: Start a new match after this text byte.; Action: Use the table to keep a shorter matched beginning; retry this text byte. to Stage transition: Compare the next pattern byte.; Action: Start a new match after this text byte. to Stage transition: Move to the next text byte..</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .stage-entry .node-shape, .stage-transition .node-shape { fill: #f5f3ff; }
-      .stage-entry .label, .stage-transition .label { font-weight: 600; }
-      .stage-marker { fill: currentColor; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
   <g class="cycle-regions">
@@ -357,7 +405,7 @@
     <path class="connection" d="
       M 172 114 L 172 186
       M 172 270 L 172 342
-      M 312 228 L 532 228 L 532 342
+      M 312 228 L 520 228 Q 532 228 532 240 L 532 342
       M 172 426 L 172 861
       M 532 426 L 532 861
     "/>
@@ -375,16 +423,18 @@
     <g class="node question" transform="translate(172 228)">
       <title xml:space="preserve">Have any bytes at the start of the pattern already matched?</title>
       <polygon class="node-shape" points="-112,-42 112,-42 140,0 112,42 -112,42 -140,0"/>
+      <clipPath id="kaalang-part-3-accent-1"><path d="M -112 -50 L -148 -50 L -148 50 L -112 50 ZM 112 -50 L 148 -50 L 148 50 L 112 50 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-42 112,-42 140,0 112,42 -112,42 -140,0" clip-path="url(#kaalang-part-3-accent-1)"/>
       <text class="label" y="-12" xml:space="preserve"><tspan x="0" dy="0">Have any bytes at the </tspan><tspan x="0" dy="18">start of the pattern </tspan><tspan x="0" dy="18">already matched?</tspan></text>
     </g>
     <g class="node action" transform="translate(172 384)">
       <title xml:space="preserve">Use the table to keep a shorter matched beginning; retry this text byte.</title>
-      <rect class="node-shape" x="-140" y="-42" width="280" height="84"/>
+      <rect class="node-shape" x="-140" y="-42" width="280" height="84" rx="8"/>
       <text class="label" y="-12" xml:space="preserve"><tspan x="-124" dy="0">Use the table to keep a shorter </tspan><tspan x="-124" dy="18">matched beginning; retry this text </tspan><tspan x="-124" dy="18">byte.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 384)">
       <title xml:space="preserve">Start a new match after this text byte.</title>
-      <rect class="node-shape" x="-140" y="-42" width="280" height="84"/>
+      <rect class="node-shape" x="-140" y="-42" width="280" height="84" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Start a new match after this </tspan><tspan x="-124" dy="18">text byte.</tspan></text>
     </g>
     <g class="node stage-transition" transform="translate(172 902)">
@@ -407,30 +457,39 @@
   <desc id="kaalang-part-4-description">Nodes: Stage: Return the search result.; End: Option&lt;usize&gt; capturing finish. Connections: Stage: Return the search result. to End: Option&lt;usize&gt;.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .stage-entry .node-shape, .stage-transition .node-shape { fill: #f5f3ff; }
-      .stage-entry .label, .stage-transition .label { font-weight: 600; }
-      .stage-marker { fill: currentColor; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
   <g class="cycle-regions">

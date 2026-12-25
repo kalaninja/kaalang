@@ -3,57 +3,70 @@
   <desc id="kaalang-description">Cycles: Query the source until it answers or the retries run out. with inputs query, response, mut retries and outputs found or missing or gave_up. Nodes: Start: bypass_merges_with_outputs with parameters cached: bool; response: u8; mut retries: u8; Question: Is the record cached? capturing cached handing over hit_cache / query; Select: What did the source answer? capturing response; Case: The record. handing over found; Case: No such record. handing over missing; Case: A busy signal. handing over busy; Question: Have the retries run out? capturing busy, &amp;retries handing over gave_up / retry; Action: Spend one retry. capturing retry, &amp;mut retries handing over spent; Action: Use the cached record. capturing hit_cache handing over record; Action: Use the fetched record. capturing found handing over record; Action: Use an empty record. capturing missing handing over record; Action: Format the record. capturing record handing over answer; Action: Report that the source gave up. capturing gave_up handing over answer; End: u8 capturing answer; Merge: record; Merge: answer. Connections: Start: bypass_merges_with_outputs to Question: Is the record cached?; Question: Is the record cached? branch 1 to Action: Use the cached record.; Question: Is the record cached? branch 2 to the entry of the cycle; Select: What did the source answer? to Case: The record.; Select: What did the source answer? to Case: No such record.; Select: What did the source answer? to Case: A busy signal.; Case: The record. to the found result of the cycle; Case: No such record. to the missing result of the cycle; Case: A busy signal. to Question: Have the retries run out?; Question: Have the retries run out? branch 1 to the gave_up result of the cycle; Question: Have the retries run out? branch 2 to Action: Spend one retry.; Action: Spend one retry. to the iteration tail of the cycle; Action: Use the cached record. to the record merge; Action: Use the fetched record. to the record merge; Action: Use an empty record. to the record merge; Action: Format the record. to the answer merge; Action: Report that the source gave up. to the answer merge; the record merge to Action: Format the record.; the answer merge to End: u8; the entry of the cycle to Select: What did the source answer?; the found result of the cycle to Action: Use the fetched record.; the missing result of the cycle to Action: Use an empty record.; the gave_up result of the cycle to Action: Report that the source gave up.; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Query the source until it answers or the retries run out.</title>
-    <rect class="cycle-boundary" x="364" y="329" width="1436" height="740" rx="12"/>
-    <text class="cycle-caption" x="1788" y="343" text-anchor="end" xml:space="preserve"><tspan x="1788" dy="0">Query the source until it answers or the retries run out.</tspan></text>
+    <rect class="cycle-boundary" x="364" y="329" width="1436" height="740" rx="18"/>
+    <path class="caption-tab" d="M 1431 329 H 1782 A 18 18 0 0 1 1800 347 V 353 A 0 0 0 0 1 1800 353 H 1441 A 10 10 0 0 1 1431 343 V 329 A 0 0 0 0 1 1431 329 Z"/>
+    <text class="cycle-caption" x="1788" y="345" text-anchor="end" xml:space="preserve"><tspan x="1788" dy="0">Query the source until it answers or the retries run out.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 172 103 L 172 188
       M 172 260 L 172 332
-      M 312 224 L 532 224 L 532 364
+      M 312 224 L 520 224 Q 532 224 532 236 L 532 364
       M 532 540 L 532 612
-      M 660 504 L 892 504 L 892 612
-      M 660 504 L 1252 504 L 1252 612
+      M 660 504 L 880 504 Q 892 504 892 516 L 892 612
+      M 660 504 L 1240 504 Q 1252 504 1252 516 L 1252 612
       M 532 682 L 532 1034
       M 892 682 L 892 1034
       M 1252 682 L 1252 754
       M 1252 826 L 1252 1034
-      M 1392 790 L 1612 790 L 1612 898
-      M 1612 962 L 1612 1034
+      M 1392 790 L 1600 790 Q 1612 790 1612 802 L 1612 898
+      M 1612 962 L 1612 1010
       M 172 396 L 172 1246
-      M 532 1170 L 532 1246 L 172 1246
-      M 892 1170 L 892 1246 L 172 1246
+      M 532 1170 L 532 1234 Q 532 1246 520 1246 L 172 1246
+      M 892 1170 L 892 1234 Q 892 1246 880 1246 L 172 1246
       M 172 1386 L 172 1462
-      M 1252 1170 L 1252 1462 L 172 1462
+      M 1252 1170 L 1252 1450 Q 1252 1462 1240 1462 L 172 1462
       M 172 1246 L 172 1322
       M 172 1462 L 172 1538
       M 532 364 L 532 468
@@ -61,23 +74,23 @@
       M 892 1034 L 892 1106
       M 1252 1034 L 1252 1106
     "/>
-    <path class="connection" d="
-      M 1612 1034 L 1772 1034 L 1772 364 L 532 364
+    <path class="connection back-edge" d="
+      M 1612 1010 L 1612 1022 Q 1612 1034 1624 1034 L 1760 1034 Q 1772 1034 1772 1022 L 1772 376 Q 1772 364 1760 364 L 542.9 364
     " marker-end="url(#back-edge-arrow)"/>
     <text class="connection-label code" x="185" y="1264" xml:space="preserve"><tspan x="185" dy="0">record</tspan></text>
     <text class="connection-label code" x="185" y="1480" xml:space="preserve"><tspan x="185" dy="0">answer</tspan></text>
     <text class="connection-label code" x="185" y="321" xml:space="preserve"><tspan x="185" dy="0">hit_cache</tspan></text>
     <text class="connection-label code" x="325" y="242" xml:space="preserve"><tspan x="325" dy="0">query</tspan></text>
-    <text class="connection-label code" x="545" y="700" xml:space="preserve"><tspan x="545" dy="0">found</tspan></text>
-    <text class="connection-label code" x="905" y="700" xml:space="preserve"><tspan x="905" dy="0">missing</tspan></text>
-    <text class="connection-label code" x="1265" y="700" xml:space="preserve"><tspan x="1265" dy="0">busy</tspan></text>
-    <text class="connection-label code" x="1265" y="844" xml:space="preserve"><tspan x="1265" dy="0">gave_up</tspan></text>
-    <text class="connection-label code" x="1405" y="808" xml:space="preserve"><tspan x="1405" dy="0">retry</tspan></text>
-    <text class="connection-label code" x="1625" y="980" xml:space="preserve"><tspan x="1625" dy="0">spent</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="545" y="700" xml:space="preserve"><tspan x="545" dy="0">found</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="905" y="700" xml:space="preserve"><tspan x="905" dy="0">missing</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1265" y="700" xml:space="preserve"><tspan x="1265" dy="0">busy</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1265" y="844" xml:space="preserve"><tspan x="1265" dy="0">gave_up</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1405" y="808" xml:space="preserve"><tspan x="1405" dy="0">retry</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1625" y="980" xml:space="preserve"><tspan x="1625" dy="0">spent</tspan></text>
     <text class="connection-label code" x="185" y="177" xml:space="preserve"><tspan x="185" dy="0">cached</tspan></text>
-    <text class="connection-label code" x="545" y="457" xml:space="preserve"><tspan x="545" dy="0">response</tspan></text>
-    <text class="connection-label code" x="1265" y="743" xml:space="preserve"><tspan x="1265" dy="0">busy, &amp;retries</tspan></text>
-    <text class="connection-label code" x="1625" y="887" xml:space="preserve"><tspan x="1625" dy="0">retry, &amp;mut retries</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="545" y="457" xml:space="preserve"><tspan x="545" dy="0">response</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1265" y="743" xml:space="preserve"><tspan x="1265" dy="0">busy, &amp;retries</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1625" y="887" xml:space="preserve"><tspan x="1625" dy="0">retry, &amp;mut retries</tspan></text>
     <text class="connection-label code" x="545" y="1095" xml:space="preserve"><tspan x="545" dy="0">found</tspan></text>
     <text class="connection-label code" x="905" y="1095" xml:space="preserve"><tspan x="905" dy="0">missing</tspan></text>
     <text class="connection-label code" x="1265" y="1095" xml:space="preserve"><tspan x="1265" dy="0">gave_up</tspan></text>
@@ -90,11 +103,11 @@
     </g>
     <g class="node merge" transform="translate(172 1246)">
       <title xml:space="preserve">the record merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(172 1462)">
       <title xml:space="preserve">the answer merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(172 74)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
@@ -106,61 +119,73 @@
     <g class="node question" transform="translate(172 224)">
       <title xml:space="preserve">Is the record cached?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-1"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-1)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is the record cached?</tspan></text>
     </g>
     <g class="node select" transform="translate(532 504)">
       <title xml:space="preserve">What did the source answer?</title>
       <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <clipPath id="kaalang-accent-2"><path d="M -148 -44 L -103.33333333333333 -44 L -132.66666666666666 44 L -148 44 ZM 148 44 L 103.33333333333333 44 L 132.66666666666666 -44 L 148 -44 Z"/></clipPath>
+      <polygon class="node-accent" points="-116,-36 140,-36 116,36 -140,36" clip-path="url(#kaalang-accent-2)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">What did the source </tspan><tspan x="0" dy="18">answer?</tspan></text>
     </g>
     <g class="node case" transform="translate(532 647)">
       <title xml:space="preserve">The record.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-3"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-3)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">The record.</tspan></text>
     </g>
     <g class="node case" transform="translate(892 647)">
       <title xml:space="preserve">No such record.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-4"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-4)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">No such record.</tspan></text>
     </g>
     <g class="node case" transform="translate(1252 647)">
       <title xml:space="preserve">A busy signal.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-5"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-5)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">A busy signal.</tspan></text>
     </g>
     <g class="node question" transform="translate(1252 790)">
       <title xml:space="preserve">Have the retries run out?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-6"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-6)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Have the retries run out?</tspan></text>
     </g>
     <g class="node action" transform="translate(1612 930)">
       <title xml:space="preserve">Spend one retry.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Spend one retry.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 364)">
       <title xml:space="preserve">Use the cached record.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Use the cached record.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 1138)">
       <title xml:space="preserve">Use the fetched record.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Use the fetched record.</tspan></text>
     </g>
     <g class="node action" transform="translate(892 1138)">
       <title xml:space="preserve">Use an empty record.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Use an empty record.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 1354)">
       <title xml:space="preserve">Format the record.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Format the record.</tspan></text>
     </g>
     <g class="node action" transform="translate(1252 1138)">
       <title xml:space="preserve">Report that the source gave up.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Report that the source gave up.</tspan></text>
     </g>
     <g class="node end" transform="translate(172 1567)">

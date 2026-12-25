@@ -206,6 +206,10 @@
 - **scene**: the pixel realization of a compacted arrangement: placed nodes,
   labels, connections, and cycle regions (`Scene`); a **staged scene** composes
   the parts with their transitions on one row (`StagedScene`).
+- **style**: a named set of a diagram's colors and lines that moves no node,
+  route, or wire label of its scene (`Style`); a **palette** is its colors for a
+  light or a dark ground (`Palette`), and a **look** is a style with one of its
+  two palettes (`Look`).
 - **narrow gaps**, **standard spacing**, **slack**: the first pass gives
   routing-only columns narrow gaps and retries with standard spacing; slack is
   the extra gap added while a back edge collides with a label, or a cycle
@@ -217,13 +221,14 @@
 
 - **fixture**: a test source file of flows or types. A flow fixture holds one
   executable flow, a type fixture the types of one case, a stress fixture is a
-  heavy hand-written flow, and a compile-fail fixture is a rejected program with
-  its diagnostic.
+  heavy hand-written flow, a style fixture holds everything a style paints, and
+  a compile-fail fixture is a rejected program with its diagnostic.
 - **corpus**: the flows of every executable fixture; compile-fail fixtures stay
   out.
 - **suite**: a corpus selection: ordinary, stress, or all (`Suite`).
-- **fixture diagram**: the `.svg` drawn beside its source for each flow, or each
-  type, of an executable fixture.
+- **fixture diagram**: the `.svg` drawn for each flow, or each type, of an
+  executable fixture: beside its source, or, for a style fixture, once per look
+  in its style's directory.
 - **probe**: a generated flow of a chosen size for the performance budgets.
 - **random flow**: a generated flow its seed alone determines, drawn to find
   what no probe or shape reaches.

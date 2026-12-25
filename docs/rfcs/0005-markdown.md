@@ -54,7 +54,7 @@ feature; it applies to descriptions by default.
 | `$formula$`                      | Inline TeX formula                    |
 | `$$formula$$`                    | TeX formula using display math layout |
 | `<u>text</u>`                    | Underline                             |
-| `<mark>text</mark>`              | Highlight with a pale background      |
+| `<mark>text</mark>`              | Highlight with a colored background   |
 | `<color name="red">text</color>` | Palette text color                    |
 
 The color names are `red`, `green`, `blue`, `purple`, and `muted`. Tag names,
@@ -205,10 +205,10 @@ style, strikethrough draws a line through the text, and code uses a semibold
 system monospace stack without a separate box or background. Superscripts and
 subscripts use a smaller font and shift above or below the surrounding baseline.
 Their exact scale and offset are renderer presentation choices. Underline adds a
-line beneath the text, and highlight paints a pale background behind its
-measured span without changing the text color. Palette colors use fixed, dark
-SVG colors chosen to remain legible on white, the node fills, and the highlight
-background. These effects may surround formulas: their paths take the selected
+line beneath the text, and highlight paints a background behind its measured
+span without changing the text color. The diagram's style sets the highlight and
+the palette colors, legible on every background it puts text on, the highlight
+included. These effects may surround formulas: their paths take the selected
 text color, highlight and underline are drawn around the formula's measured
 bounds, and strikethrough runs across them. Bold strokes its glyph outlines, and
 italic or quoted text slants it. An explicit TeX color overrides a surrounding

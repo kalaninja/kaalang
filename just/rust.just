@@ -7,15 +7,17 @@ mod tooling
 list:
     @just --list rust
 
-# Format the workspace in place.
+# Format the workspace and the style fixtures' page in place.
 fmt: (tooling::build "fmt")
     ./scripts/run-tooling.sh kaalang-fmt cargo fmt --all
     ./scripts/run-tooling.sh kaalang-fmt cargo fmt --all --manifest-path ide/sample/Cargo.toml
+    ./scripts/run-tooling.sh kaalang-fmt prettier --write crates/kaalang/tests/style/index.html
 
-# Check Rust formatting.
+# Check the formatting of the workspace and the style fixtures' page.
 fmt-check: (tooling::build "fmt")
     ./scripts/run-tooling.sh kaalang-fmt cargo fmt --all -- --check
     ./scripts/run-tooling.sh kaalang-fmt cargo fmt --all --manifest-path ide/sample/Cargo.toml -- --check
+    ./scripts/run-tooling.sh kaalang-fmt prettier --check crates/kaalang/tests/style/index.html
 
 # Type-check the workspace, the quick local loop.
 check: (tooling::build "rust")

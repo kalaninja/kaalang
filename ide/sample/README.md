@@ -36,3 +36,6 @@ flow, or its first type in a file without flows, as `shop/src/lib.rs`.
 Each `#[kaa]` flow and datatype carries a mark that shows its diagram beside the
 code; a plain type, such as `CustomerId`, and `GiftWrap`, whose feature is off,
 carry none.
+
+A change of the diagrams' style or theme in the editor's settings redraws an
+open diagram, and under the automatic theme so does a change of the editor's.

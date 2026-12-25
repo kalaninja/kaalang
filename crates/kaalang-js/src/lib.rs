@@ -10,6 +10,7 @@
 use std::cell::Cell;
 
 use kaalang_compiler::{CfgSet, SourceFile};
+use kaalang_svg::{Look, Style};
 use wasm_bindgen::{JsError, prelude::wasm_bindgen};
 
 mod declared;
@@ -37,6 +38,12 @@ fn read<'a>(text: &'a str, cfg: &CfgSet) -> Result<SourceFile<'a>, kaalang_compi
     SourceFile::parse(text, cfg)
 }
 
+/// The style called `name`, in its colors for a dark background or a light one.
+fn look(name: &str, dark: bool) -> Result<Look, String> {
+    let style = Style::named(name).ok_or_else(|| format!("no style is called `{name}`"))?;
+    Ok(Look { style, dark })
+}
+
 /// Draws the flow at `position` among those that the target `cfg` compiles in
 /// `text`, with each cycle whose attribute starts at one of `collapsed` as one
 /// node, as JSON: `{"svg": …, "hotspots": [{"kind", "left", "top", "right",
@@ -56,14 +63,16 @@ fn read<'a>(text: &'a str, cfg: &CfgSet) -> Result<SourceFile<'a>, kaalang_compi
 /// `cfg` is the target's cfg set as `rustc --print cfg` prints it, empty for
 /// none. The answer is `null` when the selected flow is absent. When given,
 /// `path` selects the flow previously returned by [`declared_ranges`], even
-/// after other flows move. With `declared`, an answer that draws also lists
-/// under `"declared"` what `text` declares, as [`declared_ranges`] does, from
-/// the same reading.
+/// after other flows move. `style` is the name of a built-in style, drawn in its
+/// colors for a dark background with `dark`; neither moves a hotspot. With
+/// `declared`, an answer that draws also lists under `"declared"` what `text`
+/// declares, as [`declared_ranges`] does, from the same reading.
 ///
 /// # Errors
 ///
-/// Throws why the flow cannot be drawn: `cfg` or `text` does not parse, or the
-/// flow is not valid.
+/// Throws why the flow cannot be drawn: `cfg` or `text` does not parse, no style
+/// has the name `style`, or the flow is not valid.
+#[allow(clippy::too_many_arguments)] // JavaScript passes each by its position.
 #[wasm_bindgen(js_name = drawFlow)]
 pub fn draw_flow(
     text: &str,
@@ -71,9 +80,14 @@ pub fn draw_flow(
     position: usize,
     collapsed: &[u32],
     path: Option<String>,
+    style: &str,
+    dark: bool,
     declared: bool,
 ) -> Result<String, JsError> {
-    answer(draw::flow(text, cfg, position, collapsed, path, declared))
+    answer(
+        look(style, dark)
+            .and_then(|look| draw::flow(text, cfg, position, collapsed, path, look, declared)),
+    )
 }
 
 /// Draws the type at `path` within `text`, read for the target `cfg`, as the
@@ -97,23 +111,25 @@ pub fn draw_flow(
 /// through module declarations to the file. These determine card order, rows,
 /// and headers; without every place, a header is the path within its file. An
 /// unreadable incoming file draws no card. The answer is `null` when no type
-/// has `path`. With `declared`, an answer that draws also lists under
-/// `"declared"` what `text` declares, as [`declared_ranges`] does, from the
-/// same reading.
+/// has `path`. `style` and `dark` are those of [`draw_flow`]. With `declared`,
+/// an answer that draws also lists under `"declared"` what `text` declares, as
+/// [`declared_ranges`] does, from the same reading.
 ///
 /// # Errors
 ///
 /// Throws why the type cannot be drawn: `cfg`, `text`, or `context` does not
-/// parse, or the type is not valid.
+/// parse, no style has the name `style`, or the type is not valid.
 #[wasm_bindgen(js_name = drawType)]
 pub fn draw_type(
     text: &str,
     cfg: &str,
     path: &str,
     context: &str,
+    style: &str,
+    dark: bool,
     declared: bool,
 ) -> Result<String, JsError> {
-    answer(types::ty(text, cfg, path, context, declared))
+    answer(look(style, dark).and_then(|look| types::ty(text, cfg, path, context, look, declared)))
 }
 
 /// The UTF-16 start of the final identifier in each active relationship target

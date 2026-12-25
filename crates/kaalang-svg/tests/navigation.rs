@@ -7,9 +7,12 @@
 use std::ops::Range;
 
 use kaalang_compiler::SourceFile;
-use kaalang_svg::{HotspotKind, render_flow};
+use kaalang_svg::{HotspotKind, Look, Style, render_flow};
 use kaalang_testing::corpus::{self, Suite};
 
+/// How far the line of a back edge stops before the middle of the wire it joins,
+/// for its arrowhead, in the style these tests draw.
+const ARROW: f64 = 9.875;
 /// Font size of a wire label, which lifts a name's hotspot above its baseline.
 const WIRE_FONT: i32 = 12;
 /// Font size of the parameter panel, which lifts a path's hotspot above its
@@ -68,6 +71,27 @@ impl Panel {
     }
 }
 
+/// The points of a line drawn within `part`, up to its arrowhead's tip when it
+/// stops `arrow` before it. An arrowhead arrives level.
+#[allow(clippy::cast_possible_truncation)] // Every point of a line is whole.
+fn line_points(path: &str, part: (i32, i32), arrow: f64) -> Vec<(i32, i32)> {
+    let mut numbers: Vec<f64> = path
+        .split_whitespace()
+        .filter_map(|token| token.parse().ok())
+        .collect();
+    let end = numbers.len() - 2;
+    numbers[end] += arrow * (numbers[end] - numbers[end - 2]).signum();
+    numbers
+        .chunks(2)
+        .map(|point| {
+            (
+                part.0 + point[0].round() as i32,
+                part.1 + point[1].round() as i32,
+            )
+        })
+        .collect()
+}
+
 fn drawn(svg: &str) -> Drawn {
     let mut drawn = Drawn {
         width: numbers(svg, "width")[0],
@@ -83,22 +107,21 @@ fn drawn(svg: &str) -> Drawn {
     // A staged diagram draws each part inside a translated group.
     let mut part = (0, 0);
     let mut in_connection = false;
+    let mut arrow = 0.0;
     let mut lines = svg.lines();
     while let Some(line) = lines.next() {
-        if line.contains("<path class=\"connection\" d=\"") {
+        if line.contains("<path class=\"connection") {
             in_connection = true;
+            arrow = if line.contains("back-edge") {
+                ARROW
+            } else {
+                0.0
+            };
             continue;
         }
         if in_connection {
             if line.trim_start().starts_with('M') {
-                let numbers: Vec<i32> = line
-                    .split_whitespace()
-                    .filter_map(|token| token.parse().ok())
-                    .collect();
-                let points: Vec<(i32, i32)> = numbers
-                    .chunks(2)
-                    .map(|point| (part.0 + point[0], part.1 + point[1]))
-                    .collect();
+                let points = line_points(line, part, arrow);
                 drawn
                     .segments
                     .extend(points.windows(2).map(|pair| (pair[0], pair[1])));
@@ -525,7 +548,8 @@ fn assert_paths_match_the_panel(what: &str, source: &str, drawn: &Drawn, hotspot
 }
 
 /// The SVG and hotspots of the flow at `position` for the fixture target,
-/// with each cycle as one node when `collapse_cycles` is set.
+/// with each cycle as one node when `collapse_cycles` is set, in a style whose
+/// lines keep their corners, which these tests read.
 fn draw(
     source: &str,
     position: usize,
@@ -535,7 +559,11 @@ fn draw(
     let flow = file
         .flow(position, &|_| collapse_cycles)
         .map_err(|error| error.to_string())?;
-    let (svg, hotspots) = render_flow(flow).map_err(|error| error.to_string())?;
+    let look = Look {
+        style: Style::named("classic").expect("a built-in style"),
+        dark: false,
+    };
+    let (svg, hotspots) = render_flow(flow, look).map_err(|error| error.to_string())?;
     let located = hotspots
         .iter()
         .map(|hotspot| Located {

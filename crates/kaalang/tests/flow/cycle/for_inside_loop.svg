@@ -3,66 +3,77 @@
   <desc id="kaalang-description">Cycles: Repeat the rounds. with inputs mut rounds, values, mut total and outputs finished; Add every value. with inputs round, values, mut total and outputs added. Nodes: Start: for_inside_loop with parameters mut rounds: u32; values: &amp;[u32]; Action: Start with a total of zero. capturing nothing handing over mut total; Question: Is another round left? capturing &amp;rounds handing over round / finished; For entry: Add every value. capturing round, values handing over value; Action: Add the value. capturing value, &amp;mut total; For end: Add every value. handing over added; Action: Count the round. capturing added, &amp;mut rounds handing over counted; End: u32 capturing total. Connections: Start: for_inside_loop to Action: Start with a total of zero.; Action: Start with a total of zero. to the entry of the cycle; Question: Is another round left? branch 1 to For entry: Add every value.; Question: Is another round left? branch 2 to End: u32; For entry: Add every value. to Action: Add the value.; Action: Add the value. to For end: Add every value.; For end: Add every value. to Action: Count the round.; Action: Count the round. to the iteration tail of the cycle; the entry of the cycle to Question: Is another round left?; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .for-entry .node-shape, .for-end .node-shape { fill: #f0fdf4; }
-      .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Repeat the rounds.</title>
-    <rect class="cycle-boundary" x="32" y="271" width="453" height="830" rx="12"/>
-    <text class="cycle-caption" x="473" y="285" text-anchor="end" xml:space="preserve"><tspan x="473" dy="0">Repeat the rounds.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="271" width="453" height="830" rx="18"/>
+    <path class="caption-tab" d="M 348 271 H 467 A 18 18 0 0 1 485 289 V 295 A 0 0 0 0 1 485 295 H 358 A 10 10 0 0 1 348 285 V 271 A 0 0 0 0 1 348 271 Z"/>
+    <text class="cycle-caption" x="473" y="287" text-anchor="end" xml:space="preserve"><tspan x="473" dy="0">Repeat the rounds.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 240 94 L 240 170
       M 240 234 L 240 306
       M 240 450 L 240 522
-      M 380 414 L 600 414 L 600 1138
+      M 380 414 L 588 414 Q 600 414 600 426 L 600 1138
       M 240 586 L 240 658
       M 240 722 L 240 794
       M 240 858 L 240 930
-      M 240 994 L 240 1066
+      M 240 994 L 240 1042
       M 240 306 L 240 378
     "/>
-    <path class="connection" d="
-      M 240 1066 L 60 1066 L 60 306 L 240 306
+    <path class="connection back-edge" d="
+      M 240 1042 L 240 1054 Q 240 1066 228 1066 L 72 1066 Q 60 1066 60 1054 L 60 318 Q 60 306 72 306 L 229.1 306
     " marker-end="url(#back-edge-arrow)"/>
     <text class="connection-label code" x="253" y="252" xml:space="preserve"><tspan x="253" dy="0">mut total</tspan></text>
-    <text class="connection-label code" x="253" y="468" xml:space="preserve"><tspan x="253" dy="0">round</tspan></text>
-    <text class="connection-label code" x="393" y="432" xml:space="preserve"><tspan x="393" dy="0">finished</tspan></text>
-    <text class="connection-label code" x="253" y="604" xml:space="preserve"><tspan x="253" dy="0">value</tspan></text>
-    <text class="connection-label code" x="253" y="876" xml:space="preserve"><tspan x="253" dy="0">added</tspan></text>
-    <text class="connection-label code" x="253" y="1012" xml:space="preserve"><tspan x="253" dy="0">counted</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="253" y="468" xml:space="preserve"><tspan x="253" dy="0">round</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="393" y="432" xml:space="preserve"><tspan x="393" dy="0">finished</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="253" y="604" xml:space="preserve"><tspan x="253" dy="0">value</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="253" y="876" xml:space="preserve"><tspan x="253" dy="0">added</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="253" y="1012" xml:space="preserve"><tspan x="253" dy="0">counted</tspan></text>
     <text class="connection-label code" x="253" y="159" xml:space="preserve"><tspan x="253" dy="0">()</tspan></text>
-    <text class="connection-label code" x="253" y="367" xml:space="preserve"><tspan x="253" dy="0">&amp;rounds</tspan></text>
-    <text class="connection-label code" x="253" y="511" xml:space="preserve"><tspan x="253" dy="0">round, values</tspan></text>
-    <text class="connection-label code" x="253" y="647" xml:space="preserve"><tspan x="253" dy="0">value, &amp;mut total</tspan></text>
-    <text class="connection-label code" x="253" y="919" xml:space="preserve"><tspan x="253" dy="0">added, &amp;mut rounds</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="253" y="367" xml:space="preserve"><tspan x="253" dy="0">&amp;rounds</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="253" y="511" xml:space="preserve"><tspan x="253" dy="0">round, values</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="253" y="647" xml:space="preserve"><tspan x="253" dy="0">value, &amp;mut total</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="253" y="919" xml:space="preserve"><tspan x="253" dy="0">added, &amp;mut rounds</tspan></text>
     <text class="connection-label code" x="613" y="1127" xml:space="preserve"><tspan x="613" dy="0">total</tspan></text>
   </g>
   <g class="nodes">
@@ -80,33 +91,39 @@
     </g>
     <g class="node action" transform="translate(240 202)">
       <title xml:space="preserve">Start with a total of zero.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start with a total of zero.</tspan></text>
     </g>
     <g class="node question" transform="translate(240 414)">
       <title xml:space="preserve">Is another round left?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-2"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-2)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is another round left?</tspan></text>
     </g>
     <g class="node for-entry" transform="translate(240 554)">
       <title xml:space="preserve">Add every value.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
+      <clipPath id="kaalang-accent-3"><path d="M -148 -40 L 148 -40 L 148 -25 L -148 -25 Z"/></clipPath>
+      <polygon class="node-accent" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16" clip-path="url(#kaalang-accent-3)"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Add every value.</tspan></text>
     </g>
     <g class="node action" transform="translate(240 690)">
       <title xml:space="preserve">Add the value.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Add the value.</tspan></text>
     </g>
     <g class="node for-end" transform="translate(240 826)">
       <title xml:space="preserve">Add every value.</title>
       <polygon class="node-shape" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16"/>
+      <clipPath id="kaalang-accent-5"><path d="M -148 25 L 148 25 L 148 40 L -148 40 Z"/></clipPath>
+      <polygon class="node-accent" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16" clip-path="url(#kaalang-accent-5)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Add every value.</tspan></text>
     </g>
     <g class="node action" transform="translate(240 962)">
       <title xml:space="preserve">Count the round.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Count the round.</tspan></text>
     </g>
     <g class="node end" transform="translate(600 1167)">

@@ -3,94 +3,108 @@
   <desc id="kaalang-description">Cycles: Repeat outer iterations until the inner cycle finishes. with inputs mut outer, mut inner and outputs result; Advance the inner counter or request another outer pass. with inputs mut inner, mut outer and outputs inner_result. Nodes: Start: trailing_inner_cycle; Action: Initialize the counters. capturing nothing handing over mut outer, mut inner; Action: Enter the outer iteration. capturing &amp;mut outer; Question: Is the inner counter below three? capturing &amp;inner handing over leave_1 / iterate_1 described as branch 1: NO / branch 2: YES; Action: Request another outer pass. capturing leave_1 handing over inner_result; Action: Increment the inner counter. capturing iterate_1, &amp;mut inner handing over incremented; Question: Has the inner counter reached three? capturing incremented, &amp;inner handing over done / again; Action: Produce the outer counter. capturing done, outer handing over inner_result; Action: Finish the inner iteration. capturing again; Question: Did the inner cycle finish the flow? capturing &amp;inner_result handing over done / again; Action: Extract the result. capturing done, inner_result handing over result; Action: Finish the outer iteration. capturing again; End: usize capturing result; Merge: inner_result. Connections: Start: trailing_inner_cycle to Action: Initialize the counters.; Action: Initialize the counters. to the entry of the cycle; Action: Enter the outer iteration. to the entry of the cycle; Question: Is the inner counter below three? branch 1 to Action: Request another outer pass.; Question: Is the inner counter below three? branch 2 to Action: Increment the inner counter.; Action: Request another outer pass. to the inner_result merge at the cycle result; Action: Increment the inner counter. to Question: Has the inner counter reached three?; Question: Has the inner counter reached three? branch 1 to Action: Produce the outer counter.; Question: Has the inner counter reached three? branch 2 to Action: Finish the inner iteration.; Action: Produce the outer counter. to the inner_result merge at the cycle result; Action: Finish the inner iteration. to the iteration tail of the cycle; Question: Did the inner cycle finish the flow? branch 1 to Action: Extract the result.; Question: Did the inner cycle finish the flow? branch 2 to Action: Finish the outer iteration.; Action: Extract the result. to End: usize; Action: Finish the outer iteration. to the iteration tail of the cycle; the inner_result merge at the cycle result to Question: Did the inner cycle finish the flow?; the entry of the cycle to Action: Enter the outer iteration.; the entry of the cycle to Question: Is the inner counter below three?; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Repeat outer iterations until the inner cycle finishes.</title>
-    <rect class="cycle-boundary" x="32" y="263" width="1164" height="1270" rx="12"/>
-    <text class="cycle-caption" x="1184" y="277" text-anchor="end" xml:space="preserve"><tspan x="1184" dy="0">Repeat outer iterations until the inner cycle finishes.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="263" width="1164" height="1270" rx="18"/>
+    <path class="caption-tab" d="M 848 263 H 1178 A 18 18 0 0 1 1196 281 V 287 A 0 0 0 0 1 1196 287 H 858 A 10 10 0 0 1 848 277 V 263 A 0 0 0 0 1 848 263 Z"/>
+    <text class="cycle-caption" x="1184" y="279" text-anchor="end" xml:space="preserve"><tspan x="1184" dy="0">Repeat outer iterations until the inner cycle finishes.</tspan></text>
     </g>
     <g>
       <title xml:space="preserve">Advance the inner counter or request another outer pass.</title>
-    <rect class="cycle-boundary" x="60" y="471" width="1076" height="706" rx="12"/>
-    <text class="cycle-caption" x="1124" y="485" text-anchor="end" xml:space="preserve"><tspan x="1124" dy="0">Advance the inner counter or request another outer pass.</tspan></text>
+    <rect class="cycle-boundary" style="fill: #dbeee2" x="60" y="471" width="1076" height="706" rx="18"/>
+    <path class="caption-tab" d="M 764 471 H 1118 A 18 18 0 0 1 1136 489 V 495 A 0 0 0 0 1 1136 495 H 774 A 10 10 0 0 1 764 485 V 471 A 0 0 0 0 1 764 471 Z"/>
+    <text class="cycle-caption" x="1124" y="487" text-anchor="end" xml:space="preserve"><tspan x="1124" dy="0">Advance the inner counter or request another outer pass.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 228 90 L 228 162
       M 228 226 L 228 298
       M 228 434 L 228 506
       M 228 650 L 228 722
-      M 368 614 L 588 614 L 588 722
+      M 368 614 L 576 614 Q 588 614 588 626 L 588 722
       M 228 786 L 228 1142
       M 588 786 L 588 858
       M 588 930 L 588 1002
-      M 728 894 L 948 894 L 948 1002
-      M 588 1066 L 588 1142 L 228 1142
-      M 948 1066 L 948 1142
+      M 728 894 L 936 894 Q 948 894 948 906 L 948 1002
+      M 588 1066 L 588 1130 Q 588 1142 576 1142 L 228 1142
+      M 948 1066 L 948 1118
       M 228 1290 L 228 1362
-      M 368 1254 L 588 1254 L 588 1362
+      M 368 1254 L 576 1254 Q 588 1254 588 1266 L 588 1362
       M 228 1426 L 228 1570
-      M 588 1426 L 588 1498
+      M 588 1426 L 588 1474
       M 228 1142 L 228 1218
       M 228 298 L 228 370
       M 228 506 L 228 578
     "/>
-    <path class="connection" d="
-      M 948 1142 L 1108 1142 L 1108 506 L 228 506
+    <path class="connection back-edge" d="
+      M 948 1118 L 948 1130 Q 948 1142 960 1142 L 1096 1142 Q 1108 1142 1108 1130 L 1108 518 Q 1108 506 1096 506 L 238.9 506
     " marker-end="url(#back-edge-arrow)"/>
-    <path class="connection" d="
-      M 588 1498 L 1168 1498 L 1168 298 L 228 298
+    <path class="connection back-edge" d="
+      M 588 1474 L 588 1486 Q 588 1498 600 1498 L 1156 1498 Q 1168 1498 1168 1486 L 1168 310 Q 1168 298 1156 298 L 238.9 298
     " marker-end="url(#back-edge-arrow)"/>
-    <text class="connection-label code" x="241" y="1160" xml:space="preserve"><tspan x="241" dy="0">inner_result</tspan></text>
-    <text class="connection-label code" x="961" y="991" xml:space="preserve"><tspan x="961" dy="0">again</tspan></text>
-    <text class="connection-label code" x="601" y="1351" xml:space="preserve"><tspan x="601" dy="0">again</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="241" y="1160" xml:space="preserve"><tspan x="241" dy="0">inner_result</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="961" y="991" xml:space="preserve"><tspan x="961" dy="0">again</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="601" y="1351" xml:space="preserve"><tspan x="601" dy="0">again</tspan></text>
     <text class="connection-label code" x="241" y="244" xml:space="preserve"><tspan x="241" dy="0">mut outer, mut inner</tspan></text>
-    <text class="connection-label branch-label" style="font-size: 14px" x="241" y="670" xml:space="preserve"><tspan x="241" dy="0">NO</tspan></text>
-    <text class="connection-label branch-label" style="font-size: 14px" x="381" y="602" xml:space="preserve"><tspan x="381" dy="0">YES</tspan></text>
-    <text class="connection-label code" x="601" y="804" xml:space="preserve"><tspan x="601" dy="0">incremented</tspan></text>
-    <text class="connection-label code" x="601" y="948" xml:space="preserve"><tspan x="601" dy="0">done</tspan></text>
-    <text class="connection-label code" x="241" y="1308" xml:space="preserve"><tspan x="241" dy="0">done</tspan></text>
-    <text class="connection-label code" x="241" y="1444" xml:space="preserve"><tspan x="241" dy="0">result</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px; stroke: #dbeee2" x="241" y="670" xml:space="preserve"><tspan x="241" dy="0">NO</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px; stroke: #dbeee2" x="381" y="602" xml:space="preserve"><tspan x="381" dy="0">YES</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="601" y="804" xml:space="preserve"><tspan x="601" dy="0">incremented</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="601" y="948" xml:space="preserve"><tspan x="601" dy="0">done</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="241" y="1308" xml:space="preserve"><tspan x="241" dy="0">done</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="241" y="1444" xml:space="preserve"><tspan x="241" dy="0">result</tspan></text>
     <text class="connection-label code" x="241" y="151" xml:space="preserve"><tspan x="241" dy="0">()</tspan></text>
-    <text class="connection-label code" x="241" y="359" xml:space="preserve"><tspan x="241" dy="0">&amp;mut outer</tspan></text>
-    <text class="connection-label code" x="241" y="567" xml:space="preserve"><tspan x="241" dy="0">&amp;inner</tspan></text>
-    <text class="connection-label code" x="601" y="711" xml:space="preserve"><tspan x="601" dy="0">&amp;mut inner</tspan></text>
-    <text class="connection-label code" x="601" y="847" xml:space="preserve"><tspan x="601" dy="0">incremented, &amp;inner</tspan></text>
-    <text class="connection-label code" x="601" y="991" xml:space="preserve"><tspan x="601" dy="0">done, outer</tspan></text>
-    <text class="connection-label code" x="241" y="1207" xml:space="preserve"><tspan x="241" dy="0">&amp;inner_result</tspan></text>
-    <text class="connection-label code" x="241" y="1351" xml:space="preserve"><tspan x="241" dy="0">done, inner_result</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="241" y="359" xml:space="preserve"><tspan x="241" dy="0">&amp;mut outer</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="241" y="567" xml:space="preserve"><tspan x="241" dy="0">&amp;inner</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="601" y="711" xml:space="preserve"><tspan x="601" dy="0">&amp;mut inner</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="601" y="847" xml:space="preserve"><tspan x="601" dy="0">incremented, &amp;inner</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="601" y="991" xml:space="preserve"><tspan x="601" dy="0">done, outer</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="241" y="1207" xml:space="preserve"><tspan x="241" dy="0">&amp;inner_result</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="241" y="1351" xml:space="preserve"><tspan x="241" dy="0">done, inner_result</tspan></text>
     <text class="connection-label code" x="241" y="1559" xml:space="preserve"><tspan x="241" dy="0">result</tspan></text>
   </g>
   <g class="nodes">
     <g class="node merge" transform="translate(228 1142)">
       <title xml:space="preserve">the inner_result merge at the cycle result</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(228 61)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
@@ -101,57 +115,63 @@
     </g>
     <g class="node action" transform="translate(228 194)">
       <title xml:space="preserve">Initialize the counters.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Initialize the counters.</tspan></text>
     </g>
     <g class="node action" transform="translate(228 402)">
       <title xml:space="preserve">Enter the outer iteration.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Enter the outer iteration.</tspan></text>
     </g>
     <g class="node question" transform="translate(228 614)">
       <title xml:space="preserve">Is the inner counter below three?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-3"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-3)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Is the inner counter below </tspan><tspan x="0" dy="18">three?</tspan></text>
     </g>
     <g class="node action" transform="translate(228 754)">
       <title xml:space="preserve">Request another outer pass.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Request another outer pass.</tspan></text>
     </g>
     <g class="node action" transform="translate(588 754)">
       <title xml:space="preserve">Increment the inner counter.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Increment the inner counter.</tspan></text>
     </g>
     <g class="node question" transform="translate(588 894)">
       <title xml:space="preserve">Has the inner counter reached three?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-6"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-6)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Has the inner counter </tspan><tspan x="0" dy="18">reached three?</tspan></text>
     </g>
     <g class="node action" transform="translate(588 1034)">
       <title xml:space="preserve">Produce the outer counter.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Produce the outer counter.</tspan></text>
     </g>
     <g class="node action" transform="translate(948 1034)">
       <title xml:space="preserve">Finish the inner iteration.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish the inner iteration.</tspan></text>
     </g>
     <g class="node question" transform="translate(228 1254)">
       <title xml:space="preserve">Did the inner cycle finish the flow?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-9"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-9)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Did the inner cycle finish </tspan><tspan x="0" dy="18">the flow?</tspan></text>
     </g>
     <g class="node action" transform="translate(228 1394)">
       <title xml:space="preserve">Extract the result.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Extract the result.</tspan></text>
     </g>
     <g class="node action" transform="translate(588 1394)">
       <title xml:space="preserve">Finish the outer iteration.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish the outer iteration.</tspan></text>
     </g>
     <g class="node end" transform="translate(228 1599)">

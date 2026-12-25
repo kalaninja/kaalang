@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- `cargo kaalang diagram --style` draws a diagram in one of the built-in styles,
+  and `--dark` in the style's colors for a dark theme.
+
+### Changed
+
+- Diagrams are drawn in the `cards` style by default. `--style classic` is close
+  to the former look.
+
 ## [0.4.0] - 2026-12-21
 
 ### Breaking
@@ -79,6 +91,7 @@
 
 Initial release.
 
+[Unreleased]: https://github.com/kalaninja/kaalang/compare/v0.4.0...HEAD
 [0.4.0]: https://github.com/kalaninja/kaalang/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/kalaninja/kaalang/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/kalaninja/kaalang/compare/v0.1.0...v0.2.0

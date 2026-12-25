@@ -14,7 +14,7 @@ use kaalang_model::{
 
 use self::label::{label_rect, vertical_gaps};
 pub(crate) use self::{
-    cycle::{CAP_CHAMFER, MARKER_INSET_X, MARKER_SPACE},
+    cycle::{CAP_CHAMFER, CYCLE_CAPTION_ROOM, MARKER_INSET_X, MARKER_SPACE},
     label::name_rects,
     staged::{StagedScene, layout_staged},
 };
@@ -46,13 +46,13 @@ const BRANCH_LABEL_PADDING_X: i32 = 40;
 const CAPSULE_MIN_HEIGHT: i32 = 58;
 const CAPSULE_TEXT_CLEARANCE: f64 = 4.0;
 const CAPSULE_DESCENT_DIVISOR: i32 = 3;
-pub(crate) const MERGE_RADIUS: i32 = DOT_RADIUS;
 /// Leaves the start hand-over label clear beneath the link to the panel.
 const PARAMETER_PANEL_GAP: i32 = 96;
 const PARAMETER_PANEL_WIDTH: i32 = 240;
 const PARAMETER_LABEL_WIDTH: i32 = PARAMETER_PANEL_WIDTH - 2 * NODE_LABEL_PADDING_X;
 const CASE_WIDTH: i32 = 240;
-/// How far inside each side of a call node its bar sits.
+/// How far inside each side of a call node its bar sits, or ends when a style
+/// paints it from the side.
 pub(crate) const CALL_BAR_INSET: i32 = 12;
 pub(crate) const CASE_TIP_HEIGHT: i32 = 18;
 pub(crate) const QUESTION_POINT: i32 = 28;
@@ -735,7 +735,7 @@ impl Scene {
             let row = self.rank(Vertex::Junction(junction));
             capture_space[row] = row.checked_sub(1).map_or(0, |gap| gaps[gap]);
             if !node.merges.is_empty() {
-                height[row] = height[row].max(2 * MERGE_RADIUS);
+                height[row] = height[row].max(2 * DOT_RADIUS);
             }
         }
         if let Some(parameters) = &self.parameters {

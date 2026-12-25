@@ -29,6 +29,8 @@ import {
 const VIEW_TYPE = "kaalang.diagram";
 /** The view the page last sent, in the global state: one for every workspace. */
 const VIEW = "view";
+/** The section of the settings that says how diagrams are drawn. */
+const SETTINGS = "kaalang.diagram";
 
 /** What the page asks of the host; `page.js` documents each message. */
 type Request =
@@ -108,6 +110,15 @@ export function activate(context: vscode.ExtensionContext): void {
     send();
   }
 
+  function settings(): object {
+    const section = vscode.workspace.getConfiguration(SETTINGS);
+    return {
+      type: "settings",
+      style: section.get("style"),
+      theme: section.get("theme"),
+    };
+  }
+
   /** Hands the page the document, as on every change. */
   function send(): void {
     if (panel === undefined || source === undefined) {
@@ -150,6 +161,7 @@ export function activate(context: vscode.ExtensionContext): void {
         // A page started anew has no text.
         sent = undefined;
         // Before the document, so that the first diagram shows in that view.
+        reply(settings());
         reply({ type: "view", view: context.globalState.get(VIEW) });
         reply({ type: "session", session });
         send();
@@ -437,6 +449,8 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (affectsCfg(event)) reconfigure();
+      if (event.affectsConfiguration(SETTINGS))
+        void panel?.webview.postMessage(settings());
     }),
     // Other extensions publish diagnostics too, for files the engine does not read.
     vscode.languages.onDidChangeDiagnostics(({ uris }) => {

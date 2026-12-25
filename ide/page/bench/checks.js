@@ -3,6 +3,7 @@
 
 import { WORKER_IDLE } from "../bindings.js";
 import { SETTLE, start } from "../page.js";
+import { isDark } from "../styles.js";
 
 const built = new URL("/target/wasm/web/", location.href);
 const wasm = {
@@ -54,6 +55,9 @@ fn twice(limit: u8) -> u8 {
     |down, count| return count;
 }
 `;
+/** A `#rrggbb` color as `isDark` takes it. */
+const hex = (color) =>
+  `rgb(${color.match(/[0-9a-f]{2}/g).map((part) => parseInt(part, 16))})`;
 const nested = 200_000;
 const deep = flow.replace(
   "return first",
@@ -204,6 +208,7 @@ function open(overrides = {}) {
       }),
     drawn: () => root.querySelector(".kaalang-diagram svg") !== null,
     diagram: root.querySelector(".kaalang-diagram"),
+    root,
     loading: () => !!root.querySelector('.kaalang-diagram [role="status"]'),
     /** The name of the flow drawn. */
     flow: () =>
@@ -763,6 +768,40 @@ const checks = {
     return page.cards() === 1;
   },
 
+  async "a new style reaches a type whose references are being refreshed"() {
+    const page = open();
+    page.show(member, member.indexOf("Member"));
+    await settled();
+    page.receive({
+      type: "referrers",
+      id: page.requests.findLast((r) => r.type === "referrers").id,
+      files: [
+        {
+          uri: "review.rs",
+          text: review,
+          cfg: "",
+          offsets: [review.indexOf("Author")],
+        },
+      ],
+    });
+    await settled();
+    page.receive({ type: "changed" });
+    await wait(SETTLE + 100);
+    page.receive({ type: "settings", style: "blueprint", theme: "auto" });
+    await settled();
+    return (
+      page.cards() === 2 && page.diagram.innerHTML.includes("kaalang-grid")
+    );
+  },
+
+  async "a page without a document stays empty in every style"() {
+    const page = open();
+    await settled();
+    page.receive({ type: "settings", style: "blueprint", theme: "auto" });
+    await settled();
+    return page.diagram.innerHTML === "";
+  },
+
   async "an edit of the focus keeps another file's cards until its new answer"() {
     const page = open();
     page.show(member, member.indexOf("Member"));
@@ -873,7 +912,7 @@ const checks = {
     await settled();
     const { diagram } = page;
     // A view smaller than the diagram, at 100%, scrolled to its end.
-    diagram.style.cssText = "width: 300px; height: 300px; overflow: auto";
+    diagram.style.cssText = "flex: none; width: 300px; height: 300px";
     page.receive({ type: "view", view: { zoom: 1 } });
     diagram.scrollTop = diagram.scrollHeight;
     const end = diagram.scrollTop;
@@ -898,6 +937,94 @@ const checks = {
       }),
     );
     return end > 0 && Math.abs(under() - before) < 1;
+  },
+
+  async "a style set before the document draws, and a new one replaces it"() {
+    const page = open();
+    page.receive({ type: "settings", style: "rails", theme: "auto" });
+    page.show(flow, inFlow);
+    await settled();
+    const first = page.diagram.innerHTML;
+    page.receive({ type: "settings", style: "blueprint", theme: "auto" });
+    await settled();
+    return (
+      first.includes('class="connection main-route"') &&
+      page.diagram.innerHTML.includes("kaalang-grid")
+    );
+  },
+
+  async "a change of theme redraws in the style's colors for it"() {
+    const page = open();
+    page.show(flow, inFlow);
+    await settled();
+    const ground = () =>
+      page.diagram.querySelector("rect").getAttribute("fill");
+    const light = ground();
+    page.root.style.setProperty("--vscode-editor-background", "#1e1e1e");
+    await settled();
+    const dark = ground();
+    page.visible(false);
+    await settled();
+    page.root.style = "";
+    page.visible(true);
+    await settled();
+    return isDark(hex(dark)) && !isDark(hex(light)) && ground() === light;
+  },
+
+  async "a new style keeps the keyboard on the cycle's button and the view where it was"() {
+    const page = open();
+    page.root.style.height = "150px";
+    page.show(steps, 0);
+    await settled();
+    const button = () => page.diagram.querySelector(".kaalang-toggles button");
+    const before = button();
+    before.focus();
+    page.diagram.scrollTop = page.diagram.scrollHeight;
+    const end = page.diagram.scrollTop;
+    // The checks may run in a tab without the focus.
+    document.hasFocus = () => true;
+    page.receive({ type: "settings", style: "rails", theme: "auto" });
+    await settled();
+    delete document.hasFocus;
+    return (
+      end > 0 &&
+      page.diagram.scrollTop === end &&
+      before !== button() &&
+      document.activeElement === button()
+    );
+  },
+
+  async "a theme set in the settings holds under every theme of the editor"() {
+    const page = open();
+    page.receive({ type: "settings", style: "cards", theme: "dark" });
+    page.show(flow, inFlow);
+    await settled();
+    const ground = () =>
+      isDark(hex(page.diagram.querySelector("rect").getAttribute("fill")));
+    const dark = ground();
+    page.root.style.setProperty("--vscode-editor-background", "#1e1e1e");
+    page.receive({ type: "settings", style: "cards", theme: "light" });
+    await settled();
+    const light = !ground();
+    page.receive({ type: "settings", style: "cards", theme: "auto" });
+    await settled();
+    return dark && light && ground();
+  },
+
+  async "an outline stands out from a diagram in another theme than the editor's"() {
+    const page = open();
+    page.show(flow, inFlow);
+    const outlineIsDark = async (editor, theme) => {
+      page.root.style.setProperty("--vscode-editor-background", editor);
+      page.receive({ type: "settings", style: "cards", theme });
+      await settled();
+      const outline = page.diagram.querySelector(".kaalang-hotspots > rect");
+      return isDark(getComputedStyle(outline).stroke);
+    };
+    return (
+      !(await outlineIsDark("#ffffff", "dark")) &&
+      (await outlineIsDark("#1e1e1e", "light"))
+    );
   },
 
   async "a worker grown past the memory limit gives way to a new one after a pause"() {

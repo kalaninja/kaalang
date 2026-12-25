@@ -3,79 +3,94 @@
   <desc id="kaalang-description">Cycles: Repeat level 0. with inputs flag and outputs leave_0; Repeat level 1. with inputs stay_0, flag and outputs leave_1; Repeat level 2. with inputs stay_1, flag and outputs leave_2. Nodes: Start: nested_alternating_returns with parameters flag: bool; Question: Leave level 0? capturing flag handing over stay_0 / leave_0; Question: Leave level 1? capturing flag handing over leave_1 / stay_1; Question: Leave level 2? capturing flag handing over stay_2 / leave_2; End: () capturing nothing. Connections: Start: nested_alternating_returns to the entry of the cycle; Question: Leave level 0? branch 1 to the entry of the cycle; Question: Leave level 0? branch 2 to End: (); Question: Leave level 1? branch 1 to the iteration tail of the cycle; Question: Leave level 1? branch 2 to the entry of the cycle; Question: Leave level 2? branch 1 to the iteration tail of the cycle; Question: Leave level 2? branch 2 to the iteration tail of the cycle; the entry of the cycle to Question: Leave level 0?; the entry of the cycle to Question: Leave level 1?; the entry of the cycle to Question: Leave level 2?; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Repeat level 0.</title>
-    <rect class="cycle-boundary" x="32" y="127" width="1024" height="825" rx="12"/>
-    <text class="cycle-caption" x="1044" y="141" text-anchor="end" xml:space="preserve"><tspan x="1044" dy="0">Repeat level 0.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="127" width="1024" height="825" rx="18"/>
+    <path class="caption-tab" d="M 945 127 H 1038 A 18 18 0 0 1 1056 145 V 151 A 0 0 0 0 1 1056 151 H 955 A 10 10 0 0 1 945 141 V 127 A 0 0 0 0 1 945 127 Z"/>
+    <text class="cycle-caption" x="1044" y="143" text-anchor="end" xml:space="preserve"><tspan x="1044" dy="0">Repeat level 0.</tspan></text>
     </g>
     <g>
       <title xml:space="preserve">Repeat level 1.</title>
-    <rect class="cycle-boundary" x="92" y="343" width="936" height="537" rx="12"/>
-    <text class="cycle-caption" x="1016" y="357" text-anchor="end" xml:space="preserve"><tspan x="1016" dy="0">Repeat level 1.</tspan></text>
+    <rect class="cycle-boundary" style="fill: #dbeee2" x="92" y="343" width="936" height="537" rx="18"/>
+    <path class="caption-tab" d="M 917 343 H 1010 A 18 18 0 0 1 1028 361 V 367 A 0 0 0 0 1 1028 367 H 927 A 10 10 0 0 1 917 357 V 343 A 0 0 0 0 1 917 343 Z"/>
+    <text class="cycle-caption" x="1016" y="359" text-anchor="end" xml:space="preserve"><tspan x="1016" dy="0">Repeat level 1.</tspan></text>
     </g>
     <g>
       <title xml:space="preserve">Repeat level 2.</title>
-    <rect class="cycle-boundary" x="432" y="559" width="426" height="286" rx="12"/>
-    <text class="cycle-caption" x="846" y="573" text-anchor="end" xml:space="preserve"><tspan x="846" dy="0">Repeat level 2.</tspan></text>
+    <rect class="cycle-boundary" style="fill: #eaf6ee" x="432" y="559" width="426" height="286" rx="18"/>
+    <path class="caption-tab" d="M 747 559 H 840 A 18 18 0 0 1 858 577 V 583 A 0 0 0 0 1 858 583 H 757 A 10 10 0 0 1 747 573 V 559 A 0 0 0 0 1 747 559 Z"/>
+    <text class="cycle-caption" x="846" y="575" text-anchor="end" xml:space="preserve"><tspan x="846" dy="0">Repeat level 2.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 260 90 L 260 162
       M 260 306 L 260 378
-      M 400 270 L 1340 270 L 1340 989
-      M 260 522 L 260 917
-      M 400 486 L 620 486 L 620 594
-      M 620 738 L 620 810
+      M 400 270 L 1328 270 Q 1340 270 1340 282 L 1340 989
+      M 260 522 L 260 893
+      M 400 486 L 608 486 Q 620 486 620 498 L 620 594
+      M 620 738 L 620 786
       M 760 702 L 980 702
       M 260 162 L 260 234
       M 260 378 L 260 450
       M 620 594 L 620 666
     "/>
-    <path class="connection" d="
-      M 620 810 L 460 810 L 460 594 L 620 594
+    <path class="connection back-edge" d="
+      M 620 786 L 620 798 Q 620 810 608 810 L 472 810 Q 460 810 460 798 L 460 606 Q 460 594 472 594 L 609.1 594
     " marker-end="url(#back-edge-arrow)"/>
-    <path class="connection" d="
-      M 980 702 L 1000 702 L 1000 378 L 260 378
+    <path class="connection back-edge" d="
+      M 980 702 L 990 702 Q 1000 702 1000 692 L 1000 390 Q 1000 378 988 378 L 270.9 378
     " marker-end="url(#back-edge-arrow)"/>
-    <path class="connection" d="
-      M 260 917 L 60 917 L 60 162 L 260 162
+    <path class="connection back-edge" d="
+      M 260 893 L 260 905 Q 260 917 248 917 L 72 917 Q 60 917 60 905 L 60 174 Q 60 162 72 162 L 249.1 162
     " marker-end="url(#back-edge-arrow)"/>
-    <text class="connection-label code" x="273" y="324" xml:space="preserve"><tspan x="273" dy="0">stay_0</tspan></text>
-    <text class="connection-label code" x="413" y="288" xml:space="preserve"><tspan x="413" dy="0">leave_0</tspan></text>
-    <text class="connection-label code" x="273" y="540" xml:space="preserve"><tspan x="273" dy="0">leave_1</tspan></text>
-    <text class="connection-label code" x="413" y="504" xml:space="preserve"><tspan x="413" dy="0">stay_1</tspan></text>
-    <text class="connection-label code" x="633" y="756" xml:space="preserve"><tspan x="633" dy="0">stay_2</tspan></text>
-    <text class="connection-label code" x="773" y="720" xml:space="preserve"><tspan x="773" dy="0">leave_2</tspan></text>
-    <text class="connection-label code" x="273" y="223" xml:space="preserve"><tspan x="273" dy="0">flag</tspan></text>
-    <text class="connection-label code" x="273" y="439" xml:space="preserve"><tspan x="273" dy="0">flag</tspan></text>
-    <text class="connection-label code" x="633" y="655" xml:space="preserve"><tspan x="633" dy="0">flag</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="273" y="324" xml:space="preserve"><tspan x="273" dy="0">stay_0</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="413" y="288" xml:space="preserve"><tspan x="413" dy="0">leave_0</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="273" y="540" xml:space="preserve"><tspan x="273" dy="0">leave_1</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="413" y="504" xml:space="preserve"><tspan x="413" dy="0">stay_1</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="633" y="756" xml:space="preserve"><tspan x="633" dy="0">stay_2</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="773" y="720" xml:space="preserve"><tspan x="773" dy="0">leave_2</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="273" y="223" xml:space="preserve"><tspan x="273" dy="0">flag</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="273" y="439" xml:space="preserve"><tspan x="273" dy="0">flag</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="633" y="655" xml:space="preserve"><tspan x="633" dy="0">flag</tspan></text>
     <text class="connection-label code" x="1353" y="978" xml:space="preserve"><tspan x="1353" dy="0">()</tspan></text>
   </g>
   <g class="nodes">
@@ -94,16 +109,22 @@
     <g class="node question" transform="translate(260 270)">
       <title xml:space="preserve">Leave level 0?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-1"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-1)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Leave level 0?</tspan></text>
     </g>
     <g class="node question" transform="translate(260 486)">
       <title xml:space="preserve">Leave level 1?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-2"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-2)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Leave level 1?</tspan></text>
     </g>
     <g class="node question" transform="translate(620 702)">
       <title xml:space="preserve">Leave level 2?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-3"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-3)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Leave level 2?</tspan></text>
     </g>
     <g class="node end" transform="translate(1340 1018)">

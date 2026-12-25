@@ -3,101 +3,114 @@
   <desc id="kaalang-description">Cycles: Keep the stove at work. with inputs mut heat, faults and outputs cooled; Cool it down. with inputs hot, faults, mut heat and outputs cooled; Halt on the first fault, if there is one. with inputs faults and outputs checked; Halt forever. with inputs reported and outputs (). Nodes: Start: branches_after_an_endless_for_body with parameters mut heat: u32; faults: &amp;[&amp;str]; Question: Is it hot? capturing &amp;heat handing over hot / cold; For entry: Halt on the first fault, if there is one. capturing &amp;faults handing over fault; Action: Report the fault. capturing fault handing over reported; Action: Wait. capturing nothing handing over waited; For end: Halt on the first fault, if there is one. handing over checked; Question: Is it close to the limit? capturing checked, &amp;heat handing over close / far; Action: Blow gently. capturing close, &amp;mut heat handing over blown; Action: Blow hard. capturing far, &amp;mut heat handing over blown; Question: Is it still hot? capturing blown, &amp;heat handing over still / cooled; Action: Burn one more log. capturing cold, &amp;mut heat handing over warmer; End: u32 capturing heat; Merge: blown. Connections: Start: branches_after_an_endless_for_body to the entry of the cycle; Question: Is it hot? branch 1 to the entry of the cycle; Question: Is it hot? branch 2 to Action: Burn one more log.; For entry: Halt on the first fault, if there is one. to Action: Report the fault.; Action: Report the fault. to the entry of the cycle; Action: Wait. to the iteration tail of the cycle; For end: Halt on the first fault, if there is one. to Question: Is it close to the limit?; Question: Is it close to the limit? branch 1 to Action: Blow gently.; Question: Is it close to the limit? branch 2 to Action: Blow hard.; Action: Blow gently. to the blown merge; Action: Blow hard. to the blown merge; Question: Is it still hot? branch 1 to the iteration tail of the cycle; Question: Is it still hot? branch 2 to the cycle result; Action: Burn one more log. to the iteration tail of the cycle; the blown merge to Question: Is it still hot?; the entry of the cycle to Question: Is it hot?; the cycle result to End: u32; the entry of the cycle to For entry: Halt on the first fault, if there is one.; the entry of the cycle to Action: Wait.; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .for-entry .node-shape, .for-end .node-shape { fill: #f0fdf4; }
-      .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Keep the stove at work.</title>
-    <rect class="cycle-boundary" x="32" y="135" width="1184" height="1690" rx="12"/>
-    <text class="cycle-caption" x="1204" y="149" text-anchor="end" xml:space="preserve"><tspan x="1204" dy="0">Keep the stove at work.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="135" width="1184" height="1690" rx="18"/>
+    <path class="caption-tab" d="M 1047 135 H 1198 A 18 18 0 0 1 1216 153 V 159 A 0 0 0 0 1 1216 159 H 1057 A 10 10 0 0 1 1047 149 V 135 A 0 0 0 0 1 1047 135 Z"/>
+    <text class="cycle-caption" x="1204" y="151" text-anchor="end" xml:space="preserve"><tspan x="1204" dy="0">Keep the stove at work.</tspan></text>
     </g>
     <g>
       <title xml:space="preserve">Cool it down.</title>
-    <rect class="cycle-boundary" x="60" y="383" width="776" height="1370" rx="12"/>
-    <text class="cycle-caption" x="824" y="397" text-anchor="end" xml:space="preserve"><tspan x="824" dy="0">Cool it down.</tspan></text>
+    <rect class="cycle-boundary" style="fill: #dbeee2" x="60" y="383" width="776" height="1370" rx="18"/>
+    <path class="caption-tab" d="M 734 383 H 818 A 18 18 0 0 1 836 401 V 407 A 0 0 0 0 1 836 407 H 744 A 10 10 0 0 1 734 397 V 383 A 0 0 0 0 1 734 383 Z"/>
+    <text class="cycle-caption" x="824" y="399" text-anchor="end" xml:space="preserve"><tspan x="824" dy="0">Cool it down.</tspan></text>
     </g>
     <g>
       <title xml:space="preserve">Halt forever.</title>
-    <rect class="cycle-boundary" x="120" y="761" width="356" height="278" rx="12"/>
-    <text class="cycle-caption" x="464" y="775" text-anchor="end" xml:space="preserve"><tspan x="464" dy="0">Halt forever.</tspan></text>
+    <rect class="cycle-boundary" style="fill: #eaf6ee" x="120" y="761" width="356" height="278" rx="18"/>
+    <path class="caption-tab" d="M 372 761 H 458 A 18 18 0 0 1 476 779 V 785 A 0 0 0 0 1 476 785 H 382 A 10 10 0 0 1 372 775 V 761 A 0 0 0 0 1 372 761 Z"/>
+    <text class="cycle-caption" x="464" y="777" text-anchor="end" xml:space="preserve"><tspan x="464" dy="0">Halt forever.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 308 98 L 308 170
       M 308 314 L 308 418
-      M 448 278 L 1028 278 L 1028 386
+      M 448 278 L 1016 278 Q 1028 278 1028 290 L 1028 386
       M 308 588 L 308 660
       M 308 724 L 308 796
-      M 308 932 L 308 1004
+      M 308 932 L 308 980
       M 308 1142 L 308 1214
       M 308 1286 L 308 1358
-      M 448 1250 L 668 1250 L 668 1358
+      M 448 1250 L 656 1250 Q 668 1250 668 1262 L 668 1358
       M 308 1422 L 308 1498
-      M 668 1422 L 668 1498 L 308 1498
-      M 308 1646 L 308 1718
-      M 448 1610 L 668 1610 L 668 1790
-      M 1028 450 L 1028 555
+      M 668 1422 L 668 1486 Q 668 1498 656 1498 L 308 1498
+      M 308 1646 L 308 1694
+      M 448 1610 L 656 1610 Q 668 1610 668 1622 L 668 1790
+      M 1028 450 L 1028 531
       M 308 1498 L 308 1574
       M 308 170 L 308 242
       M 668 1790 L 668 1862
       M 308 418 L 308 522
       M 308 796 L 308 868
     "/>
-    <path class="connection" d="
-      M 308 1004 L 148 1004 L 148 796 L 308 796
+    <path class="connection back-edge" d="
+      M 308 980 L 308 992 Q 308 1004 296 1004 L 160 1004 Q 148 1004 148 992 L 148 808 Q 148 796 160 796 L 297.1 796
     " marker-end="url(#back-edge-arrow)"/>
-    <path class="connection" d="
-      M 308 1718 L 88 1718 L 88 418 L 308 418
+    <path class="connection back-edge" d="
+      M 308 1694 L 308 1706 Q 308 1718 296 1718 L 100 1718 Q 88 1718 88 1706 L 88 430 Q 88 418 100 418 L 297.1 418
     " marker-end="url(#back-edge-arrow)"/>
-    <path class="connection" d="
-      M 1028 555 L 1188 555 L 1188 170 L 308 170
+    <path class="connection back-edge" d="
+      M 1028 531 L 1028 543 Q 1028 555 1040 555 L 1176 555 Q 1188 555 1188 543 L 1188 182 Q 1188 170 1176 170 L 318.9 170
     " marker-end="url(#back-edge-arrow)"/>
-    <text class="connection-label code" x="321" y="1516" xml:space="preserve"><tspan x="321" dy="0">blown</tspan></text>
-    <text class="connection-label code" x="321" y="649" xml:space="preserve"><tspan x="321" dy="0">fault</tspan></text>
-    <text class="connection-label code" x="321" y="332" xml:space="preserve"><tspan x="321" dy="0">hot</tspan></text>
-    <text class="connection-label code" x="461" y="296" xml:space="preserve"><tspan x="461" dy="0">cold</tspan></text>
-    <text class="connection-label code" x="321" y="742" xml:space="preserve"><tspan x="321" dy="0">reported</tspan></text>
-    <text class="connection-label code" x="321" y="950" xml:space="preserve"><tspan x="321" dy="0">waited</tspan></text>
-    <text class="connection-label code" x="321" y="1160" xml:space="preserve"><tspan x="321" dy="0">checked</tspan></text>
-    <text class="connection-label code" x="321" y="1304" xml:space="preserve"><tspan x="321" dy="0">close</tspan></text>
-    <text class="connection-label code" x="461" y="1268" xml:space="preserve"><tspan x="461" dy="0">far</tspan></text>
-    <text class="connection-label code" x="321" y="1664" xml:space="preserve"><tspan x="321" dy="0">still</tspan></text>
-    <text class="connection-label code" x="461" y="1628" xml:space="preserve"><tspan x="461" dy="0">cooled</tspan></text>
-    <text class="connection-label code" x="1041" y="468" xml:space="preserve"><tspan x="1041" dy="0">warmer</tspan></text>
-    <text class="connection-label code" x="321" y="231" xml:space="preserve"><tspan x="321" dy="0">&amp;heat</tspan></text>
-    <text class="connection-label code" x="321" y="511" xml:space="preserve"><tspan x="321" dy="0">&amp;faults</tspan></text>
-    <text class="connection-label code" x="321" y="857" xml:space="preserve"><tspan x="321" dy="0">()</tspan></text>
-    <text class="connection-label code" x="321" y="1203" xml:space="preserve"><tspan x="321" dy="0">checked, &amp;heat</tspan></text>
-    <text class="connection-label code" x="321" y="1347" xml:space="preserve"><tspan x="321" dy="0">close, &amp;mut heat</tspan></text>
-    <text class="connection-label code" x="681" y="1347" xml:space="preserve"><tspan x="681" dy="0">far, &amp;mut heat</tspan></text>
-    <text class="connection-label code" x="321" y="1563" xml:space="preserve"><tspan x="321" dy="0">blown, &amp;heat</tspan></text>
-    <text class="connection-label code" x="1041" y="375" xml:space="preserve"><tspan x="1041" dy="0">cold, &amp;mut heat</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="321" y="1516" xml:space="preserve"><tspan x="321" dy="0">blown</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="321" y="649" xml:space="preserve"><tspan x="321" dy="0">fault</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="321" y="332" xml:space="preserve"><tspan x="321" dy="0">hot</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="461" y="296" xml:space="preserve"><tspan x="461" dy="0">cold</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="321" y="742" xml:space="preserve"><tspan x="321" dy="0">reported</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="321" y="950" xml:space="preserve"><tspan x="321" dy="0">waited</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="321" y="1160" xml:space="preserve"><tspan x="321" dy="0">checked</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="321" y="1304" xml:space="preserve"><tspan x="321" dy="0">close</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="461" y="1268" xml:space="preserve"><tspan x="461" dy="0">far</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="321" y="1664" xml:space="preserve"><tspan x="321" dy="0">still</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="461" y="1628" xml:space="preserve"><tspan x="461" dy="0">cooled</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1041" y="468" xml:space="preserve"><tspan x="1041" dy="0">warmer</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="321" y="231" xml:space="preserve"><tspan x="321" dy="0">&amp;heat</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="321" y="511" xml:space="preserve"><tspan x="321" dy="0">&amp;faults</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="321" y="857" xml:space="preserve"><tspan x="321" dy="0">()</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="321" y="1203" xml:space="preserve"><tspan x="321" dy="0">checked, &amp;heat</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="321" y="1347" xml:space="preserve"><tspan x="321" dy="0">close, &amp;mut heat</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="681" y="1347" xml:space="preserve"><tspan x="681" dy="0">far, &amp;mut heat</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="321" y="1563" xml:space="preserve"><tspan x="321" dy="0">blown, &amp;heat</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1041" y="375" xml:space="preserve"><tspan x="1041" dy="0">cold, &amp;mut heat</tspan></text>
     <text class="connection-label code" x="681" y="1851" xml:space="preserve"><tspan x="681" dy="0">heat</tspan></text>
   </g>
   <g class="nodes">
@@ -108,7 +121,7 @@
     </g>
     <g class="node merge" transform="translate(308 1498)">
       <title xml:space="preserve">the blown merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(308 65)">
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
@@ -121,52 +134,62 @@
     <g class="node question" transform="translate(308 278)">
       <title xml:space="preserve">Is it hot?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-1"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-1)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is it hot?</tspan></text>
     </g>
     <g class="node for-entry" transform="translate(308 555)">
       <title xml:space="preserve">Halt on the first fault, if there is one.</title>
       <polygon class="node-shape" points="-124,-33 124,-33 140,-17 140,33 -140,33 -140,-17"/>
+      <clipPath id="kaalang-accent-2"><path d="M -148 -41 L 148 -41 L 148 -26 L -148 -26 Z"/></clipPath>
+      <polygon class="node-accent" points="-124,-33 124,-33 140,-17 140,33 -140,33 -140,-17" clip-path="url(#kaalang-accent-2)"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Halt on the first fault, if </tspan><tspan x="-96" dy="18">there is one.</tspan></text>
     </g>
     <g class="node action" transform="translate(308 692)">
       <title xml:space="preserve">Report the fault.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Report the fault.</tspan></text>
     </g>
     <g class="node action" transform="translate(308 900)">
       <title xml:space="preserve">Wait.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Wait.</tspan></text>
     </g>
     <g class="node for-end" transform="translate(308 1109)">
       <title xml:space="preserve">Halt on the first fault, if there is one.</title>
       <polygon class="node-shape" points="-140,-33 140,-33 140,17 124,33 -124,33 -140,17"/>
+      <clipPath id="kaalang-accent-5"><path d="M -148 26 L 148 26 L 148 41 L -148 41 Z"/></clipPath>
+      <polygon class="node-accent" points="-140,-33 140,-33 140,17 124,33 -124,33 -140,17" clip-path="url(#kaalang-accent-5)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Halt on the first fault, if </tspan><tspan x="-124" dy="18">there is one.</tspan></text>
     </g>
     <g class="node question" transform="translate(308 1250)">
       <title xml:space="preserve">Is it close to the limit?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-6"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-6)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is it close to the limit?</tspan></text>
     </g>
     <g class="node action" transform="translate(308 1390)">
       <title xml:space="preserve">Blow gently.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Blow gently.</tspan></text>
     </g>
     <g class="node action" transform="translate(668 1390)">
       <title xml:space="preserve">Blow hard.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Blow hard.</tspan></text>
     </g>
     <g class="node question" transform="translate(308 1610)">
       <title xml:space="preserve">Is it still hot?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-9"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-9)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is it still hot?</tspan></text>
     </g>
     <g class="node action" transform="translate(1028 418)">
       <title xml:space="preserve">Burn one more log.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Burn one more log.</tspan></text>
     </g>
     <g class="node end" transform="translate(668 1891)">

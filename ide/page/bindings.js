@@ -215,15 +215,17 @@ export function createBindings(wasm) {
     },
     /**
      * @param {number[]} collapsed Where the cycles drawn as one node start.
+     * @param {string} style The name of the style to draw in.
+     * @param {boolean} dark Whether to draw in its colors for a dark theme.
      * @returns {Promise<{svg: string, hotspots: Hotspot[], wires: Wire[], cycles: number[]} | null>}
      */
-    drawFlow: (text, cfg, position, collapsed, path) =>
-      draw("drawFlow", text, cfg, position, collapsed, path),
+    drawFlow: (text, cfg, position, collapsed, path, style, dark) =>
+      draw("drawFlow", text, cfg, position, collapsed, path, style, dark),
     /**
      * @returns {Promise<{svg: string, hotspots: Hotspot[], cards: Card[]} | null>}
      */
-    drawType: (text, cfg, path, context) =>
-      draw("drawType", text, cfg, path, context),
+    drawType: (text, cfg, path, context, style, dark) =>
+      draw("drawType", text, cfg, path, context, style, dark),
     /** @returns {Promise<string>} The kaalang version the bindings draw. */
     version: () => call("version"),
   };

@@ -3,88 +3,103 @@
   <desc id="kaalang-description">Cycles: Wait for the pump. with inputs mut waiting and outputs the_pump_is_ready_to_start; Lower the mark to the bottom. with inputs the_pump_is_ready_to_start, mut mark, mut level and outputs drained; Drain to the mark. with inputs above, mut level, mut mark and outputs reached. Nodes: Start: long_exit_beside_nested_cycles with parameters mut waiting: u32; mut mark: u32; mut level: u32; Question: Still waiting? capturing &amp;waiting handing over wait / the_pump_is_ready_to_start; Action: Wait a little. capturing wait, &amp;mut waiting handing over waited; Question: Is the mark above the bottom? capturing &amp;mark handing over above / drained; Question: Is the water above the mark? capturing &amp;level, &amp;mark handing over full / reached; Action: Drain a little. capturing full, &amp;mut level handing over lowered; Action: Lower the mark. capturing reached, &amp;mut mark handing over moved; End: u32 capturing level. Connections: Start: long_exit_beside_nested_cycles to the entry of the cycle; Question: Still waiting? branch 1 to Action: Wait a little.; Question: Still waiting? branch 2 to the entry of the cycle; Action: Wait a little. to the iteration tail of the cycle; Question: Is the mark above the bottom? branch 1 to the entry of the cycle; Question: Is the mark above the bottom? branch 2 to End: u32; Question: Is the water above the mark? branch 1 to Action: Drain a little.; Question: Is the water above the mark? branch 2 to Action: Lower the mark.; Action: Drain a little. to the iteration tail of the cycle; Action: Lower the mark. to the iteration tail of the cycle; the entry of the cycle to Question: Still waiting?; the entry of the cycle to Question: Is the mark above the bottom?; the entry of the cycle to Question: Is the water above the mark?; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Wait for the pump.</title>
-    <rect class="cycle-boundary" x="32" y="153" width="567" height="458" rx="12"/>
-    <text class="cycle-caption" x="587" y="167" text-anchor="end" xml:space="preserve"><tspan x="587" dy="0">Wait for the pump.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="153" width="567" height="458" rx="18"/>
+    <path class="caption-tab" d="M 461 153 H 581 A 18 18 0 0 1 599 171 V 177 A 0 0 0 0 1 599 177 H 471 A 10 10 0 0 1 461 167 V 153 A 0 0 0 0 1 461 153 Z"/>
+    <text class="cycle-caption" x="587" y="169" text-anchor="end" xml:space="preserve"><tspan x="587" dy="0">Wait for the pump.</tspan></text>
     </g>
     <g>
       <title xml:space="preserve">Lower the mark to the bottom.</title>
-    <rect class="cycle-boundary" x="619" y="401" width="1074" height="742" rx="12"/>
-    <text class="cycle-caption" x="1681" y="415" text-anchor="end" xml:space="preserve"><tspan x="1681" dy="0">Lower the mark to the bottom.</tspan></text>
+    <rect class="cycle-boundary" x="619" y="401" width="1074" height="742" rx="18"/>
+    <path class="caption-tab" d="M 1478 401 H 1675 A 18 18 0 0 1 1693 419 V 425 A 0 0 0 0 1 1693 425 H 1488 A 10 10 0 0 1 1478 415 V 401 A 0 0 0 0 1 1478 401 Z"/>
+    <text class="cycle-caption" x="1681" y="417" text-anchor="end" xml:space="preserve"><tspan x="1681" dy="0">Lower the mark to the bottom.</tspan></text>
     </g>
     <g>
       <title xml:space="preserve">Drain to the mark.</title>
-    <rect class="cycle-boundary" x="679" y="649" width="426" height="422" rx="12"/>
-    <text class="cycle-caption" x="1093" y="663" text-anchor="end" xml:space="preserve"><tspan x="1093" dy="0">Drain to the mark.</tspan></text>
+    <rect class="cycle-boundary" style="fill: #dbeee2" x="679" y="649" width="426" height="422" rx="18"/>
+    <path class="caption-tab" d="M 969 649 H 1087 A 18 18 0 0 1 1105 667 V 673 A 0 0 0 0 1 1105 673 H 979 A 10 10 0 0 1 969 663 V 649 A 0 0 0 0 1 969 649 Z"/>
+    <text class="cycle-caption" x="1093" y="665" text-anchor="end" xml:space="preserve"><tspan x="1093" dy="0">Drain to the mark.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 220 107 L 220 188
       M 220 332 L 220 404
-      M 360 296 L 867 296 L 867 436
-      M 220 468 L 220 576
+      M 360 296 L 855 296 Q 867 296 867 308 L 867 436
+      M 220 468 L 220 552
       M 867 612 L 867 684
-      M 1007 576 L 2161 576 L 2161 1180
+      M 1007 576 L 2149 576 Q 2161 576 2161 588 L 2161 1180
       M 867 828 L 867 900
-      M 1007 792 L 1514 792 L 1514 900
-      M 867 964 L 867 1036
-      M 1514 964 L 1514 1108
+      M 1007 792 L 1502 792 Q 1514 792 1514 804 L 1514 900
+      M 867 964 L 867 1012
+      M 1514 964 L 1514 1084
       M 220 188 L 220 260
       M 867 436 L 867 540
       M 867 684 L 867 756
     "/>
-    <path class="connection" d="
-      M 867 1036 L 707 1036 L 707 684 L 867 684
+    <path class="connection back-edge" d="
+      M 867 1012 L 867 1024 Q 867 1036 855 1036 L 719 1036 Q 707 1036 707 1024 L 707 696 Q 707 684 719 684 L 856.1 684
     " marker-end="url(#back-edge-arrow)"/>
-    <path class="connection" d="
-      M 1514 1108 L 647 1108 L 647 436 L 867 436
+    <path class="connection back-edge" d="
+      M 1514 1084 L 1514 1096 Q 1514 1108 1502 1108 L 659 1108 Q 647 1108 647 1096 L 647 448 Q 647 436 659 436 L 856.1 436
     " marker-end="url(#back-edge-arrow)"/>
-    <path class="connection" d="
-      M 220 576 L 60 576 L 60 188 L 220 188
+    <path class="connection back-edge" d="
+      M 220 552 L 220 564 Q 220 576 208 576 L 72 576 Q 60 576 60 564 L 60 200 Q 60 188 72 188 L 209.1 188
     " marker-end="url(#back-edge-arrow)"/>
-    <text class="connection-label code" x="233" y="350" xml:space="preserve"><tspan x="233" dy="0">wait</tspan></text>
-    <text class="connection-label code" x="373" y="314" xml:space="preserve"><tspan x="373" dy="0">the_pump_is_ready_to_start</tspan></text>
-    <text class="connection-label code" x="233" y="486" xml:space="preserve"><tspan x="233" dy="0">waited</tspan></text>
-    <text class="connection-label code" x="880" y="630" xml:space="preserve"><tspan x="880" dy="0">above</tspan></text>
-    <text class="connection-label code" x="1020" y="594" xml:space="preserve"><tspan x="1020" dy="0">drained</tspan></text>
-    <text class="connection-label code" x="880" y="846" xml:space="preserve"><tspan x="880" dy="0">full</tspan></text>
-    <text class="connection-label code" x="1020" y="810" xml:space="preserve"><tspan x="1020" dy="0">reached</tspan></text>
-    <text class="connection-label code" x="880" y="982" xml:space="preserve"><tspan x="880" dy="0">lowered</tspan></text>
-    <text class="connection-label code" x="1527" y="982" xml:space="preserve"><tspan x="1527" dy="0">moved</tspan></text>
-    <text class="connection-label code" x="233" y="249" xml:space="preserve"><tspan x="233" dy="0">&amp;waiting</tspan></text>
-    <text class="connection-label code" x="233" y="393" xml:space="preserve"><tspan x="233" dy="0">wait, &amp;mut waiting</tspan></text>
-    <text class="connection-label code" x="880" y="529" xml:space="preserve"><tspan x="880" dy="0">&amp;mark</tspan></text>
-    <text class="connection-label code" x="880" y="745" xml:space="preserve"><tspan x="880" dy="0">&amp;level, &amp;mark</tspan></text>
-    <text class="connection-label code" x="880" y="889" xml:space="preserve"><tspan x="880" dy="0">full, &amp;mut level</tspan></text>
-    <text class="connection-label code" x="1527" y="889" xml:space="preserve"><tspan x="1527" dy="0">reached, &amp;mut mark</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="233" y="350" xml:space="preserve"><tspan x="233" dy="0">wait</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="373" y="314" xml:space="preserve"><tspan x="373" dy="0">the_pump_is_ready_to_start</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="233" y="486" xml:space="preserve"><tspan x="233" dy="0">waited</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="880" y="630" xml:space="preserve"><tspan x="880" dy="0">above</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1020" y="594" xml:space="preserve"><tspan x="1020" dy="0">drained</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="880" y="846" xml:space="preserve"><tspan x="880" dy="0">full</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="1020" y="810" xml:space="preserve"><tspan x="1020" dy="0">reached</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="880" y="982" xml:space="preserve"><tspan x="880" dy="0">lowered</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1527" y="982" xml:space="preserve"><tspan x="1527" dy="0">moved</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="233" y="249" xml:space="preserve"><tspan x="233" dy="0">&amp;waiting</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="233" y="393" xml:space="preserve"><tspan x="233" dy="0">wait, &amp;mut waiting</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="880" y="529" xml:space="preserve"><tspan x="880" dy="0">&amp;mark</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="880" y="745" xml:space="preserve"><tspan x="880" dy="0">&amp;level, &amp;mark</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="880" y="889" xml:space="preserve"><tspan x="880" dy="0">full, &amp;mut level</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1527" y="889" xml:space="preserve"><tspan x="1527" dy="0">reached, &amp;mut mark</tspan></text>
     <text class="connection-label code" x="2174" y="1169" xml:space="preserve"><tspan x="2174" dy="0">level</tspan></text>
   </g>
   <g class="nodes">
@@ -104,31 +119,37 @@
     <g class="node question" transform="translate(220 296)">
       <title xml:space="preserve">Still waiting?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-1"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-1)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Still waiting?</tspan></text>
     </g>
     <g class="node action" transform="translate(220 436)">
       <title xml:space="preserve">Wait a little.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Wait a little.</tspan></text>
     </g>
     <g class="node question" transform="translate(867 576)">
       <title xml:space="preserve">Is the mark above the bottom?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-3"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-3)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Is the mark above the </tspan><tspan x="0" dy="18">bottom?</tspan></text>
     </g>
     <g class="node question" transform="translate(867 792)">
       <title xml:space="preserve">Is the water above the mark?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-4"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-4)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Is the water above the </tspan><tspan x="0" dy="18">mark?</tspan></text>
     </g>
     <g class="node action" transform="translate(867 932)">
       <title xml:space="preserve">Drain a little.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Drain a little.</tspan></text>
     </g>
     <g class="node action" transform="translate(1514 932)">
       <title xml:space="preserve">Lower the mark.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Lower the mark.</tspan></text>
     </g>
     <g class="node end" transform="translate(2161 1209)">

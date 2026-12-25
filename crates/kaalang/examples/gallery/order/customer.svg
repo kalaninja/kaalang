@@ -3,23 +3,24 @@
   <desc id="kaalang-description">Type order::Customer with incoming types Order.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .card-shape { fill: #ffffff; }
-      .card-groove { fill: #f8fafc; }
-      .card-outline { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .focus .card-outline { stroke-width: 2.5; }
-      .card-rules { fill: none; stroke: #cbd5e1; stroke-width: 1; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .card-shape { fill: #ffffff; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 6px 14px #1a223321); }
+      .card-groove { fill: #f2f4f8; }
+      .card-header { fill: none; }
+      .card-outline { fill: none; stroke: #c3ccd9; stroke-width: 1; }
+      .focus .card-outline { stroke: #1f2b45; stroke-width: 2; }
+      .card-rules { fill: none; stroke: #e3e8ef; stroke-width: 1; }
       .type-name, .description, .field-type, .variant-name { fill: currentColor; }
-      .type-kind, .field-name, .target { fill: #64748b; font-size: 12px; }
+      .type-kind, .field-name, .target { fill: #5e6a7f; font-size: 12px; }
       .type-name { font-size: 18px; font-weight: 700; }
       .description, .variant-name { font-size: 14px; }
       .field-type { font-size: 12px; }
       .field-name, .field-type, .variant-name { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 600; }
       .target .md-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 400; }
-      .relationship { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; }
-      .relationship-source { fill: currentColor; }
-      .port { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .relationship { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linejoin: round; }
+      .relationship-source { fill: #5d6a80; }
+      .port { fill: #ffffff; stroke: #5d6a80; stroke-width: 2; }
       .md-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 600; }
       .md-bold { font-weight: 800; }
       .md-italic { font-style: italic; }
@@ -27,7 +28,7 @@
       .md-strikethrough { text-decoration: line-through; }
       .md-underline { text-decoration: underline; }
       .md-strikethrough.md-underline { text-decoration: underline line-through; }
-      .md-highlight-box { fill: #fef08a; stroke: none; }
+      .md-highlight-box { stroke: none; }
       .md-superscript, .md-subscript { font-size: 75%; }
       .md-superscript { baseline-shift: 0.4em; }
       .md-subscript { baseline-shift: -0.2em; }
@@ -35,27 +36,37 @@
       .md-math path, .md-math rect:not([stroke]) { stroke: none; vector-effect: non-scaling-stroke; }
       .md-math.md-bold path { stroke: currentColor; stroke-width: 0.7px; stroke-linejoin: round; }
       .md-math.md-bold g[stroke] path { stroke: inherit; }
+      .md-highlight-box { fill: #fef08a; }
       .md-color-red, .md-math.md-color-red { fill: #b91c1c; color: #b91c1c; }
       .md-color-green, .md-math.md-color-green { fill: #166534; color: #166534; }
       .md-color-blue, .md-math.md-color-blue { fill: #1d4ed8; color: #1d4ed8; }
       .md-color-purple, .md-math.md-color-purple { fill: #6d28d9; color: #6d28d9; }
       .md-color-muted, .md-math.md-color-muted { fill: #475569; color: #475569; }
+      .focus .card-header { fill: #1f2b45; }
+      .focus .type-name, .focus .summary { fill: #ffffff; color: #ffffff; }
+      .focus .type-kind, .focus .type-name .md-badge { fill: #b4bfd3; }
+      .focus .summary .md-highlight-box { fill: #574800; }
+      .focus .summary .md-color-red, .focus .summary .md-math.md-color-red { fill: #ffb1b1; color: #ffb1b1; }
+      .focus .summary .md-color-green, .focus .summary .md-math.md-color-green { fill: #86efac; color: #86efac; }
+      .focus .summary .md-color-blue, .focus .summary .md-math.md-color-blue { fill: #a5ccff; color: #a5ccff; }
+      .focus .summary .md-color-purple, .focus .summary .md-math.md-color-purple { fill: #d0c2ff; color: #d0c2ff; }
+      .focus .summary .md-color-muted, .focus .summary .md-math.md-color-muted { fill: #bcc8da; color: #bcc8da; }
     </style>
-    <marker id="relationship-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker>
+    <marker id="relationship-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#5d6a80"/></marker>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cards">
     <g class="card">
       <title xml:space="preserve">Order</title>
-      <rect class="card-shape" x="32" y="32" width="345" height="455"/>
+      <rect class="card-shape" x="32" y="32" width="345" height="455" rx="12"/>
       <path class="card-rules" d="M 32 120 L 377 120 M 32 172 L 377 172 M 32 228 L 377 228 M 32 303 L 377 303 M 32 395 L 377 395"/>
-      <rect class="card-outline" x="32" y="32" width="345" height="455"/>
+      <rect class="card-outline" x="32" y="32" width="345" height="455" rx="12"/>
       <g class="type-name">
         <text class="md-badge" x="55" y="62.92" text-anchor="middle">+</text>
         <text x="64" y="64" text-anchor="start" xml:space="preserve"> Order</text>
       </g>
       <text class="type-kind" text-anchor="end" y="64" xml:space="preserve"><tspan x="363" dy="0">struct</tspan></text>
-      <text class="description" y="87" xml:space="preserve"><tspan x="46" dy="0">A <tspan class="md-bold">shop order</tspan>, with its revision history and </tspan><tspan x="46" dy="18">split shipments.</tspan></text>
+      <text class="description summary" y="87" xml:space="preserve"><tspan x="46" dy="0">A <tspan class="md-bold">shop order</tspan>, with its revision history and </tspan><tspan x="46" dy="18">split shipments.</tspan></text>
       <g class="field-name">
         <text class="md-badge" x="52" y="140.28" text-anchor="middle">+</text>
         <text x="58" y="141" text-anchor="start" xml:space="preserve"> number</text>
@@ -108,15 +119,16 @@
     </g>
     <g class="card focus">
       <title xml:space="preserve">order::Customer</title>
-      <rect class="card-shape" x="32" y="535" width="545" height="200"/>
+      <rect class="card-shape" x="32" y="535" width="545" height="200" rx="12"/>
+      <path class="card-header" d="M 44 535 H 565 A 12 12 0 0 1 577 547 V 605 A 0 0 0 0 1 577 605 H 32 A 0 0 0 0 1 32 605 V 547 A 12 12 0 0 1 44 535 Z"/>
       <path class="card-rules" d="M 32 605 L 577 605 M 201 605 L 201 735 M 389 605 L 389 735"/>
-      <rect class="card-outline" x="32" y="535" width="545" height="200"/>
+      <rect class="card-outline" x="32" y="535" width="545" height="200" rx="12"/>
       <g class="type-name">
         <text class="md-badge" x="55" y="565.92" text-anchor="middle">−</text>
         <text x="64" y="567" text-anchor="start" xml:space="preserve"> order::Customer</text>
       </g>
       <text class="type-kind" text-anchor="end" y="567" xml:space="preserve"><tspan x="563" dy="0">struct</tspan></text>
-      <text class="description" y="590" xml:space="preserve"><tspan x="46" dy="0">A person who buys from the shop.</tspan></text>
+      <text class="description summary" y="590" xml:space="preserve"><tspan x="46" dy="0">A person who buys from the shop.</tspan></text>
       <g class="field-name">
         <text class="md-badge" x="52" y="625.28" text-anchor="middle">−</text>
         <text x="58" y="626" text-anchor="start" xml:space="preserve"> id</text>
@@ -141,7 +153,7 @@
   <g class="relationships">
     <g class="relationship-route">
       <title xml:space="preserve">Order → order::Customer</title>
-      <path class="relationship" d="M 377 212 L 391 212 L 391 535" marker-end="url(#relationship-arrow)"/>
+      <path class="relationship" d="M 377 212 L 384 212 Q 391 212 391 219 L 391 524.1" marker-end="url(#relationship-arrow)"/>
       <circle class="relationship-source" cx="377" cy="212" r="4"/>
     </g>
   </g>

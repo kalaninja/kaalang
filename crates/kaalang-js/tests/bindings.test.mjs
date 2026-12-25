@@ -7,6 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
+import { STYLES } from "../../../ide/page/styles.js";
 import * as kaalang from "../../../target/wasm/web/kaalang_js.js";
 
 const built = path.join(import.meta.dirname, "../../../target/wasm/web");
@@ -16,11 +17,17 @@ const module = kaalang.initSync({
 const tests = path.join(import.meta.dirname, "../../kaalang/tests");
 const target = fs.readFileSync(path.join(tests, "diagram-target.cfg"), "utf8");
 
-/** Every fixture directory, compile-fail fixtures left out. */
+/**
+ * Every fixture directory. Compile-fail fixtures are left out, and so is the
+ * style suite, which keeps its diagrams by style.
+ */
 function* directories(directory) {
   yield directory;
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-    if (entry.isDirectory() && entry.name !== "compile_fail") {
+    if (
+      entry.isDirectory() &&
+      !["compile_fail", "style"].includes(entry.name)
+    ) {
       yield* directories(path.join(directory, entry.name));
     }
   }
@@ -31,7 +38,9 @@ function* directories(directory) {
  * as one node, or `null` for one that declares none.
  */
 function draw(source, collapsed) {
-  return JSON.parse(kaalang.drawFlow(source, target, 0, collapsed));
+  return JSON.parse(
+    kaalang.drawFlow(source, target, 0, collapsed, undefined, "cards", false),
+  );
 }
 
 test("every fixture flow draws its golden diagrams", () => {
@@ -71,6 +80,23 @@ test("every fixture flow draws its golden diagrams", () => {
   assert.ok(drawn > 300, `${drawn} diagrams`);
 });
 
+test("every style draws its golden diagrams", () => {
+  const suite = path.join(tests, "style");
+  const source = fs.readFileSync(path.join(suite, "every_shape.rs"), "utf8");
+  for (const style of STYLES) {
+    for (const [dark, ground] of [
+      [false, ""],
+      [true, "_dark"],
+    ]) {
+      const golden = path.join(suite, style, `every_shape${ground}.svg`);
+      const drawing = JSON.parse(
+        kaalang.drawFlow(source, target, 0, [], undefined, style, dark),
+      );
+      assert.equal(drawing.svg, fs.readFileSync(golden, "utf8"), golden);
+    }
+  }
+});
+
 test("drawing and asking many times keeps the memory level", () => {
   // A long comment makes every text the module might keep weigh 200 KB.
   const source =
@@ -80,7 +106,7 @@ test("drawing and asking many times keeps the memory level", () => {
     ) + `// ${"x".repeat(200_000)}\n`;
   const memory = () => module.memory.buffer.byteLength;
   const round = () => {
-    kaalang.drawFlow(source, "", 0, []);
+    kaalang.drawFlow(source, "", 0, [], undefined, "cards", false);
     kaalang.declaredRanges(source, "");
   };
   for (let warm = 0; warm < 5; warm++) {
@@ -93,12 +119,43 @@ test("drawing and asking many times keeps the memory level", () => {
   assert.equal(memory(), settled);
 });
 
+test("the page lists every style, and each draws the same hotspots", () => {
+  const source = fs.readFileSync(
+    path.join(tests, "flow/stage/add_through_stages.rs"),
+    "utf8",
+  );
+  const drawFlow = (style, dark) =>
+    JSON.parse(kaalang.drawFlow(source, "", 0, [], undefined, style, dark));
+  const drawType = (style, dark) =>
+    JSON.parse(
+      kaalang.drawType("struct Focus(u8);", "", "Focus", "{}", style, dark),
+    );
+  for (const draw of [drawFlow, drawType]) {
+    const svgs = new Set();
+    for (const style of STYLES) {
+      for (const dark of [false, true]) {
+        const { svg, hotspots } = draw(style, dark);
+        svgs.add(svg);
+        assert.deepEqual(hotspots, draw("cards", false).hotspots);
+      }
+    }
+    assert.equal(svgs.size, 2 * STYLES.length);
+    assert.throws(() => draw("neon", false), /no style is called `neon`/);
+  }
+  // Each style is a module of its own, named after it.
+  const modules = fs
+    .readdirSync(path.join(import.meta.dirname, "../../kaalang-svg/src/style"))
+    .map((file) => path.basename(file, ".rs"))
+    .filter((name) => name !== "mod");
+  assert.deepEqual(STYLES.toSorted(), modules.sort());
+});
+
 test("positions count UTF-16 code units of a JavaScript string", () => {
   const source =
     "// Пример 🦀\n#[kaa]\nfn settle(first: u8) -> u8 {\n    #[kaa::call]\n    let end = |first| math::add(first);\n\n    |end| return end;\n}\n";
-  const call = JSON.parse(kaalang.drawFlow(source, "", 0, [])).hotspots.find(
-    (hotspot) => hotspot.kind === "call",
-  );
+  const call = JSON.parse(
+    kaalang.drawFlow(source, "", 0, [], undefined, "cards", false),
+  ).hotspots.find((hotspot) => hotspot.kind === "call");
   assert.equal(source.slice(call.start, call.end), "#[kaa::call]");
   assert.equal(source.slice(call.calleeStart, call.calleeEnd), "add");
 
@@ -255,7 +312,7 @@ test("every fixture's first type draws its golden diagram", () => {
     ].map((found) => found.index + "refer(".length);
     const context = JSON.stringify({ offsets });
     const diagram = JSON.parse(
-      kaalang.drawType(source, target, focus, context),
+      kaalang.drawType(source, target, focus, context, "cards", false),
     );
     const golden = fs.readFileSync(path.join(directory, `${name}.svg`), "utf8");
     assert.equal(diagram.svg, golden, directory);
@@ -292,6 +349,8 @@ test("a card's place is its file's place inside the inline modules around it", (
           },
         ],
       }),
+      "cards",
+      false,
     ),
   );
   assert.deepEqual(

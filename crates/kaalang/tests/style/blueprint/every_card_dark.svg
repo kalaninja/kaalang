@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="427" height="540" viewBox="0 0 427 540" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang type diagram for Shelf</title>
+  <desc id="kaalang-description">Type Shelf with incoming types Place; it refers to itself once.</desc>
+  <defs>
+    <style>
+      svg { color: #dde6f3; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #a9bbd6; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .card-shape { fill: #1d3557; }
+      .card-groove { fill: #284870; }
+      .card-header { fill: #284870; }
+      .card-outline { fill: none; stroke: #b3c5df; stroke-width: 1.5; }
+      .focus .card-outline { stroke: #b3c5df; stroke-width: 2.5; }
+      .card-rules { fill: none; stroke: #41608f; stroke-width: 1; }
+      .type-name, .description, .field-type, .variant-name { fill: currentColor; }
+      .type-kind, .field-name, .target { fill: #a9bbd6; font-size: 12px; }
+      .type-name { font-size: 18px; font-weight: 700; }
+      .description, .variant-name { font-size: 14px; }
+      .field-type { font-size: 12px; }
+      .field-name, .field-type, .variant-name { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 600; }
+      .target .md-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 400; }
+      .relationship { fill: none; stroke: #b3c5df; stroke-width: 1.25; stroke-linejoin: round; }
+      .relationship-source { fill: #b3c5df; }
+      .port { fill: #1d3557; stroke: #b3c5df; stroke-width: 1.25; }
+      .md-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 600; }
+      .md-bold { font-weight: 800; }
+      .md-italic { font-style: italic; }
+      .md-quote { font-style: italic; }
+      .md-strikethrough { text-decoration: line-through; }
+      .md-underline { text-decoration: underline; }
+      .md-strikethrough.md-underline { text-decoration: underline line-through; }
+      .md-highlight-box { stroke: none; }
+      .md-superscript, .md-subscript { font-size: 75%; }
+      .md-superscript { baseline-shift: 0.4em; }
+      .md-subscript { baseline-shift: -0.2em; }
+      .md-math { color: inherit; overflow: visible; }
+      .md-math path, .md-math rect:not([stroke]) { stroke: none; vector-effect: non-scaling-stroke; }
+      .md-math.md-bold path { stroke: currentColor; stroke-width: 0.7px; stroke-linejoin: round; }
+      .md-math.md-bold g[stroke] path { stroke: inherit; }
+      .md-highlight-box { fill: #574800; }
+      .md-color-red, .md-math.md-color-red { fill: #ffb1b1; color: #ffb1b1; }
+      .md-color-green, .md-math.md-color-green { fill: #86efac; color: #86efac; }
+      .md-color-blue, .md-math.md-color-blue { fill: #a5ccff; color: #a5ccff; }
+      .md-color-purple, .md-math.md-color-purple { fill: #d0c2ff; color: #d0c2ff; }
+      .md-color-muted, .md-math.md-color-muted { fill: #bcc8da; color: #bcc8da; }
+      .focus .card-header { fill: #cdd9ea; }
+      .focus .type-name, .focus .summary { fill: #1d3557; color: #1d3557; }
+      .focus .type-kind, .focus .type-name .md-badge { fill: #475b7d; }
+      .focus .summary .md-highlight-box { fill: #fef08a; }
+      .focus .summary .md-color-red, .focus .summary .md-math.md-color-red { fill: #b91c1c; color: #b91c1c; }
+      .focus .summary .md-color-green, .focus .summary .md-math.md-color-green { fill: #166534; color: #166534; }
+      .focus .summary .md-color-blue, .focus .summary .md-math.md-color-blue { fill: #1d4ed8; color: #1d4ed8; }
+      .focus .summary .md-color-purple, .focus .summary .md-math.md-color-purple { fill: #6d28d9; color: #6d28d9; }
+      .focus .summary .md-color-muted, .focus .summary .md-math.md-color-muted { fill: #475569; color: #475569; }
+    </style>
+    <marker id="relationship-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#b3c5df"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#1d3557"/>
+  <defs><pattern id="kaalang-grid" width="100" height="100" patternUnits="userSpaceOnUse" fill="none" stroke="#243e64"><path d="M 20 0 V 100 M 40 0 V 100 M 60 0 V 100 M 80 0 V 100 M 0 20 H 100 M 0 40 H 100 M 0 60 H 100 M 0 80 H 100" stroke-width="0.5"/><path d="M 0 0 H 100 M 0 0 V 100" stroke-width="1.5"/></pattern></defs>
+  <rect width="100%" height="100%" fill="url(#kaalang-grid)"/>
+  <g class="cards">
+    <g class="card">
+      <title xml:space="preserve">Place</title>
+      <rect class="card-shape" x="32" y="32" width="278" height="250" rx="0"/>
+      <path class="card-header" d="M 32 32 H 310 A 0 0 0 0 1 310 32 V 102 A 0 0 0 0 1 310 102 H 32 A 0 0 0 0 1 32 102 V 32 A 0 0 0 0 1 32 32 Z"/>
+      <path class="card-rules" d="M 32 102 L 310 102 M 48 136 L 310 136 M 32 192 L 310 192 M 48 226 L 310 226"/>
+      <rect class="card-outline" x="32" y="32" width="278" height="250" rx="0"/>
+      <g class="type-name">
+        <text class="md-badge" x="55" y="62.92" text-anchor="middle">−</text>
+        <text x="64" y="64" text-anchor="start" xml:space="preserve"> Place</text>
+      </g>
+      <text class="type-kind" text-anchor="end" y="64" xml:space="preserve"><tspan x="296" dy="0">enum</tspan></text>
+      <text class="description summary" y="87" xml:space="preserve"><tspan x="46" dy="0">Where a book is.</tspan></text>
+      <text class="variant-name" y="125" xml:space="preserve"><tspan x="46" dy="0">Shelved</tspan></text>
+      <text class="description" y="125" xml:space="preserve"><tspan x="118" dy="0">In the library.</tspan></text>
+      <text class="field-name" y="157" xml:space="preserve"><tspan x="62" dy="0">0</tspan></text>
+      <text class="field-type" y="173" xml:space="preserve"><tspan x="62" dy="0">usize</tspan></text>
+      <text class="description" y="159" xml:space="preserve"><tspan x="152" dy="0">The book&apos;s shelf.</tspan></text>
+      <text class="target" text-anchor="end" y="181" xml:space="preserve"><tspan x="296" dy="0">▸ <tspan class="md-code">Shelf</tspan></tspan></text>
+      <text class="variant-name" y="215" xml:space="preserve"><tspan x="46" dy="0">Lent</tspan></text>
+      <text class="description" y="215" xml:space="preserve"><tspan x="92" dy="0">With a <tspan class="md-color-muted">reader</tspan>.</tspan></text>
+      <text class="field-name" y="247" xml:space="preserve"><tspan x="62" dy="0">0</tspan></text>
+      <text class="field-type" y="263" xml:space="preserve"><tspan x="62" dy="0">Box&lt;Place&gt;</tspan></text>
+      <text class="description" y="249" xml:space="preserve"><tspan x="152" dy="0">Where it returns to.</tspan></text>
+      <text class="target" text-anchor="end" y="271" xml:space="preserve"><tspan x="296" dy="0">▸ <tspan class="md-code">Place</tspan></tspan></text>
+    </g>
+    <g class="card focus">
+      <title xml:space="preserve">Shelf</title>
+      <rect class="card-shape" x="32" y="330" width="349" height="164" rx="0"/>
+      <path class="card-header" d="M 32 330 H 381 A 0 0 0 0 1 381 330 V 400 A 0 0 0 0 1 381 400 H 32 A 0 0 0 0 1 32 400 V 330 A 0 0 0 0 1 32 330 Z"/>
+      <path class="card-rules" d="M 32 400 L 381 400 M 220 400 L 220 494"/>
+      <rect class="card-outline" x="32" y="330" width="349" height="164" rx="0"/>
+      <g class="type-name">
+        <text class="md-badge" x="55" y="360.92" text-anchor="middle">−</text>
+        <text x="64" y="362" text-anchor="start" xml:space="preserve"> Shelf</text>
+      </g>
+      <text class="type-kind" text-anchor="end" y="362" xml:space="preserve"><tspan x="367" dy="0">struct</tspan></text>
+      <g class="description summary">
+        <rect class="md-highlight-box" x="60" y="373" width="35.84" height="15"/>
+        <text x="46" y="385" text-anchor="start" textLength="14" lengthAdjust="spacing" xml:space="preserve">A </text>
+        <text style="stroke: none" x="60" y="385" text-anchor="start" textLength="35.84" lengthAdjust="spacing" xml:space="preserve">shelf</text>
+        <text x="95.84" y="385" text-anchor="start" textLength="169.12" lengthAdjust="spacing" xml:space="preserve"> of the <tspan class="md-color-blue">library</tspan>, <tspan class="md-code">wide</tspan> by </text>
+        <svg class="md-math" x="264.96" y="378.294" width="10.178" height="6.832" viewBox="0 0 0.727 0.488" aria-hidden="true">
+
+<g fill="inherit">
+<path d="M 394.0 468.0 L 354.0 259.0 C 339.0 176.0 301.0 55.0 218.0 55.0 C 170.0 55.0 153.0 99.0 153.0 151.0 C 153.0 196.0 166.0 249.0 175.0 284.0 L 222.0 476.0 L 200.0 476.0 L 53.0 465.0 L 53.0 437.0 C 53.0 437.0 83.0 440.0 99.0 440.0 C 117.0 440.0 123.0 426.0 123.0 409.0 C 123.0 389.0 116.0 365.0 113.0 354.0 L 93.0 278.0 C 82.0 236.0 71.0 183.0 71.0 135.0 C 71.0 58.0 100.0 -9.0 186.0 -9.0 C 278.0 -9.0 314.0 45.0 348.0 131.0 L 353.0 131.0 C 352.0 120.0 351.0 105.0 351.0 92.0 C 351.0 36.0 376.0 -9.0 442.0 -9.0 C 615.0 -9.0 702.0 206.0 702.0 358.0 C 702.0 429.0 671.0 479.0 626.0 479.0 C 605.0 479.0 588.0 464.0 588.0 437.0 C 588.0 393.0 649.0 369.0 649.0 299.0 C 649.0 206.0 600.0 55.0 480.0 55.0 C 441.0 55.0 417.0 80.0 417.0 142.0 C 417.0 178.0 424.0 223.0 424.0 223.0 L 473.0 468.0 Z" transform="translate(0.0 0.479) scale(0.001 -0.001)"/>
+</g>
+        </svg>
+        <text x="275.96" y="385" text-anchor="start" textLength="4.48" lengthAdjust="spacingAndGlyphs" xml:space="preserve">.</text>
+      </g>
+      <g class="field-name">
+        <text class="md-badge" x="52" y="420.28" text-anchor="middle">−</text>
+        <text x="58" y="421" text-anchor="start" xml:space="preserve"> first</text>
+      </g>
+      <text class="field-type" y="437" xml:space="preserve"><tspan x="46" dy="0">char</tspan></text>
+      <g class="description">
+        <rect class="md-highlight-box" x="75.68" y="449" width="35.84" height="15"/>
+        <text x="46" y="461" text-anchor="start" textLength="29.68" lengthAdjust="spacing" xml:space="preserve">The </text>
+        <text style="stroke: none" x="75.68" y="461" text-anchor="start" textLength="35.84" lengthAdjust="spacing" xml:space="preserve">first</text>
+        <text x="111.52" y="461" text-anchor="start" textLength="94.08" lengthAdjust="spacing" xml:space="preserve"> <tspan class="md-color-purple">letter</tspan> on it: </text>
+        <svg class="md-math" x="46" y="472.294" width="14.014" height="9.7734" viewBox="0 0 1.001 0.6981" aria-hidden="true">
+
+<g fill="inherit">
+<path d="M 502.0 472.0 L 449.0 472.0 L 413.0 426.0 L 409.0 426.0 C 388.0 456.0 358.0 479.0 305.0 479.0 C 174.0 479.0 49.0 341.0 49.0 159.0 C 49.0 43.0 100.0 -12.0 172.0 -12.0 C 229.0 -12.0 288.0 22.0 339.0 85.0 L 346.0 85.0 C 343.0 67.0 339.0 53.0 339.0 38.0 C 339.0 5.0 359.0 -10.0 395.0 -10.0 C 455.0 -10.0 497.0 33.0 539.0 97.0 L 519.0 112.0 C 506.0 95.0 477.0 60.0 445.0 60.0 C 429.0 60.0 425.0 68.0 425.0 81.0 C 425.0 96.0 430.0 118.0 430.0 118.0 Z M 389.0 344.0 C 389.0 313.0 378.0 240.0 358.0 181.0 C 329.0 96.0 285.0 54.0 218.0 54.0 C 168.0 54.0 138.0 77.0 138.0 169.0 C 138.0 303.0 202.0 441.0 302.0 441.0 C 358.0 441.0 389.0 397.0 389.0 344.0 Z" transform="translate(0.0 0.479) scale(0.001 -0.001)"/>
+<path d="M 532.0 331.0 C 532.0 546.0 430.0 669.0 292.0 669.0 C 144.0 669.0 49.0 540.0 49.0 333.0 C 49.0 147.0 119.0 -13.0 290.0 -13.0 C 459.0 -13.0 532.0 154.0 532.0 331.0 Z M 425.0 324.0 C 425.0 129.0 376.0 30.0 290.0 30.0 C 204.0 30.0 155.0 127.0 155.0 328.0 C 155.0 532.0 202.0 628.0 290.0 628.0 C 379.0 628.0 425.0 533.0 425.0 324.0 Z" transform="translate(0.555 0.689) scale(0.0007 -0.0007)"/>
+</g>
+        </svg>
+        <text x="61" y="479" text-anchor="start" textLength="4.48" lengthAdjust="spacingAndGlyphs" xml:space="preserve">.</text>
+      </g>
+      <g class="field-name">
+        <text class="md-badge" x="240" y="420.28" text-anchor="middle">−</text>
+        <text x="246" y="421" text-anchor="start" xml:space="preserve"> below</text>
+      </g>
+      <text class="field-type" y="437" xml:space="preserve"><tspan x="234" dy="0">Option&lt;Box&lt;Shelf&gt;&gt;</tspan></text>
+      <text class="description" y="461" xml:space="preserve"><tspan x="234" dy="0">The shelf below.</tspan></text>
+      <text class="target" text-anchor="end" y="483" xml:space="preserve"><tspan x="367" dy="0">▸ <tspan class="md-code">Shelf</tspan></tspan></text>
+    </g>
+  </g>
+  <g class="relationships">
+    <g class="relationship-route">
+      <title xml:space="preserve">Place → Shelf</title>
+      <path class="relationship" d="M 310 176 L 324 176 L 324 319.75" marker-end="url(#relationship-arrow)"/>
+      <circle class="relationship-source" cx="310" cy="176" r="4"/>
+    </g>
+    <g class="relationship-route">
+      <title xml:space="preserve">Shelf → Shelf</title>
+      <path class="relationship" d="M 318 494 L 318 508 L 395 508 L 395 302 L 367 302 L 367 319.75" marker-end="url(#relationship-arrow)"/>
+      <circle class="relationship-source" cx="318" cy="494" r="4"/>
+    </g>
+  </g>
+</svg>

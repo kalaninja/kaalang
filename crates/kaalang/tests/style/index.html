@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Diagram styles</title>
+    <style>
+      body {
+        margin: 0;
+        font: 14px system-ui;
+        background: #808080;
+      }
+      nav {
+        position: sticky;
+        top: 0;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        padding: 8px;
+        color: #fff;
+        background: #333;
+      }
+      nav div {
+        display: flex;
+        gap: 8px;
+      }
+      nav a {
+        padding: 4px 12px;
+        border-radius: 4px;
+        color: inherit;
+        text-decoration: none;
+      }
+      nav a[aria-current] {
+        background: #fff;
+        color: #000;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+      input {
+        appearance: none;
+        width: 36px;
+        height: 20px;
+        margin: 0;
+        padding: 2px;
+        box-sizing: border-box;
+        border-radius: 10px;
+        background: #808080;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      input::before {
+        content: "";
+        display: block;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+        transition: translate 0.15s;
+      }
+      input:checked {
+        background: #3b82f6;
+      }
+      input:checked::before {
+        translate: 16px;
+      }
+      main {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div></div>
+      <label><input type="checkbox" role="switch" />dark</label>
+    </nav>
+    <main></main>
+    <script>
+      const styles = ["cards", "rails", "classic", "blueprint"];
+      const diagrams = [
+        "every_shape",
+        "every_card",
+        "place",
+        "every_shape_collapsed",
+      ];
+
+      const main = document.querySelector("main");
+      main.innerHTML = diagrams
+        .map((name) => `<a target="_blank"><img alt="${name}" /></a>`)
+        .join("");
+
+      const dark = document.querySelector("input");
+      const ground = () => (dark.checked ? "_dark" : "");
+
+      // The address holds the choice, as `#rails` or `#rails_dark`.
+      function show() {
+        const [style, suffix] = (location.hash.slice(1) || styles[0]).split(
+          "_",
+        );
+        dark.checked = suffix === "dark";
+        dark.onchange = () => (location.hash = style + ground());
+        document.querySelector("nav div").innerHTML = styles
+          .map(
+            (name) =>
+              `<a href="#${name}${ground()}" ${name === style ? "aria-current" : ""}>${name}</a>`,
+          )
+          .join("");
+        // The images stay in place, so that switching keeps the scroll position.
+        for (const image of main.querySelectorAll("img")) {
+          image.src =
+            image.parentElement.href = `${style}/${image.alt}${ground()}.svg`;
+        }
+      }
+
+      addEventListener("hashchange", show);
+      show();
+    </script>
+  </body>
+</html>

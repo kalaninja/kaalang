@@ -12,6 +12,8 @@ use super::{
 use crate::text::{self, RichText};
 
 const VERTICAL_PADDING: i32 = 35;
+/// The height a boundary's caption may take above its body.
+pub(crate) const CYCLE_CAPTION_ROOM: i32 = VERTICAL_PADDING;
 pub(super) const HORIZONTAL_PADDING: i32 = 28;
 /// How far each chamfer of a for cycle's caps cuts into it, at 45°.
 pub(crate) const CAP_CHAMFER: i32 = 16;
@@ -122,7 +124,7 @@ pub(super) fn regions(scene: &Scene) -> Vec<CycleRegion> {
         {
             points.extend(back.points.iter().copied());
         }
-        // An undrawn boundary needs no room for its dashed line or caption,
+        // An undrawn boundary needs no room for its line or caption,
         // only enough to keep its own routes strictly inside.
         let drawn = boundary.caps.is_none();
         let (horizontal, vertical) = if drawn {
@@ -150,7 +152,7 @@ pub(super) fn regions(scene: &Scene) -> Vec<CycleRegion> {
         });
         let description = scene.captions.label(NodeId::Block(boundary.header));
         // Keep the horizontal entry and result rails inside the rectangle.
-        // Putting either junction on its edge makes the dashed boundary and
+        // Putting either junction on its edge makes the boundary and
         // the connection share a visible run.
         let top =
             (entry.y - vertical).min(boxes.iter().map(|bounds| bounds.1).min().unwrap_or(entry.y));
@@ -231,7 +233,7 @@ fn caption(description: &RichText, width: i32) -> Vec<RichText> {
         }
     }
     if text::block_metrics(&lines, CYCLE_CAPTION_FONT, super::CYCLE_CAPTION_LINE_HEIGHT).height
-        <= VERTICAL_PADDING
+        <= CYCLE_CAPTION_ROOM
     {
         lines
     } else {

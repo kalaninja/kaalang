@@ -27,10 +27,14 @@ macro_rules! emit_inline {
 mod datatype;
 mod flow;
 mod markup;
+mod style;
 mod text;
+
+pub use style::{Look, Style};
 
 #[derive(Clone, Copy, Default)]
 pub struct TypeOptions {
+    pub look: Look,
     /// How many incoming cards a row holds. Without it, a row holds as many
     /// as fit a Full HD screen, or the focus when it is wider.
     pub columns: Option<NonZeroUsize>,
@@ -80,7 +84,7 @@ impl fmt::Display for RenderError {
 impl Error for RenderError {}
 
 /// Renders a flow as it was read from its source file. Returns the SVG and its
-/// hotspots.
+/// hotspots, which are the same in every look.
 ///
 /// # Errors
 ///
@@ -89,8 +93,8 @@ impl Error for RenderError {}
 /// [`RenderError::UnroutableTopology`] when realizing the model's checked
 /// arrangement cannot route every connection or place every label. A flow is
 /// named by its path within the file.
-pub fn render_flow(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderError> {
-    flow::render(flow)
+pub fn render_flow(flow: SourceFlow, look: Look) -> Result<(String, Vec<Hotspot>), RenderError> {
+    flow::render(flow, look)
 }
 
 /// States what the drawing stands for and leaves what a click does to the
@@ -206,7 +210,7 @@ pub(crate) fn render_path(
 ) -> Result<String, RenderError> {
     let flow = read_path(source, path, collapse_cycles)
         .unwrap_or_else(|error| panic!("`{path}` does not read: {error}"));
-    render_flow(flow).map(|(svg, _)| svg)
+    render_flow(flow, Look::default()).map(|(svg, _)| svg)
 }
 
 #[derive(Clone, Copy)]
@@ -263,7 +267,7 @@ pub fn render_type<K: PartialEq>(
         incoming.len(),
         "each incoming card has a group"
     );
-    datatype::render(focus, incoming, groups, options.columns)
+    datatype::render(focus, incoming, groups, options)
 }
 
 /// A diagram this crate rendered, shown at `scale` times its own size: the

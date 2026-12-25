@@ -3,30 +3,42 @@
   <desc id="kaalang-description">Nodes: Start: branching_with_work with parameters seed: usize; config: usize; events: &amp;Cell&lt;usize&gt;; Action: Prepare the seed. capturing seed handing over prepared; Question: Choose work 0. capturing &amp;config handing over case_0_0 / case_0_1; Action: Prepare branch 0/0. capturing case_0_0, &amp;prepared, &amp;config handing over data_0_0; Action: Record branch 0/0. capturing &amp;data_0_0, &amp;events handing over effect_0_0; Action: Finish branch 0/0. capturing data_0_0, effect_0_0 handing over step_0; Action: Prepare branch 0/1. capturing case_0_1, &amp;prepared, &amp;config handing over data_0_1; Call: Transform branch 0/1/0. capturing data_0_1 handing over data_0_1_0; Action: Record branch 0/1. capturing &amp;data_0_1_0, &amp;events handing over effect_0_1; Action: Finish branch 0/1. capturing data_0_1_0, effect_0_1 handing over step_0; Select: Choose work 1. capturing &amp;config; Case: First. handing over case_1_0; Case: Second. handing over case_1_1; Case: Third. handing over case_1_2; Action: Prepare branch 1/0. capturing case_1_0, &amp;step_0, &amp;config, &amp;prepared handing over data_1_0; Action: Record branch 1/0. capturing &amp;data_1_0, &amp;events handing over effect_1_0; Action: Finish branch 1/0. capturing data_1_0, effect_1_0 handing over step_1; Action: Prepare branch 1/1. capturing case_1_1, &amp;step_0, &amp;config, &amp;prepared handing over data_1_1; Call: Transform branch 1/1/0. capturing data_1_1 handing over data_1_1_0; Action: Record branch 1/1. capturing &amp;data_1_1_0, &amp;events handing over effect_1_1; Action: Finish branch 1/1. capturing data_1_1_0, effect_1_1 handing over step_1; Action: Prepare branch 1/2. capturing case_1_2, &amp;step_0, &amp;config, &amp;prepared handing over data_1_2; Call: Transform branch 1/2/0. capturing data_1_2 handing over data_1_2_0; Call: Transform branch 1/2/1. capturing data_1_2_0 handing over data_1_2_1; Action: Record branch 1/2. capturing &amp;data_1_2_1, &amp;events handing over effect_1_2; Action: Finish branch 1/2. capturing data_1_2_1, effect_1_2 handing over step_1; Question: Choose work 2. capturing &amp;config handing over case_2_0 / case_2_1; Action: Prepare branch 2/0. capturing case_2_0, &amp;step_1, &amp;config, &amp;step_0 handing over data_2_0; Action: Record branch 2/0. capturing &amp;data_2_0, &amp;events handing over effect_2_0; Action: Finish branch 2/0. capturing data_2_0, effect_2_0 handing over step_2; Action: Prepare branch 2/1. capturing case_2_1, &amp;step_1, &amp;config, &amp;step_0 handing over data_2_1; Call: Transform branch 2/1/0. capturing data_2_1 handing over data_2_1_0; Action: Record branch 2/1. capturing &amp;data_2_1_0, &amp;events handing over effect_2_1; Action: Finish branch 2/1. capturing data_2_1_0, effect_2_1 handing over step_2; Select: Choose work 3. capturing &amp;config; Case: First. handing over case_3_0; Case: Second. handing over case_3_1; Case: Third. handing over case_3_2; Action: Prepare branch 3/0. capturing case_3_0, &amp;step_2, &amp;config, &amp;step_0 handing over data_3_0; Action: Record branch 3/0. capturing &amp;data_3_0, &amp;events handing over effect_3_0; Action: Finish branch 3/0. capturing data_3_0, effect_3_0 handing over step_3; Action: Prepare branch 3/1. capturing case_3_1, &amp;step_2, &amp;config, &amp;step_0 handing over data_3_1; Call: Transform branch 3/1/0. capturing data_3_1 handing over data_3_1_0; Action: Record branch 3/1. capturing &amp;data_3_1_0, &amp;events handing over effect_3_1; Action: Finish branch 3/1. capturing data_3_1_0, effect_3_1 handing over step_3; Action: Prepare branch 3/2. capturing case_3_2, &amp;step_2, &amp;config, &amp;step_0 handing over data_3_2; Call: Transform branch 3/2/0. capturing data_3_2 handing over data_3_2_0; Call: Transform branch 3/2/1. capturing data_3_2_0 handing over data_3_2_1; Action: Record branch 3/2. capturing &amp;data_3_2_1, &amp;events handing over effect_3_2; Action: Finish branch 3/2. capturing data_3_2_1, effect_3_2 handing over step_3; Question: Choose work 4. capturing &amp;config handing over case_4_0 / case_4_1; Action: Prepare branch 4/0. capturing case_4_0, &amp;step_3, &amp;config, &amp;step_1 handing over data_4_0; Action: Record branch 4/0. capturing &amp;data_4_0, &amp;events handing over effect_4_0; Action: Finish branch 4/0. capturing data_4_0, effect_4_0 handing over step_4; Action: Prepare branch 4/1. capturing case_4_1, &amp;step_3, &amp;config, &amp;step_1 handing over data_4_1; Call: Transform branch 4/1/0. capturing data_4_1 handing over data_4_1_0; Action: Record branch 4/1. capturing &amp;data_4_1_0, &amp;events handing over effect_4_1; Action: Finish branch 4/1. capturing data_4_1_0, effect_4_1 handing over step_4; End: usize capturing step_4; Merge: step_0; Merge: step_1; Merge: step_2; Merge: step_3; Merge: step_4. Connections: Start: branching_with_work to Action: Prepare the seed.; Action: Prepare the seed. to Question: Choose work 0.; Question: Choose work 0. branch 1 to Action: Prepare branch 0/0.; Question: Choose work 0. branch 2 to Action: Prepare branch 0/1.; Action: Prepare branch 0/0. to Action: Record branch 0/0.; Action: Record branch 0/0. to Action: Finish branch 0/0.; Action: Finish branch 0/0. to the step_0 merge; Action: Prepare branch 0/1. to Call: Transform branch 0/1/0.; Call: Transform branch 0/1/0. to Action: Record branch 0/1.; Action: Record branch 0/1. to Action: Finish branch 0/1.; Action: Finish branch 0/1. to the step_0 merge; Select: Choose work 1. to Case: First.; Select: Choose work 1. to Case: Second.; Select: Choose work 1. to Case: Third.; Case: First. to Action: Prepare branch 1/0.; Case: Second. to Action: Prepare branch 1/1.; Case: Third. to Action: Prepare branch 1/2.; Action: Prepare branch 1/0. to Action: Record branch 1/0.; Action: Record branch 1/0. to Action: Finish branch 1/0.; Action: Finish branch 1/0. to the step_1 merge; Action: Prepare branch 1/1. to Call: Transform branch 1/1/0.; Call: Transform branch 1/1/0. to Action: Record branch 1/1.; Action: Record branch 1/1. to Action: Finish branch 1/1.; Action: Finish branch 1/1. to the step_1 merge; Action: Prepare branch 1/2. to Call: Transform branch 1/2/0.; Call: Transform branch 1/2/0. to Call: Transform branch 1/2/1.; Call: Transform branch 1/2/1. to Action: Record branch 1/2.; Action: Record branch 1/2. to Action: Finish branch 1/2.; Action: Finish branch 1/2. to the step_1 merge; Question: Choose work 2. branch 1 to Action: Prepare branch 2/0.; Question: Choose work 2. branch 2 to Action: Prepare branch 2/1.; Action: Prepare branch 2/0. to Action: Record branch 2/0.; Action: Record branch 2/0. to Action: Finish branch 2/0.; Action: Finish branch 2/0. to the step_2 merge; Action: Prepare branch 2/1. to Call: Transform branch 2/1/0.; Call: Transform branch 2/1/0. to Action: Record branch 2/1.; Action: Record branch 2/1. to Action: Finish branch 2/1.; Action: Finish branch 2/1. to the step_2 merge; Select: Choose work 3. to Case: First.; Select: Choose work 3. to Case: Second.; Select: Choose work 3. to Case: Third.; Case: First. to Action: Prepare branch 3/0.; Case: Second. to Action: Prepare branch 3/1.; Case: Third. to Action: Prepare branch 3/2.; Action: Prepare branch 3/0. to Action: Record branch 3/0.; Action: Record branch 3/0. to Action: Finish branch 3/0.; Action: Finish branch 3/0. to the step_3 merge; Action: Prepare branch 3/1. to Call: Transform branch 3/1/0.; Call: Transform branch 3/1/0. to Action: Record branch 3/1.; Action: Record branch 3/1. to Action: Finish branch 3/1.; Action: Finish branch 3/1. to the step_3 merge; Action: Prepare branch 3/2. to Call: Transform branch 3/2/0.; Call: Transform branch 3/2/0. to Call: Transform branch 3/2/1.; Call: Transform branch 3/2/1. to Action: Record branch 3/2.; Action: Record branch 3/2. to Action: Finish branch 3/2.; Action: Finish branch 3/2. to the step_3 merge; Question: Choose work 4. branch 1 to Action: Prepare branch 4/0.; Question: Choose work 4. branch 2 to Action: Prepare branch 4/1.; Action: Prepare branch 4/0. to Action: Record branch 4/0.; Action: Record branch 4/0. to Action: Finish branch 4/0.; Action: Finish branch 4/0. to the step_4 merge; Action: Prepare branch 4/1. to Call: Transform branch 4/1/0.; Call: Transform branch 4/1/0. to Action: Record branch 4/1.; Action: Record branch 4/1. to Action: Finish branch 4/1.; Action: Finish branch 4/1. to the step_4 merge; the step_0 merge to Select: Choose work 1.; the step_1 merge to Question: Choose work 2.; the step_2 merge to Select: Choose work 3.; the step_3 merge to Question: Choose work 4.; the step_4 merge to End: usize.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
   </g>
   <g class="connections">
@@ -34,17 +46,17 @@
       M 172 103 L 172 188
       M 172 252 L 172 324
       M 172 396 L 172 481
-      M 312 360 L 532 360 L 532 481
+      M 312 360 L 520 360 Q 532 360 532 372 L 532 481
       M 172 545 L 172 617
       M 172 681 L 172 753
       M 172 817 L 172 1029
       M 532 545 L 532 617
       M 532 681 L 532 753
       M 532 817 L 532 889
-      M 532 953 L 532 1029 L 172 1029
+      M 532 953 L 532 1017 Q 532 1029 520 1029 L 172 1029
       M 172 1177 L 172 1249
-      M 300 1141 L 532 1141 L 532 1249
-      M 300 1141 L 892 1141 L 892 1249
+      M 300 1141 L 520 1141 Q 532 1141 532 1153 L 532 1249
+      M 300 1141 L 880 1141 Q 892 1141 892 1153 L 892 1249
       M 172 1319 L 172 1404
       M 532 1319 L 532 1404
       M 892 1319 L 892 1404
@@ -54,24 +66,24 @@
       M 532 1468 L 532 1540
       M 532 1604 L 532 1676
       M 532 1740 L 532 1812
-      M 532 1876 L 532 2088 L 172 2088
+      M 532 1876 L 532 2076 Q 532 2088 520 2088 L 172 2088
       M 892 1468 L 892 1540
       M 892 1604 L 892 1676
       M 892 1740 L 892 1812
       M 892 1876 L 892 1948
-      M 892 2012 L 892 2088 L 172 2088
+      M 892 2012 L 892 2076 Q 892 2088 880 2088 L 172 2088
       M 172 2236 L 172 2321
-      M 312 2200 L 532 2200 L 532 2321
+      M 312 2200 L 520 2200 Q 532 2200 532 2212 L 532 2321
       M 172 2385 L 172 2457
       M 172 2521 L 172 2593
       M 172 2657 L 172 2869
       M 532 2385 L 532 2457
       M 532 2521 L 532 2593
       M 532 2657 L 532 2729
-      M 532 2793 L 532 2869 L 172 2869
+      M 532 2793 L 532 2857 Q 532 2869 520 2869 L 172 2869
       M 172 3017 L 172 3089
-      M 300 2981 L 532 2981 L 532 3089
-      M 300 2981 L 892 2981 L 892 3089
+      M 300 2981 L 520 2981 Q 532 2981 532 2993 L 532 3089
+      M 300 2981 L 880 2981 Q 892 2981 892 2993 L 892 3089
       M 172 3159 L 172 3244
       M 532 3159 L 532 3244
       M 892 3159 L 892 3244
@@ -81,21 +93,21 @@
       M 532 3308 L 532 3380
       M 532 3444 L 532 3516
       M 532 3580 L 532 3652
-      M 532 3716 L 532 3928 L 172 3928
+      M 532 3716 L 532 3916 Q 532 3928 520 3928 L 172 3928
       M 892 3308 L 892 3380
       M 892 3444 L 892 3516
       M 892 3580 L 892 3652
       M 892 3716 L 892 3788
-      M 892 3852 L 892 3928 L 172 3928
+      M 892 3852 L 892 3916 Q 892 3928 880 3928 L 172 3928
       M 172 4076 L 172 4161
-      M 312 4040 L 532 4040 L 532 4161
+      M 312 4040 L 520 4040 Q 532 4040 532 4052 L 532 4161
       M 172 4225 L 172 4297
       M 172 4361 L 172 4433
       M 172 4497 L 172 4709
       M 532 4225 L 532 4297
       M 532 4361 L 532 4433
       M 532 4497 L 532 4569
-      M 532 4633 L 532 4709 L 172 4709
+      M 532 4633 L 532 4697 Q 532 4709 520 4709 L 172 4709
       M 172 1029 L 172 1105
       M 172 2088 L 172 2164
       M 172 2869 L 172 2945
@@ -204,23 +216,23 @@
     </g>
     <g class="node merge" transform="translate(172 1029)">
       <title xml:space="preserve">the step_0 merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(172 2088)">
       <title xml:space="preserve">the step_1 merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(172 2869)">
       <title xml:space="preserve">the step_2 merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(172 3928)">
       <title xml:space="preserve">the step_3 merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(172 4709)">
       <title xml:space="preserve">the step_4 merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(172 74)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
@@ -231,296 +243,327 @@
     </g>
     <g class="node action" transform="translate(172 220)">
       <title xml:space="preserve">Prepare the seed.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare the seed.</tspan></text>
     </g>
     <g class="node question" transform="translate(172 360)">
       <title xml:space="preserve">Choose work 0.</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-2"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-2)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Choose work 0.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 513)">
       <title xml:space="preserve">Prepare branch 0/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 0/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 649)">
       <title xml:space="preserve">Record branch 0/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 0/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 785)">
       <title xml:space="preserve">Finish branch 0/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 0/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 513)">
       <title xml:space="preserve">Prepare branch 0/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 0/1.</tspan></text>
     </g>
     <g class="node call" transform="translate(532 649)">
       <title xml:space="preserve">Transform branch 0/1/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
-      <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
+      <clipPath id="kaalang-accent-7"><path d="M -128 -40 L -148 -40 L -148 40 L -128 40 ZM 128 -40 L 148 -40 L 148 40 L 128 40 Z"/></clipPath>
+      <rect class="node-accent" x="-140" y="-32" width="280" height="64" rx="8" clip-path="url(#kaalang-accent-7)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 0/1/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 785)">
       <title xml:space="preserve">Record branch 0/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 0/1.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 921)">
       <title xml:space="preserve">Finish branch 0/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 0/1.</tspan></text>
     </g>
     <g class="node select" transform="translate(172 1141)">
       <title xml:space="preserve">Choose work 1.</title>
       <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <clipPath id="kaalang-accent-10"><path d="M -148 -44 L -103.33333333333333 -44 L -132.66666666666666 44 L -148 44 ZM 148 44 L 103.33333333333333 44 L 132.66666666666666 -44 L 148 -44 Z"/></clipPath>
+      <polygon class="node-accent" points="-116,-36 140,-36 116,36 -140,36" clip-path="url(#kaalang-accent-10)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Choose work 1.</tspan></text>
     </g>
     <g class="node case" transform="translate(172 1284)">
       <title xml:space="preserve">First.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-11"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-11)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">First.</tspan></text>
     </g>
     <g class="node case" transform="translate(532 1284)">
       <title xml:space="preserve">Second.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-12"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-12)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Second.</tspan></text>
     </g>
     <g class="node case" transform="translate(892 1284)">
       <title xml:space="preserve">Third.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-13"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-13)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Third.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 1436)">
       <title xml:space="preserve">Prepare branch 1/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 1/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 1572)">
       <title xml:space="preserve">Record branch 1/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 1/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 1708)">
       <title xml:space="preserve">Finish branch 1/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 1/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 1436)">
       <title xml:space="preserve">Prepare branch 1/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 1/1.</tspan></text>
     </g>
     <g class="node call" transform="translate(532 1572)">
       <title xml:space="preserve">Transform branch 1/1/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
-      <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
+      <clipPath id="kaalang-accent-18"><path d="M -128 -40 L -148 -40 L -148 40 L -128 40 ZM 128 -40 L 148 -40 L 148 40 L 128 40 Z"/></clipPath>
+      <rect class="node-accent" x="-140" y="-32" width="280" height="64" rx="8" clip-path="url(#kaalang-accent-18)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 1/1/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 1708)">
       <title xml:space="preserve">Record branch 1/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 1/1.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 1844)">
       <title xml:space="preserve">Finish branch 1/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 1/1.</tspan></text>
     </g>
     <g class="node action" transform="translate(892 1436)">
       <title xml:space="preserve">Prepare branch 1/2.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 1/2.</tspan></text>
     </g>
     <g class="node call" transform="translate(892 1572)">
       <title xml:space="preserve">Transform branch 1/2/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
-      <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
+      <clipPath id="kaalang-accent-22"><path d="M -128 -40 L -148 -40 L -148 40 L -128 40 ZM 128 -40 L 148 -40 L 148 40 L 128 40 Z"/></clipPath>
+      <rect class="node-accent" x="-140" y="-32" width="280" height="64" rx="8" clip-path="url(#kaalang-accent-22)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 1/2/0.</tspan></text>
     </g>
     <g class="node call" transform="translate(892 1708)">
       <title xml:space="preserve">Transform branch 1/2/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
-      <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
+      <clipPath id="kaalang-accent-23"><path d="M -128 -40 L -148 -40 L -148 40 L -128 40 ZM 128 -40 L 148 -40 L 148 40 L 128 40 Z"/></clipPath>
+      <rect class="node-accent" x="-140" y="-32" width="280" height="64" rx="8" clip-path="url(#kaalang-accent-23)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 1/2/1.</tspan></text>
     </g>
     <g class="node action" transform="translate(892 1844)">
       <title xml:space="preserve">Record branch 1/2.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 1/2.</tspan></text>
     </g>
     <g class="node action" transform="translate(892 1980)">
       <title xml:space="preserve">Finish branch 1/2.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 1/2.</tspan></text>
     </g>
     <g class="node question" transform="translate(172 2200)">
       <title xml:space="preserve">Choose work 2.</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-26"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-26)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Choose work 2.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 2353)">
       <title xml:space="preserve">Prepare branch 2/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 2/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 2489)">
       <title xml:space="preserve">Record branch 2/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 2/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 2625)">
       <title xml:space="preserve">Finish branch 2/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 2/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 2353)">
       <title xml:space="preserve">Prepare branch 2/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 2/1.</tspan></text>
     </g>
     <g class="node call" transform="translate(532 2489)">
       <title xml:space="preserve">Transform branch 2/1/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
-      <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
+      <clipPath id="kaalang-accent-31"><path d="M -128 -40 L -148 -40 L -148 40 L -128 40 ZM 128 -40 L 148 -40 L 148 40 L 128 40 Z"/></clipPath>
+      <rect class="node-accent" x="-140" y="-32" width="280" height="64" rx="8" clip-path="url(#kaalang-accent-31)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 2/1/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 2625)">
       <title xml:space="preserve">Record branch 2/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 2/1.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 2761)">
       <title xml:space="preserve">Finish branch 2/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 2/1.</tspan></text>
     </g>
     <g class="node select" transform="translate(172 2981)">
       <title xml:space="preserve">Choose work 3.</title>
       <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <clipPath id="kaalang-accent-34"><path d="M -148 -44 L -103.33333333333333 -44 L -132.66666666666666 44 L -148 44 ZM 148 44 L 103.33333333333333 44 L 132.66666666666666 -44 L 148 -44 Z"/></clipPath>
+      <polygon class="node-accent" points="-116,-36 140,-36 116,36 -140,36" clip-path="url(#kaalang-accent-34)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Choose work 3.</tspan></text>
     </g>
     <g class="node case" transform="translate(172 3124)">
       <title xml:space="preserve">First.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-35"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-35)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">First.</tspan></text>
     </g>
     <g class="node case" transform="translate(532 3124)">
       <title xml:space="preserve">Second.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-36"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-36)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Second.</tspan></text>
     </g>
     <g class="node case" transform="translate(892 3124)">
       <title xml:space="preserve">Third.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-37"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-37)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Third.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 3276)">
       <title xml:space="preserve">Prepare branch 3/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 3/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 3412)">
       <title xml:space="preserve">Record branch 3/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 3/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 3548)">
       <title xml:space="preserve">Finish branch 3/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 3/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 3276)">
       <title xml:space="preserve">Prepare branch 3/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 3/1.</tspan></text>
     </g>
     <g class="node call" transform="translate(532 3412)">
       <title xml:space="preserve">Transform branch 3/1/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
-      <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
+      <clipPath id="kaalang-accent-42"><path d="M -128 -40 L -148 -40 L -148 40 L -128 40 ZM 128 -40 L 148 -40 L 148 40 L 128 40 Z"/></clipPath>
+      <rect class="node-accent" x="-140" y="-32" width="280" height="64" rx="8" clip-path="url(#kaalang-accent-42)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 3/1/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 3548)">
       <title xml:space="preserve">Record branch 3/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 3/1.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 3684)">
       <title xml:space="preserve">Finish branch 3/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 3/1.</tspan></text>
     </g>
     <g class="node action" transform="translate(892 3276)">
       <title xml:space="preserve">Prepare branch 3/2.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 3/2.</tspan></text>
     </g>
     <g class="node call" transform="translate(892 3412)">
       <title xml:space="preserve">Transform branch 3/2/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
-      <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
+      <clipPath id="kaalang-accent-46"><path d="M -128 -40 L -148 -40 L -148 40 L -128 40 ZM 128 -40 L 148 -40 L 148 40 L 128 40 Z"/></clipPath>
+      <rect class="node-accent" x="-140" y="-32" width="280" height="64" rx="8" clip-path="url(#kaalang-accent-46)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 3/2/0.</tspan></text>
     </g>
     <g class="node call" transform="translate(892 3548)">
       <title xml:space="preserve">Transform branch 3/2/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
-      <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
+      <clipPath id="kaalang-accent-47"><path d="M -128 -40 L -148 -40 L -148 40 L -128 40 ZM 128 -40 L 148 -40 L 148 40 L 128 40 Z"/></clipPath>
+      <rect class="node-accent" x="-140" y="-32" width="280" height="64" rx="8" clip-path="url(#kaalang-accent-47)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 3/2/1.</tspan></text>
     </g>
     <g class="node action" transform="translate(892 3684)">
       <title xml:space="preserve">Record branch 3/2.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 3/2.</tspan></text>
     </g>
     <g class="node action" transform="translate(892 3820)">
       <title xml:space="preserve">Finish branch 3/2.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 3/2.</tspan></text>
     </g>
     <g class="node question" transform="translate(172 4040)">
       <title xml:space="preserve">Choose work 4.</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-50"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-50)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Choose work 4.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 4193)">
       <title xml:space="preserve">Prepare branch 4/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 4/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 4329)">
       <title xml:space="preserve">Record branch 4/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 4/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 4465)">
       <title xml:space="preserve">Finish branch 4/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 4/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 4193)">
       <title xml:space="preserve">Prepare branch 4/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Prepare branch 4/1.</tspan></text>
     </g>
     <g class="node call" transform="translate(532 4329)">
       <title xml:space="preserve">Transform branch 4/1/0.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
-      <path class="call-bars" d="M -128 -32 V 32 M 128 -32 V 32"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
+      <clipPath id="kaalang-accent-55"><path d="M -128 -40 L -148 -40 L -148 40 L -128 40 ZM 128 -40 L 148 -40 L 148 40 L 128 40 Z"/></clipPath>
+      <rect class="node-accent" x="-140" y="-32" width="280" height="64" rx="8" clip-path="url(#kaalang-accent-55)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-112" dy="0">Transform branch 4/1/0.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 4465)">
       <title xml:space="preserve">Record branch 4/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Record branch 4/1.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 4601)">
       <title xml:space="preserve">Finish branch 4/1.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish branch 4/1.</tspan></text>
     </g>
     <g class="node end" transform="translate(172 4814)">

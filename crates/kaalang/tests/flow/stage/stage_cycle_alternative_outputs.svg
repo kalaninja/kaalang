@@ -1,40 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1604" height="1200" viewBox="0 0 1604 1200" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description"><title id="kaalang-title">kaalang diagram for stage_cycle_alternative_outputs</title><desc id="kaalang-description">The flow starts directly at stage go. Transitions return to the stage entry rail. Nodes: Start: stage_cycle_alternative_outputs with parameters go: u8. Stage go. Cycles: Choose whether to repeat the stage. with inputs current and outputs finish or go. Nodes: Stage: Count down.; Action: Read the current value. capturing go handing over current; Select: What happens to the value? capturing current; Case: Repeat this cycle. handing over retry; Case: Finish the flow. handing over done; Case: Visit this stage again. handing over again; Action: Keep the finished value. capturing done, current handing over finish; Action: Decrease the value. capturing again, current handing over go; Stage transition: Return the value.; Stage transition: Count down.. Connections: Stage: Count down. to Action: Read the current value.; Action: Read the current value. to the entry of the cycle; Select: What happens to the value? to Case: Repeat this cycle.; Select: What happens to the value? to Case: Finish the flow.; Select: What happens to the value? to Case: Visit this stage again.; Case: Repeat this cycle. to the iteration tail of the cycle; Case: Finish the flow. to Action: Keep the finished value.; Case: Visit this stage again. to Action: Decrease the value.; Action: Keep the finished value. to the finish result of the cycle; Action: Decrease the value. to the go result of the cycle; the entry of the cycle to Select: What happens to the value?; the finish result of the cycle to Stage transition: Return the value.; the go result of the cycle to Stage transition: Count down.; Repeat from the iteration tail of the cycle to the entry of the cycle. Transition to stage finish. Transition to stage go. Stage finish. Nodes: Stage: Return the value.; End: u8 capturing finish. Connections: Stage: Return the value. to End: u8.</desc><rect width="100%" height="100%" fill="white"/>
-<defs><marker id="stage-return-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#1f2937"/></marker></defs>
-<g class="stage-connections" fill="none" stroke="#1f2937" stroke-width="1.75">
-<path d="M 280 122 L 280 158 "/>
-<path d="M 280 158 L 280 194 "/>
-<path d="M 640 1108 L 640 1176 "/>
-<path d="M 1000 1108 L 1000 1176 "/>
-<path d="M 1408 158 L 1408 194 "/>
-<path d="M 280 158 L 1408 158 "/>
-<path d="M 1000 1176 L 24 1176 L 24 158 L 280 158 " marker-end="url(#stage-return-arrow)"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1604" height="1200" viewBox="0 0 1604 1200" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for stage_cycle_alternative_outputs</title>
+  <desc id="kaalang-description">The flow starts directly at stage go. Transitions return to the stage entry rail. Nodes: Start: stage_cycle_alternative_outputs with parameters go: u8. Stage go. Cycles: Choose whether to repeat the stage. with inputs current and outputs finish or go. Nodes: Stage: Count down.; Action: Read the current value. capturing go handing over current; Select: What happens to the value? capturing current; Case: Repeat this cycle. handing over retry; Case: Finish the flow. handing over done; Case: Visit this stage again. handing over again; Action: Keep the finished value. capturing done, current handing over finish; Action: Decrease the value. capturing again, current handing over go; Stage transition: Return the value.; Stage transition: Count down.. Connections: Stage: Count down. to Action: Read the current value.; Action: Read the current value. to the entry of the cycle; Select: What happens to the value? to Case: Repeat this cycle.; Select: What happens to the value? to Case: Finish the flow.; Select: What happens to the value? to Case: Visit this stage again.; Case: Repeat this cycle. to the iteration tail of the cycle; Case: Finish the flow. to Action: Keep the finished value.; Case: Visit this stage again. to Action: Decrease the value.; Action: Keep the finished value. to the finish result of the cycle; Action: Decrease the value. to the go result of the cycle; the entry of the cycle to Select: What happens to the value?; the finish result of the cycle to Stage transition: Return the value.; the go result of the cycle to Stage transition: Count down.; Repeat from the iteration tail of the cycle to the entry of the cycle. Transition to stage finish. Transition to stage go. Stage finish. Nodes: Stage: Return the value.; End: u8 capturing finish. Connections: Stage: Return the value. to End: u8.</desc>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
+  <defs><marker id="stage-return-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#8566ee"/></marker></defs>
+  <g class="stage-connections" fill="none" stroke="#8566ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 280 122 L 280 158"/>
+    <path d="M 280 158 L 280 194"/>
+    <path d="M 640 1108 L 640 1176"/>
+    <path d="M 280 158 L 1396 158 Q 1408 158 1408 170 L 1408 194"/>
+    <path d="M 1000 1108 L 1000 1164 Q 1000 1176 988 1176 L 36 1176 Q 24 1176 24 1164 L 24 170 Q 24 158 36 158 L 269.1 158" marker-end="url(#stage-return-arrow)"/>
+  </g>
 <g transform="translate(108 24)"><svg xmlns="http://www.w3.org/2000/svg" width="680" height="130" viewBox="0 0 680 130" role="img" aria-labelledby="kaalang-part-0-title" aria-describedby="kaalang-part-0-description">
   <title id="kaalang-part-0-title">kaalang diagram for stage_cycle_alternative_outputs</title>
   <desc id="kaalang-part-0-description">Nodes: Start: stage_cycle_alternative_outputs with parameters go: u8.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
   <g class="cycle-regions">
@@ -65,48 +78,58 @@
   <desc id="kaalang-part-1-description">Cycles: Choose whether to repeat the stage. with inputs current and outputs finish or go. Nodes: Stage: Count down.; Action: Read the current value. capturing go handing over current; Select: What happens to the value? capturing current; Case: Repeat this cycle. handing over retry; Case: Finish the flow. handing over done; Case: Visit this stage again. handing over again; Action: Keep the finished value. capturing done, current handing over finish; Action: Decrease the value. capturing again, current handing over go; Stage transition: Return the value.; Stage transition: Count down.. Connections: Stage: Count down. to Action: Read the current value.; Action: Read the current value. to the entry of the cycle; Select: What happens to the value? to Case: Repeat this cycle.; Select: What happens to the value? to Case: Finish the flow.; Select: What happens to the value? to Case: Visit this stage again.; Case: Repeat this cycle. to the iteration tail of the cycle; Case: Finish the flow. to Action: Keep the finished value.; Case: Visit this stage again. to Action: Decrease the value.; Action: Keep the finished value. to the finish result of the cycle; Action: Decrease the value. to the go result of the cycle; the entry of the cycle to Select: What happens to the value?; the finish result of the cycle to Stage transition: Return the value.; the go result of the cycle to Stage transition: Count down.; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .stage-entry .node-shape, .stage-transition .node-shape { fill: #f5f3ff; }
-      .stage-entry .label, .stage-transition .label { font-weight: 600; }
-      .stage-marker { fill: currentColor; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Choose whether to repeat the stage.</title>
-    <rect class="cycle-boundary" x="32" y="275" width="1076" height="564" rx="12"/>
-    <text class="cycle-caption" x="1096" y="289" text-anchor="end" xml:space="preserve"><tspan x="1096" dy="0">Choose whether to repeat the stage.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="275" width="1076" height="564" rx="18"/>
+    <path class="caption-tab" d="M 861 275 H 1090 A 18 18 0 0 1 1108 293 V 299 A 0 0 0 0 1 1108 299 H 871 A 10 10 0 0 1 861 289 V 275 A 0 0 0 0 1 861 275 Z"/>
+    <text class="cycle-caption" x="1096" y="291" text-anchor="end" xml:space="preserve"><tspan x="1096" dy="0">Choose whether to repeat the stage.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="kaalang-part-1-back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="kaalang-part-1-back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 220 102 L 220 174
       M 220 238 L 220 310
       M 220 454 L 220 526
-      M 348 418 L 580 418 L 580 526
-      M 348 418 L 940 418 L 940 526
-      M 220 596 L 220 700
+      M 348 418 L 568 418 Q 580 418 580 430 L 580 526
+      M 348 418 L 928 418 Q 940 418 940 430 L 940 526
+      M 220 596 L 220 676
       M 580 596 L 580 668
       M 940 596 L 940 668
       M 580 732 L 580 804
@@ -115,19 +138,19 @@
       M 580 804 L 580 876
       M 940 804 L 940 876
     "/>
-    <path class="connection" d="
-      M 220 700 L 60 700 L 60 310 L 220 310
+    <path class="connection back-edge" d="
+      M 220 676 L 220 688 Q 220 700 208 700 L 72 700 Q 60 700 60 688 L 60 322 Q 60 310 72 310 L 209.1 310
     " marker-end="url(#kaalang-part-1-back-edge-arrow)"/>
     <text class="connection-label code" x="233" y="256" xml:space="preserve"><tspan x="233" dy="0">current</tspan></text>
-    <text class="connection-label code" x="233" y="614" xml:space="preserve"><tspan x="233" dy="0">retry</tspan></text>
-    <text class="connection-label code" x="593" y="614" xml:space="preserve"><tspan x="593" dy="0">done</tspan></text>
-    <text class="connection-label code" x="953" y="614" xml:space="preserve"><tspan x="953" dy="0">again</tspan></text>
-    <text class="connection-label code" x="593" y="750" xml:space="preserve"><tspan x="593" dy="0">finish</tspan></text>
-    <text class="connection-label code" x="953" y="750" xml:space="preserve"><tspan x="953" dy="0">go</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="233" y="614" xml:space="preserve"><tspan x="233" dy="0">retry</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="593" y="614" xml:space="preserve"><tspan x="593" dy="0">done</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="953" y="614" xml:space="preserve"><tspan x="953" dy="0">again</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="593" y="750" xml:space="preserve"><tspan x="593" dy="0">finish</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="953" y="750" xml:space="preserve"><tspan x="953" dy="0">go</tspan></text>
     <text class="connection-label code" x="233" y="163" xml:space="preserve"><tspan x="233" dy="0">go</tspan></text>
-    <text class="connection-label code" x="233" y="371" xml:space="preserve"><tspan x="233" dy="0">current</tspan></text>
-    <text class="connection-label code" x="593" y="657" xml:space="preserve"><tspan x="593" dy="0">done, current</tspan></text>
-    <text class="connection-label code" x="953" y="657" xml:space="preserve"><tspan x="953" dy="0">again, current</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="233" y="371" xml:space="preserve"><tspan x="233" dy="0">current</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="593" y="657" xml:space="preserve"><tspan x="593" dy="0">done, current</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="953" y="657" xml:space="preserve"><tspan x="953" dy="0">again, current</tspan></text>
   </g>
   <g class="nodes">
     <g class="node stage-entry" transform="translate(220 67)">
@@ -138,37 +161,45 @@
     </g>
     <g class="node action" transform="translate(220 206)">
       <title xml:space="preserve">Read the current value.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Read the current value.</tspan></text>
     </g>
     <g class="node select" transform="translate(220 418)">
       <title xml:space="preserve">What happens to the value?</title>
       <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <clipPath id="kaalang-part-1-accent-2"><path d="M -148 -44 L -103.33333333333333 -44 L -132.66666666666666 44 L -148 44 ZM 148 44 L 103.33333333333333 44 L 132.66666666666666 -44 L 148 -44 Z"/></clipPath>
+      <polygon class="node-accent" points="-116,-36 140,-36 116,36 -140,36" clip-path="url(#kaalang-part-1-accent-2)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">What happens to the value?</tspan></text>
     </g>
     <g class="node case" transform="translate(220 561)">
       <title xml:space="preserve">Repeat this cycle.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-part-1-accent-3"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-part-1-accent-3)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Repeat this cycle.</tspan></text>
     </g>
     <g class="node case" transform="translate(580 561)">
       <title xml:space="preserve">Finish the flow.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-part-1-accent-4"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-part-1-accent-4)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Finish the flow.</tspan></text>
     </g>
     <g class="node case" transform="translate(940 561)">
       <title xml:space="preserve">Visit this stage again.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-part-1-accent-5"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-part-1-accent-5)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Visit this stage again.</tspan></text>
     </g>
     <g class="node action" transform="translate(580 700)">
       <title xml:space="preserve">Keep the finished value.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Keep the finished value.</tspan></text>
     </g>
     <g class="node action" transform="translate(940 700)">
       <title xml:space="preserve">Decrease the value.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Decrease the value.</tspan></text>
     </g>
     <g class="node stage-transition" transform="translate(580 911)">
@@ -190,30 +221,39 @@
   <desc id="kaalang-part-2-description">Nodes: Stage: Return the value.; End: u8 capturing finish. Connections: Stage: Return the value. to End: u8.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .stage-entry .node-shape, .stage-transition .node-shape { fill: #f5f3ff; }
-      .stage-entry .label, .stage-transition .label { font-weight: 600; }
-      .stage-marker { fill: currentColor; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
   <g class="cycle-regions">

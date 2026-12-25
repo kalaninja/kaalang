@@ -3,60 +3,74 @@
   <desc id="kaalang-description">Cycles: Count the first number past five. with inputs mut first and outputs even or odd; Count the second number past three. with inputs base, mut second and outputs large or small. Nodes: Start: merged_outputs_gate_a_cycle with parameters mut first: u32; mut second: u32; Question: Past five? capturing &amp;first handing over past / again; Action: Count the first number up. capturing again, &amp;mut first handing over stepped; Question: Is it even? capturing past, &amp;first handing over even / odd; Action: Start from one. capturing even handing over base; Action: Start from two. capturing odd handing over base; Question: Past three? capturing &amp;second handing over past / again; Action: Count the second number up. capturing again, &amp;mut second handing over stepped; Question: Is it large? capturing past, &amp;second handing over large / small; Action: Add three. capturing large, base handing over result; Action: Add two. capturing small, base handing over result; End: u32 capturing result; Merge: base; Merge: result. Connections: Start: merged_outputs_gate_a_cycle to the entry of the cycle; Question: Past five? branch 1 to Question: Is it even?; Question: Past five? branch 2 to Action: Count the first number up.; Action: Count the first number up. to the iteration tail of the cycle; Question: Is it even? branch 1 to the even result of the cycle; Question: Is it even? branch 2 to the odd result of the cycle; Action: Start from one. to the base merge; Action: Start from two. to the base merge; Question: Past three? branch 1 to Question: Is it large?; Question: Past three? branch 2 to Action: Count the second number up.; Action: Count the second number up. to the iteration tail of the cycle; Question: Is it large? branch 1 to the large result of the cycle; Question: Is it large? branch 2 to the small result of the cycle; Action: Add three. to the result merge; Action: Add two. to the result merge; the base merge to the entry of the cycle; the result merge to End: u32; the entry of the cycle to Question: Past five?; the even result of the cycle to Action: Start from one.; the odd result of the cycle to Action: Start from two.; the entry of the cycle to Question: Past three?; the large result of the cycle to Action: Add three.; the small result of the cycle to Action: Add two.; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Count the first number past five.</title>
-    <rect class="cycle-boundary" x="32" y="135" width="1076" height="430" rx="12"/>
-    <text class="cycle-caption" x="1096" y="149" text-anchor="end" xml:space="preserve"><tspan x="1096" dy="0">Count the first number past five.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="135" width="1076" height="430" rx="18"/>
+    <path class="caption-tab" d="M 880 135 H 1090 A 18 18 0 0 1 1108 153 V 159 A 0 0 0 0 1 1108 159 H 890 A 10 10 0 0 1 880 149 V 135 A 0 0 0 0 1 880 135 Z"/>
+    <text class="cycle-caption" x="1096" y="151" text-anchor="end" xml:space="preserve"><tspan x="1096" dy="0">Count the first number past five.</tspan></text>
     </g>
     <g>
       <title xml:space="preserve">Count the second number past three.</title>
-    <rect class="cycle-boundary" x="32" y="783" width="1076" height="430" rx="12"/>
-    <text class="cycle-caption" x="1096" y="797" text-anchor="end" xml:space="preserve"><tspan x="1096" dy="0">Count the second number past three.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="783" width="1076" height="430" rx="18"/>
+    <path class="caption-tab" d="M 861 783 H 1090 A 18 18 0 0 1 1108 801 V 807 A 0 0 0 0 1 1108 807 H 871 A 10 10 0 0 1 861 797 V 783 A 0 0 0 0 1 861 783 Z"/>
+    <text class="cycle-caption" x="1096" y="799" text-anchor="end" xml:space="preserve"><tspan x="1096" dy="0">Count the second number past three.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 200 98 L 200 170
       M 200 314 L 200 386
-      M 340 278 L 920 278 L 920 386
-      M 920 458 L 920 530
+      M 340 278 L 908 278 Q 920 278 920 290 L 920 386
+      M 920 458 L 920 506
       M 200 458 L 200 530
-      M 340 422 L 560 422 L 560 530
+      M 340 422 L 548 422 Q 560 422 560 434 L 560 530
       M 200 666 L 200 742
-      M 560 666 L 560 742 L 200 742
+      M 560 666 L 560 730 Q 560 742 548 742 L 200 742
       M 200 962 L 200 1034
-      M 340 926 L 920 926 L 920 1034
-      M 920 1106 L 920 1178
+      M 340 926 L 908 926 Q 920 926 920 938 L 920 1034
+      M 920 1106 L 920 1154
       M 200 1106 L 200 1178
-      M 340 1070 L 560 1070 L 560 1178
+      M 340 1070 L 548 1070 Q 560 1070 560 1082 L 560 1178
       M 200 1314 L 200 1390
-      M 560 1314 L 560 1390 L 200 1390
+      M 560 1314 L 560 1378 Q 560 1390 548 1390 L 200 1390
       M 200 742 L 200 818
       M 200 1390 L 200 1466
       M 200 170 L 200 242
@@ -66,32 +80,32 @@
       M 200 1178 L 200 1250
       M 560 1178 L 560 1250
     "/>
-    <path class="connection" d="
-      M 920 1178 L 1080 1178 L 1080 818 L 200 818
+    <path class="connection back-edge" d="
+      M 920 1154 L 920 1166 Q 920 1178 932 1178 L 1068 1178 Q 1080 1178 1080 1166 L 1080 830 Q 1080 818 1068 818 L 210.9 818
     " marker-end="url(#back-edge-arrow)"/>
-    <path class="connection" d="
-      M 920 530 L 1080 530 L 1080 170 L 200 170
+    <path class="connection back-edge" d="
+      M 920 506 L 920 518 Q 920 530 932 530 L 1068 530 Q 1080 530 1080 518 L 1080 182 Q 1080 170 1068 170 L 210.9 170
     " marker-end="url(#back-edge-arrow)"/>
     <text class="connection-label code" x="213" y="760" xml:space="preserve"><tspan x="213" dy="0">base</tspan></text>
     <text class="connection-label code" x="213" y="1408" xml:space="preserve"><tspan x="213" dy="0">result</tspan></text>
-    <text class="connection-label code" x="213" y="332" xml:space="preserve"><tspan x="213" dy="0">past</tspan></text>
-    <text class="connection-label code" x="353" y="296" xml:space="preserve"><tspan x="353" dy="0">again</tspan></text>
-    <text class="connection-label code" x="933" y="476" xml:space="preserve"><tspan x="933" dy="0">stepped</tspan></text>
-    <text class="connection-label code" x="213" y="476" xml:space="preserve"><tspan x="213" dy="0">even</tspan></text>
-    <text class="connection-label code" x="353" y="440" xml:space="preserve"><tspan x="353" dy="0">odd</tspan></text>
-    <text class="connection-label code" x="213" y="980" xml:space="preserve"><tspan x="213" dy="0">past</tspan></text>
-    <text class="connection-label code" x="353" y="944" xml:space="preserve"><tspan x="353" dy="0">again</tspan></text>
-    <text class="connection-label code" x="933" y="1124" xml:space="preserve"><tspan x="933" dy="0">stepped</tspan></text>
-    <text class="connection-label code" x="213" y="1124" xml:space="preserve"><tspan x="213" dy="0">large</tspan></text>
-    <text class="connection-label code" x="353" y="1088" xml:space="preserve"><tspan x="353" dy="0">small</tspan></text>
-    <text class="connection-label code" x="213" y="231" xml:space="preserve"><tspan x="213" dy="0">&amp;first</tspan></text>
-    <text class="connection-label code" x="933" y="375" xml:space="preserve"><tspan x="933" dy="0">again, &amp;mut first</tspan></text>
-    <text class="connection-label code" x="213" y="375" xml:space="preserve"><tspan x="213" dy="0">past, &amp;first</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="332" xml:space="preserve"><tspan x="213" dy="0">past</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="353" y="296" xml:space="preserve"><tspan x="353" dy="0">again</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="933" y="476" xml:space="preserve"><tspan x="933" dy="0">stepped</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="476" xml:space="preserve"><tspan x="213" dy="0">even</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="353" y="440" xml:space="preserve"><tspan x="353" dy="0">odd</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="980" xml:space="preserve"><tspan x="213" dy="0">past</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="353" y="944" xml:space="preserve"><tspan x="353" dy="0">again</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="933" y="1124" xml:space="preserve"><tspan x="933" dy="0">stepped</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="1124" xml:space="preserve"><tspan x="213" dy="0">large</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="353" y="1088" xml:space="preserve"><tspan x="353" dy="0">small</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="231" xml:space="preserve"><tspan x="213" dy="0">&amp;first</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="933" y="375" xml:space="preserve"><tspan x="933" dy="0">again, &amp;mut first</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="375" xml:space="preserve"><tspan x="213" dy="0">past, &amp;first</tspan></text>
     <text class="connection-label code" x="213" y="591" xml:space="preserve"><tspan x="213" dy="0">even</tspan></text>
     <text class="connection-label code" x="573" y="591" xml:space="preserve"><tspan x="573" dy="0">odd</tspan></text>
-    <text class="connection-label code" x="213" y="879" xml:space="preserve"><tspan x="213" dy="0">&amp;second</tspan></text>
-    <text class="connection-label code" x="933" y="1023" xml:space="preserve"><tspan x="933" dy="0">again, &amp;mut second</tspan></text>
-    <text class="connection-label code" x="213" y="1023" xml:space="preserve"><tspan x="213" dy="0">past, &amp;second</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="879" xml:space="preserve"><tspan x="213" dy="0">&amp;second</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="933" y="1023" xml:space="preserve"><tspan x="933" dy="0">again, &amp;mut second</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="1023" xml:space="preserve"><tspan x="213" dy="0">past, &amp;second</tspan></text>
     <text class="connection-label code" x="213" y="1239" xml:space="preserve"><tspan x="213" dy="0">large, base</tspan></text>
     <text class="connection-label code" x="573" y="1239" xml:space="preserve"><tspan x="573" dy="0">small, base</tspan></text>
   </g>
@@ -103,11 +117,11 @@
     </g>
     <g class="node merge" transform="translate(200 742)">
       <title xml:space="preserve">the base merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(200 1390)">
       <title xml:space="preserve">the result merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(200 65)">
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
@@ -120,51 +134,59 @@
     <g class="node question" transform="translate(200 278)">
       <title xml:space="preserve">Past five?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-1"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-1)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Past five?</tspan></text>
     </g>
     <g class="node action" transform="translate(920 422)">
       <title xml:space="preserve">Count the first number up.</title>
-      <rect class="node-shape" x="-140" y="-36" width="280" height="72"/>
+      <rect class="node-shape" x="-140" y="-36" width="280" height="72" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Count the first number up.</tspan></text>
     </g>
     <g class="node question" transform="translate(200 422)">
       <title xml:space="preserve">Is it even?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-3"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-3)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is it even?</tspan></text>
     </g>
     <g class="node action" transform="translate(200 634)">
       <title xml:space="preserve">Start from one.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start from one.</tspan></text>
     </g>
     <g class="node action" transform="translate(560 634)">
       <title xml:space="preserve">Start from two.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start from two.</tspan></text>
     </g>
     <g class="node question" transform="translate(200 926)">
       <title xml:space="preserve">Past three?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-6"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-6)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Past three?</tspan></text>
     </g>
     <g class="node action" transform="translate(920 1070)">
       <title xml:space="preserve">Count the second number up.</title>
-      <rect class="node-shape" x="-140" y="-36" width="280" height="72"/>
+      <rect class="node-shape" x="-140" y="-36" width="280" height="72" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Count the second number up.</tspan></text>
     </g>
     <g class="node question" transform="translate(200 1070)">
       <title xml:space="preserve">Is it large?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-8"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-8)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is it large?</tspan></text>
     </g>
     <g class="node action" transform="translate(200 1282)">
       <title xml:space="preserve">Add three.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Add three.</tspan></text>
     </g>
     <g class="node action" transform="translate(560 1282)">
       <title xml:space="preserve">Add two.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Add two.</tspan></text>
     </g>
     <g class="node end" transform="translate(200 1495)">

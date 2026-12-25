@@ -3,30 +3,42 @@
   <desc id="kaalang-description">Nodes: Start: partial_merge_before_a_nested_merge with parameters order: char; takeaway: bool; large: bool; Action: Start a receipt. capturing nothing handing over mut receipt; Select: What is ordered? capturing order; Case: Tea. handing over tea; Case: Coffee. handing over coffee; Case: Water. handing over water; Action: Brew tea. capturing tea, &amp;mut receipt handing over brewed; Action: Brew coffee. capturing coffee, &amp;mut receipt handing over brewed; Question: To take away? capturing brewed, takeaway handing over staying / served; Question: A large cup? capturing staying, large handing over big / small; Action: Pour a large cup. capturing big, &amp;mut receipt handing over poured; Action: Pour a small cup. capturing small, &amp;mut receipt handing over poured; Action: Bring it to the table. capturing poured, &amp;mut receipt handing over served; Action: Pour water. capturing water, &amp;mut receipt handing over served; End: String capturing receipt; Merge: brewed; Merge: served; Merge: poured. Connections: Start: partial_merge_before_a_nested_merge to Action: Start a receipt.; Action: Start a receipt. to Select: What is ordered?; Select: What is ordered? to Case: Tea.; Select: What is ordered? to Case: Coffee.; Select: What is ordered? to Case: Water.; Case: Tea. to Action: Brew tea.; Case: Coffee. to Action: Brew coffee.; Case: Water. to Action: Pour water.; Action: Brew tea. to the brewed merge; Action: Brew coffee. to the brewed merge; Question: To take away? branch 1 to Question: A large cup?; Question: To take away? branch 2 to the served merge; Question: A large cup? branch 1 to Action: Pour a large cup.; Question: A large cup? branch 2 to Action: Pour a small cup.; Action: Pour a large cup. to the poured merge; Action: Pour a small cup. to the poured merge; Action: Bring it to the table. to the served merge; Action: Pour water. to the served merge; the brewed merge to Question: To take away?; the served merge to End: String; the poured merge to Action: Bring it to the table..</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
   </g>
   <g class="connections">
@@ -34,21 +46,21 @@
       M 172 107 L 172 188
       M 172 252 L 172 324
       M 172 396 L 172 468
-      M 300 360 L 532 360 L 532 468
-      M 300 360 L 892 360 L 892 468
+      M 300 360 L 520 360 Q 532 360 532 372 L 532 468
+      M 300 360 L 880 360 Q 892 360 892 372 L 892 468
       M 172 538 L 172 610
       M 532 538 L 532 610
       M 892 538 L 892 610
       M 172 674 L 172 750
-      M 532 674 L 532 750 L 172 750
+      M 532 674 L 532 738 Q 532 750 520 750 L 172 750
       M 172 898 L 172 970
-      M 312 862 L 892 862 L 892 1470 L 172 1470
+      M 312 862 L 880 862 Q 892 862 892 874 L 892 1458 Q 892 1470 880 1470 L 172 1470
       M 172 1042 L 172 1114
-      M 312 1006 L 532 1006 L 532 1114
+      M 312 1006 L 520 1006 Q 532 1006 532 1018 L 532 1114
       M 172 1178 L 172 1254
-      M 532 1178 L 532 1254 L 172 1254
+      M 532 1178 L 532 1242 Q 532 1254 520 1254 L 172 1254
       M 172 1394 L 172 1470
-      M 892 674 L 892 1470 L 172 1470
+      M 892 674 L 892 1458 Q 892 1470 880 1470 L 172 1470
       M 172 750 L 172 826
       M 172 1470 L 172 1546
       M 172 1254 L 172 1330
@@ -83,15 +95,15 @@
     </g>
     <g class="node merge" transform="translate(172 750)">
       <title xml:space="preserve">the brewed merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(172 1470)">
       <title xml:space="preserve">the served merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(172 1254)">
       <title xml:space="preserve">the poured merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(172 74)">
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
@@ -103,67 +115,79 @@
     </g>
     <g class="node action" transform="translate(172 220)">
       <title xml:space="preserve">Start a receipt.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start a receipt.</tspan></text>
     </g>
     <g class="node select" transform="translate(172 360)">
       <title xml:space="preserve">What is ordered?</title>
       <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <clipPath id="kaalang-accent-2"><path d="M -148 -44 L -103.33333333333333 -44 L -132.66666666666666 44 L -148 44 ZM 148 44 L 103.33333333333333 44 L 132.66666666666666 -44 L 148 -44 Z"/></clipPath>
+      <polygon class="node-accent" points="-116,-36 140,-36 116,36 -140,36" clip-path="url(#kaalang-accent-2)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">What is ordered?</tspan></text>
     </g>
     <g class="node case" transform="translate(172 503)">
       <title xml:space="preserve">Tea.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-3"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-3)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Tea.</tspan></text>
     </g>
     <g class="node case" transform="translate(532 503)">
       <title xml:space="preserve">Coffee.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-4"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-4)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Coffee.</tspan></text>
     </g>
     <g class="node case" transform="translate(892 503)">
       <title xml:space="preserve">Water.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-5"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-5)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Water.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 642)">
       <title xml:space="preserve">Brew tea.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Brew tea.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 642)">
       <title xml:space="preserve">Brew coffee.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Brew coffee.</tspan></text>
     </g>
     <g class="node question" transform="translate(172 862)">
       <title xml:space="preserve">To take away?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-8"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-8)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">To take away?</tspan></text>
     </g>
     <g class="node question" transform="translate(172 1006)">
       <title xml:space="preserve">A large cup?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-9"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-9)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">A large cup?</tspan></text>
     </g>
     <g class="node action" transform="translate(172 1146)">
       <title xml:space="preserve">Pour a large cup.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Pour a large cup.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 1146)">
       <title xml:space="preserve">Pour a small cup.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Pour a small cup.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 1362)">
       <title xml:space="preserve">Bring it to the table.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Bring it to the table.</tspan></text>
     </g>
     <g class="node action" transform="translate(892 642)">
       <title xml:space="preserve">Pour water.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Pour water.</tspan></text>
     </g>
     <g class="node end" transform="translate(172 1575)">

@@ -1,10 +1,17 @@
 .kaalang-page {
+  --kaalang-background: var(--vscode-editor-background, #ffffff);
+  --kaalang-foreground: var(--vscode-editor-foreground, #1f2937);
+  --kaalang-muted: var(--vscode-descriptionForeground, #64748b);
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
   font-family: var(--vscode-font-family, system-ui, sans-serif);
   font-size: var(--vscode-font-size, 13px);
+  color: var(--kaalang-foreground);
+  background: var(--kaalang-background);
+  /* Its end tells the page of a new theme. */
+  transition: background-color 1ms;
 }
 
 .kaalang-toolbar {
@@ -41,7 +48,7 @@
   opacity: 0.5;
 }
 
-/* A cycle's own button, in the cycle's color. */
+/* A cycle's own button, in the cycle's color on the diagram's ground. */
 .kaalang-toggles button {
   display: block;
   box-sizing: border-box;
@@ -51,19 +58,15 @@
   font:
     600 15px/1 system-ui,
     sans-serif;
-  color: var(--kaalang-cycle);
-  background: var(--kaalang-background);
-  border: 1.5px solid var(--kaalang-cycle);
+  color: inherit;
+  background: var(--kaalang-ground);
+  border: 1.5px solid;
   border-radius: 4px;
   cursor: pointer;
 }
 
 .kaalang-toggles button:hover {
-  background: color-mix(
-    in srgb,
-    var(--kaalang-cycle) 15%,
-    var(--kaalang-background)
-  );
+  background: color-mix(in srgb, currentColor 15%, var(--kaalang-ground));
 }
 
 .kaalang-banner {
@@ -77,6 +80,7 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
+  background: var(--kaalang-ground);
   /* The fit measures the view without a scrollbar it may add. */
   scrollbar-gutter: stable;
 }
@@ -98,9 +102,18 @@
   cursor: pointer;
 }
 
+/* The diagram may be in another theme than the editor and its link color. */
+.kaalang-diagram {
+  --kaalang-outline: #1d4ed8;
+}
+
+.kaalang-diagram.kaalang-dark {
+  --kaalang-outline: #a5ccff;
+}
+
 .kaalang-hotspots > rect {
   fill: none;
-  stroke: var(--vscode-textLink-foreground, #2563eb);
+  stroke: var(--kaalang-outline);
   stroke-width: 1.5;
   pointer-events: none;
   visibility: hidden;
@@ -113,7 +126,7 @@
 
 /* A connection or a merge reaches well past its line, so it is tinted, not boxed. */
 .kaalang-hotspots > :is([data-kind="connection"], [data-kind="merge"]) {
-  fill: var(--vscode-textLink-foreground, #2563eb);
+  fill: var(--kaalang-outline);
   fill-opacity: 0.15;
   stroke: none;
 }
@@ -160,145 +173,4 @@
   color: var(--vscode-textLink-foreground, #2563eb);
   text-decoration: underline;
   cursor: pointer;
-}
-
-/*
- * The diagram in the editor's theme. The SVG's own colors suit a light
- * background; these rules outrank its classes, and each node's fill is a tint
- * of the background, so one rule serves light and dark themes.
- */
-.kaalang-page {
-  --kaalang-background: var(--vscode-editor-background, #ffffff);
-  --kaalang-foreground: var(--vscode-editor-foreground, #1f2937);
-  --kaalang-muted: var(--vscode-descriptionForeground, #64748b);
-  --kaalang-cycle: var(--vscode-charts-green, #15803d);
-  --kaalang-red: var(--vscode-charts-red, #b91c1c);
-  --kaalang-green: var(--vscode-charts-green, #166534);
-  --kaalang-blue: var(--vscode-charts-blue, #1d4ed8);
-  --kaalang-purple: var(--vscode-charts-purple, #6d28d9);
-  background: var(--kaalang-background);
-  color: var(--kaalang-foreground);
-}
-
-.kaalang-diagram svg {
-  color: var(--kaalang-foreground);
-}
-
-/* Only the outer canvas paints a background; a staged flow's parts have none. */
-.kaalang-diagram svg rect[width="100%"][height="100%"] {
-  fill: var(--kaalang-background);
-}
-
-.kaalang-diagram svg .node-shape {
-  --kaalang-tint: transparent;
-  fill: color-mix(in srgb, var(--kaalang-tint) 8%, var(--kaalang-background));
-}
-
-.kaalang-diagram svg :is(.start, .end, .parameter-panel) .node-shape {
-  --kaalang-tint: #0ea5e9;
-}
-
-.kaalang-diagram svg :is(.action, .call) .node-shape {
-  --kaalang-tint: #64748b;
-}
-
-.kaalang-diagram svg :is(.cycle, .for-entry, .for-end) .node-shape {
-  --kaalang-tint: #22c55e;
-}
-
-.kaalang-diagram svg .question .node-shape {
-  --kaalang-tint: #f59e0b;
-}
-
-.kaalang-diagram
-  svg
-  :is(.select, .case, .stage-entry, .stage-transition)
-  .node-shape {
-  --kaalang-tint: #8b5cf6;
-}
-
-.kaalang-diagram svg :is(.connection-label:not(.branch-label), .md-badge) {
-  fill: var(--kaalang-muted);
-}
-
-/* A label's halo keeps the lines it crosses from its letters. */
-.kaalang-diagram svg :is(.connection-label, .cycle-caption) {
-  stroke: var(--kaalang-background);
-}
-
-.kaalang-diagram svg .cycle-boundary {
-  fill: color-mix(in srgb, var(--kaalang-cycle) 6%, transparent);
-  stroke: var(--kaalang-cycle);
-}
-
-.kaalang-diagram svg :is(.cycle-caption, .loop-marker) {
-  fill: var(--kaalang-cycle);
-}
-
-/* A type's cards, which the SVG paints white with slate rules and text. */
-.kaalang-diagram svg :is(.card-shape, .port) {
-  fill: var(--kaalang-background);
-}
-
-.kaalang-diagram svg .card-groove {
-  fill: color-mix(
-    in srgb,
-    var(--kaalang-foreground) 4%,
-    var(--kaalang-background)
-  );
-}
-
-.kaalang-diagram svg .card-rules {
-  stroke: color-mix(
-    in srgb,
-    var(--kaalang-foreground) 20%,
-    var(--kaalang-background)
-  );
-}
-
-.kaalang-diagram svg :is(.type-kind, .field-name, .target) {
-  fill: var(--kaalang-muted);
-}
-
-.kaalang-diagram svg .stage-connections {
-  stroke: currentColor;
-}
-
-.kaalang-diagram svg marker path {
-  fill: currentColor;
-}
-
-.kaalang-diagram svg .md-highlight-box {
-  fill: color-mix(in srgb, #facc15 30%, var(--kaalang-background));
-}
-
-/* Before the authored colors, so that one still wins in a cycle caption. */
-.kaalang-diagram svg :where(.cycle-caption) .md-math {
-  color: var(--kaalang-cycle);
-}
-
-/* An authored color; `color` paints a formula. */
-.kaalang-diagram svg [class*="md-color-"] {
-  fill: var(--kaalang-authored);
-  color: var(--kaalang-authored);
-}
-
-.kaalang-diagram svg .md-color-red {
-  --kaalang-authored: var(--kaalang-red);
-}
-
-.kaalang-diagram svg .md-color-green {
-  --kaalang-authored: var(--kaalang-green);
-}
-
-.kaalang-diagram svg .md-color-blue {
-  --kaalang-authored: var(--kaalang-blue);
-}
-
-.kaalang-diagram svg .md-color-purple {
-  --kaalang-authored: var(--kaalang-purple);
-}
-
-.kaalang-diagram svg .md-color-muted {
-  --kaalang-authored: var(--kaalang-muted);
 }

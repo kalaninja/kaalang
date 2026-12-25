@@ -17,6 +17,9 @@
       or a type goes to its code, and Back returns.</li>
       <li><b>Wire types.</b> A click on a connection lists its wires with their
       Rust types.</li>
+      <li><b>Styles.</b> <b>Settings | Languages &amp; Frameworks | kaalang</b>
+      sets the diagrams' style, and whether their colors follow the editor's
+      theme.</li>
       <li><b>The target's code.</b> The diagram counts the code the editor shows as
       active, under the target's <code>cfg</code> options and the package's
       features.</li>
@@ -45,6 +48,8 @@
   </dependencies>
   <extensions defaultExtensionNs="com.intellij">
     <fileEditorProvider implementation="kaalang.rustrover.DiagramEditorProvider"/>
+    <applicationConfigurable parentId="language" id="kaalang.diagram" displayName="kaalang"
+                             instance="kaalang.rustrover.DiagramConfigurable"/>
     <codeInsight.lineMarkerProvider language="Rust" implementationClass="kaalang.rustrover.DiagramMarker"/>
   </extensions>
   <actions>

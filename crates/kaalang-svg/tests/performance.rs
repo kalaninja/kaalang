@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use kaalang_compiler::SourceFile;
 use kaalang_model::SourceType;
-use kaalang_svg::{TypeCard, TypeOptions};
+use kaalang_svg::{Look, TypeCard, TypeOptions};
 use kaalang_testing::{
     corpus::{self, Suite},
     performance::{ItemBudget, assert_pass_budget, assert_within},
@@ -48,7 +48,7 @@ fn draw_flow(source: &str, position: usize, collapse_cycles: bool) -> Result<Str
     let flow = SourceFile::parse(source, &corpus::TARGET)
         .and_then(|file| file.flow(position, &|_| collapse_cycles))
         .map_err(|error| error.to_string())?;
-    kaalang_svg::render_flow(flow)
+    kaalang_svg::render_flow(flow, Look::default())
         .map(|(svg, _)| svg)
         .map_err(|error| error.to_string())
 }

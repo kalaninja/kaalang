@@ -3,78 +3,92 @@
   <desc id="kaalang-description">Cycles: Select an early result or continue. with inputs first and outputs early_result; Count to three. with inputs count_more, mut count and outputs end. Nodes: Start: early_result_then_cycle with parameters first: bool; mut count: usize; Question: Check for an early result? capturing first handing over produce_early / continue_counting described as branch 1: YES / branch 2: NO; Action: Continue to the counter. capturing continue_counting handing over early_result; Action: Produce the early result. capturing produce_early handing over early_result; Question: Was an early result selected? capturing &amp;early_result handing over finish_early / count_more; Action: Extract the early result. capturing finish_early, early_result handing over end; Question: Has the count reached three? capturing &amp;count handing over leave / iterate described as branch 1: YES / branch 2: NO; Action: Hand over the count. capturing leave, count handing over end; Action: Increment the count. capturing iterate, &amp;mut count; End: usize capturing end; Merge: early_result; Merge: end. Connections: Start: early_result_then_cycle to Question: Check for an early result?; Question: Check for an early result? branch 1 to Action: Produce the early result.; Question: Check for an early result? branch 2 to Action: Continue to the counter.; Action: Continue to the counter. to the early_result merge at the cycle result; Action: Produce the early result. to the early_result merge at the cycle result; Question: Was an early result selected? branch 1 to Action: Extract the early result.; Question: Was an early result selected? branch 2 to the entry of the cycle; Action: Extract the early result. to the end merge; Question: Has the count reached three? branch 1 to Action: Hand over the count.; Question: Has the count reached three? branch 2 to Action: Increment the count.; Action: Hand over the count. to the end merge; Action: Increment the count. to the iteration tail of the cycle; the early_result merge at the cycle result to Question: Was an early result selected?; the end merge to End: usize; the entry of the cycle to Question: Has the count reached three?; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Select an early result or continue.</title>
-    <rect class="cycle-boundary" x="32" y="135" width="735" height="354" rx="12"/>
-    <text class="cycle-caption" x="755" y="149" text-anchor="end" xml:space="preserve"><tspan x="755" dy="0">Select an early result or continue.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="135" width="735" height="354" rx="18"/>
+    <path class="caption-tab" d="M 536 135 H 749 A 18 18 0 0 1 767 153 V 159 A 0 0 0 0 1 767 159 H 546 A 10 10 0 0 1 536 149 V 135 A 0 0 0 0 1 536 135 Z"/>
+    <text class="cycle-caption" x="755" y="151" text-anchor="end" xml:space="preserve"><tspan x="755" dy="0">Select an early result or continue.</tspan></text>
     </g>
     <g>
       <title xml:space="preserve">Count to three.</title>
-    <rect class="cycle-boundary" x="431" y="671" width="755" height="458" rx="12"/>
-    <text class="cycle-caption" x="1174" y="685" text-anchor="end" xml:space="preserve"><tspan x="1174" dy="0">Count to three.</tspan></text>
+    <rect class="cycle-boundary" x="431" y="671" width="755" height="458" rx="18"/>
+    <path class="caption-tab" d="M 1069 671 H 1168 A 18 18 0 0 1 1186 689 V 695 A 0 0 0 0 1 1186 695 H 1079 A 10 10 0 0 1 1069 685 V 671 A 0 0 0 0 1 1069 671 Z"/>
+    <text class="cycle-caption" x="1174" y="687" text-anchor="end" xml:space="preserve"><tspan x="1174" dy="0">Count to three.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 200 94 L 200 170
       M 200 242 L 200 314
-      M 340 206 L 599 206 L 599 314
-      M 599 378 L 599 454 L 200 454
+      M 340 206 L 587 206 Q 599 206 599 218 L 599 314
+      M 599 378 L 599 442 Q 599 454 587 454 L 200 454
       M 200 378 L 200 454
       M 200 602 L 200 674
-      M 340 566 L 599 566 L 599 706
+      M 340 566 L 587 566 Q 599 566 599 578 L 599 706
       M 200 738 L 200 1094
       M 599 882 L 599 954
-      M 739 846 L 998 846 L 998 954
-      M 599 1018 L 599 1094 L 200 1094
-      M 998 1018 L 998 1094
+      M 739 846 L 986 846 Q 998 846 998 858 L 998 954
+      M 599 1018 L 599 1082 Q 599 1094 587 1094 L 200 1094
+      M 998 1018 L 998 1070
       M 200 454 L 200 530
       M 200 1094 L 200 1170
       M 599 706 L 599 810
     "/>
-    <path class="connection" d="
-      M 998 1094 L 1158 1094 L 1158 706 L 599 706
+    <path class="connection back-edge" d="
+      M 998 1070 L 998 1082 Q 998 1094 1010 1094 L 1146 1094 Q 1158 1094 1158 1082 L 1158 718 Q 1158 706 1146 706 L 609.9 706
     " marker-end="url(#back-edge-arrow)"/>
-    <text class="connection-label code" x="213" y="472" xml:space="preserve"><tspan x="213" dy="0">early_result</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="472" xml:space="preserve"><tspan x="213" dy="0">early_result</tspan></text>
     <text class="connection-label code" x="213" y="1112" xml:space="preserve"><tspan x="213" dy="0">end</tspan></text>
-    <text class="connection-label branch-label" style="font-size: 14px" x="213" y="262" xml:space="preserve"><tspan x="213" dy="0">YES</tspan></text>
-    <text class="connection-label branch-label" style="font-size: 14px" x="353" y="194" xml:space="preserve"><tspan x="353" dy="0">NO</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px; stroke: #eaf6ee" x="213" y="262" xml:space="preserve"><tspan x="213" dy="0">YES</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px; stroke: #eaf6ee" x="353" y="194" xml:space="preserve"><tspan x="353" dy="0">NO</tspan></text>
     <text class="connection-label code" x="213" y="620" xml:space="preserve"><tspan x="213" dy="0">finish_early</tspan></text>
     <text class="connection-label code" x="353" y="584" xml:space="preserve"><tspan x="353" dy="0">count_more</tspan></text>
-    <text class="connection-label branch-label" style="font-size: 14px" x="612" y="902" xml:space="preserve"><tspan x="612" dy="0">YES</tspan></text>
-    <text class="connection-label branch-label" style="font-size: 14px" x="752" y="834" xml:space="preserve"><tspan x="752" dy="0">NO</tspan></text>
-    <text class="connection-label code" x="213" y="159" xml:space="preserve"><tspan x="213" dy="0">first</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px; stroke: #eaf6ee" x="612" y="902" xml:space="preserve"><tspan x="612" dy="0">YES</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px; stroke: #eaf6ee" x="752" y="834" xml:space="preserve"><tspan x="752" dy="0">NO</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="159" xml:space="preserve"><tspan x="213" dy="0">first</tspan></text>
     <text class="connection-label code" x="213" y="519" xml:space="preserve"><tspan x="213" dy="0">&amp;early_result</tspan></text>
     <text class="connection-label code" x="213" y="663" xml:space="preserve"><tspan x="213" dy="0">finish_early, early_result</tspan></text>
-    <text class="connection-label code" x="612" y="799" xml:space="preserve"><tspan x="612" dy="0">&amp;count</tspan></text>
-    <text class="connection-label code" x="612" y="943" xml:space="preserve"><tspan x="612" dy="0">count</tspan></text>
-    <text class="connection-label code" x="1011" y="943" xml:space="preserve"><tspan x="1011" dy="0">&amp;mut count</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="612" y="799" xml:space="preserve"><tspan x="612" dy="0">&amp;count</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="612" y="943" xml:space="preserve"><tspan x="612" dy="0">count</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1011" y="943" xml:space="preserve"><tspan x="1011" dy="0">&amp;mut count</tspan></text>
   </g>
   <g class="nodes">
     <path class="parameter-link" d="M 340 65 L 436 65"/>
@@ -84,11 +98,11 @@
     </g>
     <g class="node merge" transform="translate(200 454)">
       <title xml:space="preserve">the early_result merge at the cycle result</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(200 1094)">
       <title xml:space="preserve">the end merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(200 65)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
@@ -100,41 +114,47 @@
     <g class="node question" transform="translate(200 206)">
       <title xml:space="preserve">Check for an early result?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-1"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-1)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Check for an early result?</tspan></text>
     </g>
     <g class="node action" transform="translate(599 346)">
       <title xml:space="preserve">Continue to the counter.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Continue to the counter.</tspan></text>
     </g>
     <g class="node action" transform="translate(200 346)">
       <title xml:space="preserve">Produce the early result.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Produce the early result.</tspan></text>
     </g>
     <g class="node question" transform="translate(200 566)">
       <title xml:space="preserve">Was an early result selected?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-4"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-4)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Was an early result </tspan><tspan x="0" dy="18">selected?</tspan></text>
     </g>
     <g class="node action" transform="translate(200 706)">
       <title xml:space="preserve">Extract the early result.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Extract the early result.</tspan></text>
     </g>
     <g class="node question" transform="translate(599 846)">
       <title xml:space="preserve">Has the count reached three?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-6"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-6)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Has the count reached </tspan><tspan x="0" dy="18">three?</tspan></text>
     </g>
     <g class="node action" transform="translate(599 986)">
       <title xml:space="preserve">Hand over the count.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Hand over the count.</tspan></text>
     </g>
     <g class="node action" transform="translate(998 986)">
       <title xml:space="preserve">Increment the count.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Increment the count.</tspan></text>
     </g>
     <g class="node end" transform="translate(200 1199)">

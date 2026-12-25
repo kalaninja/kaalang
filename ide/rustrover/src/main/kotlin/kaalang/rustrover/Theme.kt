@@ -29,10 +29,6 @@ fun themeCss(): String {
                 "editorHoverWidget-background" to UIUtil.getToolTipBackground(),
                 "editorHoverWidget-foreground" to UIUtil.getToolTipForeground(),
                 "editorHoverWidget-border" to JBColor.border(),
-                "charts-blue" to JBColor(0x3574F0, 0x548AF7),
-                "charts-green" to JBColor(0x208A3C, 0x57965C),
-                "charts-purple" to JBColor(0x834DF0, 0xA571E6),
-                "charts-red" to JBColor(0xDB3B4B, 0xDB5C5C),
             )
             .map { (name, value) -> "--vscode-$name: #${ColorUtil.toHex(value)};" }
     val font = UIUtil.getLabelFont()

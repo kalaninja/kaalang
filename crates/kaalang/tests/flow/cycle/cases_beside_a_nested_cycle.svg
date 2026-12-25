@@ -3,101 +3,115 @@
   <desc id="kaalang-description">Cycles: Serve until closing time. with inputs mut queue, mut sold, mut dark and outputs closed; Wait at the counter. with inputs nobody, mut dark, mut queue and outputs served. Nodes: Start: cases_beside_a_nested_cycle with parameters visits: &amp;str; Action: Open the shop. capturing visits handing over mut queue, mut sold, mut dark; Action: Look at the door. capturing &amp;mut queue handing over visit; Question: Is anyone there? capturing &amp;visit handing over visitor / nobody; Select: What do they want? capturing visitor, visit; Case: To lock up. handing over closed; Case: To buy the last piece. handing over last; Case: To look around. handing over served; Case: To buy. handing over buy; Action: Sell the last piece. capturing last, &amp;mut sold handing over closed; Action: Sell a piece. capturing buy, &amp;mut sold handing over served; Question: Is it dark? capturing &amp;dark handing over unlit / lit; Action: Switch on the light. capturing unlit, &amp;mut dark handing over lit; Select: Who is outside? capturing lit, &amp;queue; Case: Someone. handing over served; Case: Nobody. handing over quiet; Action: Let the moment pass. capturing quiet, &amp;mut queue handing over passed; End: u32 capturing sold; Merge: closed; Merge: served; Merge: lit. Connections: Start: cases_beside_a_nested_cycle to Action: Open the shop.; Action: Open the shop. to the entry of the cycle; Action: Look at the door. to Question: Is anyone there?; Question: Is anyone there? branch 1 to Select: What do they want?; Question: Is anyone there? branch 2 to the entry of the cycle; Select: What do they want? to Case: To lock up.; Select: What do they want? to Case: To buy the last piece.; Select: What do they want? to Case: To look around.; Select: What do they want? to Case: To buy.; Case: To lock up. to the closed merge at the cycle result; Case: To buy the last piece. to Action: Sell the last piece.; Case: To look around. to the served merge at the iteration tail of the cycle; Case: To buy. to Action: Sell a piece.; Action: Sell the last piece. to the closed merge at the cycle result; Action: Sell a piece. to the served merge at the iteration tail of the cycle; Question: Is it dark? branch 1 to Action: Switch on the light.; Question: Is it dark? branch 2 to the lit merge; Action: Switch on the light. to the lit merge; Select: Who is outside? to Case: Someone.; Select: Who is outside? to Case: Nobody.; Case: Someone. to the served merge at the iteration tail of the cycle; Case: Nobody. to Action: Let the moment pass.; Action: Let the moment pass. to the iteration tail of the cycle; the closed merge at the cycle result to End: u32; the lit merge to Select: Who is outside?; the entry of the cycle to Action: Look at the door.; the entry of the cycle to Question: Is it dark?; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the served merge at the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Serve until closing time.</title>
-    <rect class="cycle-boundary" x="32" y="284" width="2216" height="1424" rx="12"/>
-    <text class="cycle-caption" x="2236" y="298" text-anchor="end" xml:space="preserve"><tspan x="2236" dy="0">Serve until closing time.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="284" width="2216" height="1424" rx="18"/>
+    <path class="caption-tab" d="M 2077 284 H 2230 A 18 18 0 0 1 2248 302 V 308 A 0 0 0 0 1 2248 308 H 2087 A 10 10 0 0 1 2077 298 V 284 A 0 0 0 0 1 2077 284 Z"/>
+    <text class="cycle-caption" x="2236" y="300" text-anchor="end" xml:space="preserve"><tspan x="2236" dy="0">Serve until closing time.</tspan></text>
     </g>
     <g>
       <title xml:space="preserve">Wait at the counter.</title>
-    <rect class="cycle-boundary" x="1472" y="672" width="716" height="960" rx="12"/>
-    <text class="cycle-caption" x="2176" y="686" text-anchor="end" xml:space="preserve"><tspan x="2176" dy="0">Wait at the counter.</tspan></text>
+    <rect class="cycle-boundary" style="fill: #dbeee2" x="1472" y="672" width="716" height="960" rx="18"/>
+    <path class="caption-tab" d="M 2040 672 H 2170 A 18 18 0 0 1 2188 690 V 696 A 0 0 0 0 1 2188 696 H 2050 A 10 10 0 0 1 2040 686 V 672 A 0 0 0 0 1 2040 672 Z"/>
+    <text class="cycle-caption" x="2176" y="688" text-anchor="end" xml:space="preserve"><tspan x="2176" dy="0">Wait at the counter.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 200 98 L 200 170
       M 200 234 L 200 319
       M 200 455 L 200 527
       M 200 599 L 200 671
-      M 340 563 L 1640 563 L 1640 707
+      M 340 563 L 1628 563 Q 1640 563 1640 575 L 1640 707
       M 200 743 L 200 815
-      M 328 707 L 560 707 L 560 815
-      M 328 707 L 920 707 L 920 815
-      M 328 707 L 1280 707 L 1280 815
+      M 328 707 L 548 707 Q 560 707 560 719 L 560 815
+      M 328 707 L 908 707 Q 920 707 920 719 L 920 815
+      M 328 707 L 1268 707 Q 1280 707 1280 719 L 1280 815
       M 200 887 L 200 1673
       M 560 887 L 560 959
-      M 920 887 L 920 1673 L 1640 1673
+      M 920 887 L 920 1661 Q 920 1673 932 1673 L 1640 1673
       M 1280 887 L 1280 959
-      M 560 1023 L 560 1673 L 200 1673
-      M 1280 1023 L 1280 1673 L 1640 1673
+      M 560 1023 L 560 1661 Q 560 1673 548 1673 L 200 1673
+      M 1280 1023 L 1280 1661 Q 1280 1673 1292 1673 L 1640 1673
       M 1640 887 L 1640 959
-      M 1780 851 L 2000 851 L 2000 1099 L 1640 1099
+      M 1780 851 L 1988 851 Q 2000 851 2000 863 L 2000 1087 Q 2000 1099 1988 1099 L 1640 1099
       M 1640 1023 L 1640 1099
       M 1640 1247 L 1640 1319
-      M 1768 1211 L 2000 1211 L 2000 1319
+      M 1768 1211 L 1988 1211 Q 2000 1211 2000 1223 L 2000 1319
       M 1640 1389 L 1640 1673
       M 2000 1389 L 2000 1461
-      M 2000 1525 L 2000 1597
+      M 2000 1525 L 2000 1573
       M 200 1673 L 200 1749
       M 1640 1099 L 1640 1175
       M 200 319 L 200 391
       M 1640 707 L 1640 815
     "/>
-    <path class="connection" d="
-      M 2000 1597 L 2160 1597 L 2160 707 L 1640 707
+    <path class="connection back-edge" d="
+      M 2000 1573 L 2000 1585 Q 2000 1597 2012 1597 L 2148 1597 Q 2160 1597 2160 1585 L 2160 719 Q 2160 707 2148 707 L 1650.9 707
     " marker-end="url(#back-edge-arrow)"/>
-    <path class="connection" d="
-      M 1640 1673 L 2220 1673 L 2220 319 L 200 319
+    <path class="connection back-edge" d="
+      M 1640 1673 L 2208 1673 Q 2220 1673 2220 1661 L 2220 331 Q 2220 319 2208 319 L 210.9 319
     " marker-end="url(#back-edge-arrow)"/>
-    <text class="connection-label code" x="213" y="1691" xml:space="preserve"><tspan x="213" dy="0">closed</tspan></text>
-    <text class="connection-label code" x="1653" y="1691" xml:space="preserve"><tspan x="1653" dy="0">served</tspan></text>
-    <text class="connection-label code" x="1653" y="1117" xml:space="preserve"><tspan x="1653" dy="0">lit</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="1691" xml:space="preserve"><tspan x="213" dy="0">closed</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1653" y="1691" xml:space="preserve"><tspan x="1653" dy="0">served</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="1653" y="1117" xml:space="preserve"><tspan x="1653" dy="0">lit</tspan></text>
     <text class="connection-label code" x="213" y="252" xml:space="preserve"><tspan x="213" dy="0">mut queue, mut sold, mut </tspan><tspan x="213" dy="14">dark</tspan></text>
-    <text class="connection-label code" x="213" y="473" xml:space="preserve"><tspan x="213" dy="0">visit</tspan></text>
-    <text class="connection-label code" x="213" y="617" xml:space="preserve"><tspan x="213" dy="0">visitor</tspan></text>
-    <text class="connection-label code" x="353" y="581" xml:space="preserve"><tspan x="353" dy="0">nobody</tspan></text>
-    <text class="connection-label code" x="573" y="905" xml:space="preserve"><tspan x="573" dy="0">last</tspan></text>
-    <text class="connection-label code" x="1293" y="905" xml:space="preserve"><tspan x="1293" dy="0">buy</tspan></text>
-    <text class="connection-label code" x="1653" y="905" xml:space="preserve"><tspan x="1653" dy="0">unlit</tspan></text>
-    <text class="connection-label code" x="2013" y="1407" xml:space="preserve"><tspan x="2013" dy="0">quiet</tspan></text>
-    <text class="connection-label code" x="2013" y="1543" xml:space="preserve"><tspan x="2013" dy="0">passed</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="473" xml:space="preserve"><tspan x="213" dy="0">visit</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="617" xml:space="preserve"><tspan x="213" dy="0">visitor</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="353" y="581" xml:space="preserve"><tspan x="353" dy="0">nobody</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="573" y="905" xml:space="preserve"><tspan x="573" dy="0">last</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1293" y="905" xml:space="preserve"><tspan x="1293" dy="0">buy</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="1653" y="905" xml:space="preserve"><tspan x="1653" dy="0">unlit</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="2013" y="1407" xml:space="preserve"><tspan x="2013" dy="0">quiet</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="2013" y="1543" xml:space="preserve"><tspan x="2013" dy="0">passed</tspan></text>
     <text class="connection-label code" x="213" y="159" xml:space="preserve"><tspan x="213" dy="0">visits</tspan></text>
-    <text class="connection-label code" x="213" y="380" xml:space="preserve"><tspan x="213" dy="0">&amp;mut queue</tspan></text>
-    <text class="connection-label code" x="213" y="516" xml:space="preserve"><tspan x="213" dy="0">&amp;visit</tspan></text>
-    <text class="connection-label code" x="213" y="660" xml:space="preserve"><tspan x="213" dy="0">visitor, visit</tspan></text>
-    <text class="connection-label code" x="573" y="948" xml:space="preserve"><tspan x="573" dy="0">last, &amp;mut sold</tspan></text>
-    <text class="connection-label code" x="1293" y="948" xml:space="preserve"><tspan x="1293" dy="0">buy, &amp;mut sold</tspan></text>
-    <text class="connection-label code" x="1653" y="804" xml:space="preserve"><tspan x="1653" dy="0">&amp;dark</tspan></text>
-    <text class="connection-label code" x="1653" y="948" xml:space="preserve"><tspan x="1653" dy="0">unlit, &amp;mut dark</tspan></text>
-    <text class="connection-label code" x="1653" y="1164" xml:space="preserve"><tspan x="1653" dy="0">lit, &amp;queue</tspan></text>
-    <text class="connection-label code" x="2013" y="1450" xml:space="preserve"><tspan x="2013" dy="0">quiet, &amp;mut queue</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="380" xml:space="preserve"><tspan x="213" dy="0">&amp;mut queue</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="516" xml:space="preserve"><tspan x="213" dy="0">&amp;visit</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="660" xml:space="preserve"><tspan x="213" dy="0">visitor, visit</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="573" y="948" xml:space="preserve"><tspan x="573" dy="0">last, &amp;mut sold</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1293" y="948" xml:space="preserve"><tspan x="1293" dy="0">buy, &amp;mut sold</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="1653" y="804" xml:space="preserve"><tspan x="1653" dy="0">&amp;dark</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="1653" y="948" xml:space="preserve"><tspan x="1653" dy="0">unlit, &amp;mut dark</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="1653" y="1164" xml:space="preserve"><tspan x="1653" dy="0">lit, &amp;queue</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="2013" y="1450" xml:space="preserve"><tspan x="2013" dy="0">quiet, &amp;mut queue</tspan></text>
     <text class="connection-label code" x="213" y="1738" xml:space="preserve"><tspan x="213" dy="0">sold</tspan></text>
   </g>
   <g class="nodes">
@@ -108,15 +122,15 @@
     </g>
     <g class="node merge" transform="translate(200 1673)">
       <title xml:space="preserve">the closed merge at the cycle result</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(1640 1673)">
       <title xml:space="preserve">the served merge at the iteration tail of the cycle</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(1640 1099)">
       <title xml:space="preserve">the lit merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(200 65)">
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
@@ -128,82 +142,102 @@
     </g>
     <g class="node action" transform="translate(200 202)">
       <title xml:space="preserve">Open the shop.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Open the shop.</tspan></text>
     </g>
     <g class="node action" transform="translate(200 423)">
       <title xml:space="preserve">Look at the door.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Look at the door.</tspan></text>
     </g>
     <g class="node question" transform="translate(200 563)">
       <title xml:space="preserve">Is anyone there?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-3"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-3)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is anyone there?</tspan></text>
     </g>
     <g class="node select" transform="translate(200 707)">
       <title xml:space="preserve">What do they want?</title>
       <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <clipPath id="kaalang-accent-4"><path d="M -148 -44 L -103.33333333333333 -44 L -132.66666666666666 44 L -148 44 ZM 148 44 L 103.33333333333333 44 L 132.66666666666666 -44 L 148 -44 Z"/></clipPath>
+      <polygon class="node-accent" points="-116,-36 140,-36 116,36 -140,36" clip-path="url(#kaalang-accent-4)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">What do they want?</tspan></text>
     </g>
     <g class="node case" transform="translate(200 851)">
       <title xml:space="preserve">To lock up.</title>
       <polygon class="node-shape" points="-120,-36 120,-36 120,18 0,36 -120,18"/>
+      <clipPath id="kaalang-accent-5"><path d="M -128 18 L 128 18 L 128 44 L -128 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-36 120,-36 120,18 0,36 -120,18" clip-path="url(#kaalang-accent-5)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">To lock up.</tspan></text>
     </g>
     <g class="node case" transform="translate(560 851)">
       <title xml:space="preserve">To buy the last piece.</title>
       <polygon class="node-shape" points="-120,-36 120,-36 120,18 0,36 -120,18"/>
+      <clipPath id="kaalang-accent-6"><path d="M -128 18 L 128 18 L 128 44 L -128 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-36 120,-36 120,18 0,36 -120,18" clip-path="url(#kaalang-accent-6)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">To buy the last piece.</tspan></text>
     </g>
     <g class="node case" transform="translate(920 851)">
       <title xml:space="preserve">To look around.</title>
       <polygon class="node-shape" points="-120,-36 120,-36 120,18 0,36 -120,18"/>
+      <clipPath id="kaalang-accent-7"><path d="M -128 18 L 128 18 L 128 44 L -128 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-36 120,-36 120,18 0,36 -120,18" clip-path="url(#kaalang-accent-7)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">To look around.</tspan></text>
     </g>
     <g class="node case" transform="translate(1280 851)">
       <title xml:space="preserve">To buy.</title>
       <polygon class="node-shape" points="-120,-36 120,-36 120,18 0,36 -120,18"/>
+      <clipPath id="kaalang-accent-8"><path d="M -128 18 L 128 18 L 128 44 L -128 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-36 120,-36 120,18 0,36 -120,18" clip-path="url(#kaalang-accent-8)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">To buy.</tspan></text>
     </g>
     <g class="node action" transform="translate(560 991)">
       <title xml:space="preserve">Sell the last piece.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Sell the last piece.</tspan></text>
     </g>
     <g class="node action" transform="translate(1280 991)">
       <title xml:space="preserve">Sell a piece.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Sell a piece.</tspan></text>
     </g>
     <g class="node question" transform="translate(1640 851)">
       <title xml:space="preserve">Is it dark?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-11"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-11)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is it dark?</tspan></text>
     </g>
     <g class="node action" transform="translate(1640 991)">
       <title xml:space="preserve">Switch on the light.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Switch on the light.</tspan></text>
     </g>
     <g class="node select" transform="translate(1640 1211)">
       <title xml:space="preserve">Who is outside?</title>
       <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <clipPath id="kaalang-accent-13"><path d="M -148 -44 L -103.33333333333333 -44 L -132.66666666666666 44 L -148 44 ZM 148 44 L 103.33333333333333 44 L 132.66666666666666 -44 L 148 -44 Z"/></clipPath>
+      <polygon class="node-accent" points="-116,-36 140,-36 116,36 -140,36" clip-path="url(#kaalang-accent-13)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Who is outside?</tspan></text>
     </g>
     <g class="node case" transform="translate(1640 1354)">
       <title xml:space="preserve">Someone.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-14"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-14)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Someone.</tspan></text>
     </g>
     <g class="node case" transform="translate(2000 1354)">
       <title xml:space="preserve">Nobody.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-15"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-15)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Nobody.</tspan></text>
     </g>
     <g class="node action" transform="translate(2000 1493)">
       <title xml:space="preserve">Let the moment pass.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Let the moment pass.</tspan></text>
     </g>
     <g class="node end" transform="translate(200 1778)">

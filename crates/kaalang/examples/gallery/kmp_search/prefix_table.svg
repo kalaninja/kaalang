@@ -3,76 +3,87 @@
   <desc id="kaalang-description">Cycles: Find how much of the pattern&apos;s beginning repeats at each ending. with inputs pattern, mut matched, mut prefix and outputs finished; Extend the matched beginning or try a shorter one. with inputs byte, pattern, mut matched, mut prefix and outputs settled. Nodes: Start: prefix_table with parameters pattern: &amp;[u8]; Action: Set all prefix lengths to zero; no pattern beginning is matched yet. capturing pattern handing over mut prefix, mut matched; For entry: Find how much of the pattern&apos;s beginning repeats at each ending. capturing pattern handing over position; Action: Read the pattern byte at this position. capturing position, pattern handing over byte; Question: Does this byte match the next byte of the pattern&apos;s beginning? capturing byte, pattern, matched handing over extend / mismatch described as branch 1: YES / branch 2: NO; Action: Include this byte in the matched beginning. capturing extend, &amp;mut matched handing over settled; Question: Is there a matched beginning to shorten? capturing mismatch, matched handing over settled / shrink described as branch 1: NO / branch 2: YES; Action: Use the table to keep the next shorter matching beginning. capturing shrink, &amp;prefix, &amp;mut matched; Action: Save the matched length for this byte. capturing settled, &amp;mut prefix, position, matched; For end: Find how much of the pattern&apos;s beginning repeats at each ending. handing over finished; End: Vec&lt;usize&gt; capturing prefix; Merge: settled. Connections: Start: prefix_table to Action: Set all prefix lengths to zero; no pattern beginning is matched yet.; Action: Set all prefix lengths to zero; no pattern beginning is matched yet. to For entry: Find how much of the pattern&apos;s beginning repeats at each ending.; For entry: Find how much of the pattern&apos;s beginning repeats at each ending. to Action: Read the pattern byte at this position.; Action: Read the pattern byte at this position. to the entry of the cycle; Question: Does this byte match the next byte of the pattern&apos;s beginning? branch 1 to Action: Include this byte in the matched beginning.; Question: Does this byte match the next byte of the pattern&apos;s beginning? branch 2 to Question: Is there a matched beginning to shorten?; Action: Include this byte in the matched beginning. to the settled merge at the cycle result; Question: Is there a matched beginning to shorten? branch 1 to the settled merge at the cycle result; Question: Is there a matched beginning to shorten? branch 2 to Action: Use the table to keep the next shorter matching beginning.; Action: Use the table to keep the next shorter matching beginning. to the iteration tail of the cycle; Action: Save the matched length for this byte. to For end: Find how much of the pattern&apos;s beginning repeats at each ending.; For end: Find how much of the pattern&apos;s beginning repeats at each ending. to End: Vec&lt;usize&gt;; the settled merge at the cycle result to Action: Save the matched length for this byte.; the entry of the cycle to Question: Does this byte match the next byte of the pattern&apos;s beginning?; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .for-entry .node-shape, .for-end .node-shape { fill: #f0fdf4; }
-      .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Extend the matched beginning or try a shorter one.</title>
-    <rect class="cycle-boundary" x="33" y="559" width="1096" height="584" rx="12"/>
-    <text class="cycle-caption" x="1117" y="573" text-anchor="end" xml:space="preserve"><tspan x="1117" dy="0">Extend the matched beginning or try a shorter one.</tspan></text>
+    <rect class="cycle-boundary" x="33" y="559" width="1096" height="584" rx="18"/>
+    <path class="caption-tab" d="M 796 559 H 1111 A 18 18 0 0 1 1129 577 V 583 A 0 0 0 0 1 1129 583 H 806 A 10 10 0 0 1 796 573 V 559 A 0 0 0 0 1 796 559 Z"/>
+    <text class="cycle-caption" x="1117" y="575" text-anchor="end" xml:space="preserve"><tspan x="1117" dy="0">Extend the matched beginning or try a shorter one.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 201 90 L 201 162
       M 201 228 L 201 300
       M 201 384 L 201 456
       M 201 522 L 201 594
       M 201 750 L 201 822
-      M 341 708 L 561 708 L 561 822
+      M 341 708 L 549 708 Q 561 708 561 720 L 561 822
       M 201 894 L 201 1108
-      M 561 894 L 561 1108 L 201 1108
-      M 701 858 L 921 858 L 921 966
-      M 921 1032 L 921 1108
+      M 561 894 L 561 1096 Q 561 1108 549 1108 L 201 1108
+      M 701 858 L 909 858 Q 921 858 921 870 L 921 966
+      M 921 1032 L 921 1084
       M 201 1263 L 201 1335
       M 201 1419 L 201 1491
       M 201 1108 L 201 1197
       M 201 594 L 201 666
     "/>
-    <path class="connection" d="
-      M 921 1108 L 1101 1108 L 1101 594 L 201 594
+    <path class="connection back-edge" d="
+      M 921 1084 L 921 1096 Q 921 1108 933 1108 L 1089 1108 Q 1101 1108 1101 1096 L 1101 606 Q 1101 594 1089 594 L 211.9 594
     " marker-end="url(#back-edge-arrow)"/>
-    <text class="connection-label code" x="214" y="1126" xml:space="preserve"><tspan x="214" dy="0">settled</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="214" y="1126" xml:space="preserve"><tspan x="214" dy="0">settled</tspan></text>
     <text class="connection-label code" x="214" y="246" xml:space="preserve"><tspan x="214" dy="0">mut prefix, mut matched</tspan></text>
     <text class="connection-label code" x="214" y="402" xml:space="preserve"><tspan x="214" dy="0">position</tspan></text>
     <text class="connection-label code" x="214" y="540" xml:space="preserve"><tspan x="214" dy="0">byte</tspan></text>
-    <text class="connection-label branch-label" style="font-size: 14px" x="214" y="770" xml:space="preserve"><tspan x="214" dy="0">YES</tspan></text>
-    <text class="connection-label branch-label" style="font-size: 14px" x="354" y="696" xml:space="preserve"><tspan x="354" dy="0">NO</tspan></text>
-    <text class="connection-label branch-label" style="font-size: 14px" x="574" y="914" xml:space="preserve"><tspan x="574" dy="0">NO</tspan></text>
-    <text class="connection-label branch-label" style="font-size: 14px" x="714" y="846" xml:space="preserve"><tspan x="714" dy="0">YES</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px; stroke: #eaf6ee" x="214" y="770" xml:space="preserve"><tspan x="214" dy="0">YES</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px; stroke: #eaf6ee" x="354" y="696" xml:space="preserve"><tspan x="354" dy="0">NO</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px; stroke: #eaf6ee" x="574" y="914" xml:space="preserve"><tspan x="574" dy="0">NO</tspan></text>
+    <text class="connection-label branch-label" style="font-size: 14px; stroke: #eaf6ee" x="714" y="846" xml:space="preserve"><tspan x="714" dy="0">YES</tspan></text>
     <text class="connection-label code" x="214" y="1437" xml:space="preserve"><tspan x="214" dy="0">finished</tspan></text>
     <text class="connection-label code" x="214" y="151" xml:space="preserve"><tspan x="214" dy="0">pattern</tspan></text>
     <text class="connection-label code" x="214" y="289" xml:space="preserve"><tspan x="214" dy="0">pattern</tspan></text>
     <text class="connection-label code" x="214" y="445" xml:space="preserve"><tspan x="214" dy="0">position, pattern</tspan></text>
-    <text class="connection-label code" x="214" y="655" xml:space="preserve"><tspan x="214" dy="0">byte, pattern, matched</tspan></text>
-    <text class="connection-label code" x="214" y="811" xml:space="preserve"><tspan x="214" dy="0">&amp;mut matched</tspan></text>
-    <text class="connection-label code" x="574" y="811" xml:space="preserve"><tspan x="574" dy="0">matched</tspan></text>
-    <text class="connection-label code" x="934" y="955" xml:space="preserve"><tspan x="934" dy="0">&amp;prefix, &amp;mut matched</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="214" y="655" xml:space="preserve"><tspan x="214" dy="0">byte, pattern, matched</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="214" y="811" xml:space="preserve"><tspan x="214" dy="0">&amp;mut matched</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="574" y="811" xml:space="preserve"><tspan x="574" dy="0">matched</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="934" y="955" xml:space="preserve"><tspan x="934" dy="0">&amp;prefix, &amp;mut matched</tspan></text>
     <text class="connection-label code" x="214" y="1172" xml:space="preserve"><tspan x="214" dy="0">settled, &amp;mut prefix, </tspan><tspan x="214" dy="14">position, matched</tspan></text>
     <text class="connection-label code" x="214" y="1480" xml:space="preserve"><tspan x="214" dy="0">prefix</tspan></text>
   </g>
@@ -84,7 +95,7 @@
     </g>
     <g class="node merge" transform="translate(201 1108)">
       <title xml:space="preserve">the settled merge at the cycle result</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(201 61)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
@@ -95,48 +106,56 @@
     </g>
     <g class="node action" transform="translate(201 195)">
       <title xml:space="preserve">Set all prefix lengths to zero; no pattern beginning is matched yet.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Set all prefix lengths to zero; no </tspan><tspan x="-124" dy="18">pattern beginning is matched yet.</tspan></text>
     </g>
     <g class="node for-entry" transform="translate(201 342)">
       <title xml:space="preserve">Find how much of the pattern&apos;s beginning repeats at each ending.</title>
       <polygon class="node-shape" points="-124,-42 124,-42 140,-26 140,42 -140,42 -140,-26"/>
+      <clipPath id="kaalang-accent-2"><path d="M -148 -50 L 148 -50 L 148 -35 L -148 -35 Z"/></clipPath>
+      <polygon class="node-accent" points="-124,-42 124,-42 140,-26 140,42 -140,42 -140,-26" clip-path="url(#kaalang-accent-2)"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="-12" xml:space="preserve"><tspan x="-96" dy="0">Find how much of the </tspan><tspan x="-96" dy="18">pattern&apos;s beginning repeats at </tspan><tspan x="-96" dy="18">each ending.</tspan></text>
     </g>
     <g class="node action" transform="translate(201 489)">
       <title xml:space="preserve">Read the pattern byte at this position.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Read the pattern byte at this </tspan><tspan x="-124" dy="18">position.</tspan></text>
     </g>
     <g class="node question" transform="translate(201 708)">
       <title xml:space="preserve">Does this byte match the next byte of the pattern&apos;s beginning?</title>
       <polygon class="node-shape" points="-112,-42 112,-42 140,0 112,42 -112,42 -140,0"/>
+      <clipPath id="kaalang-accent-4"><path d="M -112 -50 L -148 -50 L -148 50 L -112 50 ZM 112 -50 L 148 -50 L 148 50 L 112 50 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-42 112,-42 140,0 112,42 -112,42 -140,0" clip-path="url(#kaalang-accent-4)"/>
       <text class="label" y="-12" xml:space="preserve"><tspan x="0" dy="0">Does this byte match the </tspan><tspan x="0" dy="18">next byte of the pattern&apos;s </tspan><tspan x="0" dy="18">beginning?</tspan></text>
     </g>
     <g class="node action" transform="translate(201 858)">
       <title xml:space="preserve">Include this byte in the matched beginning.</title>
-      <rect class="node-shape" x="-140" y="-36" width="280" height="72"/>
+      <rect class="node-shape" x="-140" y="-36" width="280" height="72" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Include this byte in the matched </tspan><tspan x="-124" dy="18">beginning.</tspan></text>
     </g>
     <g class="node question" transform="translate(561 858)">
       <title xml:space="preserve">Is there a matched beginning to shorten?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-6"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-6)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Is there a matched </tspan><tspan x="0" dy="18">beginning to shorten?</tspan></text>
     </g>
     <g class="node action" transform="translate(921 999)">
       <title xml:space="preserve">Use the table to keep the next shorter matching beginning.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Use the table to keep the next </tspan><tspan x="-124" dy="18">shorter matching beginning.</tspan></text>
     </g>
     <g class="node action" transform="translate(201 1230)">
       <title xml:space="preserve">Save the matched length for this byte.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Save the matched length for this </tspan><tspan x="-124" dy="18">byte.</tspan></text>
     </g>
     <g class="node for-end" transform="translate(201 1377)">
       <title xml:space="preserve">Find how much of the pattern&apos;s beginning repeats at each ending.</title>
       <polygon class="node-shape" points="-140,-42 140,-42 140,26 124,42 -124,42 -140,26"/>
+      <clipPath id="kaalang-accent-9"><path d="M -148 35 L 148 35 L 148 50 L -148 50 Z"/></clipPath>
+      <polygon class="node-accent" points="-140,-42 140,-42 140,26 124,42 -124,42 -140,26" clip-path="url(#kaalang-accent-9)"/>
       <text class="label" y="-12" xml:space="preserve"><tspan x="-124" dy="0">Find how much of the </tspan><tspan x="-124" dy="18">pattern&apos;s beginning repeats at </tspan><tspan x="-124" dy="18">each ending.</tspan></text>
     </g>
     <g class="node end" transform="translate(201 1520)">

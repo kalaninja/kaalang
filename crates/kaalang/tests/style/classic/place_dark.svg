@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="275" height="458" viewBox="0 0 275 458" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang type diagram for Place</title>
+  <desc id="kaalang-description">Type Place; it refers to itself once.</desc>
+  <defs>
+    <style>
+      svg { color: #cccccc; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #9d9d9d; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .card-shape { fill: #1f1f1f; }
+      .card-groove { fill: #262626; }
+      .card-header { fill: none; }
+      .card-outline { fill: none; stroke: #cccccc; stroke-width: 1.75; }
+      .focus .card-outline { stroke: #cccccc; stroke-width: 2.5; }
+      .card-rules { fill: none; stroke: #424242; stroke-width: 1; }
+      .type-name, .description, .field-type, .variant-name { fill: currentColor; }
+      .type-kind, .field-name, .target { fill: #9d9d9d; font-size: 12px; }
+      .type-name { font-size: 18px; font-weight: 700; }
+      .description, .variant-name { font-size: 14px; }
+      .field-type { font-size: 12px; }
+      .field-name, .field-type, .variant-name { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 600; }
+      .target .md-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 400; }
+      .relationship { fill: none; stroke: #cccccc; stroke-width: 1.75; stroke-linejoin: round; }
+      .relationship-source { fill: #cccccc; }
+      .port { fill: #1f1f1f; stroke: #cccccc; stroke-width: 1.75; }
+      .md-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 600; }
+      .md-bold { font-weight: 800; }
+      .md-italic { font-style: italic; }
+      .md-quote { font-style: italic; }
+      .md-strikethrough { text-decoration: line-through; }
+      .md-underline { text-decoration: underline; }
+      .md-strikethrough.md-underline { text-decoration: underline line-through; }
+      .md-highlight-box { stroke: none; }
+      .md-superscript, .md-subscript { font-size: 75%; }
+      .md-superscript { baseline-shift: 0.4em; }
+      .md-subscript { baseline-shift: -0.2em; }
+      .md-math { color: inherit; overflow: visible; }
+      .md-math path, .md-math rect:not([stroke]) { stroke: none; vector-effect: non-scaling-stroke; }
+      .md-math.md-bold path { stroke: currentColor; stroke-width: 0.7px; stroke-linejoin: round; }
+      .md-math.md-bold g[stroke] path { stroke: inherit; }
+      .md-highlight-box { fill: #574800; }
+      .md-color-red, .md-math.md-color-red { fill: #ffb1b1; color: #ffb1b1; }
+      .md-color-green, .md-math.md-color-green { fill: #86efac; color: #86efac; }
+      .md-color-blue, .md-math.md-color-blue { fill: #a5ccff; color: #a5ccff; }
+      .md-color-purple, .md-math.md-color-purple { fill: #d0c2ff; color: #d0c2ff; }
+      .md-color-muted, .md-math.md-color-muted { fill: #bcc8da; color: #bcc8da; }
+    </style>
+    <marker id="relationship-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#cccccc"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#1f1f1f"/>
+  <g class="cards">
+    <g class="card focus">
+      <title xml:space="preserve">Place</title>
+      <rect class="card-shape" x="32" y="60" width="197" height="366" rx="0"/>
+      <path class="card-groove" d="M 32 258 H 229 A 0 0 0 0 1 229 258 V 278 A 0 0 0 0 1 229 278 H 32 A 0 0 0 0 1 32 278 V 258 A 0 0 0 0 1 32 258 Z"/>
+      <path class="card-groove" d="M 32 406 H 229 A 0 0 0 0 1 229 406 V 426 A 0 0 0 0 1 229 426 H 32 A 0 0 0 0 1 32 426 V 406 A 0 0 0 0 1 32 406 Z"/>
+      <path class="card-rules" d="M 32 130 L 229 130 M 32 164 L 229 164 M 32 258 L 229 258 M 32 278 L 229 278 M 32 312 L 229 312 M 32 406 L 229 406"/>
+      <rect class="card-outline" x="32" y="60" width="197" height="366" rx="0"/>
+      <g class="type-name">
+        <text class="md-badge" x="55" y="90.92" text-anchor="middle">−</text>
+        <text x="64" y="92" text-anchor="start" xml:space="preserve"> Place</text>
+      </g>
+      <text class="type-kind" text-anchor="end" y="92" xml:space="preserve"><tspan x="215" dy="0">enum</tspan></text>
+      <text class="description summary" y="115" xml:space="preserve"><tspan x="46" dy="0">Where a book is.</tspan></text>
+      <text class="variant-name" y="153" xml:space="preserve"><tspan x="46" dy="0">Shelved</tspan></text>
+      <text class="description" y="153" xml:space="preserve"><tspan x="118" dy="0">In the library.</tspan></text>
+      <text class="field-name" y="185" xml:space="preserve"><tspan x="46" dy="0">0</tspan></text>
+      <text class="field-type" y="201" xml:space="preserve"><tspan x="46" dy="0">usize</tspan></text>
+      <text class="description" y="225" xml:space="preserve"><tspan x="46" dy="0">The book&apos;s shelf.</tspan></text>
+      <text class="target" text-anchor="end" y="247" xml:space="preserve"><tspan x="215" dy="0">▸ <tspan class="md-code">Shelf</tspan></tspan></text>
+      <text class="variant-name" y="301" xml:space="preserve"><tspan x="46" dy="0">Lent</tspan></text>
+      <text class="description" y="301" xml:space="preserve"><tspan x="92" dy="0">With a <tspan class="md-color-muted">reader</tspan>.</tspan></text>
+      <text class="field-name" y="333" xml:space="preserve"><tspan x="46" dy="0">0</tspan></text>
+      <text class="field-type" y="349" xml:space="preserve"><tspan x="46" dy="0">Box&lt;Place&gt;</tspan></text>
+      <text class="description" y="373" xml:space="preserve"><tspan x="46" dy="0">Where it returns to.</tspan></text>
+      <text class="target" text-anchor="end" y="395" xml:space="preserve"><tspan x="215" dy="0">▸ <tspan class="md-code">Place</tspan></tspan></text>
+    </g>
+  </g>
+  <g class="relationships">
+    <g class="relationship-route">
+      <title xml:space="preserve">Place → Place</title>
+      <path class="relationship" d="M 166 406 L 166 416 L 243 416 L 243 32 L 215 32 L 215 49.75" marker-end="url(#relationship-arrow)"/>
+      <circle class="relationship-source" cx="166" cy="406" r="4"/>
+    </g>
+    <rect class="port" x="225" y="412" width="8" height="8"/>
+  </g>
+</svg>

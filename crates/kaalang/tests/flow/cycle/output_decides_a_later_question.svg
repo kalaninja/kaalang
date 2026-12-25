@@ -3,72 +3,85 @@
   <desc id="kaalang-description">Cycles: Take the next positive value. with inputs mut values and outputs positive or empty. Nodes: Start: output_decides_a_later_question with parameters mut values: Vec&lt;i32&gt;; Select: Is another value waiting? capturing &amp;mut values; Case: Check the value. handing over value; Case: The values ran out. handing over empty; Question: Is it zero or negative? capturing &amp;value handing over skip / keep; Action: Keep the positive value. capturing keep, value handing over positive; Question: Is the positive value large? capturing &amp;positive handing over large / small; Action: Cap the large value. capturing large, positive handing over result; Action: Keep the small value. capturing small, positive handing over result; Action: Report nothing found. capturing empty handing over result; End: i32 capturing result; Merge: result. Connections: Start: output_decides_a_later_question to the entry of the cycle; Select: Is another value waiting? to Case: Check the value.; Select: Is another value waiting? to Case: The values ran out.; Case: Check the value. to Question: Is it zero or negative?; Case: The values ran out. to the empty result of the cycle; Question: Is it zero or negative? branch 1 to the iteration tail of the cycle; Question: Is it zero or negative? branch 2 to Action: Keep the positive value.; Action: Keep the positive value. to the positive result of the cycle; Question: Is the positive value large? branch 1 to Action: Cap the large value.; Question: Is the positive value large? branch 2 to Action: Keep the small value.; Action: Cap the large value. to the result merge; Action: Keep the small value. to the result merge; Action: Report nothing found. to the result merge; the result merge to End: i32; the entry of the cycle to Select: Is another value waiting?; the positive result of the cycle to Question: Is the positive value large?; the empty result of the cycle to Action: Report nothing found.; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Take the next positive value.</title>
-    <rect class="cycle-boundary" x="32" y="135" width="1416" height="708" rx="12"/>
-    <text class="cycle-caption" x="1436" y="149" text-anchor="end" xml:space="preserve"><tspan x="1436" dy="0">Take the next positive value.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="135" width="1416" height="708" rx="18"/>
+    <path class="caption-tab" d="M 1251 135 H 1430 A 18 18 0 0 1 1448 153 V 159 A 0 0 0 0 1 1448 159 H 1261 A 10 10 0 0 1 1251 149 V 135 A 0 0 0 0 1 1251 135 Z"/>
+    <text class="cycle-caption" x="1436" y="151" text-anchor="end" xml:space="preserve"><tspan x="1436" dy="0">Take the next positive value.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 220 98 L 220 170
       M 220 314 L 220 386
-      M 348 278 L 1300 278 L 1300 386
+      M 348 278 L 1288 278 Q 1300 278 1300 290 L 1300 386
       M 220 456 L 220 528
       M 1300 456 L 1300 808
-      M 220 600 L 220 704
-      M 360 564 L 580 564 L 580 672
+      M 220 600 L 220 680
+      M 360 564 L 568 564 Q 580 564 580 576 L 580 672
       M 580 736 L 580 808
       M 580 952 L 580 1024
-      M 720 916 L 940 916 L 940 1024
+      M 720 916 L 928 916 Q 940 916 940 928 L 940 1024
       M 580 1088 L 580 1164
-      M 940 1088 L 940 1164 L 580 1164
-      M 1300 952 L 1300 1164 L 580 1164
+      M 940 1088 L 940 1152 Q 940 1164 928 1164 L 580 1164
+      M 1300 952 L 1300 1152 Q 1300 1164 1288 1164 L 580 1164
       M 580 1164 L 580 1240
       M 220 170 L 220 242
       M 580 808 L 580 880
       M 1300 808 L 1300 880
     "/>
-    <path class="connection" d="
-      M 220 704 L 60 704 L 60 170 L 220 170
+    <path class="connection back-edge" d="
+      M 220 680 L 220 692 Q 220 704 208 704 L 72 704 Q 60 704 60 692 L 60 182 Q 60 170 72 170 L 209.1 170
     " marker-end="url(#back-edge-arrow)"/>
     <text class="connection-label code" x="593" y="1182" xml:space="preserve"><tspan x="593" dy="0">result</tspan></text>
-    <text class="connection-label code" x="233" y="474" xml:space="preserve"><tspan x="233" dy="0">value</tspan></text>
-    <text class="connection-label code" x="1313" y="474" xml:space="preserve"><tspan x="1313" dy="0">empty</tspan></text>
-    <text class="connection-label code" x="233" y="618" xml:space="preserve"><tspan x="233" dy="0">skip</tspan></text>
-    <text class="connection-label code" x="373" y="582" xml:space="preserve"><tspan x="373" dy="0">keep</tspan></text>
-    <text class="connection-label code" x="593" y="754" xml:space="preserve"><tspan x="593" dy="0">positive</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="233" y="474" xml:space="preserve"><tspan x="233" dy="0">value</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="1313" y="474" xml:space="preserve"><tspan x="1313" dy="0">empty</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="233" y="618" xml:space="preserve"><tspan x="233" dy="0">skip</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="373" y="582" xml:space="preserve"><tspan x="373" dy="0">keep</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="593" y="754" xml:space="preserve"><tspan x="593" dy="0">positive</tspan></text>
     <text class="connection-label code" x="593" y="970" xml:space="preserve"><tspan x="593" dy="0">large</tspan></text>
     <text class="connection-label code" x="733" y="934" xml:space="preserve"><tspan x="733" dy="0">small</tspan></text>
-    <text class="connection-label code" x="233" y="231" xml:space="preserve"><tspan x="233" dy="0">&amp;mut values</tspan></text>
-    <text class="connection-label code" x="233" y="517" xml:space="preserve"><tspan x="233" dy="0">&amp;value</tspan></text>
-    <text class="connection-label code" x="593" y="661" xml:space="preserve"><tspan x="593" dy="0">keep, value</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="233" y="231" xml:space="preserve"><tspan x="233" dy="0">&amp;mut values</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="233" y="517" xml:space="preserve"><tspan x="233" dy="0">&amp;value</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="593" y="661" xml:space="preserve"><tspan x="593" dy="0">keep, value</tspan></text>
     <text class="connection-label code" x="593" y="869" xml:space="preserve"><tspan x="593" dy="0">&amp;positive</tspan></text>
     <text class="connection-label code" x="593" y="1013" xml:space="preserve"><tspan x="593" dy="0">large, positive</tspan></text>
     <text class="connection-label code" x="953" y="1013" xml:space="preserve"><tspan x="953" dy="0">small, positive</tspan></text>
@@ -82,7 +95,7 @@
     </g>
     <g class="node merge" transform="translate(580 1164)">
       <title xml:space="preserve">the result merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(220 65)">
       <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="33"/>
@@ -95,46 +108,56 @@
     <g class="node select" transform="translate(220 278)">
       <title xml:space="preserve">Is another value waiting?</title>
       <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <clipPath id="kaalang-accent-1"><path d="M -148 -44 L -103.33333333333333 -44 L -132.66666666666666 44 L -148 44 ZM 148 44 L 103.33333333333333 44 L 132.66666666666666 -44 L 148 -44 Z"/></clipPath>
+      <polygon class="node-accent" points="-116,-36 140,-36 116,36 -140,36" clip-path="url(#kaalang-accent-1)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is another value waiting?</tspan></text>
     </g>
     <g class="node case" transform="translate(220 421)">
       <title xml:space="preserve">Check the value.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-2"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-2)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Check the value.</tspan></text>
     </g>
     <g class="node case" transform="translate(1300 421)">
       <title xml:space="preserve">The values ran out.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-3"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-3)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">The values ran out.</tspan></text>
     </g>
     <g class="node question" transform="translate(220 564)">
       <title xml:space="preserve">Is it zero or negative?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-4"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-4)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is it zero or negative?</tspan></text>
     </g>
     <g class="node action" transform="translate(580 704)">
       <title xml:space="preserve">Keep the positive value.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Keep the positive value.</tspan></text>
     </g>
     <g class="node question" transform="translate(580 916)">
       <title xml:space="preserve">Is the positive value large?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-6"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-6)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is the positive value large?</tspan></text>
     </g>
     <g class="node action" transform="translate(580 1056)">
       <title xml:space="preserve">Cap the large value.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Cap the large value.</tspan></text>
     </g>
     <g class="node action" transform="translate(940 1056)">
       <title xml:space="preserve">Keep the small value.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Keep the small value.</tspan></text>
     </g>
     <g class="node action" transform="translate(1300 916)">
       <title xml:space="preserve">Report nothing found.</title>
-      <rect class="node-shape" x="-140" y="-36" width="280" height="72"/>
+      <rect class="node-shape" x="-140" y="-36" width="280" height="72" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Report nothing found.</tspan></text>
     </g>
     <g class="node end" transform="translate(580 1269)">

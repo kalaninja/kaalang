@@ -1,0 +1,380 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1998" height="796" viewBox="0 0 1998 796" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+  <title id="kaalang-title">kaalang diagram for every_shape</title>
+  <desc id="kaalang-description">The leftmost flow selects the initial stage. Transitions return to the stage entry rail without repeating the initial flow. Nodes: Start: every_shape with parameters parcels: &amp;[u32]; rounds: u32; Action: Start with 0 shipped: s = 0. capturing nothing handing over mut shipped, mut driven; Stage transition: Load the van.. Connections: Start: every_shape to Action: Start with 0 shipped: s = 0.; Action: Start with 0 shipped: s = 0. to Stage transition: Load the van.. Transition to stage load. Stage load. Nodes: Stage: Load the van.; Action: Queue every parcel. capturing parcels handing over mut queue; Cycle: Load every parcel, \sum_{i}^{n} b_i boxes in all. capturing mut queue, mut shipped; Stage transition: Drive the round.. Connections: Stage: Load the van. to Action: Queue every parcel.; Action: Queue every parcel. to Cycle: Load every parcel, \sum_{i}^{n} b_i boxes in all.; Cycle: Load every parcel, \sum_{i}^{n} b_i boxes in all. to Stage transition: Drive the round.. Transition to stage drive. Stage drive. Nodes: Stage: Drive the round.; Question: Is another round planned? capturing &amp;mut driven, rounds; Stage transition: Load the van.; Stage transition: Report the boxes.. Connections: Stage: Drive the round. to Question: Is another round planned?; Question: Is another round planned? branch 1 to Stage transition: Load the van.; Question: Is another round planned? branch 2 to Stage transition: Report the boxes.. Transition to stage load. Transition to stage finish. Stage finish. Nodes: Stage: Report the boxes.; End: u32 capturing shipped. Connections: Stage: Report the boxes. to End: u32.</desc>
+  <rect width="100%" height="100%" fill="#0f131a"/>
+  <defs><marker id="stage-return-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#9a7ff5"/></marker></defs>
+  <g class="stage-connections" fill="none" stroke="#9a7ff5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 232 704 L 232 772"/>
+    <path d="M 661 158 L 661 194"/>
+    <path d="M 661 704 L 661 772"/>
+    <path d="M 1082 158 L 1082 194"/>
+    <path d="M 1082 704 L 1082 772"/>
+    <path d="M 232 158 L 1790 158 Q 1802 158 1802 170 L 1802 194"/>
+    <path d="M 1442 704 L 1442 760 Q 1442 772 1430 772 L 36 772 Q 24 772 24 760 L 24 170 Q 24 158 36 158 L 221.1 158" marker-end="url(#stage-return-arrow)"/>
+  </g>
+<g transform="translate(60 24)"><svg xmlns="http://www.w3.org/2000/svg" width="680" height="712" viewBox="0 0 680 712" role="img" aria-labelledby="kaalang-part-0-title" aria-describedby="kaalang-part-0-description">
+  <title id="kaalang-part-0-title">kaalang diagram for every_shape</title>
+  <desc id="kaalang-part-0-description">Nodes: Start: every_shape with parameters parcels: &amp;[u32]; rounds: u32; Action: Start with 0 shipped: s = 0. capturing nothing handing over mut shipped, mut driven; Stage transition: Load the van.. Connections: Start: every_shape to Action: Start with 0 shipped: s = 0.; Action: Start with 0 shipped: s = 0. to Stage transition: Load the van..</desc>
+  <defs>
+    <style>
+      svg { color: #e6eaf2; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #93a0b5; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #7d8ba1; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #46bd78; }
+      .connection-label { fill: #93a0b5; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #0f131a; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #7d8ba1; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #00000073) drop-shadow(0 5px 10px #00000073); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #7d8ba1; stroke: #0f131a; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #9a7ff5; }
+      .loop-marker { fill: #46bd78; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .end .label { fill: #141a24; }
+      .start .md-badge { fill: #5b616c; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #13211c; stroke: #46bd7873; stroke-width: 1.5; }
+      .caption-tab { fill: #1b4630; }
+      .cycle-caption { fill: #b9f0cf; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #dfe6f3; stroke: #dfe6f3; }
+      .parameter-panel .node-shape { fill: #1a212c; stroke: #3b4657; }
+      .action .node-shape, .call .node-shape { fill: #1a212c; stroke: #3b4657; }
+      .call .node-accent { fill: #3b4657; stroke: #3b4657; }
+      .question .node-shape { fill: #2a2413; stroke: #e0a526; }
+      .question .node-accent { fill: #e0a526; stroke: #e0a526; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #231f38; stroke: #9a7ff5; }
+      .select .node-accent, .case .node-accent { fill: #9a7ff5; stroke: #9a7ff5; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #152a1f; stroke: #46bd78; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #46bd78; stroke: #46bd78; }
+      .cycle-caption .md-math { color: #b9f0cf; }
+      .md-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 600; }
+      .md-bold { font-weight: 800; }
+      .md-italic { font-style: italic; }
+      .md-quote { font-style: italic; }
+      .md-strikethrough { text-decoration: line-through; }
+      .md-underline { text-decoration: underline; }
+      .md-strikethrough.md-underline { text-decoration: underline line-through; }
+      .md-highlight-box { stroke: none; }
+      .md-superscript, .md-subscript { font-size: 75%; }
+      .md-superscript { baseline-shift: 0.4em; }
+      .md-subscript { baseline-shift: -0.2em; }
+      .md-math { color: inherit; overflow: visible; }
+      .md-math path, .md-math rect:not([stroke]) { stroke: none; vector-effect: non-scaling-stroke; }
+      .md-math.md-bold path { stroke: currentColor; stroke-width: 0.7px; stroke-linejoin: round; }
+      .md-math.md-bold g[stroke] path { stroke: inherit; }
+      .md-highlight-box { fill: #574800; }
+      .md-color-red, .md-math.md-color-red { fill: #ffb1b1; color: #ffb1b1; }
+      .md-color-green, .md-math.md-color-green { fill: #86efac; color: #86efac; }
+      .md-color-blue, .md-math.md-color-blue { fill: #a5ccff; color: #a5ccff; }
+      .md-color-purple, .md-math.md-color-purple { fill: #d0c2ff; color: #d0c2ff; }
+      .md-color-muted, .md-math.md-color-muted { fill: #bcc8da; color: #bcc8da; }
+    </style>
+  </defs>
+  <g class="cycle-regions">
+  </g>
+  <g class="connections">
+    <path class="connection" d="
+      M 172 94 L 172 170
+      M 172 234 L 172 610
+    "/>
+    <text class="connection-label code" x="185" y="252" xml:space="preserve"><tspan x="185" dy="0">mut shipped, mut driven</tspan></text>
+    <text class="connection-label code" x="185" y="159" xml:space="preserve"><tspan x="185" dy="0">()</tspan></text>
+  </g>
+  <g class="nodes">
+    <path class="parameter-link" d="M 312 65 L 408 65"/>
+    <g class="parameter-panel" transform="translate(528 65)">
+      <rect class="node-shape" x="-120" y="-33" width="240" height="66"/>
+      <text class="label code" x="-104" y="-3" xml:space="preserve"><tspan x="-104" dy="0">parcels: &amp;[u32]</tspan><tspan x="-104" dy="18">rounds: u32</tspan></text>
+    </g>
+    <g class="node start" transform="translate(172 65)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <g class="label code">
+        <text class="md-badge" x="-52.08" y="5.16" text-anchor="middle">−</text>
+        <text x="-45.08" y="6" text-anchor="start" xml:space="preserve"><tspan class="md-code"> every_shape</tspan></text>
+      </g>
+    </g>
+    <g class="node action" transform="translate(172 202)">
+      <title xml:space="preserve">Start with 0 shipped: s = 0.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
+      <g class="label">
+        <rect class="md-highlight-box" x="32.24" y="-6" width="31" height="15"/>
+        <text x="-124" y="6" text-anchor="start" textLength="156.24" lengthAdjust="spacing" xml:space="preserve">Start with <tspan class="md-code">0</tspan> <tspan class="md-color-green">shipped</tspan>: </text>
+        <svg class="md-math" stroke="none" x="32.24" y="-2.988" width="30.1918" height="9.142" viewBox="0 0 2.1566 0.653" aria-hidden="true">
+
+<g fill="inherit">
+<path d="M 378.0 479.0 L 359.0 479.0 L 333.0 452.0 L 330.0 452.0 C 318.0 459.0 281.0 479.0 228.0 479.0 C 137.0 479.0 92.0 425.0 92.0 357.0 C 92.0 295.0 139.0 260.0 180.0 221.0 C 218.0 185.0 254.0 150.0 254.0 96.0 C 254.0 44.0 222.0 23.0 176.0 23.0 C 108.0 23.0 82.0 69.0 72.0 156.0 L 47.0 156.0 L 21.0 -11.0 L 43.0 -11.0 L 67.0 16.0 L 70.0 16.0 C 84.0 10.0 122.0 -11.0 185.0 -11.0 C 298.0 -11.0 337.0 55.0 337.0 113.0 C 337.0 177.0 301.0 214.0 258.0 260.0 C 214.0 307.0 163.0 343.0 163.0 385.0 C 163.0 414.0 184.0 449.0 236.0 449.0 C 295.0 449.0 328.0 400.0 331.0 323.0 L 355.0 323.0 Z" transform="translate(0.0 0.642) scale(0.001 -0.001)"/>
+<path d="M 658.0 327.0 L 658.0 395.0 L 62.0 395.0 L 62.0 327.0 Z M 658.0 123.0 L 658.0 190.0 L 62.0 190.0 L 62.0 123.0 Z" transform="translate(0.663777777777777777777777 0.642) scale(0.001 -0.001)"/>
+<path d="M 468.0 317.0 C 468.0 523.0 378.0 642.0 249.0 642.0 C 104.0 642.0 27.0 510.0 27.0 320.0 C 27.0 143.0 86.0 -11.0 247.0 -11.0 C 404.0 -11.0 468.0 146.0 468.0 317.0 Z M 371.0 311.0 C 371.0 119.0 326.0 25.0 247.0 25.0 C 167.0 25.0 123.0 121.0 123.0 315.0 C 123.0 513.0 167.0 608.0 246.0 608.0 C 328.0 608.0 371.0 514.0 371.0 311.0 Z" transform="translate(1.661555555555555555555555 0.642) scale(0.001 -0.001)"/>
+</g>
+        </svg>
+        <text x="63.24" y="6" text-anchor="start" textLength="4.48" lengthAdjust="spacingAndGlyphs" xml:space="preserve">.</text>
+      </g>
+    </g>
+    <g class="node stage-transition" transform="translate(172 645)">
+      <title xml:space="preserve">Load the van.</title>
+      <polygon class="node-shape" points="0,-35 120,-17 120,35 -120,35 -120,-17"/>
+      <text class="label" y="15" xml:space="preserve"><tspan x="0" dy="0">Load the van.</tspan></text>
+    </g>
+  </g>
+</svg>
+</g>
+<g transform="translate(489 162)"><svg xmlns="http://www.w3.org/2000/svg" width="385" height="574" viewBox="0 0 385 574" role="img" aria-labelledby="kaalang-part-1-title" aria-describedby="kaalang-part-1-description">
+  <title id="kaalang-part-1-title">kaalang diagram for every_shape</title>
+  <desc id="kaalang-part-1-description">Nodes: Stage: Load the van.; Action: Queue every parcel. capturing parcels handing over mut queue; Cycle: Load every parcel, \sum_{i}^{n} b_i boxes in all. capturing mut queue, mut shipped; Stage transition: Drive the round.. Connections: Stage: Load the van. to Action: Queue every parcel.; Action: Queue every parcel. to Cycle: Load every parcel, \sum_{i}^{n} b_i boxes in all.; Cycle: Load every parcel, \sum_{i}^{n} b_i boxes in all. to Stage transition: Drive the round..</desc>
+  <defs>
+    <style>
+      svg { color: #e6eaf2; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #93a0b5; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #7d8ba1; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #46bd78; }
+      .connection-label { fill: #93a0b5; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #0f131a; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #7d8ba1; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #00000073) drop-shadow(0 5px 10px #00000073); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #7d8ba1; stroke: #0f131a; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #9a7ff5; }
+      .loop-marker { fill: #46bd78; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .end .label { fill: #141a24; }
+      .start .md-badge { fill: #5b616c; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #13211c; stroke: #46bd7873; stroke-width: 1.5; }
+      .caption-tab { fill: #1b4630; }
+      .cycle-caption { fill: #b9f0cf; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #dfe6f3; stroke: #dfe6f3; }
+      .parameter-panel .node-shape { fill: #1a212c; stroke: #3b4657; }
+      .action .node-shape, .call .node-shape { fill: #1a212c; stroke: #3b4657; }
+      .call .node-accent { fill: #3b4657; stroke: #3b4657; }
+      .question .node-shape { fill: #2a2413; stroke: #e0a526; }
+      .question .node-accent { fill: #e0a526; stroke: #e0a526; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #231f38; stroke: #9a7ff5; }
+      .select .node-accent, .case .node-accent { fill: #9a7ff5; stroke: #9a7ff5; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #152a1f; stroke: #46bd78; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #46bd78; stroke: #46bd78; }
+      .cycle-caption .md-math { color: #b9f0cf; }
+      .md-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 600; }
+      .md-bold { font-weight: 800; }
+      .md-italic { font-style: italic; }
+      .md-quote { font-style: italic; }
+      .md-strikethrough { text-decoration: line-through; }
+      .md-underline { text-decoration: underline; }
+      .md-strikethrough.md-underline { text-decoration: underline line-through; }
+      .md-highlight-box { stroke: none; }
+      .md-superscript, .md-subscript { font-size: 75%; }
+      .md-superscript { baseline-shift: 0.4em; }
+      .md-subscript { baseline-shift: -0.2em; }
+      .md-math { color: inherit; overflow: visible; }
+      .md-math path, .md-math rect:not([stroke]) { stroke: none; vector-effect: non-scaling-stroke; }
+      .md-math.md-bold path { stroke: currentColor; stroke-width: 0.7px; stroke-linejoin: round; }
+      .md-math.md-bold g[stroke] path { stroke: inherit; }
+      .md-highlight-box { fill: #574800; }
+      .md-color-red, .md-math.md-color-red { fill: #ffb1b1; color: #ffb1b1; }
+      .md-color-green, .md-math.md-color-green { fill: #86efac; color: #86efac; }
+      .md-color-blue, .md-math.md-color-blue { fill: #a5ccff; color: #a5ccff; }
+      .md-color-purple, .md-math.md-color-purple { fill: #d0c2ff; color: #d0c2ff; }
+      .md-color-muted, .md-math.md-color-muted { fill: #bcc8da; color: #bcc8da; }
+    </style>
+  </defs>
+  <g class="cycle-regions">
+  </g>
+  <g class="connections">
+    <path class="connection" d="
+      M 172 102 L 172 174
+      M 172 238 L 172 310
+      M 172 400 L 172 472
+    "/>
+    <text class="connection-label code" x="185" y="256" xml:space="preserve"><tspan x="185" dy="0">mut queue</tspan></text>
+    <text class="connection-label code" x="185" y="163" xml:space="preserve"><tspan x="185" dy="0">parcels</tspan></text>
+    <text class="connection-label code" x="185" y="299" xml:space="preserve"><tspan x="185" dy="0">mut queue, mut shipped</tspan></text>
+  </g>
+  <g class="nodes">
+    <g class="node stage-entry" transform="translate(172 67)">
+      <title xml:space="preserve">Load the van.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Load the van.</tspan></text>
+      <polygon class="stage-marker" points="0,35 -60,26 60,26"/>
+    </g>
+    <g class="node action" transform="translate(172 206)">
+      <title xml:space="preserve">Queue every parcel.</title>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Queue every parcel.</tspan></text>
+    </g>
+    <g class="node cycle" transform="translate(172 355)">
+      <title xml:space="preserve">Load every parcel, \sum_{i}^{n} b_i boxes in all.</title>
+      <rect class="node-shape" x="-140" y="-45" width="280" height="90" rx="8"/>
+      <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
+      <g class="label">
+        <rect class="md-highlight-box" x="-58.48" y="-16" width="87.36" height="15"/>
+        <text x="-96" y="-4" text-anchor="start" textLength="37.52" lengthAdjust="spacing" xml:space="preserve">Load </text>
+        <text style="stroke: none" x="-58.48" y="-4" text-anchor="start" textLength="87.36" lengthAdjust="spacing" xml:space="preserve">every parcel</text>
+        <text x="28.88" y="-4" text-anchor="start" textLength="8.96" lengthAdjust="spacing" xml:space="preserve">, </text>
+        <svg class="md-math" x="37.84" y="-26.1536" width="28.9081" height="37.2848" viewBox="0 0 2.0649 2.6632" aria-hidden="true">
+
+<g fill="inherit">
+<path d="M 1047.0 0.0 L 998.0 0.0 C 942.0 -192.0 906.0 -284.0 754.0 -284.0 L 183.0 -284.0 L 183.0 -278.0 L 639.0 316.0 L 639.0 336.0 L 224.0 851.0 L 224.0 856.0 L 666.0 856.0 C 862.0 856.0 932.0 824.0 959.0 596.0 L 1004.0 596.0 L 990.0 919.0 L 29.0 919.0 L 29.0 888.0 L 526.0 280.0 L 15.0 -380.0 L 15.0 -406.0 L 968.0 -406.0 Z" transform="translate(0.0 1.5809) scale(0.001 -0.001)"/>
+<path d="M 594.0 121.0 C 577.0 100.0 552.0 65.0 515.0 65.0 C 501.0 65.0 494.0 73.0 494.0 87.0 C 494.0 98.0 496.0 107.0 496.0 107.0 L 556.0 360.0 C 560.0 377.0 566.0 410.0 566.0 437.0 C 566.0 477.0 551.0 517.0 491.0 517.0 C 355.0 517.0 259.0 354.0 222.0 290.0 L 210.0 290.0 L 264.0 515.0 L 227.0 515.0 L 84.0 504.0 L 84.0 471.0 C 84.0 471.0 103.0 473.0 116.0 473.0 C 144.0 473.0 153.0 459.0 153.0 441.0 C 153.0 423.0 149.0 403.0 149.0 403.0 L 63.0 0.0 L 158.0 0.0 L 195.0 168.0 C 225.0 234.0 352.0 433.0 433.0 433.0 C 460.0 433.0 467.0 414.0 467.0 387.0 C 467.0 366.0 460.0 338.0 460.0 338.0 L 398.0 94.0 C 396.0 87.0 393.0 68.0 393.0 53.0 C 393.0 22.0 406.0 -10.0 468.0 -10.0 C 554.0 -10.0 596.0 67.0 619.0 101.0 Z" transform="translate(0.3271 0.3619) scale(0.0007 -0.0007)"/>
+<path d="M 255.0 515.0 L 219.0 515.0 L 74.0 504.0 L 74.0 471.0 C 74.0 471.0 93.0 473.0 109.0 473.0 C 139.0 473.0 147.0 454.0 147.0 438.0 C 147.0 418.0 143.0 404.0 143.0 404.0 L 89.0 147.0 C 75.0 85.0 72.0 63.0 72.0 46.0 C 72.0 8.0 99.0 -9.0 145.0 -9.0 C 223.0 -9.0 261.0 48.0 299.0 100.0 L 274.0 120.0 C 260.0 103.0 231.0 64.0 194.0 64.0 C 181.0 64.0 172.0 70.0 172.0 87.0 C 172.0 103.0 180.0 141.0 180.0 141.0 Z M 278.0 656.0 C 278.0 695.0 252.0 719.0 215.0 719.0 C 181.0 719.0 155.0 696.0 155.0 656.0 C 155.0 616.0 181.0 594.0 215.0 594.0 C 252.0 594.0 278.0 617.0 278.0 656.0 Z" transform="translate(0.4419 2.6569) scale(0.0007 -0.0007)"/>
+<path d="M 198.0 402.0 L 257.0 705.0 L 235.0 705.0 L 97.0 694.0 L 97.0 668.0 C 97.0 668.0 116.0 670.0 127.0 670.0 C 147.0 670.0 163.0 663.0 163.0 641.0 C 163.0 629.0 160.0 610.0 159.0 606.0 L 46.0 25.0 C 95.0 0.0 146.0 -12.0 204.0 -12.0 C 382.0 -12.0 483.0 140.0 483.0 304.0 C 483.0 424.0 421.0 479.0 342.0 479.0 C 289.0 479.0 246.0 450.0 203.0 402.0 Z M 184.0 316.0 C 205.0 363.0 249.0 423.0 313.0 423.0 C 358.0 423.0 395.0 390.0 395.0 300.0 C 395.0 148.0 338.0 30.0 219.0 30.0 C 177.0 30.0 148.0 54.0 135.0 66.0 Z" transform="translate(1.278666666666666666666666 1.5824) scale(0.001 -0.001)"/>
+<path d="M 255.0 515.0 L 219.0 515.0 L 74.0 504.0 L 74.0 471.0 C 74.0 471.0 93.0 473.0 109.0 473.0 C 139.0 473.0 147.0 454.0 147.0 438.0 C 147.0 418.0 143.0 404.0 143.0 404.0 L 89.0 147.0 C 75.0 85.0 72.0 63.0 72.0 46.0 C 72.0 8.0 99.0 -9.0 145.0 -9.0 C 223.0 -9.0 261.0 48.0 299.0 100.0 L 274.0 120.0 C 260.0 103.0 231.0 64.0 194.0 64.0 C 181.0 64.0 172.0 70.0 172.0 87.0 C 172.0 103.0 180.0 141.0 180.0 141.0 Z M 278.0 656.0 C 278.0 695.0 252.0 719.0 215.0 719.0 C 181.0 719.0 155.0 696.0 155.0 656.0 C 155.0 616.0 181.0 594.0 215.0 594.0 C 252.0 594.0 278.0 617.0 278.0 656.0 Z" transform="translate(1.796666666666666666666666 1.7924) scale(0.0007 -0.0007)"/>
+</g>
+        </svg>
+        <text x="66.84" y="-4" text-anchor="start" textLength="48.16" lengthAdjust="spacing" xml:space="preserve"> boxes </text>
+        <text x="-96" y="27" text-anchor="start" textLength="38.08" lengthAdjust="spacing" xml:space="preserve">in all.</text>
+      </g>
+    </g>
+    <g class="node stage-transition" transform="translate(172 507)">
+      <title xml:space="preserve">Drive the round.</title>
+      <polygon class="node-shape" points="0,-35 120,-17 120,35 -120,35 -120,-17"/>
+      <text class="label" y="15" xml:space="preserve"><tspan x="0" dy="0">Drive the round.</tspan></text>
+    </g>
+  </g>
+</svg>
+</g>
+<g transform="translate(910 162)"><svg xmlns="http://www.w3.org/2000/svg" width="684" height="574" viewBox="0 0 684 574" role="img" aria-labelledby="kaalang-part-2-title" aria-describedby="kaalang-part-2-description">
+  <title id="kaalang-part-2-title">kaalang diagram for every_shape</title>
+  <desc id="kaalang-part-2-description">Nodes: Stage: Drive the round.; Question: Is another round planned? capturing &amp;mut driven, rounds; Stage transition: Load the van.; Stage transition: Report the boxes.. Connections: Stage: Drive the round. to Question: Is another round planned?; Question: Is another round planned? branch 1 to Stage transition: Load the van.; Question: Is another round planned? branch 2 to Stage transition: Report the boxes..</desc>
+  <defs>
+    <style>
+      svg { color: #e6eaf2; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #93a0b5; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #7d8ba1; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #46bd78; }
+      .connection-label { fill: #93a0b5; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #0f131a; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #7d8ba1; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #00000073) drop-shadow(0 5px 10px #00000073); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #7d8ba1; stroke: #0f131a; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #9a7ff5; }
+      .loop-marker { fill: #46bd78; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .end .label { fill: #141a24; }
+      .start .md-badge { fill: #5b616c; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #13211c; stroke: #46bd7873; stroke-width: 1.5; }
+      .caption-tab { fill: #1b4630; }
+      .cycle-caption { fill: #b9f0cf; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #dfe6f3; stroke: #dfe6f3; }
+      .parameter-panel .node-shape { fill: #1a212c; stroke: #3b4657; }
+      .action .node-shape, .call .node-shape { fill: #1a212c; stroke: #3b4657; }
+      .call .node-accent { fill: #3b4657; stroke: #3b4657; }
+      .question .node-shape { fill: #2a2413; stroke: #e0a526; }
+      .question .node-accent { fill: #e0a526; stroke: #e0a526; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #231f38; stroke: #9a7ff5; }
+      .select .node-accent, .case .node-accent { fill: #9a7ff5; stroke: #9a7ff5; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #152a1f; stroke: #46bd78; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #46bd78; stroke: #46bd78; }
+    </style>
+  </defs>
+  <g class="cycle-regions">
+  </g>
+  <g class="connections">
+    <path class="connection" d="
+      M 172 102 L 172 174
+      M 172 246 L 172 472
+      M 312 210 L 520 210 Q 532 210 532 222 L 532 472
+    "/>
+    <text class="connection-label code" x="185" y="163" xml:space="preserve"><tspan x="185" dy="0">&amp;mut driven, rounds</tspan></text>
+  </g>
+  <g class="nodes">
+    <g class="node stage-entry" transform="translate(172 67)">
+      <title xml:space="preserve">Drive the round.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Drive the round.</tspan></text>
+    </g>
+    <g class="node question" transform="translate(172 210)">
+      <title xml:space="preserve">Is another round planned?</title>
+      <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-part-2-accent-1"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-part-2-accent-1)"/>
+      <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is another round planned?</tspan></text>
+    </g>
+    <g class="node stage-transition" transform="translate(172 507)">
+      <title xml:space="preserve">Load the van.</title>
+      <polygon class="node-shape" points="0,-35 120,-17 120,35 -120,35 -120,-17"/>
+      <text class="label" y="15" xml:space="preserve"><tspan x="0" dy="0">Load the van.</tspan></text>
+      <polygon class="stage-marker" points="0,-35 -60,-26 60,-26"/>
+    </g>
+    <g class="node stage-transition" transform="translate(532 507)">
+      <title xml:space="preserve">Report the boxes.</title>
+      <polygon class="node-shape" points="0,-35 120,-17 120,35 -120,35 -120,-17"/>
+      <text class="label" y="15" xml:space="preserve"><tspan x="0" dy="0">Report the boxes.</tspan></text>
+    </g>
+  </g>
+</svg>
+</g>
+<g transform="translate(1630 162)"><svg xmlns="http://www.w3.org/2000/svg" width="344" height="264" viewBox="0 0 344 264" role="img" aria-labelledby="kaalang-part-3-title" aria-describedby="kaalang-part-3-description">
+  <title id="kaalang-part-3-title">kaalang diagram for every_shape</title>
+  <desc id="kaalang-part-3-description">Nodes: Stage: Report the boxes.; End: u32 capturing shipped. Connections: Stage: Report the boxes. to End: u32.</desc>
+  <defs>
+    <style>
+      svg { color: #e6eaf2; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #93a0b5; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #7d8ba1; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #46bd78; }
+      .connection-label { fill: #93a0b5; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #0f131a; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #7d8ba1; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #00000073) drop-shadow(0 5px 10px #00000073); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #7d8ba1; stroke: #0f131a; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #9a7ff5; }
+      .loop-marker { fill: #46bd78; font-size: 20px; font-weight: 700; text-anchor: middle; }
+      .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
+      .start .label, .end .label { fill: #141a24; }
+      .start .md-badge { fill: #5b616c; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+      .parameter-panel .label { font-weight: 400; text-anchor: start; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      .cycle-boundary { fill: #13211c; stroke: #46bd7873; stroke-width: 1.5; }
+      .caption-tab { fill: #1b4630; }
+      .cycle-caption { fill: #b9f0cf; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #dfe6f3; stroke: #dfe6f3; }
+      .parameter-panel .node-shape { fill: #1a212c; stroke: #3b4657; }
+      .action .node-shape, .call .node-shape { fill: #1a212c; stroke: #3b4657; }
+      .call .node-accent { fill: #3b4657; stroke: #3b4657; }
+      .question .node-shape { fill: #2a2413; stroke: #e0a526; }
+      .question .node-accent { fill: #e0a526; stroke: #e0a526; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #231f38; stroke: #9a7ff5; }
+      .select .node-accent, .case .node-accent { fill: #9a7ff5; stroke: #9a7ff5; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #152a1f; stroke: #46bd78; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #46bd78; stroke: #46bd78; }
+    </style>
+  </defs>
+  <g class="cycle-regions">
+  </g>
+  <g class="connections">
+    <path class="connection" d="
+      M 172 102 L 172 174
+    "/>
+    <text class="connection-label code" x="185" y="163" xml:space="preserve"><tspan x="185" dy="0">shipped</tspan></text>
+  </g>
+  <g class="nodes">
+    <g class="node stage-entry" transform="translate(172 67)">
+      <title xml:space="preserve">Report the boxes.</title>
+      <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Report the boxes.</tspan></text>
+    </g>
+    <g class="node end" transform="translate(172 203)">
+      <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
+      <text class="label code" y="6" xml:space="preserve"><tspan x="0" dy="0">u32</tspan></text>
+    </g>
+  </g>
+</svg>
+</g>
+</svg>

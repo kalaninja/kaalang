@@ -3,44 +3,56 @@
   <desc id="kaalang-description">Nodes: Start: mutate_in_selections with parameters mut text: String; count: u8; mode: u8; Question: Use the choice after changing the text? capturing &amp;mut text, mut count handing over yes / no; Select: Change the text and choose a suffix. capturing yes, &amp;mut text, mut mode; Case: First suffix. handing over first; Case: Second suffix. handing over second; Action: Consume and extend the first case value. capturing mut first, &amp;mut text handing over selected; Action: Consume and extend the second case value. capturing mut second, &amp;mut text handing over selected; Action: Skip the choice. capturing no handing over selected; Action: Return the text and selected suffix. capturing text, selected handing over end; End: String capturing end; Merge: selected. Connections: Start: mutate_in_selections to Question: Use the choice after changing the text?; Question: Use the choice after changing the text? branch 1 to Select: Change the text and choose a suffix.; Question: Use the choice after changing the text? branch 2 to Action: Skip the choice.; Select: Change the text and choose a suffix. to Case: First suffix.; Select: Change the text and choose a suffix. to Case: Second suffix.; Case: First suffix. to Action: Consume and extend the first case value.; Case: Second suffix. to Action: Consume and extend the second case value.; Action: Consume and extend the first case value. to the selected merge; Action: Consume and extend the second case value. to the selected merge; Action: Skip the choice. to the selected merge; Action: Return the text and selected suffix. to End: String; the selected merge to Action: Return the text and selected suffix..</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
   </g>
   <g class="connections">
     <path class="connection" d="
       M 172 103 L 172 188
       M 172 260 L 172 332
-      M 312 224 L 892 224 L 892 332
+      M 312 224 L 880 224 Q 892 224 892 236 L 892 332
       M 172 404 L 172 476
-      M 300 368 L 532 368 L 532 476
+      M 300 368 L 520 368 Q 532 368 532 380 L 532 476
       M 172 546 L 172 618
       M 532 546 L 532 618
       M 172 684 L 172 760
-      M 532 684 L 532 760 L 172 760
-      M 892 404 L 892 760 L 172 760
+      M 532 684 L 532 748 Q 532 760 520 760 L 172 760
+      M 892 404 L 892 748 Q 892 760 880 760 L 172 760
       M 172 902 L 172 974
       M 172 760 L 172 836
     "/>
@@ -64,7 +76,7 @@
     </g>
     <g class="node merge" transform="translate(172 760)">
       <title xml:space="preserve">the selected merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(172 74)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
@@ -76,41 +88,49 @@
     <g class="node question" transform="translate(172 224)">
       <title xml:space="preserve">Use the choice after changing the text?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-1"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-1)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Use the choice after </tspan><tspan x="0" dy="18">changing the text?</tspan></text>
     </g>
     <g class="node select" transform="translate(172 368)">
       <title xml:space="preserve">Change the text and choose a suffix.</title>
       <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <clipPath id="kaalang-accent-2"><path d="M -148 -44 L -103.33333333333333 -44 L -132.66666666666666 44 L -148 44 ZM 148 44 L 103.33333333333333 44 L 132.66666666666666 -44 L 148 -44 Z"/></clipPath>
+      <polygon class="node-accent" points="-116,-36 140,-36 116,36 -140,36" clip-path="url(#kaalang-accent-2)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Change the text and choose </tspan><tspan x="0" dy="18">a suffix.</tspan></text>
     </g>
     <g class="node case" transform="translate(172 511)">
       <title xml:space="preserve">First suffix.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-3"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-3)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">First suffix.</tspan></text>
     </g>
     <g class="node case" transform="translate(532 511)">
       <title xml:space="preserve">Second suffix.</title>
       <polygon class="node-shape" points="-120,-35 120,-35 120,17 0,35 -120,17"/>
+      <clipPath id="kaalang-accent-4"><path d="M -128 17 L 128 17 L 128 43 L -128 43 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-35 120,-35 120,17 0,35 -120,17" clip-path="url(#kaalang-accent-4)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Second suffix.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 651)">
       <title xml:space="preserve">Consume and extend the first case value.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Consume and extend the first </tspan><tspan x="-124" dy="18">case value.</tspan></text>
     </g>
     <g class="node action" transform="translate(532 651)">
       <title xml:space="preserve">Consume and extend the second case value.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Consume and extend the second </tspan><tspan x="-124" dy="18">case value.</tspan></text>
     </g>
     <g class="node action" transform="translate(892 368)">
       <title xml:space="preserve">Skip the choice.</title>
-      <rect class="node-shape" x="-140" y="-36" width="280" height="72"/>
+      <rect class="node-shape" x="-140" y="-36" width="280" height="72" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Skip the choice.</tspan></text>
     </g>
     <g class="node action" transform="translate(172 869)">
       <title xml:space="preserve">Return the text and selected suffix.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Return the text and selected </tspan><tspan x="-124" dy="18">suffix.</tspan></text>
     </g>
     <g class="node end" transform="translate(172 1003)">

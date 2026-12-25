@@ -3,79 +3,91 @@
   <desc id="kaalang-description">Cycles: Print pages up to the limit. with inputs mut printed, limit, mut asked, rows, cells and outputs finished; Print the page twice. with inputs page, mut asked, rows, cells, mut printed and outputs page_done; Print every row. with inputs copy, rows, cells, mut printed and outputs copied; Print every cell. with inputs cells, mut printed and outputs (). Nodes: Start: loops_around_nested_for_cycles with parameters rows: u32; cells: u32; limit: u32; Action: Start with nothing printed. capturing nothing handing over mut printed, mut asked; Question: Is another page needed? capturing &amp;printed, limit handing over page / finished; Question: Is another copy needed? capturing &amp;mut asked handing over copy / page_done; For entry: Print every row. capturing copy, rows; For entry: Print every cell. capturing cells; Action: Print the cell. capturing &amp;mut printed; For end: Print every cell.; For end: Print every row. handing over copied; End: u32 capturing printed. Connections: Start: loops_around_nested_for_cycles to Action: Start with nothing printed.; Action: Start with nothing printed. to the entry of the cycle; Question: Is another page needed? branch 1 to the entry of the cycle; Question: Is another page needed? branch 2 to End: u32; Question: Is another copy needed? branch 1 to For entry: Print every row.; Question: Is another copy needed? branch 2 to the iteration tail of the cycle; For entry: Print every row. to For entry: Print every cell.; For entry: Print every cell. to Action: Print the cell.; Action: Print the cell. to For end: Print every cell.; For end: Print every cell. to For end: Print every row.; For end: Print every row. to the iteration tail of the cycle; the entry of the cycle to Question: Is another page needed?; the entry of the cycle to Question: Is another copy needed?; Repeat from the iteration tail of the cycle to the entry of the cycle; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .for-entry .node-shape, .for-end .node-shape { fill: #f0fdf4; }
-      .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Print pages up to the limit.</title>
-    <rect class="cycle-boundary" x="32" y="289" width="656" height="1254" rx="12"/>
-    <text class="cycle-caption" x="676" y="303" text-anchor="end" xml:space="preserve"><tspan x="676" dy="0">Print pages up to the limit.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="289" width="656" height="1254" rx="18"/>
+    <path class="caption-tab" d="M 500 289 H 670 A 18 18 0 0 1 688 307 V 313 A 0 0 0 0 1 688 313 H 510 A 10 10 0 0 1 500 303 V 289 A 0 0 0 0 1 500 289 Z"/>
+    <text class="cycle-caption" x="676" y="305" text-anchor="end" xml:space="preserve"><tspan x="676" dy="0">Print pages up to the limit.</tspan></text>
     </g>
     <g>
       <title xml:space="preserve">Print the page twice.</title>
-    <rect class="cycle-boundary" x="92" y="505" width="460" height="966" rx="12"/>
-    <text class="cycle-caption" x="540" y="519" text-anchor="end" xml:space="preserve"><tspan x="540" dy="0">Print the page twice.</tspan></text>
+    <rect class="cycle-boundary" style="fill: #dbeee2" x="92" y="505" width="460" height="966" rx="18"/>
+    <path class="caption-tab" d="M 399 505 H 534 A 18 18 0 0 1 552 523 V 529 A 0 0 0 0 1 552 529 H 409 A 10 10 0 0 1 399 519 V 505 A 0 0 0 0 1 399 505 Z"/>
+    <text class="cycle-caption" x="540" y="521" text-anchor="end" xml:space="preserve"><tspan x="540" dy="0">Print the page twice.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 300 107 L 300 188
       M 300 252 L 300 324
       M 300 468 L 300 540
-      M 440 432 L 1020 432 L 1020 1580
+      M 440 432 L 1008 432 Q 1020 432 1020 444 L 1020 1580
       M 300 684 L 300 756
-      M 440 648 L 660 648 L 660 1508
+      M 440 648 L 648 648 Q 660 648 660 660 L 660 1484
       M 300 820 L 300 892
       M 300 956 L 300 1028
       M 300 1092 L 300 1164
       M 300 1228 L 300 1300
-      M 300 1364 L 300 1436
+      M 300 1364 L 300 1412
       M 300 324 L 300 396
       M 300 540 L 300 612
     "/>
-    <path class="connection" d="
-      M 300 1436 L 120 1436 L 120 540 L 300 540
+    <path class="connection back-edge" d="
+      M 300 1412 L 300 1424 Q 300 1436 288 1436 L 132 1436 Q 120 1436 120 1424 L 120 552 Q 120 540 132 540 L 289.1 540
     " marker-end="url(#back-edge-arrow)"/>
-    <path class="connection" d="
-      M 660 1508 L 60 1508 L 60 324 L 300 324
+    <path class="connection back-edge" d="
+      M 660 1484 L 660 1496 Q 660 1508 648 1508 L 72 1508 Q 60 1508 60 1496 L 60 336 Q 60 324 72 324 L 289.1 324
     " marker-end="url(#back-edge-arrow)"/>
     <text class="connection-label code" x="313" y="270" xml:space="preserve"><tspan x="313" dy="0">mut printed, mut asked</tspan></text>
-    <text class="connection-label code" x="313" y="486" xml:space="preserve"><tspan x="313" dy="0">page</tspan></text>
-    <text class="connection-label code" x="453" y="450" xml:space="preserve"><tspan x="453" dy="0">finished</tspan></text>
-    <text class="connection-label code" x="313" y="702" xml:space="preserve"><tspan x="313" dy="0">copy</tspan></text>
-    <text class="connection-label code" x="453" y="666" xml:space="preserve"><tspan x="453" dy="0">page_done</tspan></text>
-    <text class="connection-label code" x="313" y="1382" xml:space="preserve"><tspan x="313" dy="0">copied</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="313" y="486" xml:space="preserve"><tspan x="313" dy="0">page</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="453" y="450" xml:space="preserve"><tspan x="453" dy="0">finished</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="313" y="702" xml:space="preserve"><tspan x="313" dy="0">copy</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="453" y="666" xml:space="preserve"><tspan x="453" dy="0">page_done</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="313" y="1382" xml:space="preserve"><tspan x="313" dy="0">copied</tspan></text>
     <text class="connection-label code" x="313" y="177" xml:space="preserve"><tspan x="313" dy="0">()</tspan></text>
-    <text class="connection-label code" x="313" y="385" xml:space="preserve"><tspan x="313" dy="0">&amp;printed, limit</tspan></text>
-    <text class="connection-label code" x="313" y="601" xml:space="preserve"><tspan x="313" dy="0">&amp;mut asked</tspan></text>
-    <text class="connection-label code" x="313" y="745" xml:space="preserve"><tspan x="313" dy="0">copy, rows</tspan></text>
-    <text class="connection-label code" x="313" y="881" xml:space="preserve"><tspan x="313" dy="0">cells</tspan></text>
-    <text class="connection-label code" x="313" y="1017" xml:space="preserve"><tspan x="313" dy="0">&amp;mut printed</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="313" y="385" xml:space="preserve"><tspan x="313" dy="0">&amp;printed, limit</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="313" y="601" xml:space="preserve"><tspan x="313" dy="0">&amp;mut asked</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="313" y="745" xml:space="preserve"><tspan x="313" dy="0">copy, rows</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="313" y="881" xml:space="preserve"><tspan x="313" dy="0">cells</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="313" y="1017" xml:space="preserve"><tspan x="313" dy="0">&amp;mut printed</tspan></text>
     <text class="connection-label code" x="1033" y="1569" xml:space="preserve"><tspan x="1033" dy="0">printed</tspan></text>
   </g>
   <g class="nodes">
@@ -94,44 +106,56 @@
     </g>
     <g class="node action" transform="translate(300 220)">
       <title xml:space="preserve">Start with nothing printed.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Start with nothing printed.</tspan></text>
     </g>
     <g class="node question" transform="translate(300 432)">
       <title xml:space="preserve">Is another page needed?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-2"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-2)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is another page needed?</tspan></text>
     </g>
     <g class="node question" transform="translate(300 648)">
       <title xml:space="preserve">Is another copy needed?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-3"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-3)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is another copy needed?</tspan></text>
     </g>
     <g class="node for-entry" transform="translate(300 788)">
       <title xml:space="preserve">Print every row.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
+      <clipPath id="kaalang-accent-4"><path d="M -148 -40 L 148 -40 L 148 -25 L -148 -25 Z"/></clipPath>
+      <polygon class="node-accent" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16" clip-path="url(#kaalang-accent-4)"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Print every row.</tspan></text>
     </g>
     <g class="node for-entry" transform="translate(300 924)">
       <title xml:space="preserve">Print every cell.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
+      <clipPath id="kaalang-accent-5"><path d="M -148 -40 L 148 -40 L 148 -25 L -148 -25 Z"/></clipPath>
+      <polygon class="node-accent" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16" clip-path="url(#kaalang-accent-5)"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Print every cell.</tspan></text>
     </g>
     <g class="node action" transform="translate(300 1060)">
       <title xml:space="preserve">Print the cell.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Print the cell.</tspan></text>
     </g>
     <g class="node for-end" transform="translate(300 1196)">
       <title xml:space="preserve">Print every cell.</title>
       <polygon class="node-shape" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16"/>
+      <clipPath id="kaalang-accent-7"><path d="M -148 25 L 148 25 L 148 40 L -148 40 Z"/></clipPath>
+      <polygon class="node-accent" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16" clip-path="url(#kaalang-accent-7)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Print every cell.</tspan></text>
     </g>
     <g class="node for-end" transform="translate(300 1332)">
       <title xml:space="preserve">Print every row.</title>
       <polygon class="node-shape" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16"/>
+      <clipPath id="kaalang-accent-8"><path d="M -148 25 L 148 25 L 148 40 L -148 40 Z"/></clipPath>
+      <polygon class="node-accent" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16" clip-path="url(#kaalang-accent-8)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Print every row.</tspan></text>
     </g>
     <g class="node end" transform="translate(1020 1609)">

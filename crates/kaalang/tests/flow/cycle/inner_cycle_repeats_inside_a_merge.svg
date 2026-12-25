@@ -3,80 +3,92 @@
   <desc id="kaalang-description">Cycles: Take every item. with inputs items, mut turns and outputs done; Grind it down. with inputs big, mut turns and outputs _ground; Turn the crank until it clicks. with inputs mut turns and outputs clicked. Nodes: Start: inner_cycle_repeats_inside_a_merge with parameters items: &amp;[u32]; Action: No turns yet. capturing nothing handing over mut turns; For entry: Take every item. capturing &amp;items handing over item; Question: Is it big? capturing item handing over big / small; Action: Turn the crank. capturing &amp;mut turns handing over turned; Question: Did it click? capturing turned, &amp;turns handing over clicked / slipped; Action: Sweep up. capturing clicked handing over _ground; Action: Keep it whole. capturing small handing over _ground; For end: Take every item. handing over done; End: u32 capturing turns. Connections: Start: inner_cycle_repeats_inside_a_merge to Action: No turns yet.; Action: No turns yet. to For entry: Take every item.; For entry: Take every item. to Question: Is it big?; Question: Is it big? branch 1 to the cycle entry; Question: Is it big? branch 2 to Action: Keep it whole.; Action: Turn the crank. to Question: Did it click?; Question: Did it click? branch 1 to Action: Sweep up.; Question: Did it click? branch 2 to the iteration tail of the cycle; Action: Sweep up. to a structural junction; Action: Keep it whole. to a structural junction; For end: Take every item. to End: u32; the cycle entry to the entry of the cycle; the entry of the cycle to Action: Turn the crank.; a structural junction to For end: Take every item.; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .for-entry .node-shape, .for-end .node-shape { fill: #f0fdf4; }
-      .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Grind it down.</title>
-    <rect class="cycle-boundary" x="33" y="583" width="632" height="590" rx="12"/>
-    <text class="cycle-caption" x="653" y="597" text-anchor="end" xml:space="preserve"><tspan x="653" dy="0">Grind it down.</tspan></text>
+    <rect class="cycle-boundary" x="33" y="583" width="632" height="590" rx="18"/>
+    <path class="caption-tab" d="M 556 583 H 647 A 18 18 0 0 1 665 601 V 607 A 0 0 0 0 1 665 607 H 566 A 10 10 0 0 1 556 597 V 583 A 0 0 0 0 1 556 583 Z"/>
+    <text class="cycle-caption" x="653" y="599" text-anchor="end" xml:space="preserve"><tspan x="653" dy="0">Grind it down.</tspan></text>
     </g>
     <g>
       <title xml:space="preserve">Turn the crank until it clicks.</title>
-    <rect class="cycle-boundary" x="61" y="687" width="576" height="350" rx="12"/>
-    <text class="cycle-caption" x="625" y="701" text-anchor="end" xml:space="preserve"><tspan x="625" dy="0">Turn the crank until it clicks.</tspan></text>
+    <rect class="cycle-boundary" style="fill: #dbeee2" x="61" y="687" width="576" height="350" rx="18"/>
+    <path class="caption-tab" d="M 435 687 H 619 A 18 18 0 0 1 637 705 V 711 A 0 0 0 0 1 637 711 H 445 A 10 10 0 0 1 435 701 V 687 A 0 0 0 0 1 435 687 Z"/>
+    <text class="cycle-caption" x="625" y="703" text-anchor="end" xml:space="preserve"><tspan x="625" dy="0">Turn the crank until it clicks.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 229 98 L 229 170
       M 229 234 L 229 306
       M 229 370 L 229 442
       M 229 514 L 229 618
-      M 369 478 L 949 478 L 949 586
+      M 369 478 L 937 478 Q 949 478 949 490 L 949 586
       M 229 858 L 229 930
       M 229 1002 L 229 1074
       M 369 966 L 589 966
       M 229 1138 L 229 1210
-      M 949 650 L 949 1210 L 229 1210
+      M 949 650 L 949 1198 Q 949 1210 937 1210 L 229 1210
       M 229 1346 L 229 1418
       M 229 618 L 229 722
       M 229 722 L 229 794
       M 229 1210 L 229 1282
     "/>
-    <path class="connection" d="
-      M 589 966 L 609 966 L 609 722 L 229 722
+    <path class="connection back-edge" d="
+      M 589 966 L 599 966 Q 609 966 609 956 L 609 734 Q 609 722 597 722 L 239.9 722
     " marker-end="url(#back-edge-arrow)"/>
     <text class="connection-label code" x="242" y="431" xml:space="preserve"><tspan x="242" dy="0">item</tspan></text>
     <text class="connection-label code" x="962" y="575" xml:space="preserve"><tspan x="962" dy="0">small</tspan></text>
     <text class="connection-label code" x="242" y="252" xml:space="preserve"><tspan x="242" dy="0">mut turns</tspan></text>
     <text class="connection-label code" x="242" y="532" xml:space="preserve"><tspan x="242" dy="0">big</tspan></text>
-    <text class="connection-label code" x="242" y="876" xml:space="preserve"><tspan x="242" dy="0">turned</tspan></text>
-    <text class="connection-label code" x="242" y="1020" xml:space="preserve"><tspan x="242" dy="0">clicked</tspan></text>
-    <text class="connection-label code" x="382" y="984" xml:space="preserve"><tspan x="382" dy="0">slipped</tspan></text>
-    <text class="connection-label code" x="242" y="1156" xml:space="preserve"><tspan x="242" dy="0">_ground</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="242" y="876" xml:space="preserve"><tspan x="242" dy="0">turned</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="242" y="1020" xml:space="preserve"><tspan x="242" dy="0">clicked</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="382" y="984" xml:space="preserve"><tspan x="382" dy="0">slipped</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="242" y="1156" xml:space="preserve"><tspan x="242" dy="0">_ground</tspan></text>
     <text class="connection-label code" x="962" y="668" xml:space="preserve"><tspan x="962" dy="0">_ground</tspan></text>
     <text class="connection-label code" x="242" y="1364" xml:space="preserve"><tspan x="242" dy="0">done</tspan></text>
     <text class="connection-label code" x="242" y="159" xml:space="preserve"><tspan x="242" dy="0">()</tspan></text>
     <text class="connection-label code" x="242" y="295" xml:space="preserve"><tspan x="242" dy="0">&amp;items</tspan></text>
-    <text class="connection-label code" x="242" y="783" xml:space="preserve"><tspan x="242" dy="0">&amp;mut turns</tspan></text>
-    <text class="connection-label code" x="242" y="919" xml:space="preserve"><tspan x="242" dy="0">turned, &amp;turns</tspan></text>
-    <text class="connection-label code" x="242" y="1063" xml:space="preserve"><tspan x="242" dy="0">clicked</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="242" y="783" xml:space="preserve"><tspan x="242" dy="0">&amp;mut turns</tspan></text>
+    <text class="connection-label code" style="stroke: #dbeee2" x="242" y="919" xml:space="preserve"><tspan x="242" dy="0">turned, &amp;turns</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="242" y="1063" xml:space="preserve"><tspan x="242" dy="0">clicked</tspan></text>
     <text class="connection-label code" x="242" y="1407" xml:space="preserve"><tspan x="242" dy="0">turns</tspan></text>
   </g>
   <g class="nodes">
@@ -95,43 +107,51 @@
     </g>
     <g class="node action" transform="translate(229 202)">
       <title xml:space="preserve">No turns yet.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">No turns yet.</tspan></text>
     </g>
     <g class="node for-entry" transform="translate(229 338)">
       <title xml:space="preserve">Take every item.</title>
       <polygon class="node-shape" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16"/>
+      <clipPath id="kaalang-accent-2"><path d="M -148 -40 L 148 -40 L 148 -25 L -148 -25 Z"/></clipPath>
+      <polygon class="node-accent" points="-124,-32 124,-32 140,-16 140,32 -140,32 -140,-16" clip-path="url(#kaalang-accent-2)"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="6" xml:space="preserve"><tspan x="-96" dy="0">Take every item.</tspan></text>
     </g>
     <g class="node question" transform="translate(229 478)">
       <title xml:space="preserve">Is it big?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-3"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-3)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is it big?</tspan></text>
     </g>
     <g class="node action" transform="translate(229 826)">
       <title xml:space="preserve">Turn the crank.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Turn the crank.</tspan></text>
     </g>
     <g class="node question" transform="translate(229 966)">
       <title xml:space="preserve">Did it click?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-5"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-5)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Did it click?</tspan></text>
     </g>
     <g class="node action" transform="translate(229 1106)">
       <title xml:space="preserve">Sweep up.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Sweep up.</tspan></text>
     </g>
     <g class="node action" transform="translate(949 618)">
       <title xml:space="preserve">Keep it whole.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Keep it whole.</tspan></text>
     </g>
     <g class="node for-end" transform="translate(229 1314)">
       <title xml:space="preserve">Take every item.</title>
       <polygon class="node-shape" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16"/>
+      <clipPath id="kaalang-accent-8"><path d="M -148 25 L 148 25 L 148 40 L -148 40 Z"/></clipPath>
+      <polygon class="node-accent" points="-140,-32 140,-32 140,16 124,32 -124,32 -140,16" clip-path="url(#kaalang-accent-8)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Take every item.</tspan></text>
     </g>
     <g class="node end" transform="translate(229 1447)">

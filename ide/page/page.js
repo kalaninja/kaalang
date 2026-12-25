@@ -1,9 +1,9 @@
 // The page every supported IDE shows: the flow or the type at the editor's
 // cursor, drawn again as the text is typed, and the ribbon of a clicked
 // connection or merge.
-// A host gives the text, the cursor, where each text stands in the module tree,
-// and what the editor's engine knows: the wires' types and the references to a
-// type. It carries out what a click asks for and never touches the page's
+// A host gives the text, the cursor, how the reader set diagrams to be drawn,
+// where each text stands in the module tree, and what the editor's engine knows:
+// the wires' types and the references to a type. It carries out what a click asks for and never touches the page's
 // bindings.
 
 import { Crash, createBindings } from "./bindings.js";
@@ -16,6 +16,7 @@ import {
   typeParts,
   wires,
 } from "./hotspots.js";
+import { isDark, knownStyle } from "./styles.js";
 import { TypeContext } from "./type-context.js";
 import { unsupported } from "./versions.js";
 import { ZOOMS, clampZoom, fitZoom, stepZoom } from "./zoom.js";
@@ -76,6 +77,10 @@ export const SETTLE = 1000;
  *   sent, or nothing before it sent any;
  * - `{type: "session", session}` after `view`, before the document: the
  *   session a page last sent, as sent, or nothing once the host forgot it;
+ * - `{type: "settings", style, theme}` after `ready`, before the document, and
+ *   on every change: how diagrams are drawn, as the reader set it in the
+ *   editor's settings. `style` is one of `STYLES`, and `theme` is `"light"` or
+ *   `"dark"`, or `"auto"` for the colors that suit the page's background;
  *
  * To the host:
  * - `{type: "ready"}` once started;
@@ -112,7 +117,7 @@ export const SETTLE = 1000;
  *   an object only the page reads, which a restart forgets.
  *
  * A host colors the page with the `--vscode-*` variables `page.css` reads, as a
- * VS Code webview sets them.
+ * VS Code webview sets them. A diagram takes its colors from its style.
  *
  * @param {HTMLElement} root
  * @param {Host} host
@@ -155,6 +160,8 @@ export function start(root, host) {
      */
     declared: null,
   };
+  /** How the reader set diagrams to be drawn. */
+  let settings = { style: knownStyle(), theme: "auto" };
   /**
    * Where the collapsed cycles start in each document that has one, in the
    * text last seen there, which each edit carries them through.
@@ -214,11 +221,20 @@ export function start(root, host) {
     }, delay);
   }
 
+  function onDark() {
+    if (["light", "dark"].includes(settings.theme)) {
+      return settings.theme === "dark";
+    }
+    return isDark(getComputedStyle(root).backgroundColor);
+  }
+
   async function update() {
     drawing = true;
     const current = generation;
     const { text, cfg, cursor } = state;
     const cycles = folded();
+    const { style } = settings;
+    const dark = onDark();
     // After an edit the cursor is most likely in what it showed: the drawing
     // reads the declarations from its own parse, and draws again if not.
     const guessed =
@@ -281,7 +297,7 @@ export function start(root, host) {
         type = shown.type === undefined ? null : new TypeContext(shown.type);
       }
       const version = type?.version;
-      if (
+      const same =
         drawn?.text === text &&
         drawn.cfg === cfg &&
         drawn.shown.flow === shown.flow &&
@@ -289,8 +305,8 @@ export function start(root, host) {
         drawn.shown.type === shown.type &&
         drawn.cycles.join() === cycles.join() &&
         drawn.type === type &&
-        drawn.version === version
-      ) {
+        drawn.version === version;
+      if (same && drawn.style === style && drawn.dark === dark) {
         type?.unchanged(host);
         show(null);
         return;
@@ -305,6 +321,8 @@ export function start(root, host) {
           shown.flow,
           cycles,
           shown.path,
+          style,
+          dark,
         );
         if (result) result.hotspots = flowLinks(result.hotspots, text);
       } else {
@@ -316,6 +334,8 @@ export function start(root, host) {
           cfg,
           shown.type,
           JSON.stringify(context.context),
+          style,
+          dark,
         );
       }
       if (current !== generation) {
@@ -330,7 +350,9 @@ export function start(root, host) {
       if (guessed && ((await moved()) || current !== generation)) return;
       if (result?.cards) {
         type.ask(host, uris[0], result.cards[0].start, text);
-        if (current !== generation || !type.canPublish()) return;
+        const ready = type.canPublish();
+        // Another look on the drawing on screen waits for no references.
+        if (current !== generation || !(ready || same)) return;
       }
       // A type's diagram has no cycle to collapse.
       collapseAll.hidden = expandAll.hidden = shown.type !== undefined;
@@ -339,11 +361,13 @@ export function start(root, host) {
       if (result === null) {
         redraw('<p class="kaalang-empty">Nothing to draw.</p>');
       } else {
+        const focused = document.activeElement?.dataset.start ?? null;
         redraw(result.svg);
+        diagram.classList.toggle("kaalang-dark", dark);
         const svg = diagram.querySelector("svg");
         outlines = outline(svg, result.hotspots);
         measured = measureFieldText(svg, outlines);
-        if (!result.cards) addToggles(svg, result.hotspots);
+        if (!result.cards) addToggles(svg, result.hotspots, focused);
       }
       const drawable = result?.cycles ?? [];
       collapseAll.disabled = drawable.every((at) => cycles.includes(at));
@@ -355,6 +379,8 @@ export function start(root, host) {
         type,
         cycles,
         version,
+        style,
+        dark,
         drawable,
         hotspots: result?.hotspots ?? [],
         wires: result?.wires ?? [],
@@ -393,11 +419,17 @@ export function start(root, host) {
   /**
    * Puts `html` in place of the diagram, closing the list and the outlines
    * that belonged to the last one, even if they came after the update began.
+   * The diagram's own ground fills the view around it.
    */
   function redraw(html) {
     close();
     highlight([]);
     diagram.innerHTML = html;
+    const ground = diagram.querySelector(":scope > svg > rect");
+    diagram.style.setProperty(
+      "--kaalang-ground",
+      ground?.getAttribute("fill") ?? null,
+    );
     resize();
   }
 
@@ -430,6 +462,8 @@ export function start(root, host) {
 
   new ResizeObserver(() => {
     if (fit) resize();
+    // No transition runs in a hidden view, so a shown one may have a new theme.
+    if (drawn !== null && drawn.dark !== onDark()) restyle();
   }).observe(diagram);
 
   /**
@@ -456,9 +490,21 @@ export function start(root, host) {
     keep();
   }
 
+  /** Draws what is on screen in a new style or theme. */
+  function restyle() {
+    // Before any document there is nothing to draw.
+    if (state.uri) schedule(0);
+  }
+
   function keep() {
     host.send({ type: "view", view: { zoom: fit ? "fit" : zoom } });
   }
+
+  // `page.css` gives the background a transition, whose end tells of a new
+  // theme in every host.
+  root.addEventListener("transitionend", (event) => {
+    if (event.target === root) restyle();
+  });
 
   zoomOut.addEventListener("click", () => setZoom(stepZoom(zoom, -1)));
   zoomReset.addEventListener("click", () => setZoom(1));
@@ -506,11 +552,13 @@ export function start(root, host) {
    * Adds a button to each cycle of `svg` that collapses or expands it, on the
    * left of its shape, where nothing else is drawn: over the loop marker of a
    * collapsed cycle or a for-entry, and in a boundary's top left corner, which
-   * its back edge leaves free.
+   * its back edge leaves free. The keyboard stays on the button of the cycle at
+   * `focused`, or goes to the pressed one's, which may have moved out of view.
    */
-  function addToggles(svg, hotspots) {
+  function addToggles(svg, hotspots, focused) {
     const group = document.createElementNS(svg.namespaceURI, "g");
-    group.setAttribute("class", "kaalang-toggles");
+    // In the color of a cycle's caption, legible on the diagram's ground.
+    group.setAttribute("class", "kaalang-toggles cycle-caption");
     for (const spot of hotspots.filter((spot) => spot.kind === "cycle")) {
       const [x, y] = spot.marker
         ? [spot.marker[0] - TOGGLE / 2, spot.marker[1] - TOGGLE / 2]
@@ -538,9 +586,13 @@ export function start(root, host) {
       group.append(place);
     }
     svg.append(group);
+    group.style.color = getComputedStyle(group).fill;
     // The drawing replaced the button the keyboard was on.
-    if (pressed !== null && document.hasFocus()) {
-      group.querySelector(`[data-start="${pressed}"]`)?.focus();
+    const start = pressed ?? focused;
+    if (start !== null && document.hasFocus()) {
+      group
+        .querySelector(`[data-start="${start}"]`)
+        ?.focus({ preventScroll: pressed === null });
     }
     pressed = null;
   }
@@ -846,6 +898,10 @@ export function start(root, host) {
         resize();
         break;
       }
+      case "settings":
+        settings = { style: knownStyle(message.style), theme: message.theme };
+        restyle();
+        break;
       case "types":
         if (message.id !== listing) {
           break;

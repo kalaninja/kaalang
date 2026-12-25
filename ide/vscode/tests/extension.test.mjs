@@ -63,6 +63,7 @@ const lensApi = (lenses = {}) => ({
  */
 async function following(active, ...declared) {
   const commands = new Map(),
+    configured = {},
     forgotten = [],
     ownership = new Map(),
     posted = [],
@@ -116,6 +117,10 @@ async function following(active, ...declared) {
       getWorkspaceFolder: (uri) =>
         uri.path.startsWith("/workspace/") ? uri : undefined,
       createFileSystemWatcher: () => events(),
+      getConfiguration: (section) => ({
+        get: (name) => configured[`${section}.${name}`],
+      }),
+      onDidChangeConfiguration: (handle) => (handlers.configure = handle),
       onDidChangeTextDocument: (handle) => (handlers.changeText = handle),
     }),
   };
@@ -132,6 +137,7 @@ async function following(active, ...declared) {
     },
     "./card-places": { watchModuleSources: ignore },
     "./target": {
+      affectsCfg: () => false,
       forgetAnalyzedCfg: ignore,
       watchOutsideManifests: ignore,
       analyzedCfg: async () => "",
@@ -162,6 +168,7 @@ async function following(active, ...declared) {
   commands.get("kaalang.showDiagram")();
   return {
     ...handlers,
+    configured,
     lenses,
     show: () => commands.get("kaalang.showDiagram")(),
     pending: (editor) => ownership.get(editor.document.uri),
@@ -231,6 +238,28 @@ test("a page gets the view it last sent before its first document", async () => 
   await host.receive({ type: "view", view });
   await host.receive({ type: "ready" });
   assert.deepEqual(host.posted.at(-3), { type: "view", view });
+});
+
+test("a page gets the diagram's settings before its first document and on their change", async () => {
+  const host = await following(editor("/workspace/lib.rs"));
+  host.configured["kaalang.diagram.style"] = "rails";
+  host.configured["kaalang.diagram.theme"] = "dark";
+  const settings = { type: "settings", style: "rails", theme: "dark" };
+  await host.receive({ type: "ready" });
+  assert.deepEqual(
+    host.posted.slice(-4).map(({ type }) => type),
+    ["settings", "view", "session", "document"],
+  );
+  assert.deepEqual(host.posted.at(-4), settings);
+
+  host.configured["kaalang.diagram.theme"] = "auto";
+  const changed = (section) => ({
+    affectsConfiguration: (name) => section.startsWith(name),
+  });
+  host.configure(changed("editor.fontSize"));
+  assert.equal(host.posted.at(-1).type, "document");
+  host.configure(changed("kaalang.diagram.theme"));
+  assert.deepEqual(host.posted.at(-1), { ...settings, theme: "auto" });
 });
 
 test("a page gets the session its panel's page last sent, until the panel closes", async () => {

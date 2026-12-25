@@ -1,84 +1,89 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="475" height="580" viewBox="0 0 475 580" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
+<svg xmlns="http://www.w3.org/2000/svg" width="475" height="584" viewBox="0 0 475 584" role="img" aria-labelledby="kaalang-title" aria-describedby="kaalang-description">
   <title id="kaalang-title">kaalang type diagram for Query</title>
   <desc id="kaalang-description">Type Query; it refers to itself 3 times.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .card-shape { fill: #ffffff; }
-      .card-groove { fill: #f8fafc; }
-      .card-outline { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .focus .card-outline { stroke-width: 2.5; }
-      .card-rules { fill: none; stroke: #cbd5e1; stroke-width: 1; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .card-shape { fill: #ffffff; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 6px 14px #1a223321); }
+      .card-groove { fill: #f2f4f8; }
+      .card-header { fill: none; }
+      .card-outline { fill: none; stroke: #c3ccd9; stroke-width: 1; }
+      .focus .card-outline { stroke: #1f2b45; stroke-width: 2; }
+      .card-rules { fill: none; stroke: #e3e8ef; stroke-width: 1; }
       .type-name, .description, .field-type, .variant-name { fill: currentColor; }
-      .type-kind, .field-name, .target { fill: #64748b; font-size: 12px; }
+      .type-kind, .field-name, .target { fill: #5e6a7f; font-size: 12px; }
       .type-name { font-size: 18px; font-weight: 700; }
       .description, .variant-name { font-size: 14px; }
       .field-type { font-size: 12px; }
       .field-name, .field-type, .variant-name { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 600; }
       .target .md-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 400; }
-      .relationship { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; }
-      .relationship-source { fill: currentColor; }
-      .port { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .relationship { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linejoin: round; }
+      .relationship-source { fill: #5d6a80; }
+      .port { fill: #ffffff; stroke: #5d6a80; stroke-width: 2; }
+      .focus .card-header { fill: #1f2b45; }
+      .focus .type-name, .focus .summary { fill: #ffffff; color: #ffffff; }
+      .focus .type-kind, .focus .type-name .md-badge { fill: #b4bfd3; }
     </style>
-    <marker id="relationship-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker>
+    <marker id="relationship-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#5d6a80"/></marker>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cards">
     <g class="card focus">
       <title xml:space="preserve">Query</title>
-      <rect class="card-shape" x="32" y="56" width="397" height="492"/>
-      <rect class="card-groove" x="32" y="254" width="397" height="20"/>
-      <rect class="card-groove" x="32" y="380" width="397" height="20"/>
-      <rect class="card-groove" x="32" y="528" width="397" height="20"/>
-      <path class="card-rules" d="M 32 126 L 429 126 M 32 160 L 429 160 M 225 160 L 225 254 M 32 254 L 429 254 M 32 274 L 429 274 M 32 308 L 429 308 M 32 380 L 429 380 M 32 400 L 429 400 M 32 434 L 429 434 M 32 528 L 429 528"/>
-      <rect class="card-outline" x="32" y="56" width="397" height="492"/>
+      <rect class="card-shape" x="32" y="60" width="397" height="492" rx="12"/>
+      <path class="card-header" d="M 44 60 H 417 A 12 12 0 0 1 429 72 V 130 A 0 0 0 0 1 429 130 H 32 A 0 0 0 0 1 32 130 V 72 A 12 12 0 0 1 44 60 Z"/>
+      <path class="card-groove" d="M 32 258 H 429 A 0 0 0 0 1 429 258 V 278 A 0 0 0 0 1 429 278 H 32 A 0 0 0 0 1 32 278 V 258 A 0 0 0 0 1 32 258 Z"/>
+      <path class="card-groove" d="M 32 384 H 429 A 0 0 0 0 1 429 384 V 404 A 0 0 0 0 1 429 404 H 32 A 0 0 0 0 1 32 404 V 384 A 0 0 0 0 1 32 384 Z"/>
+      <path class="card-groove" d="M 32 532 H 429 A 0 0 0 0 1 429 532 V 540 A 12 12 0 0 1 417 552 H 44 A 12 12 0 0 1 32 540 V 532 A 0 0 0 0 1 32 532 Z"/>
+      <path class="card-rules" d="M 32 130 L 429 130 M 32 164 L 429 164 M 225 164 L 225 258 M 32 258 L 429 258 M 32 278 L 429 278 M 32 312 L 429 312 M 32 384 L 429 384 M 32 404 L 429 404 M 32 438 L 429 438 M 32 532 L 429 532"/>
+      <rect class="card-outline" x="32" y="60" width="397" height="492" rx="12"/>
       <g class="type-name">
-        <text class="md-badge" x="55" y="86.92" text-anchor="middle">−</text>
-        <text x="64" y="88" text-anchor="start" xml:space="preserve"> Query</text>
+        <text class="md-badge" x="55" y="90.92" text-anchor="middle">−</text>
+        <text x="64" y="92" text-anchor="start" xml:space="preserve"> Query</text>
       </g>
-      <text class="type-kind" text-anchor="end" y="88" xml:space="preserve"><tspan x="415" dy="0">enum</tspan></text>
-      <text class="description" y="111" xml:space="preserve"><tspan x="46" dy="0">A query that selects sections by their headings.</tspan></text>
-      <text class="variant-name" y="149" xml:space="preserve"><tspan x="46" dy="0">Both</tspan></text>
-      <text class="description" y="149" xml:space="preserve"><tspan x="92" dy="0">Sections both queries select.</tspan></text>
-      <text class="field-name" y="181" xml:space="preserve"><tspan x="46" dy="0">0</tspan></text>
-      <text class="field-type" y="197" xml:space="preserve"><tspan x="46" dy="0">Box&lt;Query&gt;</tspan></text>
-      <text class="description" y="221" xml:space="preserve"><tspan x="46" dy="0">The first query.</tspan></text>
-      <text class="target" text-anchor="end" y="243" xml:space="preserve"><tspan x="211" dy="0">▸ <tspan class="md-code">Query</tspan></tspan></text>
-      <text class="field-name" y="181" xml:space="preserve"><tspan x="239" dy="0">1</tspan></text>
-      <text class="field-type" y="197" xml:space="preserve"><tspan x="239" dy="0">Box&lt;Query&gt;</tspan></text>
-      <text class="description" y="221" xml:space="preserve"><tspan x="239" dy="0">The second query.</tspan></text>
-      <text class="target" text-anchor="end" y="243" xml:space="preserve"><tspan x="415" dy="0">▸ <tspan class="md-code">Query</tspan></tspan></text>
-      <text class="variant-name" y="297" xml:space="preserve"><tspan x="46" dy="0">Heading</tspan></text>
-      <text class="description" y="297" xml:space="preserve"><tspan x="118" dy="0">Sections whose heading contains the text.</tspan></text>
-      <text class="field-name" y="329" xml:space="preserve"><tspan x="46" dy="0">0</tspan></text>
-      <text class="field-type" y="345" xml:space="preserve"><tspan x="46" dy="0">String</tspan></text>
-      <text class="description" y="369" xml:space="preserve"><tspan x="46" dy="0">The text to find.</tspan></text>
-      <text class="variant-name" y="423" xml:space="preserve"><tspan x="46" dy="0">Not</tspan></text>
-      <text class="description" y="423" xml:space="preserve"><tspan x="84" dy="0">Sections the query does not select.</tspan></text>
-      <text class="field-name" y="455" xml:space="preserve"><tspan x="46" dy="0">0</tspan></text>
-      <text class="field-type" y="471" xml:space="preserve"><tspan x="46" dy="0">Box&lt;Query&gt;</tspan></text>
-      <text class="description" y="495" xml:space="preserve"><tspan x="46" dy="0">The query to invert.</tspan></text>
-      <text class="target" text-anchor="end" y="517" xml:space="preserve"><tspan x="415" dy="0">▸ <tspan class="md-code">Query</tspan></tspan></text>
+      <text class="type-kind" text-anchor="end" y="92" xml:space="preserve"><tspan x="415" dy="0">enum</tspan></text>
+      <text class="description summary" y="115" xml:space="preserve"><tspan x="46" dy="0">A query that selects sections by their headings.</tspan></text>
+      <text class="variant-name" y="153" xml:space="preserve"><tspan x="46" dy="0">Both</tspan></text>
+      <text class="description" y="153" xml:space="preserve"><tspan x="92" dy="0">Sections both queries select.</tspan></text>
+      <text class="field-name" y="185" xml:space="preserve"><tspan x="46" dy="0">0</tspan></text>
+      <text class="field-type" y="201" xml:space="preserve"><tspan x="46" dy="0">Box&lt;Query&gt;</tspan></text>
+      <text class="description" y="225" xml:space="preserve"><tspan x="46" dy="0">The first query.</tspan></text>
+      <text class="target" text-anchor="end" y="247" xml:space="preserve"><tspan x="211" dy="0">▸ <tspan class="md-code">Query</tspan></tspan></text>
+      <text class="field-name" y="185" xml:space="preserve"><tspan x="239" dy="0">1</tspan></text>
+      <text class="field-type" y="201" xml:space="preserve"><tspan x="239" dy="0">Box&lt;Query&gt;</tspan></text>
+      <text class="description" y="225" xml:space="preserve"><tspan x="239" dy="0">The second query.</tspan></text>
+      <text class="target" text-anchor="end" y="247" xml:space="preserve"><tspan x="415" dy="0">▸ <tspan class="md-code">Query</tspan></tspan></text>
+      <text class="variant-name" y="301" xml:space="preserve"><tspan x="46" dy="0">Heading</tspan></text>
+      <text class="description" y="301" xml:space="preserve"><tspan x="118" dy="0">Sections whose heading contains the text.</tspan></text>
+      <text class="field-name" y="333" xml:space="preserve"><tspan x="46" dy="0">0</tspan></text>
+      <text class="field-type" y="349" xml:space="preserve"><tspan x="46" dy="0">String</tspan></text>
+      <text class="description" y="373" xml:space="preserve"><tspan x="46" dy="0">The text to find.</tspan></text>
+      <text class="variant-name" y="427" xml:space="preserve"><tspan x="46" dy="0">Not</tspan></text>
+      <text class="description" y="427" xml:space="preserve"><tspan x="84" dy="0">Sections the query does not select.</tspan></text>
+      <text class="field-name" y="459" xml:space="preserve"><tspan x="46" dy="0">0</tspan></text>
+      <text class="field-type" y="475" xml:space="preserve"><tspan x="46" dy="0">Box&lt;Query&gt;</tspan></text>
+      <text class="description" y="499" xml:space="preserve"><tspan x="46" dy="0">The query to invert.</tspan></text>
+      <text class="target" text-anchor="end" y="521" xml:space="preserve"><tspan x="415" dy="0">▸ <tspan class="md-code">Query</tspan></tspan></text>
     </g>
   </g>
   <g class="relationships">
     <g class="relationship-route">
       <title xml:space="preserve">Query → Query</title>
-      <path class="relationship" d="M 162 254 L 162 264 L 443 264 L 443 42 L 415 42 L 415 56" marker-end="url(#relationship-arrow)"/>
-      <circle class="relationship-source" cx="162" cy="254" r="4"/>
+      <path class="relationship" d="M 162 258 L 162 263 Q 162 268 167 268 L 436 268 Q 443 268 443 261 L 443 39 Q 443 32 436 32 L 422 32 Q 415 32 415 39 L 415 49.1" marker-end="url(#relationship-arrow)"/>
+      <circle class="relationship-source" cx="162" cy="258" r="4"/>
     </g>
     <g class="relationship-route">
       <title xml:space="preserve">Query → Query</title>
-      <path class="relationship" d="M 366 254 L 366 264 L 443 264 L 443 42 L 415 42 L 415 56" marker-end="url(#relationship-arrow)"/>
-      <circle class="relationship-source" cx="366" cy="254" r="4"/>
+      <path class="relationship" d="M 366 258 L 366 263 Q 366 268 371 268 L 436 268 Q 443 268 443 261 L 443 39 Q 443 32 436 32 L 422 32 Q 415 32 415 39 L 415 49.1" marker-end="url(#relationship-arrow)"/>
+      <circle class="relationship-source" cx="366" cy="258" r="4"/>
     </g>
     <g class="relationship-route">
       <title xml:space="preserve">Query → Query</title>
-      <path class="relationship" d="M 366 528 L 366 538 L 443 538 L 443 42 L 415 42 L 415 56" marker-end="url(#relationship-arrow)"/>
-      <circle class="relationship-source" cx="366" cy="528" r="4"/>
+      <path class="relationship" d="M 366 532 L 366 537 Q 366 542 371 542 L 436 542 Q 443 542 443 535 L 443 39 Q 443 32 436 32 L 422 32 Q 415 32 415 39 L 415 49.1" marker-end="url(#relationship-arrow)"/>
+      <circle class="relationship-source" cx="366" cy="532" r="4"/>
     </g>
-    <rect class="port" x="425" y="260" width="8" height="8"/>
-    <rect class="port" x="425" y="534" width="8" height="8"/>
+    <rect class="port" x="425" y="264" width="8" height="8"/>
+    <rect class="port" x="425" y="538" width="8" height="8"/>
   </g>
 </svg>

@@ -593,11 +593,11 @@ when `j == i`. Both receive a **back-transition marker**. A transition to a
 later stage is forward. Preparation precedes all stages, so its initial
 transitions are forward.
 
-The marker is a small solid triangular cap at the node's apex, filled with the
-outline color. Its sloping sides follow the surrounding triangular point, and
-its horizontal base lies halfway from the apex to the base of that point. This
-keeps the marker inside the outline and clear of the text. It remains visible in
-monochrome diagrams.
+The marker is a small solid triangular cap at the node's apex, in a color that
+stands out from the node's fill. Its sloping sides follow the surrounding
+triangular point, and its horizontal base lies halfway from the apex to the base
+of that point. This keeps the marker inside the outline and clear of the text.
+It remains visible in monochrome diagrams.
 
 Mark the two ends of every backward or self-transition:
 

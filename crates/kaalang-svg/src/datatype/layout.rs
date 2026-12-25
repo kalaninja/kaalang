@@ -35,13 +35,14 @@ const TILE_TEXT_MAX: i32 = 320;
 const TILE_DESCRIPTION_WIDTH: i32 = 160;
 /// From the start of a target's text to the line that leaves under its arrow.
 const ANCHOR_INSET: i32 = 4;
-/// The spacing of parallel lines.
-const LANE: i32 = 10;
 /// From a card's side to the first line beside it.
 const CHANNEL_INSET: i32 = 14;
+/// From the focus's own lines above it down to its top edge: a rounded corner
+/// and the arrowhead.
+const ARRIVAL: i32 = 28;
 /// The strip under an enum variant, whose lines leave through a bus at its
 /// middle.
-const GROOVE: i32 = 2 * LANE;
+const GROOVE: i32 = 20;
 const CARD_GAP: i32 = 32;
 /// The widest the incoming cards run before they wrap into another row: a
 /// Full HD screen less the margins around the page, unless the focus is wider.
@@ -75,6 +76,8 @@ pub(super) struct CardShape {
     pub(super) y: i32,
     pub(super) width: i32,
     pub(super) height: i32,
+    /// Where its header ends.
+    pub(super) header_bottom: i32,
     /// The separators between the card's header, rows, and tiles.
     pub(super) rules: Vec<[Point; 2]>,
     /// Each groove as left, top, right, and bottom.
@@ -232,7 +235,7 @@ pub(super) fn layout<K: PartialEq>(
         .iter()
         .any(|tile| tile.drawn && tile.target.is_some());
     let top = if incoming == 0 {
-        MARGIN + if own { CHANNEL_INSET + LANE } else { 0 }
+        MARGIN + if own { ARRIVAL } else { 0 }
     } else {
         row_bottom + CORRIDOR
     };
@@ -426,7 +429,7 @@ impl Around {
     fn route(&self, anchor: &Anchor, bus: Option<i32>) -> Vec<Point> {
         let at = offset(anchor.at, self.origin);
         let trunk = self.right + CHANNEL_INSET;
-        let corridor = self.origin.y - CHANNEL_INSET;
+        let corridor = self.origin.y - ARRIVAL;
         let mut points = vec![at];
         if let Some(bus) = bus {
             let y = self.origin.y + bus;
@@ -788,7 +791,8 @@ impl SizedCard {
             y += DESCRIPTION_GAP;
             built.text(Text::Description, CARD_PADDING_X, y, lines);
         }
-        built.bottom(y) + CARD_PADDING_Y
+        built.header = built.bottom(y) + CARD_PADDING_Y;
+        built.header
     }
 }
 
@@ -807,12 +811,13 @@ fn wrapped(text: &RichText, budget: i32) -> i32 {
 struct Built {
     width: i32,
     height: i32,
+    header: i32,
     texts: Vec<TextBlock>,
     rules: Vec<[Point; 2]>,
     anchors: Vec<Anchor>,
     /// The height of each bus from the card's top.
     buses: Vec<i32>,
-    /// The light strip of every groove.
+    /// The strip of every groove.
     strips: Vec<Bounds>,
 }
 
@@ -1018,6 +1023,7 @@ impl Built {
             y: origin.y,
             width,
             height: self.height,
+            header_bottom: origin.y + self.header,
             grooves: self
                 .strips
                 .iter()
@@ -1054,7 +1060,7 @@ mod tests {
 
     use kaalang_model::geometry::{Point, bundle_meetings, compatible, enters, overlaps};
 
-    use super::{ROW_WIDTH, TILE_TEXT_MAX, Text, TypeScene, layout};
+    use super::{ARRIVAL, ROW_WIDTH, TILE_TEXT_MAX, Text, TypeScene, layout};
     use crate::{
         datatype::{Card, Structure, Tile, VariantTile},
         markup::MARGIN,
@@ -1419,6 +1425,17 @@ mod tests {
                 route.points,
                 card.name
             );
+        }
+    }
+
+    #[test]
+    fn the_line_a_focus_draws_to_itself_has_room_to_turn_and_for_its_arrowhead() {
+        for style in crate::Style::ALL {
+            let arrow = style.arrow.mul_add(0.9, style.focus_width / 2.0);
+            let turn = f64::from(ARRIVAL) - arrow;
+            // A corner takes at most half of the shorter line beside it.
+            let bend = style.bend.min(super::super::svg::BEND);
+            assert!(turn >= 2.0 * bend, "{}: {turn}", style.name);
         }
     }
 

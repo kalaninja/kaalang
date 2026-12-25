@@ -1,6 +1,6 @@
 use kaalang_compiler::{CfgSet, SourceError, SourceFile};
 use kaalang_model::SourceFlow;
-use kaalang_svg::{RenderError, TypeCard, TypeOptions, render_flow, render_type};
+use kaalang_svg::{Look, RenderError, Style, TypeCard, TypeOptions, render_flow, render_type};
 use kaalang_testing::corpus::{self, Suite};
 
 /// Reads the flow at `path` within `source` for no target, with each cycle as
@@ -16,8 +16,8 @@ fn read(source: &str, path: &str, collapse_cycles: bool) -> Result<SourceFlow, S
 
 /// Renders that flow, which must read.
 fn render_view(source: &str, path: &str, collapse_cycles: bool) -> Result<String, RenderError> {
-    render_flow(read(source, path, collapse_cycles).unwrap_or_else(|error| panic!("{error}")))
-        .map(|(svg, _)| svg)
+    let flow = read(source, path, collapse_cycles).unwrap_or_else(|error| panic!("{error}"));
+    render_flow(flow, Look::default()).map(|(svg, _)| svg)
 }
 
 fn render_source(source: &str, path: &str) -> Result<String, RenderError> {
@@ -75,20 +75,57 @@ fn renders_an_accessible_standalone_svg() {
     ));
     assert_eq!(svg.matches(r#"class="node end""#).count(), 1);
     assert_eq!(svg.matches(r#"class="node merge""#).count(), 1);
-    assert!(svg.contains(r#"<circle class="node-shape" r="4""#));
+    assert!(svg.contains(r#"<circle class="node-shape" r=""#));
     assert_eq!(svg.matches(r#"class="parameter-panel""#).count(), 1);
     // Distributors and merge rails share one paint operation, so overlapping
     // branches cannot darken their antialiased edges by repeated strokes.
     assert_eq!(svg.matches(r#"<path class="connection""#).count(), 1);
     assert!(svg.contains(">seed: u8</tspan><tspan"));
     assert!(svg.contains(">_spare: u8</tspan></text>"));
-    assert!(svg.contains(
-        ".start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }"
-    ));
-    assert!(svg.contains(".action .node-shape, .call .node-shape { fill: #f8fafc; }"));
-    assert!(svg.contains(".question .node-shape { fill: #fffbeb; }"));
-    assert!(svg.contains(".select .node-shape, .case .node-shape { fill: #f5f3ff; }"));
-    assert!(svg.contains(".branch-label { fill: currentColor; font-weight: 500; }"));
+}
+
+/// Every font rule and every placed element: what a style leaves alone. Only a
+/// cycle's caption moves, to the middle of its tab.
+fn measured(svg: &str) -> Vec<String> {
+    let sheet = svg.split("</style>").next().unwrap_or_default();
+    let typography = sheet.lines().flat_map(|line| {
+        line.split(';')
+            .filter(|rule| rule.contains("font-"))
+            .map(|rule| rule.split_once(": ").unwrap_or_default().1.to_owned())
+    });
+    let placed = svg
+        .lines()
+        .filter(|line| line.contains("<tspan") || line.contains("transform="))
+        .filter(|line| !line.contains("cycle-caption"))
+        .map(|line| match line.split_once(" style=\"") {
+            Some((head, tail)) => {
+                let rest = tail.split_once('"').map_or("", |(_, rest)| rest);
+                format!("{head}{rest}")
+            }
+            None => line.to_owned(),
+        });
+    typography.chain(placed).collect()
+}
+
+#[test]
+fn a_look_changes_no_font_and_moves_no_text() {
+    let staged = include_str!("../../kaalang/tests/flow/stage/prepared_cycle.rs");
+    for (source, flow) in [
+        (SOURCE, "describe"),
+        (CYCLE_SOURCE, "count_to"),
+        (staged, "prepared_cycle"),
+    ] {
+        let draw = |look| {
+            let flow = read(source, flow, false).unwrap();
+            measured(&render_flow(flow, look).unwrap().0)
+        };
+        let default = draw(Look::default());
+        for &style in Style::ALL {
+            for dark in [false, true] {
+                assert_eq!(draw(Look { style, dark }), default, "{}", style.name);
+            }
+        }
+    }
 }
 
 #[test]
@@ -498,7 +535,7 @@ fn surrounding_styles_reach_formula_paths_and_decorations() {
     assert!(svg.matches(r#"<svg class="md-math""#).count() >= 3);
 }
 
-/// A connection label strokes a white halo around its text, which would paint
+/// A connection label strokes a halo around its text, which would paint
 /// over the highlight box beneath it. A highlighted run drops that halo.
 #[test]
 fn a_highlighted_branch_description_drops_the_halo_over_its_box() {
@@ -529,7 +566,7 @@ fn a_highlighted_branch_description_drops_the_halo_over_its_box() {
     assert!(group.contains(r#"<text style="stroke: none""#));
     assert!(group.contains(">take it</text>"));
     // The unhighlighted labels of the same diagram keep their halo.
-    assert!(svg.contains("stroke: #ffffff; stroke-width: 5px"));
+    assert!(svg.contains("stroke: #f2f4f8; stroke-width: 5px"));
 
     for formula in [
         "$x$".to_owned(),
@@ -573,7 +610,7 @@ fn renders_cycles_as_expanded_boundaries_or_collapsed_nodes() {
     assert!(collapsed.contains(">mut count, limit</tspan>"));
     assert!(collapsed.contains(">leave_1</tspan>"));
     assert!(collapsed.contains(
-        ".action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }"
+        ".cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }"
     ));
 
     let invalid = CYCLE_SOURCE.replace("|iterate_1| continue;", "|iterate_1, count| return count;");
@@ -599,7 +636,9 @@ fn each_cycle_renders_collapsed_or_expanded_among_the_others() {
             for alone in [true, false] {
                 file.flow(diagram.position, &|cycle| (cycle == start) == alone)
                     .map_err(|error| error.to_string())
-                    .and_then(|flow| render_flow(flow).map_err(|error| error.to_string()))
+                    .and_then(|flow| {
+                        render_flow(flow, Look::default()).map_err(|error| error.to_string())
+                    })
                     .unwrap_or_else(|error| {
                         panic!("{diagram}, cycle at {start}, collapsed alone {alone}: {error}")
                     });

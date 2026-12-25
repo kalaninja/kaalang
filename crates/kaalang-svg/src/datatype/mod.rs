@@ -1,9 +1,9 @@
-use std::{num::NonZeroUsize, ops::Range};
+use std::ops::Range;
 
 use kaalang_model::{Field, NamedPath, Position, SourceType, TypeForm};
 
 use crate::{
-    CardError, Hotspot, RenderError, TypeCard, validate_description, validate_label,
+    CardError, Hotspot, RenderError, TypeCard, TypeOptions, validate_description, validate_label,
     visibility_marker, with_visibility,
 };
 
@@ -15,7 +15,7 @@ pub(crate) fn render<K: PartialEq>(
     focus: &TypeCard<'_>,
     incoming: &[TypeCard<'_>],
     groups: &[K],
-    columns: Option<NonZeroUsize>,
+    options: TypeOptions,
 ) -> Result<(String, Vec<Hotspot>), CardError> {
     let mut position = 0;
     let mut read_card = |card: &TypeCard<'_>| {
@@ -31,10 +31,10 @@ pub(crate) fn render<K: PartialEq>(
         .iter()
         .map(&mut read_card)
         .collect::<Result<Vec<_>, _>>()?;
-    let scene = layout::layout(&incoming, groups, &focus, columns);
+    let scene = layout::layout(&incoming, groups, &focus, options.columns);
     let incoming: Vec<&Card> = incoming.iter().collect();
     let hotspots = navigation::collect(&scene, &focus, &incoming);
-    Ok((svg::serialize(&scene), hotspots))
+    Ok((svg::serialize(&scene, options.look), hotspots))
 }
 
 /// What one card shows, in source order. Descriptions stay authored

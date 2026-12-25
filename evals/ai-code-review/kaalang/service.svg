@@ -3,28 +3,40 @@
   <desc id="kaalang-description">Cycles: Replay the signals one character per tick, starting the string again when it runs out, for exactly TICKS ticks. An empty string runs none. with inputs signals, mut worker and outputs (); Accept new jobs from lane 0, then lane 1. with inputs now, mut worker and outputs (). Nodes: Start: service with parameters signals: &amp;str; Action: Start with no pending jobs, no pause and no failure streak. capturing nothing handing over mut worker; For entry: Replay the signals one character per tick, starting the string again when it runs out, for exactly TICKS ticks. An empty string runs none. capturing signals handing over tick; Action: Take the tick&apos;s number and its signal. capturing tick handing over now, signal; Action: Remove every job whose lifetime has run out. This happens at the start of every tick, even while attempts are paused. capturing now, &amp;mut worker; For entry: Accept new jobs from lane 0, then lane 1. capturing nothing handing over schedule; Action: Take the lane, its submission period and its jobs&apos; lifetime: 9 ticks in lane 0, 8 in lane 1. capturing schedule handing over lane, period, lifetime; Question: Does the lane submit a job this tick? Lane 0 submits every third tick from tick 0, lane 1 every fourth tick from tick 1. capturing now, lane, period handing over arrival / _checked described as branch 1: YES / branch 2: NO; Question: Are fewer than four jobs pending? capturing arrival, &amp;worker handing over admitted / _checked described as branch 1: YES / branch 2: NO: drop the arrival; Action: Queue the new job, ready at once and without failures. capturing admitted, now, lane, lifetime, &amp;mut worker handing over _checked; For end: Accept new jobs from lane 0, then lane 1.; Question: Are attempts paused? capturing now, &amp;worker handing over running / _ticked described as branch 1: NO / branch 2: YES; Select: Is a job ready to attempt? capturing running, now, &amp;worker; Case: The ready job with the earliest expiry, then the fewest failures, the earliest birth and the lowest lane. handing over index; Case: No job is ready. handing over _ticked; Action: Take the job out of the queue to attempt it. capturing index, &amp;mut worker handing over job; Question: Does the signal report a success (&apos;1&apos;)? capturing job, signal handing over success / failure described as branch 1: YES / branch 2: NO; Action: Count the job as completed and add its age plus one to the total latency. capturing success, now, job, &amp;mut worker; Action: Clear the failure streak: a success ends it. capturing success, &amp;mut worker handing over _ticked; Action: Count the failed attempt against the job. capturing failure, job handing over failed; Question: Has the job failed fewer than three times? capturing failure, failed handing over retry / settled described as branch 1: YES / branch 2: NO: drop it; Action: Keep the job pending: it is ready again 2 ticks after its first failure or 4 after its second. capturing retry, now, failed, &amp;mut worker handing over settled; Action: Extend the streak of consecutive failed attempts. capturing settled, &amp;mut worker; Question: Is this the second failed attempt in a row? capturing settled, &amp;worker handing over _ticked / pausing described as branch 1: NO / branch 2: YES; Action: Pause attempts for the next two ticks and clear the failure streak. capturing pausing, now, &amp;mut worker handing over _ticked; For end: Replay the signals one character per tick, starting the string again when it runs out, for exactly TICKS ticks. An empty string runs none.; Question: Did at least 5 jobs complete? capturing &amp;worker handing over enough / missed described as branch 1: YES / branch 2: NO; Question: Is the total latency at most 15? capturing enough, &amp;worker handing over met / missed described as branch 1: YES / branch 2: NO; Action: Report 1: the worker met its targets. capturing met handing over result; Action: Report 0: the worker missed its targets. capturing missed handing over result; End: usize capturing result; Merge: settled; Merge: missed; Merge: result. Connections: Start: service to Action: Start with no pending jobs, no pause and no failure streak.; Action: Start with no pending jobs, no pause and no failure streak. to For entry: Replay the signals one character per tick, starting the string again when it runs out, for exactly TICKS ticks. An empty string runs none.; For entry: Replay the signals one character per tick, starting the string again when it runs out, for exactly TICKS ticks. An empty string runs none. to Action: Take the tick&apos;s number and its signal.; Action: Take the tick&apos;s number and its signal. to Action: Remove every job whose lifetime has run out. This happens at the start of every tick, even while attempts are paused.; Action: Remove every job whose lifetime has run out. This happens at the start of every tick, even while attempts are paused. to For entry: Accept new jobs from lane 0, then lane 1.; For entry: Accept new jobs from lane 0, then lane 1. to Action: Take the lane, its submission period and its jobs&apos; lifetime: 9 ticks in lane 0, 8 in lane 1.; Action: Take the lane, its submission period and its jobs&apos; lifetime: 9 ticks in lane 0, 8 in lane 1. to Question: Does the lane submit a job this tick? Lane 0 submits every third tick from tick 0, lane 1 every fourth tick from tick 1.; Question: Does the lane submit a job this tick? Lane 0 submits every third tick from tick 0, lane 1 every fourth tick from tick 1. branch 1 to Question: Are fewer than four jobs pending?; Question: Does the lane submit a job this tick? Lane 0 submits every third tick from tick 0, lane 1 every fourth tick from tick 1. branch 2 to a structural junction; Question: Are fewer than four jobs pending? branch 1 to Action: Queue the new job, ready at once and without failures.; Question: Are fewer than four jobs pending? branch 2 to a structural junction; Action: Queue the new job, ready at once and without failures. to a structural junction; For end: Accept new jobs from lane 0, then lane 1. to Question: Are attempts paused?; Question: Are attempts paused? branch 1 to Select: Is a job ready to attempt?; Question: Are attempts paused? branch 2 to a structural junction; Select: Is a job ready to attempt? to Case: The ready job with the earliest expiry, then the fewest failures, the earliest birth and the lowest lane.; Select: Is a job ready to attempt? to Case: No job is ready.; Case: The ready job with the earliest expiry, then the fewest failures, the earliest birth and the lowest lane. to Action: Take the job out of the queue to attempt it.; Case: No job is ready. to a structural junction; Action: Take the job out of the queue to attempt it. to Question: Does the signal report a success (&apos;1&apos;)?; Question: Does the signal report a success (&apos;1&apos;)? branch 1 to Action: Count the job as completed and add its age plus one to the total latency.; Question: Does the signal report a success (&apos;1&apos;)? branch 2 to Action: Count the failed attempt against the job.; Action: Count the job as completed and add its age plus one to the total latency. to Action: Clear the failure streak: a success ends it.; Action: Clear the failure streak: a success ends it. to a structural junction; Action: Count the failed attempt against the job. to Question: Has the job failed fewer than three times?; Question: Has the job failed fewer than three times? branch 1 to Action: Keep the job pending: it is ready again 2 ticks after its first failure or 4 after its second.; Question: Has the job failed fewer than three times? branch 2 to the settled merge; Action: Keep the job pending: it is ready again 2 ticks after its first failure or 4 after its second. to the settled merge; Action: Extend the streak of consecutive failed attempts. to Question: Is this the second failed attempt in a row?; Question: Is this the second failed attempt in a row? branch 1 to a structural junction; Question: Is this the second failed attempt in a row? branch 2 to Action: Pause attempts for the next two ticks and clear the failure streak.; Action: Pause attempts for the next two ticks and clear the failure streak. to a structural junction; For end: Replay the signals one character per tick, starting the string again when it runs out, for exactly TICKS ticks. An empty string runs none. to Question: Did at least 5 jobs complete?; Question: Did at least 5 jobs complete? branch 1 to Question: Is the total latency at most 15?; Question: Did at least 5 jobs complete? branch 2 to the missed merge; Question: Is the total latency at most 15? branch 1 to Action: Report 1: the worker met its targets.; Question: Is the total latency at most 15? branch 2 to the missed merge; Action: Report 1: the worker met its targets. to the result merge; Action: Report 0: the worker missed its targets. to the result merge; the settled merge to Action: Extend the streak of consecutive failed attempts.; the missed merge to Action: Report 0: the worker missed its targets.; the result merge to End: usize; a structural junction to For end: Replay the signals one character per tick, starting the string again when it runs out, for exactly TICKS ticks. An empty string runs none.; a structural junction to For end: Accept new jobs from lane 0, then lane 1..</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
-      .cycle-caption .md-math { color: #166534; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
+      .cycle-caption .md-math { color: #14532d; }
       .md-code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-weight: 600; }
       .md-bold { font-weight: 800; }
       .md-italic { font-style: italic; }
@@ -32,7 +44,7 @@
       .md-strikethrough { text-decoration: line-through; }
       .md-underline { text-decoration: underline; }
       .md-strikethrough.md-underline { text-decoration: underline line-through; }
-      .md-highlight-box { fill: #fef08a; stroke: none; }
+      .md-highlight-box { stroke: none; }
       .md-superscript, .md-subscript { font-size: 75%; }
       .md-superscript { baseline-shift: 0.4em; }
       .md-subscript { baseline-shift: -0.2em; }
@@ -40,16 +52,15 @@
       .md-math path, .md-math rect:not([stroke]) { stroke: none; vector-effect: non-scaling-stroke; }
       .md-math.md-bold path { stroke: currentColor; stroke-width: 0.7px; stroke-linejoin: round; }
       .md-math.md-bold g[stroke] path { stroke: inherit; }
+      .md-highlight-box { fill: #fef08a; }
       .md-color-red, .md-math.md-color-red { fill: #b91c1c; color: #b91c1c; }
       .md-color-green, .md-math.md-color-green { fill: #166534; color: #166534; }
       .md-color-blue, .md-math.md-color-blue { fill: #1d4ed8; color: #1d4ed8; }
       .md-color-purple, .md-math.md-color-purple { fill: #6d28d9; color: #6d28d9; }
       .md-color-muted, .md-math.md-color-muted { fill: #475569; color: #475569; }
-      .for-entry .node-shape, .for-end .node-shape { fill: #f0fdf4; }
-      .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
   </g>
   <g class="connections">
@@ -62,37 +73,37 @@
       M 174 870 L 174 942
       M 174 1026 L 174 1098
       M 174 1218 L 174 1290
-      M 314 1158 L 534 1158 L 534 1585 L 174 1585
+      M 314 1158 L 522 1158 Q 534 1158 534 1170 L 534 1573 Q 534 1585 522 1585 L 174 1585
       M 174 1362 L 174 1447
-      M 314 1326 L 534 1326 L 534 1585 L 174 1585
+      M 314 1326 L 522 1326 Q 534 1326 534 1338 L 534 1573 Q 534 1585 522 1585 L 174 1585
       M 174 1513 L 174 1585
       M 174 1723 L 174 1795
       M 174 1867 L 174 1939
-      M 314 1831 L 1614 1831 L 1614 3529 L 174 3529
+      M 314 1831 L 1602 1831 Q 1614 1831 1614 1843 L 1614 3517 Q 1614 3529 1602 3529 L 174 3529
       M 174 2011 L 174 2083
-      M 302 1975 L 1254 1975 L 1254 2083
+      M 302 1975 L 1242 1975 Q 1254 1975 1254 1987 L 1254 2083
       M 174 2219 L 174 2291
-      M 1254 2219 L 1254 3529 L 174 3529
+      M 1254 2219 L 1254 3517 Q 1254 3529 1242 3529 L 174 3529
       M 174 2357 L 174 2429
       M 174 2501 L 174 2573
-      M 314 2465 L 534 2465 L 534 2573
+      M 314 2465 L 522 2465 Q 534 2465 534 2477 L 534 2573
       M 174 2657 L 174 2729
       M 174 2801 L 174 3529
       M 534 2657 L 534 2729
       M 534 2801 L 534 2873
-      M 674 2765 L 894 2765 L 894 3033 L 534 3033
+      M 674 2765 L 882 2765 Q 894 2765 894 2777 L 894 3021 Q 894 3033 882 3033 L 534 3033
       M 534 2957 L 534 3033
       M 534 3175 L 534 3247
-      M 534 3319 L 534 3529 L 174 3529
-      M 674 3283 L 894 3283 L 894 3391
-      M 894 3457 L 894 3529 L 174 3529
+      M 534 3319 L 534 3517 Q 534 3529 522 3529 L 174 3529
+      M 674 3283 L 882 3283 Q 894 3283 894 3295 L 894 3391
+      M 894 3457 L 894 3517 Q 894 3529 882 3529 L 174 3529
       M 174 3721 L 174 3793
       M 174 3865 L 174 3937
-      M 314 3829 L 894 3829 L 894 3973 L 534 3973
+      M 314 3829 L 882 3829 Q 894 3829 894 3841 L 894 3961 Q 894 3973 882 3973 L 534 3973
       M 174 4009 L 174 4081
       M 314 3973 L 534 3973
       M 174 4147 L 174 4223
-      M 534 4147 L 534 4223 L 174 4223
+      M 534 4147 L 534 4211 Q 534 4223 522 4223 L 174 4223
       M 534 3033 L 534 3109
       M 534 3973 L 534 4081
       M 174 4223 L 174 4299
@@ -159,15 +170,15 @@
     </g>
     <g class="node merge" transform="translate(534 3033)">
       <title xml:space="preserve">the settled merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(534 3973)">
       <title xml:space="preserve">the missed merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node merge" transform="translate(174 4223)">
       <title xml:space="preserve">the result merge</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(174 61)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
@@ -178,149 +189,179 @@
     </g>
     <g class="node action" transform="translate(174 195)">
       <title xml:space="preserve">Start with no pending jobs, no pause and no failure streak.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Start with no pending jobs, no </tspan><tspan x="-124" dy="18">pause and no failure streak.</tspan></text>
     </g>
     <g class="node for-entry" transform="translate(174 360)">
       <title xml:space="preserve">Replay the signals one character per tick, starting the string again when it runs out, for exactly TICKS ticks. An empty string runs none.</title>
       <polygon class="node-shape" points="-124,-60 124,-60 140,-44 140,60 -140,60 -140,-44"/>
+      <clipPath id="kaalang-accent-2"><path d="M -148 -68 L 148 -68 L 148 -53 L -148 -53 Z"/></clipPath>
+      <polygon class="node-accent" points="-124,-60 124,-60 140,-44 140,60 -140,60 -140,-44" clip-path="url(#kaalang-accent-2)"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="-30" xml:space="preserve"><tspan x="-96" dy="0">Replay the signals one </tspan><tspan x="-96" dy="18">character per tick, starting </tspan><tspan x="-96" dy="18">the string again when it runs </tspan><tspan x="-96" dy="18">out, for exactly <tspan class="md-code">TICKS</tspan> ticks. </tspan><tspan x="-96" dy="18">An empty string runs none.</tspan></text>
     </g>
     <g class="node action" transform="translate(174 525)">
       <title xml:space="preserve">Take the tick&apos;s number and its signal.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Take the tick&apos;s number and its </tspan><tspan x="-124" dy="18">signal.</tspan></text>
     </g>
     <g class="node action" transform="translate(174 681)">
       <title xml:space="preserve">Remove every job whose lifetime has run out. This happens at the start of every tick, even while attempts are paused.</title>
-      <rect class="node-shape" x="-140" y="-51" width="280" height="102"/>
+      <rect class="node-shape" x="-140" y="-51" width="280" height="102" rx="8"/>
       <text class="label" y="-21" xml:space="preserve"><tspan x="-124" dy="0">Remove every job whose lifetime </tspan><tspan x="-124" dy="18">has run out. This happens at the </tspan><tspan x="-124" dy="18">start of every tick, even while </tspan><tspan x="-124" dy="18">attempts are paused.</tspan></text>
     </g>
     <g class="node for-entry" transform="translate(174 837)">
       <title xml:space="preserve">Accept new jobs from lane 0, then lane 1.</title>
       <polygon class="node-shape" points="-124,-33 124,-33 140,-17 140,33 -140,33 -140,-17"/>
+      <clipPath id="kaalang-accent-5"><path d="M -148 -41 L 148 -41 L 148 -26 L -148 -26 Z"/></clipPath>
+      <polygon class="node-accent" points="-124,-33 124,-33 140,-17 140,33 -140,33 -140,-17" clip-path="url(#kaalang-accent-5)"/>
       <text class="loop-marker" x="-122" y="7" aria-hidden="true">↻</text>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-96" dy="0">Accept new jobs from lane 0, </tspan><tspan x="-96" dy="18">then lane 1.</tspan></text>
     </g>
     <g class="node action" transform="translate(174 984)">
       <title xml:space="preserve">Take the lane, its submission period and its jobs&apos; lifetime: 9 ticks in lane 0, 8 in lane 1.</title>
-      <rect class="node-shape" x="-140" y="-42" width="280" height="84"/>
+      <rect class="node-shape" x="-140" y="-42" width="280" height="84" rx="8"/>
       <text class="label" y="-12" xml:space="preserve"><tspan x="-124" dy="0">Take the lane, its submission </tspan><tspan x="-124" dy="18">period and its jobs&apos; lifetime: 9 </tspan><tspan x="-124" dy="18">ticks in lane 0, 8 in lane 1.</tspan></text>
     </g>
     <g class="node question" transform="translate(174 1158)">
       <title xml:space="preserve">Does the lane submit a job this tick? Lane 0 submits every third tick from tick 0, lane 1 every fourth tick from tick 1.</title>
       <polygon class="node-shape" points="-112,-60 112,-60 140,0 112,60 -112,60 -140,0"/>
+      <clipPath id="kaalang-accent-7"><path d="M -112 -68 L -148 -68 L -148 68 L -112 68 ZM 112 -68 L 148 -68 L 148 68 L 112 68 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-60 112,-60 140,0 112,60 -112,60 -140,0" clip-path="url(#kaalang-accent-7)"/>
       <text class="label" y="-30" xml:space="preserve"><tspan x="0" dy="0">Does the lane submit a job </tspan><tspan x="0" dy="18">this tick? Lane 0 submits </tspan><tspan x="0" dy="18">every third tick from tick </tspan><tspan x="0" dy="18">0, lane 1 every fourth tick </tspan><tspan x="0" dy="18">from tick 1.</tspan></text>
     </g>
     <g class="node question" transform="translate(174 1326)">
       <title xml:space="preserve">Are fewer than four jobs pending?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-8"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-8)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Are fewer than four jobs </tspan><tspan x="0" dy="18">pending?</tspan></text>
     </g>
     <g class="node action" transform="translate(174 1480)">
       <title xml:space="preserve">Queue the new job, ready at once and without failures.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Queue the new job, ready at once </tspan><tspan x="-124" dy="18">and without failures.</tspan></text>
     </g>
     <g class="node for-end" transform="translate(174 1690)">
       <title xml:space="preserve">Accept new jobs from lane 0, then lane 1.</title>
       <polygon class="node-shape" points="-140,-33 140,-33 140,17 124,33 -124,33 -140,17"/>
+      <clipPath id="kaalang-accent-10"><path d="M -148 26 L 148 26 L 148 41 L -148 41 Z"/></clipPath>
+      <polygon class="node-accent" points="-140,-33 140,-33 140,17 124,33 -124,33 -140,17" clip-path="url(#kaalang-accent-10)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Accept new jobs from lane 0, </tspan><tspan x="-124" dy="18">then lane 1.</tspan></text>
     </g>
     <g class="node question" transform="translate(174 1831)">
       <title xml:space="preserve">Are attempts paused?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-11"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-11)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Are attempts paused?</tspan></text>
     </g>
     <g class="node select" transform="translate(174 1975)">
       <title xml:space="preserve">Is a job ready to attempt?</title>
       <polygon class="node-shape" points="-116,-36 140,-36 116,36 -140,36"/>
+      <clipPath id="kaalang-accent-12"><path d="M -148 -44 L -103.33333333333333 -44 L -132.66666666666666 44 L -148 44 ZM 148 44 L 103.33333333333333 44 L 132.66666666666666 -44 L 148 -44 Z"/></clipPath>
+      <polygon class="node-accent" points="-116,-36 140,-36 116,36 -140,36" clip-path="url(#kaalang-accent-12)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Is a job ready to attempt?</tspan></text>
     </g>
     <g class="node case" transform="translate(174 2151)">
       <title xml:space="preserve">The ready job with the earliest expiry, then the fewest failures, the earliest birth and the lowest lane.</title>
       <polygon class="node-shape" points="-120,-68 120,-68 120,50 0,68 -120,50"/>
+      <clipPath id="kaalang-accent-13"><path d="M -128 50 L 128 50 L 128 76 L -128 76 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-68 120,-68 120,50 0,68 -120,50" clip-path="url(#kaalang-accent-13)"/>
       <text class="label" y="-39" xml:space="preserve"><tspan x="0" dy="0">The ready job with the </tspan><tspan x="0" dy="18">earliest expiry, then the </tspan><tspan x="0" dy="18">fewest failures, the </tspan><tspan x="0" dy="18">earliest birth and the </tspan><tspan x="0" dy="18">lowest lane.</tspan></text>
     </g>
     <g class="node case" transform="translate(1254 2151)">
       <title xml:space="preserve">No job is ready.</title>
       <polygon class="node-shape" points="-120,-68 120,-68 120,50 0,68 -120,50"/>
+      <clipPath id="kaalang-accent-14"><path d="M -128 50 L 128 50 L 128 76 L -128 76 Z"/></clipPath>
+      <polygon class="node-accent" points="-120,-68 120,-68 120,50 0,68 -120,50" clip-path="url(#kaalang-accent-14)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">No job is ready.</tspan></text>
     </g>
     <g class="node action" transform="translate(174 2324)">
       <title xml:space="preserve">Take the job out of the queue to attempt it.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Take the job out of the queue to </tspan><tspan x="-124" dy="18">attempt it.</tspan></text>
     </g>
     <g class="node question" transform="translate(174 2465)">
       <title xml:space="preserve">Does the signal report a success (&apos;1&apos;)?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-16"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-16)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Does the signal report a </tspan><tspan x="0" dy="18">success (&apos;1&apos;)?</tspan></text>
     </g>
     <g class="node action" transform="translate(174 2615)">
       <title xml:space="preserve">Count the job as completed and add its age plus one to the total latency.</title>
-      <rect class="node-shape" x="-140" y="-42" width="280" height="84"/>
+      <rect class="node-shape" x="-140" y="-42" width="280" height="84" rx="8"/>
       <text class="label" y="-12" xml:space="preserve"><tspan x="-124" dy="0">Count the job as completed and </tspan><tspan x="-124" dy="18">add its age plus one to the total </tspan><tspan x="-124" dy="18">latency.</tspan></text>
     </g>
     <g class="node action" transform="translate(174 2765)">
       <title xml:space="preserve">Clear the failure streak: a success ends it.</title>
-      <rect class="node-shape" x="-140" y="-36" width="280" height="72"/>
+      <rect class="node-shape" x="-140" y="-36" width="280" height="72" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Clear the failure streak: a </tspan><tspan x="-124" dy="18">success ends it.</tspan></text>
     </g>
     <g class="node action" transform="translate(534 2615)">
       <title xml:space="preserve">Count the failed attempt against the job.</title>
-      <rect class="node-shape" x="-140" y="-42" width="280" height="84"/>
+      <rect class="node-shape" x="-140" y="-42" width="280" height="84" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Count the failed attempt against </tspan><tspan x="-124" dy="18">the job.</tspan></text>
     </g>
     <g class="node question" transform="translate(534 2765)">
       <title xml:space="preserve">Has the job failed fewer than three times?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-20"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-20)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Has the job failed fewer </tspan><tspan x="0" dy="18">than three times?</tspan></text>
     </g>
     <g class="node action" transform="translate(534 2915)">
       <title xml:space="preserve">Keep the job pending: it is ready again 2 ticks after its first failure or 4 after its second.</title>
-      <rect class="node-shape" x="-140" y="-42" width="280" height="84"/>
+      <rect class="node-shape" x="-140" y="-42" width="280" height="84" rx="8"/>
       <text class="label" y="-12" xml:space="preserve"><tspan x="-124" dy="0">Keep the job pending: it is ready </tspan><tspan x="-124" dy="18">again 2 ticks after its first </tspan><tspan x="-124" dy="18">failure or 4 after its second.</tspan></text>
     </g>
     <g class="node action" transform="translate(534 3142)">
       <title xml:space="preserve">Extend the streak of consecutive failed attempts.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Extend the streak of consecutive </tspan><tspan x="-124" dy="18">failed attempts.</tspan></text>
     </g>
     <g class="node question" transform="translate(534 3283)">
       <title xml:space="preserve">Is this the second failed attempt in a row?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-23"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-23)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Is this the second failed </tspan><tspan x="0" dy="18">attempt in a row?</tspan></text>
     </g>
     <g class="node action" transform="translate(894 3424)">
       <title xml:space="preserve">Pause attempts for the next two ticks and clear the failure streak.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Pause attempts for the next two </tspan><tspan x="-124" dy="18">ticks and clear the failure streak.</tspan></text>
     </g>
     <g class="node for-end" transform="translate(174 3661)">
       <title xml:space="preserve">Replay the signals one character per tick, starting the string again when it runs out, for exactly TICKS ticks. An empty string runs none.</title>
       <polygon class="node-shape" points="-140,-60 140,-60 140,44 124,60 -124,60 -140,44"/>
+      <clipPath id="kaalang-accent-25"><path d="M -148 53 L 148 53 L 148 68 L -148 68 Z"/></clipPath>
+      <polygon class="node-accent" points="-140,-60 140,-60 140,44 124,60 -124,60 -140,44" clip-path="url(#kaalang-accent-25)"/>
       <text class="label" y="-30" xml:space="preserve"><tspan x="-124" dy="0">Replay the signals one </tspan><tspan x="-124" dy="18">character per tick, starting </tspan><tspan x="-124" dy="18">the string again when it runs </tspan><tspan x="-124" dy="18">out, for exactly <tspan class="md-code">TICKS</tspan> ticks. </tspan><tspan x="-124" dy="18">An empty string runs none.</tspan></text>
     </g>
     <g class="node question" transform="translate(174 3829)">
       <title xml:space="preserve">Did at least 5 jobs complete?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-26"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-26)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Did at least 5 jobs </tspan><tspan x="0" dy="18">complete?</tspan></text>
     </g>
     <g class="node question" transform="translate(174 3973)">
       <title xml:space="preserve">Is the total latency at most 15?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-27"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-27)"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="0" dy="0">Is the total latency at </tspan><tspan x="0" dy="18">most 15?</tspan></text>
     </g>
     <g class="node action" transform="translate(174 4114)">
       <title xml:space="preserve">Report 1: the worker met its targets.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Report 1: the worker met its </tspan><tspan x="-124" dy="18">targets.</tspan></text>
     </g>
     <g class="node action" transform="translate(534 4114)">
       <title xml:space="preserve">Report 0: the worker missed its targets.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Report 0: the worker missed its </tspan><tspan x="-124" dy="18">targets.</tspan></text>
     </g>
     <g class="node end" transform="translate(174 4328)">

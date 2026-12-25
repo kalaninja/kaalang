@@ -2,14 +2,14 @@ use std::rc::Rc;
 
 use kaalang_model::{BlockKind, Flow, Places, SourceFlow, Visibility};
 
-use crate::{Hotspot, RenderError, validate_description, validate_label, with_visibility};
+use crate::{Hotspot, Look, RenderError, validate_description, validate_label, with_visibility};
 
 mod captions;
 pub(crate) mod layout;
 mod navigation;
 mod svg;
 
-pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderError> {
+pub(crate) fn render(flow: SourceFlow, look: Look) -> Result<(String, Vec<Hotspot>), RenderError> {
     let SourceFlow {
         path,
         name,
@@ -62,7 +62,7 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
                 &mut hotspots,
             );
         }
-        return Ok((svg::serialize_staged(&scene, &model, &name), hotspots));
+        return Ok((svg::serialize_staged(&scene, &model, &name, look), hotspots));
     }
     // Each formula is laid out once, here rather than per layout attempt.
     // Validation above has already parsed the same descriptions, without their
@@ -79,7 +79,7 @@ pub(crate) fn render(flow: SourceFlow) -> Result<(String, Vec<Hotspot>), RenderE
         &mut hotspots,
     );
 
-    Ok((svg::serialize(&scene, &name, None), hotspots))
+    Ok((svg::serialize(&scene, &name, None, look), hotspots))
 }
 
 /// The start node's text: the authored header, behind its marker when the

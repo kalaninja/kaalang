@@ -391,7 +391,12 @@ mod tests {
                         .iter()
                         .any(|(part, _)| transitions(part).next().is_some())
                 );
-                let svg = crate::flow::svg::serialize_staged(&diagram, &model, "example");
+                let svg = crate::flow::svg::serialize_staged(
+                    &diagram,
+                    &model,
+                    "example",
+                    crate::Look::default(),
+                );
                 assert!(svg.contains(&format!(
                     "The flow starts directly at stage {}.",
                     model.flow.stages[0].alias

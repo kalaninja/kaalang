@@ -3,66 +3,79 @@
   <desc id="kaalang-description">Cycles: Run work between two stopping checks. with inputs mut initial_count, before_limit, mut initial_log, after_limit and outputs done. Nodes: Start: sequential_exits with parameters before_limit: usize; after_limit: usize; Action: Initialize the counter and log. capturing nothing handing over mut initial_count, mut initial_log; Question: Stop before the work? capturing &amp;initial_count, before_limit, &amp;mut initial_log handing over done / work; Action: Perform the work and advance the counter. capturing work, &amp;mut initial_count, &amp;mut initial_log handing over worked; Question: Stop after the work? capturing worked, &amp;initial_count, after_limit, &amp;mut initial_log handing over done / again; Action: Finish the iteration. capturing again, &amp;mut initial_log; Action: Continue after the cycle. capturing done, mut initial_log handing over result; End: Vec&lt;&amp;&apos;static str&gt; capturing result; Merge: done. Connections: Start: sequential_exits to Action: Initialize the counter and log.; Action: Initialize the counter and log. to the entry of the cycle; Question: Stop before the work? branch 1 to the done merge at the cycle result; Question: Stop before the work? branch 2 to Action: Perform the work and advance the counter.; Action: Perform the work and advance the counter. to Question: Stop after the work?; Question: Stop after the work? branch 1 to the done merge at the cycle result; Question: Stop after the work? branch 2 to Action: Finish the iteration.; Action: Finish the iteration. to the iteration tail of the cycle; Action: Continue after the cycle. to End: Vec&lt;&amp;&apos;static str&gt;; the done merge at the cycle result to Action: Continue after the cycle.; the entry of the cycle to Question: Stop before the work?; Repeat from the iteration tail of the cycle to the entry of the cycle.</desc>
   <defs>
     <style>
-      svg { color: #1f2937; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
-      .connection { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: round; }
-      .connection-label { fill: #64748b; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
-      .branch-label { fill: currentColor; font-weight: 500; }
-      .parameter-link { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .node-shape { fill: #ffffff; stroke: currentColor; stroke-width: 1.75; }
-      .start .node-shape, .end .node-shape, .parameter-panel .node-shape { fill: #f0f9ff; }
-      .action .node-shape, .call .node-shape { fill: #f8fafc; }
-      .call-bars { fill: none; stroke: currentColor; stroke-width: 1.75; }
-      .cycle .node-shape { fill: #f0fdf4; }
-      .loop-marker { fill: #15803d; font-size: 20px; font-weight: 700; text-anchor: middle; }
-      .question .node-shape { fill: #fffbeb; }
-      .select .node-shape, .case .node-shape { fill: #f5f3ff; }
+      svg { color: #1a2233; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
+      .md-badge { fill: #5e6a7f; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .connection { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .main-route { stroke: currentColor; stroke-width: 2; }
+      .back-edge { stroke: #35a866; }
+      .connection-label { fill: #5e6a7f; font-size: 12px; font-weight: 400; paint-order: stroke; stroke: #f2f4f8; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+      .branch-label { fill: currentColor; font-weight: 600; }
+      .parameter-link { fill: none; stroke: #5d6a80; stroke-width: 2; stroke-linecap: round; }
+      .node-shape { stroke-width: 1.5; stroke-linejoin: round; filter: drop-shadow(0 1px 1px #1a223321) drop-shadow(0 5px 10px #1a223321); }
+      .node-accent { stroke-width: 1.5; stroke-linejoin: round; }
+      .merge .node-shape { fill: #5d6a80; stroke: #f2f4f8; stroke-width: 0; filter: none; }
+      .stage-marker { fill: #8566ee; }
+      .loop-marker { fill: #35a866; font-size: 20px; font-weight: 700; text-anchor: middle; }
       .label { fill: currentColor; font-size: 14px; text-anchor: middle; }
-      .start .label, .question .label, .select .label, .case .label, .end .label { font-weight: 600; }
-      .action .label, .call .label, .cycle .label { font-weight: 500; text-anchor: start; }
+      .start .label, .end .label { fill: #ffffff; }
+      .start .md-badge { fill: #b1b5be; }
+      .start .label, .question .label, .select .label, .case .label, .stage-entry .label, .stage-transition .label, .end .label { font-weight: 600; }
+      .action .label, .call .label, .cycle .label, .for-entry .label, .for-end .label { font-weight: 500; text-anchor: start; }
       .parameter-panel .label { font-weight: 400; text-anchor: start; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
-      .cycle-boundary { fill: #f0fdf433; stroke: #15803d; stroke-width: 1.75; stroke-dasharray: 7 5; }
-      .cycle-caption { fill: #166534; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
-      .md-badge { fill: #64748b; stroke: none; font-size: 0.9em; font-weight: 700; }
+      .cycle-boundary { fill: #eaf6ee; stroke: #35a86673; stroke-width: 1.5; }
+      .caption-tab { fill: #d5f1df; }
+      .cycle-caption { fill: #14532d; font-size: 12px; font-weight: 600; paint-order: stroke; stroke: none; stroke-width: 4px; }
+      .start .node-shape, .end .node-shape { fill: #1f2b45; stroke: #1f2b45; }
+      .parameter-panel .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .action .node-shape, .call .node-shape { fill: #ffffff; stroke: #c3ccd9; }
+      .call .node-accent { fill: #c3ccd9; stroke: #c3ccd9; }
+      .question .node-shape { fill: #fffaec; stroke: #f2b32c; }
+      .question .node-accent { fill: #f2b32c; stroke: #f2b32c; }
+      .select .node-shape, .case .node-shape, .stage-entry .node-shape, .stage-transition .node-shape { fill: #f8f5ff; stroke: #8566ee; }
+      .select .node-accent, .case .node-accent { fill: #8566ee; stroke: #8566ee; }
+      .cycle .node-shape, .for-entry .node-shape, .for-end .node-shape { fill: #f3fcf6; stroke: #35a866; }
+      .for-entry .node-accent, .for-end .node-accent { fill: #35a866; stroke: #35a866; }
     </style>
   </defs>
-  <rect width="100%" height="100%" fill="#ffffff"/>
+  <rect width="100%" height="100%" fill="#f2f4f8"/>
   <g class="cycle-regions">
     <g>
       <title xml:space="preserve">Run work between two stopping checks.</title>
-    <rect class="cycle-boundary" x="32" y="284" width="1116" height="803" rx="12"/>
-    <text class="cycle-caption" x="1136" y="298" text-anchor="end" xml:space="preserve"><tspan x="1136" dy="0">Run work between two stopping checks.</tspan></text>
+    <rect class="cycle-boundary" x="32" y="284" width="1116" height="803" rx="18"/>
+    <path class="caption-tab" d="M 882 284 H 1130 A 18 18 0 0 1 1148 302 V 308 A 0 0 0 0 1 1148 308 H 892 A 10 10 0 0 1 882 298 V 284 A 0 0 0 0 1 882 284 Z"/>
+    <text class="cycle-caption" x="1136" y="300" text-anchor="end" xml:space="preserve"><tspan x="1136" dy="0">Run work between two stopping checks.</tspan></text>
     </g>
   </g>
   <g class="connections">
-    <defs><marker id="back-edge-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="currentColor"/></marker></defs>
+    <defs><marker id="back-edge-arrow" viewBox="0 0 10 10" markerWidth="11" markerHeight="11" refX="1" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#35a866"/></marker></defs>
     <path class="connection" d="
       M 200 94 L 200 170
       M 200 234 L 200 319
       M 200 504 L 200 1052
-      M 340 468 L 560 468 L 560 589
+      M 340 468 L 548 468 Q 560 468 560 480 L 560 589
       M 560 655 L 560 768
-      M 560 840 L 560 1052 L 200 1052
-      M 700 804 L 920 804 L 920 912
-      M 920 976 L 920 1052
+      M 560 840 L 560 1040 Q 560 1052 548 1052 L 200 1052
+      M 700 804 L 908 804 Q 920 804 920 816 L 920 912
+      M 920 976 L 920 1028
       M 200 1192 L 200 1264
       M 200 1052 L 200 1128
       M 200 319 L 200 432
     "/>
-    <path class="connection" d="
-      M 920 1052 L 1120 1052 L 1120 319 L 200 319
+    <path class="connection back-edge" d="
+      M 920 1028 L 920 1040 Q 920 1052 932 1052 L 1108 1052 Q 1120 1052 1120 1040 L 1120 331 Q 1120 319 1108 319 L 210.9 319
     " marker-end="url(#back-edge-arrow)"/>
-    <text class="connection-label code" x="213" y="1070" xml:space="preserve"><tspan x="213" dy="0">done</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="1070" xml:space="preserve"><tspan x="213" dy="0">done</tspan></text>
     <text class="connection-label code" x="213" y="1253" xml:space="preserve"><tspan x="213" dy="0">result</tspan></text>
     <text class="connection-label code" x="213" y="252" xml:space="preserve"><tspan x="213" dy="0">mut initial_count, mut </tspan><tspan x="213" dy="14">initial_log</tspan></text>
-    <text class="connection-label code" x="353" y="486" xml:space="preserve"><tspan x="353" dy="0">work</tspan></text>
-    <text class="connection-label code" x="573" y="673" xml:space="preserve"><tspan x="573" dy="0">worked</tspan></text>
-    <text class="connection-label code" x="713" y="822" xml:space="preserve"><tspan x="713" dy="0">again</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="353" y="486" xml:space="preserve"><tspan x="353" dy="0">work</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="573" y="673" xml:space="preserve"><tspan x="573" dy="0">worked</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="713" y="822" xml:space="preserve"><tspan x="713" dy="0">again</tspan></text>
     <text class="connection-label code" x="213" y="159" xml:space="preserve"><tspan x="213" dy="0">()</tspan></text>
-    <text class="connection-label code" x="213" y="393" xml:space="preserve"><tspan x="213" dy="0">&amp;initial_count, </tspan><tspan x="213" dy="14">before_limit, &amp;mut </tspan><tspan x="213" dy="14">initial_log</tspan></text>
-    <text class="connection-label code" x="573" y="564" xml:space="preserve"><tspan x="573" dy="0">work, &amp;mut initial_count, </tspan><tspan x="573" dy="14">&amp;mut initial_log</tspan></text>
-    <text class="connection-label code" x="573" y="729" xml:space="preserve"><tspan x="573" dy="0">worked, &amp;initial_count, </tspan><tspan x="573" dy="14">after_limit, &amp;mut </tspan><tspan x="573" dy="14">initial_log</tspan></text>
-    <text class="connection-label code" x="933" y="901" xml:space="preserve"><tspan x="933" dy="0">again, &amp;mut initial_log</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="213" y="393" xml:space="preserve"><tspan x="213" dy="0">&amp;initial_count, </tspan><tspan x="213" dy="14">before_limit, &amp;mut </tspan><tspan x="213" dy="14">initial_log</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="573" y="564" xml:space="preserve"><tspan x="573" dy="0">work, &amp;mut initial_count, </tspan><tspan x="573" dy="14">&amp;mut initial_log</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="573" y="729" xml:space="preserve"><tspan x="573" dy="0">worked, &amp;initial_count, </tspan><tspan x="573" dy="14">after_limit, &amp;mut </tspan><tspan x="573" dy="14">initial_log</tspan></text>
+    <text class="connection-label code" style="stroke: #eaf6ee" x="933" y="901" xml:space="preserve"><tspan x="933" dy="0">again, &amp;mut initial_log</tspan></text>
     <text class="connection-label code" x="213" y="1117" xml:space="preserve"><tspan x="213" dy="0">done, mut initial_log</tspan></text>
   </g>
   <g class="nodes">
@@ -73,7 +86,7 @@
     </g>
     <g class="node merge" transform="translate(200 1052)">
       <title xml:space="preserve">the done merge at the cycle result</title>
-      <circle class="node-shape" r="4" style="fill: currentColor"/>
+      <circle class="node-shape" r="4.5"/>
     </g>
     <g class="node start" transform="translate(200 65)">
       <rect class="node-shape" x="-140" y="-29" width="280" height="58" rx="29"/>
@@ -84,32 +97,36 @@
     </g>
     <g class="node action" transform="translate(200 202)">
       <title xml:space="preserve">Initialize the counter and log.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Initialize the counter and log.</tspan></text>
     </g>
     <g class="node question" transform="translate(200 468)">
       <title xml:space="preserve">Stop before the work?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-2"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-2)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Stop before the work?</tspan></text>
     </g>
     <g class="node action" transform="translate(560 622)">
       <title xml:space="preserve">Perform the work and advance the counter.</title>
-      <rect class="node-shape" x="-140" y="-33" width="280" height="66"/>
+      <rect class="node-shape" x="-140" y="-33" width="280" height="66" rx="8"/>
       <text class="label" y="-3" xml:space="preserve"><tspan x="-124" dy="0">Perform the work and advance </tspan><tspan x="-124" dy="18">the counter.</tspan></text>
     </g>
     <g class="node question" transform="translate(560 804)">
       <title xml:space="preserve">Stop after the work?</title>
       <polygon class="node-shape" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0"/>
+      <clipPath id="kaalang-accent-4"><path d="M -112 -44 L -148 -44 L -148 44 L -112 44 ZM 112 -44 L 148 -44 L 148 44 L 112 44 Z"/></clipPath>
+      <polygon class="node-accent" points="-112,-36 112,-36 140,0 112,36 -112,36 -140,0" clip-path="url(#kaalang-accent-4)"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="0" dy="0">Stop after the work?</tspan></text>
     </g>
     <g class="node action" transform="translate(920 944)">
       <title xml:space="preserve">Finish the iteration.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Finish the iteration.</tspan></text>
     </g>
     <g class="node action" transform="translate(200 1160)">
       <title xml:space="preserve">Continue after the cycle.</title>
-      <rect class="node-shape" x="-140" y="-32" width="280" height="64"/>
+      <rect class="node-shape" x="-140" y="-32" width="280" height="64" rx="8"/>
       <text class="label" y="6" xml:space="preserve"><tspan x="-124" dy="0">Continue after the cycle.</tspan></text>
     </g>
     <g class="node end" transform="translate(200 1293)">
